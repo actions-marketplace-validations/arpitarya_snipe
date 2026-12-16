@@ -30,9 +30,15 @@ here. Read that record before changing anything below it.
 
 ---
 
-## Open items (9)
+## Open items (13)
 
-### build (2)
+### build (5)
+
+🟢 **W-200** `agent` L12 in the engine: messages in three parts (what, why, after fix) in the schema, every output and the editor; loader and `snipe test` checks. Filed by Arpit (Cowork). [detail](open/W-200-three-part-messages-engine.md)
+
+🟡 **W-201** waits on **W-200** `agent` Every rule's message (1,952 in packs, plus natives) rewritten for L12; then the migration switch goes. Filed by Arpit (Cowork). [detail](open/W-201-three-part-messages-every-rule.md)
+
+🟢 **W-202** `agent` L13: only the smallest span is flagged; the formatter reports per region with "Format this region"; no whole-file range. Filed by Arpit (Cowork). [detail](open/W-202-flag-the-smallest-span.md)
 
 🟣 **W-105** `agent` Type-aware TypeScript: nine rules; helper batched, version watch proven. Ruled 11-24: re-pin to TypeScript 7.1 GA, not the RC; GA was due 2026-11-24 and is not on npm yet (newest `7.1.0-beta`). Merged 10-30. Filed by Arpit (Cowork). [detail](open/W-105-type-aware-engine.md)
 
@@ -72,7 +78,9 @@ here. Read that record before changing anything below it.
 
 ### record update (0)
 
-### research (3)
+### research (4)
+
+🟢 🔺 **W-203** `cowork` Search matters (Arpit): make "snipe lint" find the extension on the VS Code Marketplace. Why searching "snipe lint" on the VS Code Marketplace finds nothing, and what listing change fixes it. Filed by Arpit (Cowork). [detail](open/W-203-marketplace-search-research.md)
 
 🟢 **W-167** `cowork` Architecture design for graph generation at 100k–1M files: today's pipeline, prior art (Glean, Kythe, SCIP, salsa, Knip, Nx), 2–3 options as a proposal; step 3 reads W-168's numbers. Filed by Arpit (Cowork). [detail](open/W-167-graph-architecture-design.md)
 
