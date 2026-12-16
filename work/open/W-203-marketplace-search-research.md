@@ -6,7 +6,7 @@ item: W-203
 filed: 2026-12-16
 filed_by: "Arpit (Cowork voice, Opus 5.5)"
 updated: 2026-12-16
-updated_by: "Arpit (Cowork voice, Opus 5.5)"
+updated_by: "Cowork (Opus 5.5)"
 ball: cowork
 ---
 
@@ -16,9 +16,9 @@ ball: cowork
 
 | step | what we do | what it gives us | state |
 |---|---|---|---|
-| 1 | Search the Marketplace (site and in VS Code) for "snipe lint", "snipelint", "snipe"; confirm the listing is public and its state | what users actually see | ⏳ |
-| 2 | Find how Marketplace search ranks and matches: display name, `keywords`, `preview`, publisher verification, installs | why we don't show up | ⏳ |
-| 3 | Propose listing changes (name, keywords, tags, verified publisher, description) | a fix the decider can pick | ⏳ |
+| 1 | Search the Marketplace (site and in VS Code) for "snipe lint", "snipelint", "snipe"; confirm the listing is public and its state | what users actually see | ✅ 2026-12-16 — public and validated, but absent from every VS Code-filtered search (unfiltered: #1) — [proposal](../proposals/marketplace-search.md) §1 |
+| 2 | Find how Marketplace search ranks and matches: display name, `keywords`, `preview`, publisher verification, installs | why we don't show up | 🟡 three likely causes listed; the cause is not proven yet ([proposal](../proposals/marketplace-search.md) §2) |
+| 3 | Propose listing changes (name, keywords, tags, verified publisher, description) | a fix the decider can pick | ✅ 2026-12-16 — [proposal](../proposals/marketplace-search.md) §3 (draft) |
 | 4 | The decider picks; the builder changes `packaging/vscode/package.json` in a release | users find it | 🔴 decider decides |
 
 **Arpit, 2026-12-16 (voice):** *"Create another work item for research. When I search for snipe lint in VS Code Marketplace, nothing comes up."*
