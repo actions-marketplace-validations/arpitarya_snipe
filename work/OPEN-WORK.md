@@ -80,7 +80,7 @@ here. Read that record before changing anything below it.
 
 ### research (4)
 
-🟢 🔺 **W-203** `cowork` Search matters (Arpit): make "snipe lint" find the extension on the VS Code Marketplace. Why searching "snipe lint" on the VS Code Marketplace finds nothing, and what listing change fixes it. Filed by Arpit (Cowork). [detail](open/W-203-marketplace-search-research.md)
+🟢 🔺 **W-203** `cowork` Search matters (Arpit): make "snipe lint" find the extension on the VS Code Marketplace and the repo on GitHub. Why searching "snipe lint" on the VS Code Marketplace finds nothing, and what listing change fixes it. Filed by Arpit (Cowork). [detail](open/W-203-marketplace-search-research.md)
 
 🟢 **W-167** `cowork` Architecture design for graph generation at 100k–1M files: today's pipeline, prior art (Glean, Kythe, SCIP, salsa, Knip, Nx), 2–3 options as a proposal; step 3 reads W-168's numbers. Filed by Arpit (Cowork). [detail](open/W-167-graph-architecture-design.md)
 

@@ -10,7 +10,7 @@ updated_by: "Cowork (Opus 5.5)"
 ball: cowork
 ---
 
-# W-203 — Research: why "snipe lint" finds nothing on the VS Code Marketplace
+# W-203 — Research: why "snipe lint" finds nothing on the VS Code Marketplace or GitHub
 
 ## At a glance
 
@@ -19,11 +19,14 @@ ball: cowork
 | 1 | Search the Marketplace (site and in VS Code) for "snipe lint", "snipelint", "snipe"; confirm the listing is public and its state | what users actually see | ✅ 2026-12-16 — public and validated, but absent from every VS Code-filtered search (unfiltered: #1) — [proposal](../proposals/marketplace-search.md) §1 |
 | 2 | Find how Marketplace search ranks and matches: display name, `keywords`, `preview`, publisher verification, installs | why we don't show up | 🟡 three likely causes listed; the cause is not proven yet ([proposal](../proposals/marketplace-search.md) §2) |
 | 3 | Propose listing changes (name, keywords, tags, verified publisher, description) | a fix the decider can pick | ✅ 2026-12-16 — [proposal](../proposals/marketplace-search.md) §3 (draft) |
-| 4 | The decider picks; the builder changes `packaging/vscode/package.json` in a release | users find it | 🔴 decider decides |
+| 3b | The same for GitHub: why `arpitarya/snipe` is absent from "snipe lint" | the repo found too | ✅ 2026-12-16 — no description, no topics, no website link ([proposal](../proposals/marketplace-search.md) §5) |
+| 4 | The decider picks; the builder changes `packaging/vscode/package.json` in a release and the repo's GitHub settings | users find it | 🔴 decider decides |
 
 **Arpit, 2026-12-16 (voice):** *"Create another work item for research. When I search for snipe lint in VS Code Marketplace, nothing comes up."*
 
 **Arpit, 2026-12-16 (voice), the goal:** *"I want whenever snipe lint is searched … this plugin to be present in marketplace of VS Code, so i want those things research on how or what changes we can make."* And: *"Search is very important."*
+
+**Arpit, 2026-12-16 (voice), GitHub too:** *"Even github research should also happen because if somebody searches for snipe lint github … this github repo should come up."*
 
 **Model:** Cowork: research and a proposal, no code (SR-WORK-OPEN-QUEUE rule 37a).
 

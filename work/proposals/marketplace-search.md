@@ -1,6 +1,6 @@
 ---
 type: Proposal
-title: Why "snipe lint" finds nothing on the VS Code Marketplace, and what to change
+title: Why "snipe lint" finds nothing on the VS Code Marketplace or GitHub, and what to change
 description: "W-203's first research pass, 2026-12-16 (Cowork, Opus 5.5): the listing is excluded from VS Code-filtered search entirely; the ranked fixes for the decider."
 status: draft
 timestamp: 2026-12-16T10:00:00+05:30
@@ -52,3 +52,30 @@ Recommended: **A and F now, B and C in the next release**, D when convenient, E 
 ## §4 — Not changing
 
 The extension id `snipe.snipe-vscode`. A rename strands existing installs, and the id is not what search matches on.
+
+## §5 — GitHub search (added 2026-12-16, the decider: *"if somebody searches for snipe lint github … this github repo should come up"*)
+
+**Measured 2026-12-16 with GitHub's repository search API:**
+
+| query | results | `arpitarya/snipe` |
+|---|---|---|
+| `snipe lint` | 2 | absent |
+| `snipe linter` | 1 | absent |
+| `snipelint` | 0 | absent |
+| `snipe` | 25,100 | not in the top 100 (`grokability/snipe-it` is #1) |
+
+**Why:** the repo is public, but it has **no description, no topics and no website link**. GitHub's repository search matches the name, description, topics and README. With only the name "snipe", no query containing "lint" can match it, and "snipe" alone is crowded. Two old repos still carry the old name: `codelaw-pre-commit` and `codelaw-action-test`.
+
+**Recommended changes (repo settings, no code; for the decider):**
+
+| # | change | why |
+|---|---|---|
+| G1 | Set the description, e.g. "snipelint: a deterministic linter and formatter for AI coding agents — JS, TS, Python, CSS, HTML, JSON, YAML, TOML, Markdown" | the words people search for: snipelint, linter, formatter |
+| G2 | Add topics: `snipelint`, `snipe`, `linter`, `lint`, `formatter`, `ai-agents`, `claude-code`, `mcp`, `lsp`, `vscode-extension`, `rust`, `javascript`, `typescript`, `python` (20 max) | topics are matched and browsable |
+| G3 | Set the website link to the VS Code Marketplace listing or the docs | ties the listings together |
+| G4 | README title: `# snipe (snipelint)` | the README's top is searched and shown |
+| G5 | Rename `codelaw-pre-commit` to `snipe-pre-commit`, and archive or rename `codelaw-action-test` | GitHub redirects old names; the new name is searchable |
+| G6 | List the Action on the GitHub Marketplace as "snipelint" (`action.yml` today is named "snipe check") | a second place people search |
+| G7 | A social preview image | how the repo looks when shared |
+
+G1–G4 take minutes in the repo settings and README and are recommended first. Stars also count in ranking; that comes from launch, not settings.
