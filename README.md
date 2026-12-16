@@ -1,4 +1,4 @@
-# snipe
+# snipe (snipelint)
 
 <div align="center">
 

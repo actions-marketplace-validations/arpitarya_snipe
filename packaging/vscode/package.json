@@ -1,7 +1,7 @@
 {
   "name": "snipe-vscode",
   "publisher": "snipe",
-  "displayName": "snipe - Rules for AI Agents: Lint, Format, Spell",
+  "displayName": "snipe (snipelint) - Rules for AI Agents: Lint, Format, Spell",
   "description": "snipe in the editor: diagnostics, quick fixes, fix-on-save and formatting for JS, TS, Python, JSON, YAML, TOML, Markdown, CSS, SCSS and HTML, from the project's own snipe.",
   "version": "0.6.4",
   "license": "MIT",
@@ -14,7 +14,7 @@
   "galleryBanner": { "color": "#182133", "theme": "dark" },
   "engines": { "vscode": "^1.82.0" },
   "categories": ["Linters", "Formatters"],
-  "keywords": ["linter", "formatter", "lsp", "javascript", "typescript", "python", "css", "scss", "html", "json", "yaml", "toml", "markdown"],
+  "keywords": ["snipe", "snipelint", "lint", "linter", "formatter", "spell", "ai", "agents", "ai-agents", "rules", "code quality", "mcp", "lsp", "javascript", "typescript", "python", "css", "scss", "html", "json", "yaml", "toml", "markdown"],
   "main": "./out/src/extension.js",
   "activationEvents": [
     "onLanguage:javascript",

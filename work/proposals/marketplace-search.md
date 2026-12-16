@@ -2,7 +2,7 @@
 type: Proposal
 title: Why "snipe lint" finds nothing on the VS Code Marketplace or GitHub, and what to change
 description: "W-203's first research pass, 2026-12-16 (Cowork, Opus 5.5): the listing is excluded from VS Code-filtered search entirely; the ranked fixes for the decider."
-status: draft
+status: ruled
 timestamp: 2026-12-16T10:00:00+05:30
 ---
 
@@ -79,3 +79,23 @@ The extension id `snipe.snipe-vscode`. A rename strands existing installs, and t
 | G7 | A social preview image | how the repo looks when shared |
 
 G1–G4 take minutes in the repo settings and README and are recommended first. Stars also count in ranking; that comes from launch, not settings.
+
+## §6 — Ruled and built, 2026-12-16
+
+**The decider:** *"No need for marketplace support. Let's implement everything else."*
+
+| # | state |
+|---|---|
+| A — support email | ❌ declined by the decider |
+| B — Marketplace keywords | ✅ `snipe`, `snipelint`, `lint`, `spell`, `ai`, `agents`, `ai-agents`, `rules`, `code quality`, `mcp` added (23 of 30); live on the next release |
+| C — display name | ✅ `snipe (snipelint) - Rules for AI Agents: Lint, Format, Spell` (SR-EDITOR); live on the next release |
+| D — verify the publisher's domain | ⏳ needs a domain the decider owns and a DNS record — his step |
+| E — drop `preview` | ⏳ at 1.0, as proposed |
+| F — manifest against `vsce`'s | 🟡 `scripts/vsix.py` writes the same Identity, Tags, Categories, GalleryFlags, Properties, Installation and Assets as `vsce`'s template, as far as could be checked without fetching `vsce`'s source; the one known gap is the tags `vsce` adds from `contributes` (language ids, `__ext_*`), which affect matching, not inclusion. No cause found on our side. |
+| G1–G3 — repo description, topics, website | ❌ blocked: GitHub answered 422 ("Error saving your changes") to every save from Claude in Chrome, even a three-word description, and the session's GitHub proxy refuses settings writes. The decider sets them by hand (values in §5) |
+| G4 — README title | ✅ `# snipe (snipelint)`, and `llms.txt`'s title through `scripts/rule-docs.py` |
+| G5 — the `codelaw-*` repos | ⏳ the docs already link `arpitarya/snipe-pre-commit`; GitHub's search still lists `codelaw-pre-commit` — check whether the rename happened |
+| G6 — the Action's listing name | ✅ `action.yml` `name: snipelint check` (SR-PACKAGES decision 15); the listing takes it on the next release |
+| G7 — social preview image | ⏳ a repo-settings upload, same block as G1–G3 |
+
+**Still the open question:** why the Marketplace leaves the listing out of VS Code-filtered search. B and C ship with the next release; re-run §1's queries a day after it.

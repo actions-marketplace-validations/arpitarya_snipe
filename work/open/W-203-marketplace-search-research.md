@@ -20,7 +20,8 @@ ball: cowork
 | 2 | Find how Marketplace search ranks and matches: display name, `keywords`, `preview`, publisher verification, installs | why we don't show up | 🟡 three likely causes listed; the cause is not proven yet ([proposal](../proposals/marketplace-search.md) §2) |
 | 3 | Propose listing changes (name, keywords, tags, verified publisher, description) | a fix the decider can pick | ✅ 2026-12-16 — [proposal](../proposals/marketplace-search.md) §3 (draft) |
 | 3b | The same for GitHub: why `arpitarya/snipe` is absent from "snipe lint" | the repo found too | ✅ 2026-12-16 — no description, no topics, no website link ([proposal](../proposals/marketplace-search.md) §5) |
-| 4 | The decider picks; the builder changes `packaging/vscode/package.json` in a release and the repo's GitHub settings | users find it | 🔴 decider decides |
+| 4 | The decider picks; the builder changes `packaging/vscode/package.json` in a release and the repo's GitHub settings | users find it | 🟡 2026-12-16 ruled *"implement everything else"* (no support email); keywords, display name, README title and the Action's name built; the GitHub About fields, domain verification and social image are the decider's by hand ([proposal](../proposals/marketplace-search.md) §6) |
+| 5 | After the next release, re-run the searches | proof it worked | ⏳ |
 
 **Arpit, 2026-12-16 (voice):** *"Create another work item for research. When I search for snipe lint in VS Code Marketplace, nothing comes up."*
 
