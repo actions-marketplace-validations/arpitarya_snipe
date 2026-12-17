@@ -3085,6 +3085,7 @@ dependencies = [
  "regex",
  "serde",
  "serde_json",
+ "similar 2.7.0",
  "snipe-adapters",
  "snipe-baseline",
  "snipe-cache",

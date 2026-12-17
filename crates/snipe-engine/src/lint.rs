@@ -12,6 +12,7 @@ use snipe_baseline::exception::{Expiry, expiry};
 use snipe_baseline::{AUTHOR_RULE, EXPIRED_RULE, EXPIRING_RULE, WITHOUT_EXPIRY_RULE};
 use snipe_cache::KeyBuilder;
 use snipe_config::{Layer, RuleConfig};
+use snipe_core::MessageParts;
 use snipe_core::{Diagnostic, FileEdit, FixChoice, FixClass, FixException, Language, LineIndex, Severity, Skipped, TextEdit};
 use snipe_fix::{Candidate, DataFixContext, ExternalCall, FixContext, FixSpec, choice_edits, data_edits, edits_for, group_edits, run_external};
 use snipe_lang::{Grammar, Region, RegionOptions, Root};
@@ -80,6 +81,9 @@ struct Finding {
     start: usize,
     end: usize,
     message: String,
+    /// The message's three parts (L12) when the rule has them; `message` is
+    /// then their joined line.
+    parts: Option<snipe_core::MessageParts>,
     edits: Option<Vec<TextEdit>>,
     note: Option<String>,
     /// Structured facts a native rule attaches (`NativeRule::data_of`).
@@ -154,6 +158,28 @@ fn multi_file_off_step(edits: &[TextEdit], files: &[FileEdit], choices: &[FixCho
     format!("{lead}: {}.", show(edits, files))
 }
 
+/// The note that marks a finding as a whole-file range (SR-LAW-13 decision 4).
+const WHOLE_FILE: &str = "whole-file-range";
+
+/// Whether a finding's range is the whole of a file of two lines or more
+/// (SR-LAW-13 decision 4): from the first byte to the end, bar the last
+/// line break. A one-line file has no smaller span to point at.
+pub(crate) fn covers_whole_file(text: &str, start: usize, end: usize) -> bool {
+    let body = text.trim_end_matches(['\n', '\r']);
+    start == 0 && end >= body.len() && body.contains('\n')
+}
+
+/// `snipe/internal-error`'s message (L12): `detail` is what the rule or
+/// the engine said; a rule's own failure text already starts "rule `x` failed".
+pub(crate) fn internal_error_parts(rule: &str, detail: &str) -> MessageParts {
+    let detail = detail.strip_prefix(&format!("rule `{rule}` failed on this file: ")).unwrap_or(detail);
+    MessageParts::new(
+        format!("Rule `{rule}` failed on this file: {detail}"),
+        "the rule crashed or could not finish, so its findings for this file are missing; the other rules ran normally",
+        "Reporting the rule and the file to the rule's maintainer gets it fixed; nothing in your file changes",
+    )
+}
+
 const FALLBACK_STEP: &str = "Make the change by hand; `snipe explain <rule>` shows what the rule requires.";
 
 /// An engine diagnostic's severity for one file: its default, then the
@@ -169,7 +195,7 @@ pub(crate) fn meta_severity(layers: &[Layer], id: &str) -> Option<Severity> {
     severity
 }
 
-pub(crate) fn meta_diagnostic(entry_rel: &str, layers: &[Layer], id: &str, message: String) -> Option<Diagnostic> {
+pub(crate) fn meta_diagnostic(entry_rel: &str, layers: &[Layer], id: &str, parts: snipe_core::MessageParts) -> Option<Diagnostic> {
     let rule = snipe_rules::engine_rule(id)?;
     let severity = meta_severity(layers, id)?;
     let pos = snipe_core::Position { line: 1, column: 1 };
@@ -181,7 +207,10 @@ pub(crate) fn meta_diagnostic(entry_rel: &str, layers: &[Layer], id: &str, messa
         end_byte: 0,
         start: pos,
         end: pos,
-        message,
+        message: parts.joined(),
+        what: Some(parts.what),
+        why: Some(parts.why),
+        after_fix: Some(parts.after_fix),
         fix: rule.fix,
         edits: Vec::new(),
         steps: rule.steps.iter().map(|s| s.to_string()).collect(),
@@ -197,7 +226,16 @@ pub(crate) fn meta_diagnostic(entry_rel: &str, layers: &[Layer], id: &str, messa
 /// `snipe/no-rules`, once per run (SR-RULE-PACKS decision 6).
 pub(crate) fn no_rules(project: &Project) -> Diagnostic {
     let file = project.config.root_file().map(|f| crate::discover::rel_path(f, project.root())).unwrap_or_else(|| ".".into());
-    meta_diagnostic(&file, &[], "snipe/no-rules", "No rule pack and no local rule is configured, so nothing was linted; run `snipe init`".into())
+    meta_diagnostic(
+        &file,
+        &[],
+        "snipe/no-rules",
+        MessageParts::new(
+            "No rule pack and no local rule is configured",
+            "snipe has no rules to check files against, so every file passed without being linted",
+            "`snipe init` installs the packs for the languages in this repo; none of your files change, and the next run lints them",
+        ),
+    )
         .expect("an engine rule")
 }
 
@@ -214,32 +252,50 @@ impl Project {
     pub(crate) fn read_entry(&self, entry: &FileEntry) -> Result<ReadFile, FileResult> {
         let _timed = self.timings.as_ref().map(|t| t.guard(Phase::Read));
         let layers = self.config.layers_for(&entry.abs);
-        let skip = |id: &str, reason: String| FileResult {
-            diagnostics: meta_diagnostic(&entry.rel, &layers, id, reason.clone()).into_iter().collect(),
+        let skip = |id: &str, reason: String, parts: MessageParts| FileResult {
+            diagnostics: meta_diagnostic(&entry.rel, &layers, id, parts).into_iter().collect(),
             skipped: Some(Skipped { file: entry.rel.clone(), reason }),
         };
         let unreadable = |e: std::io::Error| FileResult { diagnostics: vec![], skipped: Some(Skipped { file: entry.rel.clone(), reason: format!("unreadable: {e}") }) };
         let meta = std::fs::metadata(&entry.abs).map_err(unreadable)?;
         let max = self.config.max_file_size();
         if meta.len() > max {
-            return Err(skip("snipe/file-too-large", format!("larger than `[files] max_file_size` ({} > {max} bytes)", meta.len())));
+            return Err(skip("snipe/file-too-large", format!("larger than `[files] max_file_size` ({} > {max} bytes)", meta.len()), Self::too_large(meta.len(), max)));
         }
         let bytes = std::fs::read(&entry.abs).map_err(unreadable)?;
         let Ok(text) = std::str::from_utf8(&bytes) else {
-            return Err(skip("snipe/not-utf8", "not valid UTF-8".into()));
+            return Err(skip("snipe/not-utf8", "not valid UTF-8".into(), Self::not_utf8()));
         };
         let (text, bom) = match text.strip_prefix('\u{feff}') {
             Some(t) => (t.to_owned(), true),
             None => (text.to_owned(), false),
         };
-        if let Some(reason) = self.generated(&text) {
-            return Err(skip("snipe/generated", reason));
+        if let Some((reason, parts)) = self.generated(&text) {
+            return Err(skip("snipe/generated", reason, parts));
         }
         Ok(ReadFile { text, bom, bytes })
     }
 
-    /// Why a file's text is skipped as generated, if it is (decision 10).
-    fn generated(&self, text: &str) -> Option<String> {
+    /// `snipe/file-too-large`'s message (L12).
+fn too_large(len: u64, max: u64) -> MessageParts {
+    MessageParts::new(
+        format!("This file is {len} bytes, over the `[files] max_file_size` of {max}"),
+        "snipe skips files this large so that one huge file cannot slow the run; none of its lines were checked",
+        "Raising `[files] max_file_size` (or splitting the file) lets it be checked; the file itself is not touched",
+    )
+}
+
+/// `snipe/not-utf8`'s message (L12).
+fn not_utf8() -> MessageParts {
+    MessageParts::new(
+        "This file is not valid UTF-8",
+        "snipe reads source as UTF-8 and cannot place a finding in any other encoding; none of its lines were checked",
+        "Re-encoding it as UTF-8 lets it be checked; the text reads the same, only its bytes change",
+    )
+}
+
+/// Why a file's text is skipped as generated, if it is (decision 10).
+    fn generated(&self, text: &str) -> Option<(String, MessageParts)> {
         if self.config.lint_generated() {
             return None;
         }
@@ -249,7 +305,13 @@ impl Project {
         }
         let head = &text[..end];
         let marker = self.config.generated_markers().into_iter().find(|m| head.contains(m.as_str()))?;
-        Some(format!("marked generated (`{marker}`); set `[files] lint_generated = true` to check it"))
+        let reason = format!("marked generated (`{marker}`); set `[files] lint_generated = true` to check it");
+        let parts = MessageParts::new(
+            format!("This file is marked generated (`{marker}`) in its first lines"),
+            "snipe skips generated files, because the generator overwrites any edit made to them; none of its lines were checked",
+            "Setting `[files] lint_generated = true` makes snipe check it; no file changes. Fixing the generator instead is the lasting fix",
+        );
+        Some((reason, parts))
     }
 
     /// An editor's text of a file, through the same skips `check_file_asked`
@@ -262,19 +324,19 @@ impl Project {
 
     pub(crate) fn check_unsaved(&self, entry: &FileEntry, text: &str, host: Option<&Root>) -> FileResult {
         let layers = self.config.layers_for(&entry.abs);
-        let skip = |id: &str, reason: String| FileResult {
-            diagnostics: meta_diagnostic(&entry.rel, &layers, id, reason.clone()).into_iter().collect(),
+        let skip = |id: &str, reason: String, parts: MessageParts| FileResult {
+            diagnostics: meta_diagnostic(&entry.rel, &layers, id, parts).into_iter().collect(),
             skipped: Some(Skipped { file: entry.rel.clone(), reason }),
         };
         let (len, max) = (text.len() as u64, self.config.max_file_size());
         if len > max {
-            return skip("snipe/file-too-large", format!("larger than `[files] max_file_size` ({len} > {max} bytes)"));
+            return skip("snipe/file-too-large", format!("larger than `[files] max_file_size` ({len} > {max} bytes)"), Self::too_large(len, max));
         }
-        if let Some(reason) = self.generated(text) {
-            return skip("snipe/generated", reason);
+        if let Some((reason, parts)) = self.generated(text) {
+            return skip("snipe/generated", reason, parts);
         }
         let mut diagnostics = lint_text_with(self, entry, text, &RunMode::check(), host).diagnostics;
-        diagnostics.extend(crate::format::check_diagnostic(self, entry, text));
+        diagnostics.extend(crate::format::check_diagnostics(self, entry, text));
         FileResult { diagnostics, skipped: None }
     }
 
@@ -326,7 +388,7 @@ impl Project {
             Some(c) => (c.diagnostics, c.asked),
             None => {
                 let mut out = lint_text(self, entry, &file.text, &RunMode::check().with_bom(file.bom));
-                out.diagnostics.extend(crate::format::check_diagnostic(self, entry, &file.text));
+                out.diagnostics.extend(crate::format::check_diagnostics(self, entry, &file.text));
                 if cacheable && !out.diagnostics.iter().any(|d| d.rule == "snipe/internal-error") {
                     self.cache.put(&key, &CachedFile { diagnostics: out.diagnostics.clone(), asked: out.asked.clone() });
                 }
@@ -599,13 +661,30 @@ pub(crate) fn lint_text_with(project: &Project, entry: &FileEntry, text: &str, m
         if f.note.as_deref() == Some(INTERNAL_ERROR) {
             // Decision 25: a rule failure is the engine's own diagnostic,
             // never the rule's, so no severity, suppression or cache hides it.
-            if let Some(mut d) = meta_diagnostic(&entry.rel, &layers, "snipe/internal-error", f.message) {
+            if let Some(mut d) = meta_diagnostic(&entry.rel, &layers, "snipe/internal-error", internal_error_parts(rule.id(), &f.message)) {
                 d.start_byte = f.start;
                 d.end_byte = f.end;
                 d.start = index.position(f.start);
                 d.end = index.position(f.end);
                 diagnostics.push(d);
             }
+            continue;
+        }
+        // SR-LAW-13 decisions 3 and 4: a range covering the whole file is
+        // drawn small for a rule that declares `file_wide`, and is a bug in
+        // any other, an engine error, never drawn (`run_unit` marks it).
+        if f.note.as_deref() == Some(WHOLE_FILE) && rule.loaded.rule.file_wide {
+            f.note = None;
+            f.start = 0;
+            f.end = 0;
+        } else if f.note.as_deref() == Some(WHOLE_FILE) {
+            let lines = text.lines().count();
+            let parts = MessageParts::new(
+                format!("Rule `{}` flagged the whole file (lines 1–{lines})", rule.id()),
+                "a rule must flag the smallest span that has the problem (L13), so a range covering the whole file is a bug in the rule; its finding was dropped",
+                "Reporting the rule to its maintainer gets its range tightened; nothing in your file changes",
+            );
+            diagnostics.extend(meta_diagnostic(&entry.rel, &layers, "snipe/internal-error", parts));
             continue;
         }
         let cfg = active.iter().find(|(i, _, _)| *i == f.rule).map(|(_, _, c)| c).expect("an active rule");
@@ -705,6 +784,9 @@ pub(crate) fn lint_text_with(project: &Project, entry: &FileEntry, text: &str, m
             start: index.position(f.start),
             end: index.position(f.end),
             message: f.message,
+            what: f.parts.as_ref().map(|p| p.what.clone()),
+            why: f.parts.as_ref().map(|p| p.why.clone()),
+            after_fix: f.parts.as_ref().map(|p| p.after_fix.clone()),
             fix: class,
             edits,
             steps,
@@ -724,7 +806,7 @@ pub(crate) fn lint_text_with(project: &Project, entry: &FileEntry, text: &str, m
             }
         }
         if let Some(why) = refused {
-            diagnostics.extend(meta_diagnostic(&entry.rel, &layers, "snipe/internal-error", format!("rule `{}` failed on this file: {why}", rule.id())));
+            diagnostics.extend(meta_diagnostic(&entry.rel, &layers, "snipe/internal-error", internal_error_parts(rule.id(), &why)));
         }
     }
 
@@ -796,8 +878,8 @@ fn apply_suppressions(
         if s.alias.is_some() {
             continue;
         }
-        let meta = |id: &str, message: String, fix: Option<TextEdit>| -> Option<Diagnostic> {
-            let mut d = meta_diagnostic(rel, layers, id, message)?;
+        let meta = |id: &str, parts: MessageParts, fix: Option<TextEdit>| -> Option<Diagnostic> {
+            let mut d = meta_diagnostic(rel, layers, id, parts)?;
             d.start_byte = s.start;
             d.end_byte = s.end;
             d.start = index.position(s.start);
@@ -814,40 +896,88 @@ fn apply_suppressions(
             .filter(|r| project.rules.get(r).is_none() && snipe_rules::engine_rule(r).is_none())
             .collect();
         if s.rules.is_empty() || !unknown.is_empty() {
-            let what = if s.rules.is_empty() { "names no rule".to_owned() } else { format!("names unknown rule `{}`", unknown[0]) };
-            diagnostics.extend(meta("snipe/unknown-suppression", format!("This `snipe-ignore` {what}"), None));
+            let (what, why) = if s.rules.is_empty() {
+                ("This `snipe-ignore` names no rule".to_owned(), "a suppression has to say which rule it silences, so this one silences nothing".to_owned())
+            } else {
+                (format!("This `snipe-ignore` names unknown rule `{}`", unknown[0]), format!("no rule `{}` exists in this project, so this suppression silences nothing", unknown[0]))
+            };
+            diagnostics.extend(meta(
+                "snipe/unknown-suppression",
+                MessageParts::new(what, why, "Naming a rule that exists (see `snipe rules`) makes it take effect; only this comment changes"),
+                None,
+            ));
             continue;
         }
         if s.reason.is_none() {
             diagnostics.extend(meta(
                 "snipe/suppression-needs-reason",
-                "A `snipe-ignore` needs a reason: `snipe-ignore <rule>: <reason>`".into(),
+                MessageParts::new(
+                    "This `snipe-ignore` has no reason",
+                    "a suppression without a reason cannot be reviewed later: nobody can tell whether it is still needed",
+                    "Adding the reason as `snipe-ignore <rule>: <reason>` changes only this comment; the finding stays suppressed",
+                ),
                 None,
             ));
             continue;
         }
         if let Some(bad) = &s.dated.bad {
-            diagnostics.extend(meta("snipe/unknown-suppression", format!("This `snipe-ignore` cannot be read, so it suppresses nothing: {bad}"), None));
+            diagnostics.extend(meta(
+                "snipe/unknown-suppression",
+                MessageParts::new(
+                    "This `snipe-ignore` has a dated key that cannot be read",
+                    format!("{bad}, so the suppression is ignored and silences nothing"),
+                    "Correcting the key makes the suppression apply again; only this comment changes",
+                ),
+                None,
+            ));
             continue;
         }
         let ids = s.rules.join(", ");
         if let Some(by) = s.dated.by.as_deref().filter(|b| !snipe_baseline::exception::valid_email(b)) {
-            diagnostics.extend(meta(AUTHOR_RULE, format!("This `snipe-ignore {ids}` has `by={by}`, which is not an email address"), None));
+            diagnostics.extend(meta(
+                AUTHOR_RULE,
+                MessageParts::new(
+                    format!("This `snipe-ignore {ids}` has `by={by}`"),
+                    "`by=` must be an email address, so nobody can be asked about this exception",
+                    "Writing an email address in `by=` changes only this comment; the suppression keeps working",
+                ),
+                None,
+            ));
         }
         if exceptions.require_expiry && s.dated.expires.is_none() {
             diagnostics.extend(meta(
                 WITHOUT_EXPIRY_RULE,
-                format!("This `snipe-ignore {ids}` has no `expires=`, and `[exceptions] require_expiry` is on"),
+                MessageParts::new(
+                    format!("This `snipe-ignore {ids}` has no `expires=`"),
+                    "`[exceptions] require_expiry` is on, so every suppression must say when it ends",
+                    "Adding `expires=<date>` changes only this comment; the suppression holds until that date",
+                ),
                 None,
             ));
         }
         match *state {
             Expiry::Expired { expires } => {
-                diagnostics.extend(meta(EXPIRED_RULE, format!("This `snipe-ignore {ids}` expired on {expires}: it no longer suppresses anything"), None));
+                diagnostics.extend(meta(
+                    EXPIRED_RULE,
+                    MessageParts::new(
+                        format!("This `snipe-ignore {ids}` expired on {expires}"),
+                        "an expired suppression no longer silences anything, so the findings it hid are back",
+                        "Fixing those findings and deleting the comment closes this; extending `expires=` hides them again",
+                    ),
+                    None,
+                ));
                 continue;
             }
             Expiry::Expiring { days, expires } => {
-                diagnostics.extend(meta(EXPIRING_RULE, format!("This `snipe-ignore {ids}` expires {}", snipe_baseline::exception::when(days, expires)), None));
+                diagnostics.extend(meta(
+                    EXPIRING_RULE,
+                    MessageParts::new(
+                        format!("This `snipe-ignore {ids}` expires {}", snipe_baseline::exception::when(days, expires)),
+                        "when it ends the suppression stops silencing its findings and they return as warnings",
+                        "Fixing the findings and deleting this comment removes the need; extending `expires=` only postpones it",
+                    ),
+                    None,
+                ));
             }
             Expiry::Holds => {}
         }
@@ -856,7 +986,11 @@ fn apply_suppressions(
             let (a, b) = suppress::removal(text, s);
             diagnostics.extend(meta(
                 "snipe/unused-suppression",
-                format!("This `snipe-ignore {}` suppresses nothing", s.rules.join(", ")),
+                MessageParts::new(
+                    format!("This `snipe-ignore {}` suppresses nothing", s.rules.join(", ")),
+                    "no finding of that rule sits on the line it covers, so the comment is dead weight that hides future ones",
+                    "Deleting the comment changes no behaviour; the code is untouched",
+                ),
                 Some(TextEdit::delete(a, b)),
             ));
         }
@@ -901,6 +1035,9 @@ fn mirror(file: &dyn FileContext, primary: &Diagnostic, declared: FixClass, step
         start: index.position(e.start),
         end: index.position(e.end),
         message: primary.message.clone(),
+        what: primary.what.clone(),
+        why: primary.why.clone(),
+        after_fix: primary.after_fix.clone(),
         fix,
         edits,
         steps,
@@ -917,7 +1054,7 @@ fn mirror(file: &dyn FileContext, primary: &Diagnostic, declared: FixClass, step
 const INTERNAL_ERROR: &str = "internal-error";
 
 fn internal_error(rule: usize, start: usize, end: usize, id: &str, what: &str) -> Finding {
-    Finding { rule, start, end, message: format!("rule `{id}` failed on this file: {what}"), edits: None, note: Some(INTERNAL_ERROR.into()), data: None, severity: None, also: Vec::new(), rung: None, choices: Vec::new(), files: Vec::new() }
+    Finding { rule, start, end, message: format!("rule `{id}` failed on this file: {what}"), parts: None, edits: None, note: Some(INTERNAL_ERROR.into()), data: None, severity: None, also: Vec::new(), rung: None, choices: Vec::new(), files: Vec::new() }
 }
 
 fn panic_message(p: &(dyn std::any::Any + Send)) -> String {
@@ -1114,7 +1251,7 @@ fn run_unit(project: &Project, entry: &FileEntry, unit: &Unit<'_>, mode: &RunMod
                     let choices = if wants_fix { choices } else { Vec::new() };
                     let files = if wants_fix && choices.is_empty() { snipe_native::files_in(&f.edits) } else { Vec::new() };
                     let edits = (wants_fix && !f.edits.is_empty() && choices.is_empty()).then(|| snipe_native::plain_edits(f.edits));
-                    out.push(Finding { rule: *index, start: f.start, end: f.end, message: f.message, edits, note: None, data, severity, also, rung, choices, files });
+                    out.push(Finding { rule: *index, start: f.start, end: f.end, message: f.message, parts: None, edits, note: None, data, severity, also, rung, choices, files });
                 }
             }
             Matcher::Match(_) => {
@@ -1122,9 +1259,7 @@ fn run_unit(project: &Project, entry: &FileEntry, unit: &Unit<'_>, mode: &RunMod
                 if ms.is_empty() {
                     continue;
                 }
-                let message = rule.loaded.rule.block.message.as_deref().unwrap_or(rule.loaded.rule.title.as_str());
-                let message = snipe_match::expand_options(message, &rule.loaded.rule.options, &cfg.options);
-                let message = message.as_str();
+                let message = rule.loaded.rule.block.message.clone().unwrap_or_else(|| snipe_rules::Message::Plain(rule.loaded.rule.title.clone()));
                 let mut per: Vec<(Option<Vec<TextEdit>>, Option<String>)> = vec![(None, None); ms.len()];
                 let mut per_choices: Vec<Vec<FixChoice>> = vec![Vec::new(); ms.len()];
                 match (&rule.fix, wants_fix) {
@@ -1184,11 +1319,13 @@ fn run_unit(project: &Project, entry: &FileEntry, unit: &Unit<'_>, mode: &RunMod
                 for ((m, (edits, note)), choices) in ms.iter().zip(per).zip(per_choices) {
                     // Outside `auto_when:` an `auto` rule's finding is `suggest`.
                     let rung = (!m.auto).then_some(FixClass::Suggest);
+                    let (message, parts) = message.render(|t| interpolate(&snipe_match::expand_options(t, &rule.loaded.rule.options, &cfg.options), m, &unit.text));
                     out.push(Finding {
                         rule: *index,
                         start: m.start,
                         end: m.end,
-                        message: interpolate(message, m, &unit.text),
+                        message,
+                        parts,
                         edits,
                         note,
                         data: None,
@@ -1221,7 +1358,7 @@ fn run_unit(project: &Project, entry: &FileEntry, unit: &Unit<'_>, mode: &RunMod
                         continue;
                     }
                 };
-                let message = rule.loaded.rule.block.message.as_deref().unwrap_or(rule.loaded.rule.title.as_str());
+                let message = rule.loaded.rule.block.message.clone().unwrap_or_else(|| snipe_rules::Message::Plain(rule.loaded.rule.title.clone()));
                 for f in found {
                     let (edits, note) = match (&rule.data_fix, wants_fix) {
                         (Some(steps), true) => {
@@ -1234,8 +1371,8 @@ fn run_unit(project: &Project, entry: &FileEntry, unit: &Unit<'_>, mode: &RunMod
                         }
                         _ => (None, None),
                     };
-                    let text = snipe_match::target::interpolate(message, tree, &f.slot, &unit.text, f.error.as_deref());
-                    out.push(Finding { rule: *index, start: f.start, end: f.end, message: text, edits, note, data: None, severity: None, also: Vec::new(), rung: None, choices: Vec::new(), files: Vec::new() });
+                    let (text, parts) = message.render(|t| snipe_match::target::interpolate(t, tree, &f.slot, &unit.text, f.error.as_deref()));
+                    out.push(Finding { rule: *index, start: f.start, end: f.end, message: text, parts, edits, note, data: None, severity: None, also: Vec::new(), rung: None, choices: Vec::new(), files: Vec::new() });
                 }
             }
             Matcher::TypeErrors => {
@@ -1243,13 +1380,24 @@ fn run_unit(project: &Project, entry: &FileEntry, unit: &Unit<'_>, mode: &RunMod
                     // TypeScript's warnings stay warnings; its errors take
                     // the rule's severity.
                     let severity = (d.category == "warning").then_some(Severity::Warn);
-                    out.push(Finding { rule: *index, start: d.start, end: d.end, message: format!("TS{}: {}", d.code, d.message), edits: None, note: None, data: None, severity, also: Vec::new(), rung: None, choices: Vec::new(), files: Vec::new() });
+                    out.push(Finding { rule: *index, start: d.start, end: d.end, message: format!("TS{}: {}", d.code, d.message), parts: None, edits: None, note: None, data: None, severity, also: Vec::new(), rung: None, choices: Vec::new(), files: Vec::new() });
                 }
             }
             Matcher::Unsupported(_) => {}
         }
         if let (Some(t), Some(s)) = (timings, started) {
             t.rule(*index, s);
+        }
+    }
+    // SR-LAW-13 decision 4: a finding whose range is the whole unit and
+    // more than one top-level node cannot be the smallest span; mark it for
+    // the engine error. A unit that is one construct is that construct.
+    let tops = unit.root.root().children().filter(|c| c.is_named()).count();
+    if tops >= 2 {
+        for f in out.iter_mut().filter(|f| f.note.as_deref() != Some(INTERNAL_ERROR)) {
+            if covers_whole_file(&unit.text, f.start, f.end) {
+                f.note = Some(WHOLE_FILE.into());
+            }
         }
     }
     (out, not_run)

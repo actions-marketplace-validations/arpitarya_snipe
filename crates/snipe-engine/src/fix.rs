@@ -11,7 +11,7 @@ use crate::files::Tree;
 use crate::lint::{FileResult, RunMode, lint_text, meta_diagnostic};
 use crate::{CheckReport, EngineError, Project};
 use snipe_cache::hash_bytes;
-use snipe_core::{Diagnostic, FixClass};
+use snipe_core::{Diagnostic, FixClass, MessageParts};
 use snipe_fix::{Candidate, Failure, LoopTrace, fix_loop_with};
 use snipe_lang::Grammar;
 use rayon::prelude::*;
@@ -336,10 +336,22 @@ pub(crate) fn fix_paths(project: &mut Project, paths: &[PathBuf], options: &FixO
                             diagnostics = lint_text(this, entry, &file.text, &RunMode::check().with_bom(file.bom)).diagnostics;
                             let layers = this.config.layers_for(&entry.abs);
                             let (id, message) = match why {
-                                WriteError::Changed => {
-                                    ("snipe/file-changed-during-run", "The file changed on disk during the run, so its fixes were not written".to_owned())
-                                }
-                                WriteError::Failed(e) => ("snipe/write-failed", format!("The fixed file could not be written, so it is unchanged: {e}")),
+                                WriteError::Changed => (
+                                    "snipe/file-changed-during-run",
+                                    MessageParts::new(
+                                        "The file changed on disk during the run",
+                                        "writing the fixed text over it would have lost that change, so its fixes were not written",
+                                        "Running `snipe fix` again fixes the file as it is now; nothing was written this time",
+                                    ),
+                                ),
+                                WriteError::Failed(e) => (
+                                    "snipe/write-failed",
+                                    MessageParts::new(
+                                        "The fixed file could not be written",
+                                        format!("the write failed: {e}"),
+                                        "Once the file can be written, `snipe fix` applies its fixes; until then it is unchanged",
+                                    ),
+                                ),
                             };
                             diagnostics.extend(meta_diagnostic(&entry.rel, &layers, id, message));
                             diagnostics.sort_by(|a, b| a.sort_key().cmp(&b.sort_key()));

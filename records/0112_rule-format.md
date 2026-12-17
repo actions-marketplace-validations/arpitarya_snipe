@@ -26,6 +26,7 @@ id: <namespace>/<name>                 # required; matches the path
 title: <one line>                      # required
 languages: [typescript, tsx]           # required; L3 names
 scope: file                            # file | project        (default file)
+# file_wide: true                      # optional: the finding is of the whole file; drawn as an empty range on line 1 (SR-LAW-13 decision 3)
 files: ["src/**/*.{ts,tsx}"]           # optional glob filter
 exclude: ["**/*.d.ts"]                 # optional
 severity: error                        # error | warn | info   (default error)
@@ -52,7 +53,10 @@ match: …            # scope: file  → an ast-grep rule
 # graph: …          # scope: project → a graph query (SR-MODULE-GRAPH)
 # target/assert: …  # structured files → path assertions
 # native: <id>      # first-party packs only → a Rust implementation in the engine
-message: "…$NAME…"
+message:            # SR-LAW-12: all three, each with $NAME interpolation
+  what: "…$NAME…"       # what is off, and where
+  why: "…"              # the actual issue
+  after_fix: "…"        # what fixing it does, and what it does not change
 fix: [ … ]          # edit primitives, or { external: "…" }
 ```
 
@@ -144,7 +148,7 @@ The decider asked for a record of the rule-file template. The format so far exis
    - `target:` + `assert:` (path assertions on JSON, YAML or TOML);
    - `native: <id>` (a Rust implementation in the engine, [SR-ARCHITECTURE](0108_architecture.md) decision 15b; accepted only in first-party packs and in an ejected copy of one of their rules).
 
-   Then `message:` (with `$CAPTURE` interpolation) and `fix:` (edit primitives, conditional `when`/`else` branches, or `{ external: "<command>" }`, whose stdin/stdout contract is [SR-ARCHITECTURE](0108_architecture.md) decision 18).
+   Then `message:` (a mapping of `what`, `why` and `after_fix`, each with `$CAPTURE` interpolation, [L12](0014_LAW-12-every-message-explains-itself.md); a plain string is accepted only while the migration switch is on, W-201) and `fix:` (edit primitives, conditional `when`/`else` branches, or `{ external: "<command>" }`, whose stdin/stdout contract is [SR-ARCHITECTURE](0108_architecture.md) decision 18).
 3a. **What goes with `match:`.** Only beside `match:`: ast-grep's own `constraints:`, `utils:` and `transform:` (decision 3b), `where:`, the semantic-model predicates, and `type:`, the type questions (decision 3f).
    - **`where:` maps a capture to a predicate.** The key is a capture (`$NAME`) or the matched node itself (`$$MATCH`); a key `match:` doesn't capture is a load error, and so is a list capture (`$$$NAME`), since a predicate is about one node. Only JavaScript, TypeScript and Python have a semantic model, so `where:` in a rule for any other language is a load error rather than a rule that silently matches nothing.
    - **The predicates:** `unused`; `undeclared` (optionally `{ globals: [<name>…], tables: [<data table>…] }`); `shadowed` (optionally `{ builtins: true }`); `reassigned`; `imported-from` (a module, a list of modules, or `{ module, name }`); `write` (assigned to here); `declaration` (declares a name); `redeclared` (declares a name its scope already declared); `binding` (names a symbol declared as one of the given kinds: `var`, `let`, `const`, `function`, `class`, `param`, `import`, `catch-param`, `interface`, `type-alias`, `enum`, `namespace`, `type-param`, `variable`); `builtin` (one of the language's own globals, undeclared in the file); `trailing` (code shares the node's line before it — a comment after a statement, not one on its own line; W-169); `from_source` (below).

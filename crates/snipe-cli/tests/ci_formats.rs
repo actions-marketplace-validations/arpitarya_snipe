@@ -115,7 +115,16 @@ fn gitlab_is_valid_code_quality_with_stable_fingerprints() {
     fs::write(d.join("a.js"), "\n\n\nif (a == b) { f(c == d); }\n").unwrap();
     let (_, moved, _) = snipe(&d, &["check", "--format", "gitlab", "--no-cache"]);
     let moved: Value = serde_json::from_str(&moved).unwrap();
-    let ids = |v: &Value| v.as_array().unwrap().iter().map(|i| (i["check_name"].to_string(), i["fingerprint"].to_string())).collect::<std::collections::BTreeSet<_>>();
+    // `format/unformatted` is one finding per region of the diff (L13): the blank
+    // lines this test adds are a region of their own, so it is left out.
+    let ids = |v: &Value| {
+        v.as_array()
+            .unwrap()
+            .iter()
+            .filter(|i| i["check_name"] != "format/unformatted")
+            .map(|i| (i["check_name"].to_string(), i["fingerprint"].to_string()))
+            .collect::<std::collections::BTreeSet<_>>()
+    };
     assert_eq!(ids(&report), ids(&moved));
     let line_of = |v: &Value| v.as_array().unwrap().iter().find(|i| i["check_name"] == "fixture/js-eqeqeq").unwrap()["location"]["lines"]["begin"].clone();
     assert_ne!(line_of(&report), line_of(&moved), "the lines did move");

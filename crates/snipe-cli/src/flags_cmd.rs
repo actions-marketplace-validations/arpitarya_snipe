@@ -28,7 +28,7 @@ enum FlagsAction {
 pub fn flags(args: FlagsArgs) -> ExitCode {
     let FlagsAction::Accessors { format, common } = args.action;
     if format != "text" && format != "json" {
-        return fail(format!("--format {format}: one of text, json"));
+        return fail(crate::bad_format("--format", &format, "text or json"));
     }
     let options = match engine_options(&common) {
         Ok(o) => o,

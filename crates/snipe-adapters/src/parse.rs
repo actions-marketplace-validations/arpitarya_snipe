@@ -411,7 +411,19 @@ impl Finding {
             });
         }
         let index = LineIndex::new(text);
-        Diagnostic {
+        // SR-LAW-12 decision 7: the tool's message and the place are `what`,
+        // its rule summary (its help line, else the mapping's) is `why`, and
+        // `after_fix` comes from the rung.
+        let (first, last) = (index.position(start_byte).line, index.position(end_byte).line);
+        let place = if first == last { format!("line {first}") } else { format!("lines {first}–{last}") };
+        let what = format!("{} ({}, {place})", self.message.trim().trim_end_matches('.'), manifest.name);
+        let why = self.help.clone().filter(|h| !h.trim().is_empty()).unwrap_or_else(|| manifest.why.replace("{rule}", &self.rule));
+        let after_fix = match fix {
+            FixClass::Auto => format!("{}'s own fix rewrites only the flagged span; what the code does does not change", manifest.name),
+            FixClass::Suggest => format!("{}'s own fix rewrites only the flagged span, and what the code does may change; read the diff before accepting it", manifest.name),
+            FixClass::Manual => format!("Changing the code by hand as {}'s documentation explains removes this finding; what the result does is yours to decide", manifest.name),
+        };
+        let mut d = Diagnostic {
             rule: manifest.rule_id(&self.rule),
             severity: self.severity,
             file: rel.to_owned(),
@@ -419,7 +431,10 @@ impl Finding {
             end_byte,
             start: index.position(start_byte),
             end: index.position(end_byte),
-            message: self.message.clone(),
+            message: String::new(),
+            what: None,
+            why: None,
+            after_fix: None,
             fix,
             edits,
             steps,
@@ -429,7 +444,9 @@ impl Finding {
             choices: Vec::new(),
             fix_exception: None,
             files: Vec::new(),
-        }
+        };
+        d.set_parts(snipe_core::MessageParts::new(what, why, after_fix));
+        d
     }
 }
 

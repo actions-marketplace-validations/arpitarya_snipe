@@ -26,19 +26,19 @@ here. Read that record before changing anything below it.
 | ↳ **blocks:** nothing else in the queue | |
 | 🔴 **W-142** ruled 11-24: the framework packs stay PyPI-only and the names are bound just before the release that carries them. Left for you: say when that release is; Claude then fills the PyPI forms in Chrome, you submit them and publish the npm names once by hand. [detail](open/W-142-framework-pack-names.md) | 2026-10-30 |
 | ↳ **blocks:** nothing else in the queue | |
+| 🔴 **W-202** L13 (flag the smallest span) is built and tested; `snipe test` now measures it, and 205 of the first-party rules (604 findings) report a whole statement — a loop, a function, a class — where the Do differs on one line. The rule format has no way to name the part to flag. Add `at: $CAPTURE` to the `snipe` block (the finding covers that capture; the match and the fix stay as they are), then an agent retunes the 205 and the range check becomes a failure? Also: `file_wide: true` for the three rules whose finding is the whole file, in place of L13's `scope: file`, which `scope:` already means. Recommended: yes to both. [detail](open/W-202-flag-the-smallest-span.md) | 2026-12-16 |
+| ↳ **blocks:** nothing else in the queue | |
 
 
 ---
 
-## Open items (13)
+## Open items (12)
 
-### build (5)
+### build (4)
 
-🟢 **W-200** `agent` L12 in the engine: messages in three parts (what, why, after fix) in the schema, every output and the editor; loader and `snipe test` checks. Filed by Arpit (Cowork). [detail](open/W-200-three-part-messages-engine.md)
+🟢 **W-201** `agent` Every rule's message (1,952 in packs, plus natives) rewritten for L12; then the migration switch goes. Filed by Arpit (Cowork). [detail](open/W-201-three-part-messages-every-rule.md)
 
-🟡 **W-201** waits on **W-200** `agent` Every rule's message (1,952 in packs, plus natives) rewritten for L12; then the migration switch goes. Filed by Arpit (Cowork). [detail](open/W-201-three-part-messages-every-rule.md)
-
-🟢 **W-202** `agent` L13: only the smallest span is flagged; the formatter reports per region with "Format this region"; no whole-file range. Filed by Arpit (Cowork). [detail](open/W-202-flag-the-smallest-span.md)
+🔴 **W-202** `arpit` L13 is built except the range audit: 205 rules flag a whole statement where one line differs, and a rule cannot name the part to flag. Left: your ruling on `at:`. Filed by Arpit (Cowork). [detail](open/W-202-flag-the-smallest-span.md)
 
 🟣 **W-105** `agent` Type-aware TypeScript: nine rules; helper batched, version watch proven. Ruled 11-24: re-pin to TypeScript 7.1 GA, not the RC; GA was due 2026-11-24 and is not on npm yet (newest `7.1.0-beta`). Merged 10-30. Filed by Arpit (Cowork). [detail](open/W-105-type-aware-engine.md)
 

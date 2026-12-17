@@ -118,7 +118,7 @@ fn the_commit_msg_hook_refuses_a_message_and_shows_one_that_passes() {
     let (code, out) = git(&d, &["commit", "-q", "-m", "Added the login page."]);
     assert_ne!(code, 0, "refused: {out}");
     assert!(out.contains("git/commit-message"), "{out}");
-    assert!(out.contains("Write it as: \"feat: added the login page\""), "{out}");
+    assert!(out.contains("Rewording the message as \"feat: added the login page\" fixes it"), "{out}");
     let (code, out) = git(&d, &["commit", "-q", "-m", "feat: add the login page"]);
     assert_eq!(code, 0, "{out}");
     // A bare `--git-hooks` does not install it.
@@ -147,7 +147,7 @@ fn check_changed_since_judges_the_range_commits_and_skips_fixups() {
     let f = findings(&v, "git/commit-message");
     assert_eq!(f.len(), 1, "{v:#}");
     assert!(f[0]["file"].as_str().unwrap().starts_with("commit:"));
-    assert!(f[0]["message"].as_str().unwrap().contains("Write it as: \"chore: update b\""), "{v:#}");
+    assert!(f[0]["message"].as_str().unwrap().contains("Rewording the message as \"chore: update b\" fixes it"), "{v:#}");
     assert_eq!(f[0]["fix"]["class"], "manual");
     assert_eq!(f[0]["severity"], "error");
     // No branch pattern: branch names are not checked; a small change is no size finding.

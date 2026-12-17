@@ -13,6 +13,9 @@ fn d(rule: &str, file: &str, line: usize) -> Diagnostic {
         start: p,
         end: p,
         message: "Use of `x`".into(),
+        what: None,
+        why: None,
+        after_fix: None,
         fix: FixClass::Manual,
         edits: Vec::new(),
         steps: Vec::new(),
@@ -115,7 +118,7 @@ fn each_situation_of_decision_2() {
     assert!(o.diagnostics.iter().all(|d| d.severity == Severity::Info));
     assert_eq!(o.notes.len(), 1);
     assert_eq!((o.notes[0].rule, o.notes[0].line), (EXPIRING_RULE, 2));
-    assert!(o.notes[0].message.contains("expires in 12 days (2027-04-01)"), "{}", o.notes[0].message);
+    assert!(o.notes[0].message.joined().contains("expires in 12 days (2027-04-01)"), "{}", o.notes[0].message.joined());
     // On `expires`: the entry covers nothing; the findings are back at the
     // rule's own severity, and the entry is an error.
     let o = run(occ("js/x", "a.ts", &[1, 2]), &b, Some("2027-04-01"), &[]);

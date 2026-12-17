@@ -5,7 +5,7 @@
 //! `spell/suspicious-word` would report (a known typo, or one edit from a
 //! common word) is held back and listed for review instead.
 
-use crate::fail;
+use crate::{fail, usage};
 use clap::Subcommand;
 use snipe_config::RuleSetting;
 use snipe_core::template;
@@ -61,7 +61,11 @@ pub fn spell(action: SpellAction) -> ExitCode {
                 l.lines().iter().for_each(|l| println!("{l}"));
                 ExitCode::SUCCESS
             }
-            Err(e) => fail(e),
+            Err(e) => fail(usage(
+                e,
+                "`learn` reads the project's config and its files to find words, and one of them could not be read",
+                "the learned words are printed for you to add to the words file",
+            )),
         },
     }
 }

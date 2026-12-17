@@ -253,6 +253,8 @@ The decider asked for an SR stating that snipe has both an MCP server and a CLI.
 - **2026-11-10 (CI-mcp-p95):** `mcp`, `lsp` and the daemon call `snipe_rules::keep_packs_from_first_load()` at start, so the second request is as fast as the third ([SR-CACHE](0109_cache.md) decision 8); output is unchanged.
 - **2026-11-08 (W-162):** `fix` applies a multi-file fix all-or-nothing after the graph check, per `[fix] multi_file`; JSON, MCP, SARIF (`artifactChanges` per file) and text output show its other files ([SR-MULTI-FILE-FIXES](0119_multi-file-fixes.md)).
 
+- **Built 2026-12-16.** Every command's failure has three parts ([L12](0014_LAW-12-every-message-explains-itself.md) decision 9): the CLI's `fail` takes only an error that already has them; JSON adds `what`/`why`/`after_fix` beside `message`, SARIF `properties.what`/`why`/`afterFix`, the text and CI formats print the joined line (CI fingerprints hash `what` with digits stripped, and `why`); the MCP server's argument errors say it too, and `snipe format` reports a region per hunk ([L13](0015_LAW-13-flag-the-smallest-span.md)). (W-200 closed, W-202 built, 2026-12-16)
+
 ### Alternatives considered
 
 - **MCP only, no CLI:** rejected. CI, pre-commit and people need a CLI, and snipe must work with no agent ([L5](0007_LAW-5-no-model-in-the-engine.md) decision 4).

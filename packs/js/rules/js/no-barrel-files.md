@@ -5,6 +5,7 @@ languages: [javascript, jsx, typescript, tsx]
 fix: manual
 fix_reason: "every importer of the barrel must import from the real module"
 fix_exception: restructure
+file_wide: true
 stability: preview
 ported_from: [eslint-plugin-unicorn/no-barrel-files, biome/performance/noBarrelFile]
 since: 0.5.0

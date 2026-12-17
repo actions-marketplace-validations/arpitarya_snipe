@@ -215,31 +215,31 @@ impl ArgsView<'_> {
         match self.0.get(key) {
             None | Some(Value::Null) => Ok(None),
             Some(Value::String(s)) => Ok(Some(s.clone())),
-            Some(_) => Err(format!("`{key}` must be a string")),
+            Some(_) => Err(arg_error(format!("`{key}` must be a string"), "the tool reads this argument as text and a value of another type would be read as something it is not", "the tool runs with the text you pass")),
         }
     }
     fn required(&self, key: &str) -> Result<String, String> {
-        self.str(key)?.ok_or_else(|| format!("`{key}` is required"))
+        self.str(key)?.ok_or_else(|| arg_error(format!("`{key}` is required"), "the tool cannot choose a value for it, and a guess could answer a different question", "the tool runs on the value you pass"))
     }
     fn list(&self, key: &str) -> Result<Vec<String>, String> {
         match self.0.get(key) {
             None | Some(Value::Null) => Ok(Vec::new()),
             Some(Value::String(s)) => Ok(vec![s.clone()]),
-            Some(Value::Array(a)) => a.iter().map(|v| v.as_str().map(str::to_owned).ok_or_else(|| format!("`{key}` must be a list of strings"))).collect(),
-            Some(_) => Err(format!("`{key}` must be a list of strings")),
+            Some(Value::Array(a)) => a.iter().map(|v| v.as_str().map(str::to_owned).ok_or_else(|| list_error(key))).collect(),
+            Some(_) => Err(list_error(key)),
         }
     }
     fn flag(&self, key: &str) -> Result<bool, String> {
         match self.0.get(key) {
             None | Some(Value::Null) => Ok(false),
             Some(Value::Bool(b)) => Ok(*b),
-            Some(_) => Err(format!("`{key}` must be true or false")),
+            Some(_) => Err(arg_error(format!("`{key}` must be true or false"), "it switches one option on or off, so another kind of value means nothing there", "the tool runs with the option as you set it")),
         }
     }
     fn line(&self) -> Result<Option<u32>, String> {
         match self.0.get("line") {
             None | Some(Value::Null) => Ok(None),
-            Some(v) => v.as_u64().and_then(|n| u32::try_from(n).ok()).filter(|n| *n > 0).map(Some).ok_or_else(|| "`line` must be a positive integer".into()),
+            Some(v) => v.as_u64().and_then(|n| u32::try_from(n).ok()).filter(|n| *n > 0).map(Some).ok_or_else(|| arg_error("`line` must be a positive integer", "lines are counted from 1, so 0 or a non-number names no line", "the tool reports the nodes on the line you name")),
         }
     }
     fn paths(&self) -> Result<Vec<PathBuf>, String> {
@@ -255,6 +255,20 @@ impl ArgsView<'_> {
         o.coverage = self.str("coverage")?.map(PathBuf::from);
         Ok(o)
     }
+}
+
+/// A tool argument refused, in three parts (SR-LAW-12 decision 9), as the
+/// joined line the CLI prints for the same mistake.
+fn arg_error(what: impl Into<String>, why: &str, after: &str) -> String {
+    snipe_core::MessageParts::new(what, why, after).joined()
+}
+
+fn list_error(key: &str) -> String {
+    arg_error(
+        format!("`{key}` must be a list of strings"),
+        "the tool reads each item as one name or path, and another kind of value names nothing",
+        "the tool runs on the items you pass",
+    )
 }
 
 fn err(e: EngineError) -> String {
@@ -321,41 +335,73 @@ pub fn call_tool(name: &str, args: &Map<String, Value>) -> Result<Value, String>
                 Some(l) => Some(
                     snipe_core::Language::from_name(&l)
                         .or_else(|| snipe_core::Language::from_fence_tag(&l))
-                        .ok_or_else(|| format!("unknown language `{l}`"))?,
+                        .ok_or_else(|| {
+                            arg_error(
+                                format!("unknown language `{l}`"),
+                                "the tree is parsed with a grammar, and snipe has none for this name",
+                                "the tree is returned for a language snipe supports",
+                            )
+                        })?,
                 ),
                 None => None,
             };
             let (text, language) = match (a.str("code")?, a.str("path")?) {
-                (Some(code), _) => (code, lang.ok_or("`code` needs `lang`")?),
+                (Some(code), _) => (
+                    code,
+                    lang.ok_or_else(|| arg_error("`code` needs `lang`", "code passed in has no file name to tell snipe its language", "the tree is returned for the language you name"))?,
+                ),
                 (None, Some(path)) => {
-                    let language = lang.or_else(|| snipe_core::Language::from_path(Path::new(&path))).ok_or("unknown file type; pass `lang`")?;
-                    (std::fs::read_to_string(&path).map_err(|e| format!("{path}: {e}"))?, language)
+                    let language = lang.or_else(|| snipe_core::Language::from_path(Path::new(&path))).ok_or_else(|| {
+                        arg_error(
+                            "unknown file type; pass `lang`",
+                            "snipe picks a language from a file's extension, and this one is not among the nine it supports",
+                            "the tree is returned for the language you name",
+                        )
+                    })?;
+                    (
+                        std::fs::read_to_string(&path)
+                            .map_err(|e| arg_error(format!("{path}: {e}"), "the file could not be read, so there is no code to return a tree of", "the tree is returned from the file's code"))?,
+                        language,
+                    )
                 }
-                (None, None) => return Err("give `path`, or `lang` and `code`".into()),
+                (None, None) => {
+                    return Err(arg_error(
+                        "give `path`, or `lang` and `code`",
+                        "the tree is returned for some code, and nothing says which",
+                        "the tree is returned for the file or the code you pass",
+                    ));
+                }
             };
             Ok(snipe_report::tree_json(language, &text, a.line()?))
         }
         "list_exceptions" => {
-            use snipe_report::exceptions::{Filter, GroupBy, build, parse_days};
+            use snipe_report::exceptions::{Filter, GroupBy, build, input_error, parse_days};
+            let input = |e: String| input_error(e).joined();
             let filter = Filter {
-                expiring: a.str("expiring")?.map(|s| parse_days("expiring", &s)).transpose()?,
+                expiring: a.str("expiring")?.map(|s| parse_days("expiring", &s)).transpose().map_err(input)?,
                 expired: a.flag("expired")?,
                 mine: a.flag("mine")?,
                 rules: a.list("rule")?,
                 path: a.str("path")?,
             };
-            let group_by = a.str("group_by")?.map(|g| GroupBy::parse(&g)).transpose()?;
+            let group_by = a.str("group_by")?.map(|g| GroupBy::parse(&g)).transpose().map_err(input)?;
             let mut options = EngineOptions::from_env();
             options.as_of = a.str("as_of")?.or(options.as_of);
             let mut p = project(&[], options)?;
             let all = p.exceptions().map_err(err)?;
-            Ok(build(&all, &filter, group_by)?.json())
+            Ok(build(&all, &filter, group_by).map_err(input)?.json())
         }
         "check_dependency" => {
             let eco = match a.required("ecosystem")?.as_str() {
                 "npm" => snipe_native::deps::Ecosystem::Npm,
                 "pypi" | "PyPI" => snipe_native::deps::Ecosystem::Pypi,
-                other => return Err(format!("`ecosystem` is `npm` or `pypi`, not `{other}`")),
+                other => {
+                    return Err(arg_error(
+                        format!("`ecosystem` is `npm` or `pypi`, not `{other}`"),
+                        "the snapshot holds packages from those two registries only",
+                        "the package is looked up in the registry you name",
+                    ));
+                }
             };
             let name = a.required("name")?;
             let version = a.str("version")?;
@@ -368,7 +414,11 @@ pub fn call_tool(name: &str, args: &Map<String, Value>) -> Result<Value, String>
             let mut p = project(path.as_slice(), EngineOptions::from_env())?;
             Ok(snipe_report::why_json(&p.rule_why(&id, path.as_deref()).map_err(err)?))
         }
-        _ => Err(format!("unknown tool `{name}`{}", nearest_tool(name))),
+        _ => Err(arg_error(
+            format!("unknown tool `{name}`{}", nearest_tool(name)),
+            "the server offers the tools it lists and no others, so there is nothing to run under this name",
+            "the call runs the tool you meant",
+        )),
     }
 }
 
@@ -542,7 +592,8 @@ mod tests {
         assert!(r["error"]["message"].as_str().unwrap().contains("did you mean `check_snippet`?"), "{r}");
         let r = call(json!({ "jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": { "name": "explain_rule", "arguments": {} } }));
         assert_eq!(r["result"]["isError"], true);
-        assert_eq!(r["result"]["content"][0]["text"], "`id` is required");
+        let text = r["result"]["content"][0]["text"].as_str().unwrap();
+        assert!(text.starts_with("`id` is required — ") && text.contains(". Fixing: "), "{text}");
         let r = call(json!({ "jsonrpc": "2.0", "id": 3, "method": "nope" }));
         assert_eq!(r["error"]["code"], METHOD_NOT_FOUND);
         assert_eq!(handle("{").unwrap()["error"]["code"], PARSE_ERROR);

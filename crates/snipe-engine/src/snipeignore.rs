@@ -15,7 +15,7 @@ use crate::project::Source;
 use crate::{EngineError, Project};
 use snipe_baseline::exception::{EXPIRED_RULE, EXPIRING_RULE, Expiry, expiry};
 use snipe_baseline::ignore_file::{self, IGNORE_FILE, INCOMPLETE_RULE, IgnoreEntry, IgnoreOnTouch, IgnorePolicy, IgnoreTarget, STALE_IGNORE_RULE, TouchScope};
-use snipe_core::{Diagnostic, FixClass, Language, LineIndex, Severity, TextEdit};
+use snipe_core::{Diagnostic, FixClass, Language, LineIndex, MessageParts, Severity, TextEdit};
 use snipe_lang::{Change, Function};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -28,8 +28,8 @@ pub(crate) struct IgnoreFile {
     pub entries: Vec<IgnoreEntry>,
 }
 
-fn config_error(file: Option<&Path>, e: String) -> EngineError {
-    EngineError::Config(snipe_config::ConfigError::new(file.map(Path::to_path_buf), e))
+fn config_error(file: Option<&Path>, what: String, why: &str, after: &str) -> EngineError {
+    EngineError::Config(snipe_config::ConfigError::new(file.map(Path::to_path_buf), what, why, after))
 }
 
 /// `[snipeignore]`, else its old spelling `[coverage.ignore]`.
@@ -59,7 +59,14 @@ fn known_namespace(rules: &snipe_rules::RuleSet, ns: &str) -> bool {
 /// when the project has none. A function target outside JS, TS and Python
 /// is a load error naming the line (it has no function to find).
 pub(crate) fn load(config: &snipe_config::Config, rules: &snipe_rules::RuleSet, warnings: &mut Vec<String>) -> Result<Option<IgnoreFile>, EngineError> {
-    let policy = policy(config).map_err(|e| config_error(config.root_file(), e))?;
+    let policy = policy(config).map_err(|e| {
+        config_error(
+            config.root_file(),
+            e,
+            "`[snipeignore]` sets how long an ignore line lives and what counts as touching it, and a setting that does not parse decides nothing",
+            "ignore lines are held to the policy you set",
+        )
+    })?;
     let Ok(text) = std::fs::read_to_string(config.root_dir.join(IGNORE_FILE)) else { return Ok(None) };
     let mut entries = ignore_file::parse(&text, &policy);
     let mut legacy = Vec::new();
@@ -73,6 +80,8 @@ pub(crate) fn load(config: &snipe_config::Config, rules: &snipe_rules::RuleSet, 
             return Err(config_error(
                 Some(&config.root_dir.join(IGNORE_FILE)),
                 format!("line {}: `{path}#{name}` names a function, but `{path}` is not a JavaScript, TypeScript or Python file; name the file (a glob) instead", e.line),
+                "snipe finds functions only in JavaScript, TypeScript and Python, so a function in another file cannot be found to be ignored",
+                "the line ignores the whole file you name, and the ignore takes effect",
             ));
         }
         if e.legacy {
@@ -255,7 +264,7 @@ impl Project {
     }
 
     /// An engine diagnostic on one line of `.snipeignore`.
-    fn ignore_line(&self, line: u32, rule: &str, message: String) -> Option<Diagnostic> {
+    fn ignore_line(&self, line: u32, rule: &str, message: snipe_core::MessageParts) -> Option<Diagnostic> {
         self.at_line(IGNORE_FILE, line, rule, message)
     }
 
@@ -271,20 +280,36 @@ impl Project {
         let mut files: Option<BTreeSet<String>> = sources.map(|s| s.iter().map(|x| x.rel.clone()).collect());
         for e in &file.entries {
             if let Some(bad) = &e.unreadable {
-                out.extend(self.ignore_line(e.line, "snipe/unknown-suppression", format!("This `.snipeignore` line cannot be read, so it exempts nothing: {bad}")));
+                out.extend(self.ignore_line(e.line, "snipe/unknown-suppression", MessageParts::new(
+                    "This `.snipeignore` line cannot be read",
+                    format!("{bad}, so the line exempts nothing"),
+                    "Correcting the line makes the exemption apply; only `.snipeignore` changes",
+                )));
                 continue;
             }
             if !e.incomplete.is_empty() {
-                out.extend(self.ignore_line(e.line, INCOMPLETE_RULE, format!("This `.snipeignore` line exempts nothing until it has {}", e.incomplete.join("; "))));
+                out.extend(self.ignore_line(e.line, INCOMPLETE_RULE, MessageParts::new(
+                        "This `.snipeignore` line is incomplete",
+                        format!("it exempts nothing until it has {}", e.incomplete.join("; ")),
+                        "Completing the line makes the exemption apply; only `.snipeignore` changes",
+                    )));
                 continue;
             }
             match expiry(today, e.expires, None, e.warn_days.unwrap_or(self.exceptions.warn_days)) {
                 Expiry::Expired { expires } => {
-                    out.extend(self.ignore_line(e.line, EXPIRED_RULE, format!("`{}` in `.snipeignore` expired on {expires}: it no longer exempts anything", e.target.text())));
+                    out.extend(self.ignore_line(e.line, EXPIRED_RULE, MessageParts::new(
+                            format!("`{}` in `.snipeignore` expired on {expires}", e.target.text()),
+                            "an expired exemption covers nothing, so what it hid is reported again",
+                            "Fixing the findings and deleting the line closes this; a later `expires=` only hides them again",
+                        )));
                     continue;
                 }
                 Expiry::Expiring { days, expires } => {
-                    out.extend(self.ignore_line(e.line, EXPIRING_RULE, format!("`{}` in `.snipeignore` expires {}", e.target.text(), snipe_baseline::exception::when(days, expires))));
+                    out.extend(self.ignore_line(e.line, EXPIRING_RULE, MessageParts::new(
+                            format!("`{}` in `.snipeignore` expires {}", e.target.text(), snipe_baseline::exception::when(days, expires)),
+                            "when it does the exemption ends and what it hides is reported again",
+                            "Fixing the findings and deleting the line avoids that; extending `expires=` only postpones it",
+                        )));
                 }
                 Expiry::Holds => {}
             }
@@ -303,7 +328,11 @@ impl Project {
                     IgnoreTarget::Glob(g) => format!("`{g}` matches no file"),
                     IgnoreTarget::Function { path, name } => format!("`{path}` has no function `{name}`"),
                 };
-                if let Some(mut d) = self.ignore_line(e.line, STALE_IGNORE_RULE, format!("{what}: this `.snipeignore` line exempts nothing; `snipe fix` removes it")) {
+                if let Some(mut d) = self.ignore_line(e.line, STALE_IGNORE_RULE, MessageParts::new(
+                        what,
+                        "this `.snipeignore` line exempts nothing, so it only hides future mistakes",
+                        "`snipe fix` deletes the line; no file is exempted that was not already unexempted",
+                    )) {
                     let start = index.line_start(e.line).unwrap_or(0);
                     let end = index.line_start(e.line + 1).unwrap_or(text.len());
                     d.edits = vec![TextEdit::delete(start, end)];

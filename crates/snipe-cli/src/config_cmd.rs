@@ -1,7 +1,7 @@
 //! `snipe config --print [--for <file>]` and `snipe config --schema`
 //! (SR-CONFIG decisions 6 and 7).
 
-use crate::{fail, load};
+use crate::{fail, load, usage};
 use clap::Args;
 use snipe_config::TraceEnv;
 use snipe_engine::EngineOptions;
@@ -40,12 +40,16 @@ pub fn run(args: ConfigArgs) -> ExitCode {
         return ExitCode::SUCCESS;
     }
     if !args.print && !args.scopes {
-        return fail("`snipe config` takes --print [--for <file>], --scopes or --schema");
+        return fail(usage(
+            "`snipe config` takes --print [--for <file>], --scopes or --schema",
+            "it has three things it can show, and no flag says which one you want",
+            "the command prints the config, its scopes or its schema",
+        ));
     }
     let json = match args.format.as_str() {
         "text" => false,
         "json" => true,
-        other => return fail(format!("unknown --format `{other}` (text or json)")),
+        other => return fail(crate::bad_format("--format", other, "text or json")),
     };
     let options = EngineOptions { no_cache: true, profile: args.profile.clone(), ..EngineOptions::from_env() };
     let pack_env = options.pack_env();

@@ -49,6 +49,11 @@ export function held(data: FindingData): boolean {
   return Boolean(data.baseline || data.ignored);
 }
 
+/** The first line of a message: a three-part one (L12) is `what`, then `Why:`, then `After fix:`. */
+export function firstLine(message: string): string {
+  return message.split("\n")[0] ?? message;
+}
+
 /** One finding as the extension keeps it: before any view changes it. */
 export interface Finding {
   uri: string;
@@ -216,7 +221,8 @@ export function rowOf(f: Finding): { label: string; description: string; grade?:
     case "flag-expired":
       return { label: `flag ${d.flag ?? ""}`.trim(), description: [where, ago(d.days), d.owner].filter(Boolean).join(" · ") };
     default:
-      return { label: d.title ?? f.message, description: where };
+      // A three-part message (L12) is three lines; the label is its first.
+      return { label: d.title ?? firstLine(f.message), description: where };
   }
 }
 

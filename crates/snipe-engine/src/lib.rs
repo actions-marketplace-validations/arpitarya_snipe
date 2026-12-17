@@ -45,7 +45,8 @@ pub use snipe_baseline::Date;
 pub use exceptions::{Exception, ExceptionKind, Exceptions};
 pub use fix::{FileFix, FileTrace, FixOptions, FixReport};
 pub use incremental::{DocumentTree, TreeCache};
-pub use format::{FormatReport, FormatRunOptions, FormattedFile, Formatting};
+pub use format::UNFORMATTED as UNFORMATTED_RULE;
+pub use format::{FormatReport, FormatRunOptions, FormattedFile, Formatting, Hunk, hunks, unformatted_diagnostics};
 pub use lint::FileResult;
 pub use new_code::NewCodeHeader;
 pub use lcov::Lcov;
@@ -172,7 +173,15 @@ impl EngineOptions {
 pub enum EngineError {
     Config(ConfigError),
     Load(Vec<LoadError>),
-    Usage(String),
+    /// A command used wrongly or a request the project cannot meet: in
+    /// three parts like every message (SR-LAW-12 decision 9).
+    Usage(snipe_core::MessageParts),
+}
+
+impl EngineError {
+    pub fn usage(what: impl Into<String>, why: impl Into<String>, after_fix: impl Into<String>) -> Self {
+        EngineError::Usage(snipe_core::MessageParts::new(what, why, after_fix))
+    }
 }
 
 impl fmt::Display for EngineError {
@@ -188,7 +197,7 @@ impl fmt::Display for EngineError {
                 }
                 Ok(())
             }
-            EngineError::Usage(m) => f.write_str(m),
+            EngineError::Usage(m) => f.write_str(&m.joined()),
         }
     }
 }
@@ -342,14 +351,18 @@ impl Project {
         baseline::check_dates(&options)?;
         // Before anything keys on the config: the profile is part of it.
         config.set_preset_scopes(&rules.preset_scopes).map_err(EngineError::Config)?;
-        config.select_profile(&options.profile_choice()).map_err(|e| EngineError::Usage(e.to_string()))?;
+        config.select_profile(&options.profile_choice()).map_err(|e| EngineError::Usage(e.parts()))?;
         if let Some(only) = &options.rules {
             for id in only {
                 if rules.get(id).is_none() && snipe_rules::engine_rule(id).is_none() {
                     let near = snipe_config::did_you_mean(id, rules.rules.iter().map(|r| r.rule.id.as_str()))
                         .map(|n| format!("; did you mean `{n}`?"))
                         .unwrap_or_default();
-                    return Err(EngineError::Usage(format!("unknown rule `{id}`{near}")));
+                    return Err(EngineError::usage(
+                        format!("unknown rule `{id}`{near}"),
+                        "no pack in `extends` and no local rule has this id, so `--rule` would select nothing and the run would pass without checking",
+                        "the run checks the rule you meant",
+                    ));
                 }
             }
         }
@@ -374,7 +387,12 @@ impl Project {
         // `[adapters] enabled` names only adapters snipe has, on every
         // surface, whether or not this one runs them.
         if let Err(e) = snipe_adapters::selected(config.adapters_enabled()) {
-            return Err(EngineError::Config(snipe_config::ConfigError::new(config.files.first().map(|f| f.path.clone()), e)));
+            return Err(EngineError::Config(snipe_config::ConfigError::new(
+                config.files.first().map(|f| f.path.clone()),
+                e,
+                "`[adapters] enabled` names the outside tools snipe runs, and a name it has no adapter for would run nothing",
+                "snipe runs the adapters you name",
+            )));
         }
         let (baselines, deprecations, exceptions) = baseline::load(&config)?;
         flags::check_config(&config)?;

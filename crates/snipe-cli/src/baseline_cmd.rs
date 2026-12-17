@@ -2,7 +2,8 @@
 //! (SR-CLI-MCP decision 1; SR-BASELINE decisions 5 and 6). Each translates
 //! its flags into one engine call and prints the result.
 
-use crate::{engine_options, fail, load};
+use crate::{engine_options, fail, load, usage};
+use snipe_core::MessageParts;
 use clap::{Args, Subcommand};
 use snipe_baseline::{Date, Deprecation, OnTouch, Policy};
 use snipe_engine::BaselineAdd;
@@ -109,31 +110,45 @@ pub struct DeprecateArgs {
     added_by: Option<String>,
 }
 
-fn date(flag: &str, v: &Option<String>) -> Result<Option<Date>, String> {
-    v.as_deref().map(|s| Date::parse(s).map_err(|e| format!("--{flag}: {e}"))).transpose()
+const DATE_WHY: &str = "expiry and warning dates are compared with the as-of date, so each must be a calendar date, YYYY-MM-DD";
+
+fn date(flag: &str, v: &Option<String>) -> Result<Option<Date>, MessageParts> {
+    v.as_deref().map(|s| Date::parse(s).map_err(|e| usage(format!("--{flag}: {e}"), DATE_WHY, "the entry is dated as you write it"))).transpose()
 }
 
 /// `--expires`, or `--until` read as the day after (SR-BASELINE decision 9).
-fn expires(expires: &Option<String>, until: &Option<String>) -> Result<Option<Date>, String> {
-    snipe_baseline::exception::expires_of(date("until", until)?, date("expires", expires)?)
+fn expires(expires: &Option<String>, until: &Option<String>) -> Result<Option<Date>, MessageParts> {
+    snipe_baseline::exception::expires_of(date("until", until)?, date("expires", expires)?).map_err(|e| {
+        usage(e, "`--until` and `--expires` both set the last day, and two different days leave no way to say which one wins", "the entry ends on the one day you give")
+    })
 }
 
 /// `--added-by`, else `git config user.email`; a malformed one is refused.
-fn added_by(given: &Option<String>, p: &snipe_engine::Project) -> Result<Option<String>, String> {
+fn added_by(given: &Option<String>, p: &snipe_engine::Project) -> Result<Option<String>, MessageParts> {
     let who = given.clone().or_else(|| p.git_user_email());
     match who {
-        Some(w) if !snipe_baseline::exception::valid_email(&w) => Err(format!("--added-by: `{w}` is not an email address")),
+        Some(w) if !snipe_baseline::exception::valid_email(&w) => Err(usage(
+            format!("--added-by: `{w}` is not an email address"),
+            "the entry records who added it so that a reviewer can ask them, and only an email reaches a person",
+            "the entry names its author by email",
+        )),
         w => Ok(w),
     }
 }
 
-fn on_touch(v: &Option<String>) -> Result<Option<OnTouch>, String> {
-    v.as_deref().map(|s| OnTouch::parse(s).map_err(|e| format!("--on-touch: {e}"))).transpose()
+fn on_touch(v: &Option<String>) -> Result<Option<OnTouch>, MessageParts> {
+    v.as_deref()
+        .map(|s| {
+            OnTouch::parse(s).map_err(|e| {
+                usage(format!("--on-touch: {e}"), "`on_touch` is what snipe does when a baselined file is edited, and it knows only those three", "the entry follows the rule you pick")
+            })
+        })
+        .transpose()
 }
 
-fn project(paths: &[PathBuf]) -> Result<snipe_engine::Project, String> {
+fn project(paths: &[PathBuf]) -> Result<snipe_engine::Project, crate::Stop> {
     let options = engine_options(&crate::Common::default())?;
-    load(paths, options).map_err(|e| e.to_string())
+    Ok(load(paths, options)?)
 }
 
 pub fn baseline(action: BaselineAction) -> ExitCode {
@@ -150,13 +165,17 @@ fn add(a: AddArgs) -> ExitCode {
         Ok(p) => p,
         Err(e) => return fail(e),
     };
-    let parsed = (|| -> Result<BaselineAdd, String> {
+    let parsed = (|| -> Result<BaselineAdd, MessageParts> {
         let expires = expires(&a.expires, &a.until)?;
         let warn_from = date("warn-from", &a.warn_from)?;
         if let (Some(w), Some(e)) = (warn_from, expires)
             && w >= e
         {
-            return Err(format!("--warn-from ({w}) is not before the expiry ({e})"));
+            return Err(usage(
+                format!("--warn-from ({w}) is not before the expiry ({e})"),
+                "the warning is meant to come before the day the entry ends, and a warning on or after it would never be seen in time",
+                "the entry warns before it ends",
+            ));
         }
         Ok(BaselineAdd {
             rule: a.rule.clone(),
@@ -232,7 +251,7 @@ pub fn deprecate(a: DeprecateArgs) -> ExitCode {
         Ok(p) => p,
         Err(e) => return fail(e),
     };
-    let parsed = (|| -> Result<Deprecation, String> {
+    let parsed = (|| -> Result<Deprecation, MessageParts> {
         let policy = Policy { expires: expires(&a.expires, &a.until)?, warn_from: date("warn-from", &a.warn_from)?, warn_days: a.warn_days, on_touch: on_touch(&a.on_touch)? };
         let text = snipe_baseline::registry::entry_text(&Deprecation {
             symbol: a.symbol.clone(),
@@ -244,7 +263,9 @@ pub fn deprecate(a: DeprecateArgs) -> ExitCode {
             line: 0,
         });
         // Through the parser, so a flag the registry would refuse is refused here.
-        snipe_baseline::Registry::parse(&text).map(|r| r.deprecated.into_iter().next().expect("one entry"))
+        snipe_baseline::Registry::parse(&text).map(|r| r.deprecated.into_iter().next().expect("one entry")).map_err(|e| {
+            usage(e, "the entry is checked as the registry would read it, and the registry would refuse it", "the symbol is deprecated and its uses are reported")
+        })
     })();
     let d = match parsed {
         Ok(d) => d,
@@ -265,10 +286,10 @@ pub fn deprecate(a: DeprecateArgs) -> ExitCode {
 fn history(a: HistoryArgs) -> ExitCode {
     let by = match snipe_baseline::history::By::parse(&a.by) {
         Ok(b) => b,
-        Err(e) => return fail(e),
+        Err(e) => return fail(usage(e, "`--by` groups the history into one of those three steps", "the history is grouped as you pick")),
     };
     if !["text", "json", "csv", "markdown"].contains(&a.format.as_str()) {
-        return fail(format!("unknown --format `{}` (text, json, csv or markdown)", a.format));
+        return fail(crate::bad_format("--format", &a.format, "text, json, csv or markdown"));
     }
     let p = match project(&[]) {
         Ok(p) => p,

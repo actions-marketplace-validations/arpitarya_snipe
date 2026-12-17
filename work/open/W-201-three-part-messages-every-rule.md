@@ -6,7 +6,7 @@ item: W-201
 filed: 2026-12-16
 filed_by: "Arpit (Cowork voice, Opus 5.5)"
 updated: 2026-12-16
-updated_by: "Arpit (Cowork voice, Opus 5.5)"
+updated_by: "Claude Code (Sonnet 5.5)"
 ball: agent
 ---
 
@@ -38,7 +38,7 @@ Every first-party rule in all 27 packs, and every native and engine rule, carrie
 
 ## Blockers
 
-W-200 (the schema and the checks).
+None. W-200 (the schema and the checks) closed 2026-12-16. The loader takes both forms until step 3; `snipe test` checks only the three-part rules, so each pack it converts is proven as it goes. Count first: the packs hold 2,973 rule files, not 1,952 `message:` lines (a rule can carry more than one).
 
 ## Record affected
 

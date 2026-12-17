@@ -14,7 +14,7 @@
 
 use snipe_cache::Key;
 use snipe_config::{Config, RuleConfig};
-use snipe_core::{FixClass, Language};
+use snipe_core::{Diagnostic, FixClass, Language};
 use snipe_engine::{EngineOptions, Project};
 use snipe_format::FormatOptions;
 use snipe_rules::{LanguageExamples, LoadedRule, RuleSet, Scope, Snippet};
@@ -119,6 +119,31 @@ struct Tester<'a> {
     report: RuleReport,
     /// The labelled choice `fix` applies while one is being proved.
     choice: Option<String>,
+    /// `what` and the code it names, per `Don't` finding, to compare across
+    /// examples (L12 decision 6).
+    whats: Vec<(String, String, String)>,
+}
+
+/// A `$CAPTURE` of `template` that `rendered` still holds literally, so it
+/// was never filled (L12 decision 6).
+fn unfilled(template: &str, rendered: &str) -> Option<String> {
+    let b = template.as_bytes();
+    let mut i = 0;
+    while i < b.len() {
+        if b[i] == b'$' {
+            let len = b[i + 1..].iter().take_while(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || **c == b'_').count();
+            if len > 0 && b[i + 1].is_ascii_uppercase() {
+                let name = &template[i..i + 1 + len];
+                if rendered.contains(name) {
+                    return Some(name.to_owned());
+                }
+            }
+            i += 1 + len;
+        } else {
+            i += 1;
+        }
+    }
+    None
 }
 
 fn first_difference(expected: &str, got: &str) -> String {
@@ -210,28 +235,30 @@ impl<'a> Tester<'a> {
     /// This rule's diagnostics on a snippet, as `line:col rule` lines
     /// (`path:line:col rule` for a multi-file snippet).
     fn fires(&mut self, language: Language, snippet: &Snippet, code: &str) -> Vec<String> {
+        let multi = self.as_files(code) && {
+            let files = split_files(language, code);
+            files.len() > 1 || files.first().is_some_and(|f| f.header.is_some())
+        };
+        self.diagnostics(language, snippet, code)
+            .into_iter()
+            .map(|d| if multi { format!("{}:{}:{} {}", d.file, d.start.line, d.start.column, d.rule) } else { format!("{}:{} {}", d.start.line, d.start.column, d.rule) })
+            .collect()
+    }
+
+    /// This rule's diagnostics on a snippet.
+    fn diagnostics(&mut self, language: Language, snippet: &Snippet, code: &str) -> Vec<Diagnostic> {
         let id = self.loaded.rule.id.clone();
         if self.as_files(code) {
             let files = split_files(language, code);
-            let multi = files.len() > 1 || files.first().is_some_and(|f| f.header.is_some());
             let set: Vec<(String, Language, String)> = files.iter().map(|f| (f.path.clone(), f.language, f.text.clone())).collect();
             // A multi-file snippet's `options=` apply too (W-130).
             let p = if snippet.options.is_empty() && snippet.python.is_none() { &self.plain } else { self.project(snippet) };
             let executable: std::collections::BTreeSet<String> = files.iter().filter(|f| f.executable).map(|f| f.path.clone()).collect();
-            return p
-                .check_files_executable(&set, &executable)
-                .into_iter()
-                .filter(|d| d.rule == id)
-                .map(|d| if multi { format!("{}:{}:{} {}", d.file, d.start.line, d.start.column, d.rule) } else { format!("{}:{} {}", d.start.line, d.start.column, d.rule) })
-                .collect();
+            return p.check_files_executable(&set, &executable).into_iter().filter(|d| d.rule == id).collect();
         }
         let path = Self::path(language, snippet);
         let p = self.project(snippet);
-        p.check_source(&path, language, code)
-            .into_iter()
-            .filter(|d| d.rule == id)
-            .map(|d| format!("{}:{} {}", d.start.line, d.start.column, d.rule))
-            .collect()
+        p.check_source(&path, language, code).into_iter().filter(|d| d.rule == id).collect()
     }
 
     fn fix(&mut self, language: Language, snippet: &Snippet, code: &str) -> String {
@@ -330,6 +357,15 @@ impl<'a> Tester<'a> {
                 if self.fires(l, dont, &dont.code) != hits {
                     self.fail(Level::Invariants, at.clone(), "two runs disagree".into());
                 }
+                // The message says what, why and what fixing does (L12
+                // decision 6); the range lies in what differs from the Do
+                // (L13 decision 8).
+                if !self.as_files(&dont.code) {
+                    let found = self.diagnostics(l, dont, &dont.code);
+                    self.message_checks(&at, &found, &dont.code);
+                    let paired = if ex.dos.len() == ex.donts.len() { ex.dos.get(i) } else { ex.dos.first() };
+                    self.range_checks(&at, &found, &dont.code, paired.map(|p| p.code.as_str()));
+                }
                 // A rule with choices proves each one against its own
                 // `Fixed (<label>)` block (SR-LAW-4 decision 11).
                 if fixable && !labels.is_empty() {
@@ -363,6 +399,71 @@ impl<'a> Tester<'a> {
                 }
             }
             self.layout_only(ex);
+        }
+        self.whats_differ();
+    }
+
+    /// L12 decision 6, on one `Don't` example's findings: no empty part, no
+    /// capture left unfilled, `why` is neither the rule's title nor `what`.
+    /// Only a rule with the three parts is checked: a plain message is on
+    /// the migration switch (W-201).
+    fn message_checks(&mut self, at: &str, found: &[Diagnostic], code: &str) {
+        let title = self.loaded.rule.title.trim().to_lowercase();
+        let templates: Vec<String> = match self.loaded.rule.block.message.as_ref().and_then(|m| m.parts()) {
+            Some(p) => p.iter().map(|t| (*t).to_owned()).collect(),
+            None => return,
+        };
+        for d in found {
+            self.report.checks += 1;
+            let Some(parts) = d.parts() else { continue };
+            for (name, text, template) in [("what", &parts.what, &templates[0]), ("why", &parts.why, &templates[1]), ("after_fix", &parts.after_fix, &templates[2])] {
+                if text.trim().is_empty() {
+                    self.fail(Level::Examples, at.to_owned(), format!("L12: the message's `{name}` renders empty"));
+                } else if let Some(left) = unfilled(template, text) {
+                    self.fail(Level::Examples, at.to_owned(), format!("L12: the message's `{name}` leaves `{left}` unfilled"));
+                }
+            }
+            let why = parts.why.trim().trim_end_matches('.').to_lowercase();
+            if why == title || why == parts.what.trim().trim_end_matches('.').to_lowercase() {
+                self.fail(Level::Examples, at.to_owned(), "L12: `why` only repeats the rule's title or `what`; it must state the actual issue".into());
+            }
+            let matched = code.get(d.start_byte..d.end_byte).unwrap_or_default().to_owned();
+            self.whats.push((parts.what, matched, at.to_owned()));
+        }
+    }
+
+    /// L12 decision 6, across the `Don't` examples: a `what` that is the
+    /// same text for findings on different code does not say what is off.
+    fn whats_differ(&mut self) {
+        let seen = std::mem::take(&mut self.whats);
+        for (i, (what, matched, at)) in seen.iter().enumerate() {
+            if let Some((_, _, other)) = seen[..i].iter().find(|(w, m, _)| w == what && m != matched) {
+                self.fail(Level::Examples, at.clone(), format!("L12: `what` is the same text as at {other} though the finding differs; it must name the spot (a capture, a count, a line)"));
+                return;
+            }
+        }
+    }
+
+    /// L13 decision 8, on one `Don't` example's findings: each range lies
+    /// within the lines that differ from the paired `Do`. Advisory until the
+    /// audit of every first-party rule's range is done (W-202 step 4), so it
+    /// is a warning, never a failure.
+    fn range_checks(&mut self, at: &str, found: &[Diagnostic], dont: &str, paired: Option<&str>) {
+        let Some(paired) = paired else { return };
+        let (a, b): (Vec<&str>, Vec<&str>) = (dont.lines().collect(), paired.lines().collect());
+        let head = a.iter().zip(&b).take_while(|(x, y)| x == y).count();
+        let tail = a[head..].iter().rev().zip(b[head..].iter().rev()).take_while(|(x, y)| x == y).count();
+        // 1-based, inclusive; an insertion in the Do lets the line it goes before count.
+        let (lo, hi) = (head + 1, (a.len() - tail).max(head + 1));
+        for d in found {
+            self.report.checks += 1;
+            if (d.start.line as usize) < lo || (d.end.line as usize) > hi + usize::from(d.end.column == 1 && d.end.line > d.start.line) {
+                self.report.warnings.push(Failure {
+                    level: Level::Examples,
+                    at: at.to_owned(),
+                    message: format!("L13: the finding spans lines {}–{}, but only lines {lo}–{hi} differ from the Do; a finding should cover the smallest span (W-202)", d.start.line, d.end.line),
+                });
+            }
         }
     }
 
@@ -538,7 +639,7 @@ pub fn test_rule(loaded: &LoadedRule, case: Option<&str>) -> RuleReport {
         failures: Vec::new(),
         warnings: Vec::new(),
     };
-    let mut t = Tester { loaded, plain: project_for(loaded, false, &Default::default(), None), with_globs: None, optioned: Vec::new(), report, choice: None };
+    let mut t = Tester { loaded, plain: project_for(loaded, false, &Default::default(), None), with_globs: None, optioned: Vec::new(), report, choice: None, whats: Vec::new() };
     for inv in &loaded.rule.invariants {
         if !RULE_INVARIANTS.contains(&inv.as_str()) {
             t.fail(Level::Invariants, "frontmatter".into(), format!("unknown invariant `{inv}` (one of {})", RULE_INVARIANTS.join(", ")));
@@ -580,7 +681,7 @@ pub fn corpus_rule(loaded: &LoadedRule, files: &[(String, Language, String)]) ->
         failures: Vec::new(),
         warnings: Vec::new(),
     };
-    let mut t = Tester { loaded, plain: project_for(loaded, true, &Default::default(), None), with_globs: None, optioned: Vec::new(), report, choice: None };
+    let mut t = Tester { loaded, plain: project_for(loaded, true, &Default::default(), None), with_globs: None, optioned: Vec::new(), report, choice: None, whats: Vec::new() };
     let id = loaded.rule.id.clone();
     if t.project_scope() {
         let run = |p: &Project| -> Vec<(String, u32, u32)> {

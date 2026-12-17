@@ -136,10 +136,24 @@ pub(crate) fn glob_set(patterns: &[String], file: &Path) -> Result<GlobSet, Conf
         let glob = GlobBuilder::new(p.trim_start_matches("./"))
             .literal_separator(true)
             .build()
-            .map_err(|e| ConfigError::new(Some(file.to_owned()), format!("invalid glob `{p}`: {e}")))?;
+            .map_err(|e| {
+                ConfigError::new(
+                    Some(file.to_owned()),
+                    format!("invalid glob `{p}`: {e}"),
+                    "a glob that does not parse matches no path, so the scope or list that holds it would silently do nothing",
+                    "the glob matches the paths it describes",
+                )
+            })?;
         b.add(glob);
     }
-    b.build().map_err(|e| ConfigError::new(Some(file.to_owned()), e.to_string()))
+    b.build().map_err(|e| {
+        ConfigError::new(
+            Some(file.to_owned()),
+            e.to_string(),
+            "the globs together could not be compiled into one matcher, so no path could be matched against them",
+            "the globs match the paths they describe",
+        )
+    })
 }
 
 /// A scope name is `[a-z0-9_-]+`, and `default` is reserved.
@@ -155,7 +169,14 @@ pub fn check_scope_name(name: &str) -> Result<(), String> {
 }
 
 pub(crate) fn check_name(file: &Path, name: &str) -> Result<(), ConfigError> {
-    check_scope_name(name).map_err(|e| ConfigError::new(Some(file.to_owned()), e))
+    check_scope_name(name).map_err(|e| {
+        ConfigError::new(
+            Some(file.to_owned()),
+            e,
+            "a scope name is a table key and is shown in findings, and `default` is the name of the one every file is in",
+            "the scope is known by its name in the config and in reports",
+        )
+    })
 }
 
 fn no_files(file: &Path, what: &str, name: &str, known: &[&str]) -> ConfigError {
@@ -163,6 +184,8 @@ fn no_files(file: &Path, what: &str, name: &str, known: &[&str]) -> ConfigError 
     ConfigError::new(
         Some(file.to_owned()),
         format!("{what} `{name}` has no `files`, and no preset or project scope of that name defines them{near}"),
+        "a scope applies to the files it lists, so one with no `files` applies to nothing and its settings would be dead",
+        "the scope's settings apply to the files you list",
     )
 }
 

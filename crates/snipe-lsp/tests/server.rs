@@ -256,6 +256,41 @@ fn formatting_is_one_edit_to_what_format_writes_and_nothing_is_written() {
     let _ = fs::remove_dir_all(&root);
 }
 
+/// SR-LAW-13 decisions 5 and 6, SR-LAW-12 decision 5: an unformatted file is
+/// one diagnostic per region, each on its own lines and each a message of
+/// three lines; each offers Format this region (that region alone) and
+/// Format file (every region), and writes nothing.
+#[test]
+fn unformatted_regions_are_flagged_alone_and_fixed_alone_or_together() {
+    const TEXT: &str = "const a=1;\nconst ok = 1;\nconst ok2 = 2;\nconst b=2;\n";
+    let root = repo("regions");
+    let path = root.join("src/regions.js");
+    fs::write(&path, TEXT).unwrap();
+    let before = snapshot(&root);
+    let u = uri(&path);
+    let mut c = Client::start(&root);
+    let published = c.open(&u, "javascript", TEXT);
+    let regions: Vec<Value> = published["diagnostics"].as_array().unwrap().iter().filter(|d| d["code"] == "format/unformatted").cloned().collect();
+    assert_eq!(regions.len(), 2, "{published}");
+    let line = |d: &Value| (d["range"]["start"]["line"].as_u64().unwrap(), d["range"]["end"]["line"].as_u64().unwrap());
+    assert_eq!((line(&regions[0]), line(&regions[1])), ((0, 0), (3, 3)), "{regions:?}");
+    let message = regions[0]["message"].as_str().unwrap();
+    let lines: Vec<&str> = message.lines().collect();
+    assert_eq!(lines.len(), 3, "{message}");
+    assert!(lines[0].starts_with("Line 1 ") && lines[1].starts_with("Why: ") && lines[2].starts_with("After fix: "), "{message}");
+
+    let actions = c.request("textDocument/codeAction", json!({ "textDocument": { "uri": u }, "range": regions[1]["range"], "context": { "diagnostics": [regions[1]] } }));
+    let titles: Vec<&str> = actions.as_array().unwrap().iter().map(|a| a["title"].as_str().unwrap()).collect();
+    assert_eq!(titles, vec!["Format this region", "Format file"], "{actions}");
+    let edits_of = |title: &str| apply(TEXT, actions.as_array().unwrap().iter().find(|a| a["title"] == title).unwrap()["edit"]["changes"][&u].as_array().unwrap());
+    assert_eq!(edits_of("Format this region"), "const a=1;\nconst ok = 1;\nconst ok2 = 2;\nconst b = 2;\n");
+    assert_eq!(edits_of("Format file"), "const a = 1;\nconst ok = 1;\nconst ok2 = 2;\nconst b = 2;\n");
+
+    assert_eq!(snapshot(&root), before, "the language server wrote to disk");
+    c.shutdown();
+    let _ = fs::remove_dir_all(&root);
+}
+
 /// SR-FORMATTER decision 8, SR-EDITOR decision 1: range formatting is
 /// advertised, formats only the selected lines, and writes nothing.
 #[test]

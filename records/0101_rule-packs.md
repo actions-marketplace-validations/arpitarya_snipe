@@ -361,6 +361,8 @@ That's 34 rules: 9 auto, 11 suggest and 14 manual. **33 ship today** (all but `m
 - **2026-11-10 (CI-mcp-p95):** `mcp`, `lsp` and the daemon keep a pack from its first load, since they will load it again ([SR-CACHE](0109_cache.md) decision 8); a one-shot run is unchanged.
 - **2026-11-08 (W-162, cross-file):** 36 first-party rules now carry a multi-file fix (a `files:` list in the rule's `fix:`), applied only on [SR-MULTI-FILE-FIXES](0119_multi-file-fixes.md)'s terms; 7 re-judged `manual`; the 6 type-info rules' `fix_pending:` now name W-105.
 
+- **Built 2026-12-16.** The loader takes `message:` as `what`, `why` and `after_fix` and refuses a missing or empty part ([L12](0014_LAW-12-every-message-explains-itself.md)); a plain string loads only while `PLAIN_MESSAGES_ALLOWED` is on (W-201). A rule may say `file_wide: true` for a finding that is the whole file ([L13](0015_LAW-13-flag-the-smallest-span.md)); `js/no-barrel-files`, `js/no-restricted-syntax` and `py/unsorted-imports` do. (W-200 closed, W-202 built, 2026-12-16)
+
 ### Alternatives considered
 
 - **Built-in rules embedded in the binary** (this record's 2026-10-18 version): superseded by the decider's ruling of 2026-10-19. Its argument, that rules and engine can't drift apart, is kept by one version and `min_snipe`.

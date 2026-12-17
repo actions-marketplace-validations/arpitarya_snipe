@@ -27,7 +27,8 @@ pub fn fingerprints(diagnostics: &[Diagnostic]) -> Vec<String> {
             let index = *n;
             *n += 1;
             let mut h = blake3::Hasher::new();
-            for part in [d.rule.as_str(), d.file.as_str(), d.message.as_str()] {
+            let basis = identity_text(d);
+            for part in [d.rule.as_str(), d.file.as_str(), basis.as_str()] {
                 h.update(part.as_bytes());
                 h.update(&[0]);
             }
@@ -35,6 +36,16 @@ pub fn fingerprints(diagnostics: &[Diagnostic]) -> Vec<String> {
             h.finalize().to_hex().as_str()[..32].to_owned()
         })
         .collect()
+}
+
+/// The text a fingerprint hashes. A three-part message names its place in
+/// `what` ("Lines 6–7 differ", L12), so a fingerprint that survives moving
+/// code hashes `what` without its digits, and `why`; a plain message as it is.
+fn identity_text(d: &Diagnostic) -> String {
+    match d.parts() {
+        Some(p) => format!("{}\n{}", p.what.chars().filter(|c| !c.is_ascii_digit()).collect::<String>(), p.why),
+        None => d.message.clone(),
+    }
 }
 
 /// The class a reader can act on: a fix with no edits is `manual`.
@@ -330,6 +341,9 @@ mod tests {
             start: Position { line, column: 1 },
             end: Position { line, column: 2 },
             message: message.into(),
+            what: None,
+            why: None,
+            after_fix: None,
             fix: FixClass::Manual,
             edits: vec![],
             steps: vec!["Do it.".into()],

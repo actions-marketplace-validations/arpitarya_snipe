@@ -5,6 +5,7 @@ languages: [javascript, jsx, typescript, tsx]
 fix: manual
 fix_reason: "what replaces the syntax is the project's convention, which the code does not hold"
 fix_exception: value
+file_wide: true
 stability: preview
 options:
   patterns: { type: "string[]", default: [], description: "ast-grep patterns for the syntax that may not be used (`for ($K in $O) $B`, `Object.assign($$$ARGS)`)" }

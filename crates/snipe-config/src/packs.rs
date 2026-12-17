@@ -93,33 +93,57 @@ pub fn venv_site_packages(venv: &Path) -> Vec<PathBuf> {
 
 /// Decision 7: each of these is a load error naming the key.
 pub(crate) fn check(raw: &RawPacks, config: &Path, dir: &Path) -> Result<(), ConfigError> {
-    let err = |m: String| Err(ConfigError::new(Some(config.to_path_buf()), m));
+    let err = |what: String, why: &str, after: &str| Err(ConfigError::new(Some(config.to_path_buf()), what, why, after));
     if let Some(order) = &raw.order {
         if order.is_empty() {
-            return err("`[packs] order` is empty; name `npm`, `pypi` or both".into());
+            return err(
+                "`[packs] order` is empty; name `npm`, `pypi` or both".into(),
+                "the order says which registry's copy of a pack wins, and an empty list leaves snipe nowhere to look for one",
+                "snipe looks for packs in the registries you name, in that order",
+            );
         }
         for (i, r) in order.iter().enumerate() {
             if !PACK_REGISTRIES.contains(&r.as_str()) {
-                return err(format!("`[packs] order`: `{r}` is not one of `npm`, `pypi`"));
+                return err(
+                    format!("`[packs] order`: `{r}` is not one of `npm`, `pypi`"),
+                    "snipe installs packs from those two registries only, so any other name finds nothing",
+                    "snipe looks for packs in the registries you name, in that order",
+                );
             }
             if order[..i].contains(r) {
-                return err(format!("`[packs] order`: `{r}` is named twice"));
+                return err(
+                    format!("`[packs] order`: `{r}` is named twice"),
+                    "a registry has one place in the order, and the second mention could never change which pack wins",
+                    "each registry is tried once, in the order you give",
+                );
             }
         }
     }
     for f in raw.node_modules.iter().flatten() {
         let p = dir.join(f);
         if !p.is_dir() {
-            return err(format!("`[packs] node_modules`: {} is not a folder", snipe_core::normalize_path(&p)));
+            return err(
+                format!("`[packs] node_modules`: {} is not a folder", snipe_core::normalize_path(&p)),
+                "snipe looks for installed packs inside that folder, and there is none there to look in",
+                "snipe finds the packs installed in the folder",
+            );
         }
     }
     if let Some(v) = &raw.venv {
         let p = dir.join(v);
         if !p.is_dir() {
-            return err(format!("`[packs] venv`: {} is not a folder", snipe_core::normalize_path(&p)));
+            return err(
+                format!("`[packs] venv`: {} is not a folder", snipe_core::normalize_path(&p)),
+                "snipe looks for installed packs inside that environment, and there is none there to look in",
+                "snipe finds the packs installed in the environment",
+            );
         }
         if venv_site_packages(&p).is_empty() {
-            return err(format!("`[packs] venv`: {} has no lib/python*/site-packages or Lib/site-packages folder", snipe_core::normalize_path(&p)));
+            return err(
+                format!("`[packs] venv`: {} has no lib/python*/site-packages or Lib/site-packages folder", snipe_core::normalize_path(&p)),
+                "packs installed with pip live under `site-packages`, so a folder without one is not a Python environment snipe can read",
+                "snipe finds the packs installed in the environment",
+            );
         }
     }
     Ok(())

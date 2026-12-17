@@ -245,20 +245,27 @@ pub fn compile_all(rules: &RuleSet, _config: &Config) -> Result<(Vec<CompiledRul
 /// its warnings.
 type Compiled1 = (Option<CompiledRule>, Vec<LoadError>, Vec<String>);
 
+const GLOB_WHY: &str = "a glob that does not parse matches no path, so the rule would run on every file or on none, without a word";
+const GLOB_AFTER: &str = "the rule runs on the files its globs describe";
+
 fn compile_one(loaded: &LoadedRule, shared: &SharedRegexes) -> Compiled1 {
     let mut errors = Vec::new();
     let mut warnings = Vec::new();
     let rule = &loaded.rule;
     let path = Some(rule.path.clone());
     let mut match_flags = (false, false);
-    let mut fail = |msg: String| errors.push(LoadError::new(path.clone(), format!("rule `{}`: {msg}", rule.id)));
+    let mut fail = |msg: String, why: &str, after: &str| errors.push(LoadError::new(path.clone(), format!("rule `{}`: {msg}", rule.id), why, after));
     let matcher = match &rule.block.kind {
         BlockKind::Match { .. } => {
             let kept = loaded.default.is_some();
             let none = SharedRegexes::default();
             let (per, problems) = compile_match(loaded, if kept { shared } else { &none });
             for e in problems {
-                fail(e);
+                fail(
+                    e,
+                    "a rule whose pattern cannot be compiled can match nothing, and would pass every file without checking it",
+                    "the rule compiles and checks your files",
+                );
             }
             match_flags = (per.iter().any(|(_, m)| m.needs_semantic()), per.iter().any(|(_, m)| m.has_types()));
             // Kept when a preset turns the rule on; any other is compiled
@@ -268,7 +275,11 @@ fn compile_one(loaded: &LoadedRule, shared: &SharedRegexes) -> Compiled1 {
         BlockKind::Native(id) if id == snipe_types::TYPE_ERROR_NATIVE => {
             for l in &rule.languages {
                 if !matches!(l, Language::Typescript | Language::Tsx) {
-                    fail(format!("`native: {id}` reports TypeScript's own errors, for typescript and tsx, not {l}"));
+                    fail(
+                        format!("`native: {id}` reports TypeScript's own errors, for typescript and tsx, not {l}"),
+                        "TypeScript's checker reads only those two languages, so the rule would find nothing in the others",
+                        "the rule runs on typescript and tsx",
+                    );
                 }
             }
             Matcher::TypeErrors
@@ -277,20 +288,32 @@ fn compile_one(loaded: &LoadedRule, shared: &SharedRegexes) -> Compiled1 {
             Some(n) => {
                 for l in &rule.languages {
                     if !n.languages().contains(l) {
-                        fail(format!("`native: {id}` does not support {l}"));
+                        fail(
+                            format!("`native: {id}` does not support {l}"),
+                            "the engine's code for this rule has no reader for that language, so the rule would find nothing there",
+                            "the rule runs on the languages the engine supports for it",
+                        );
                     }
                 }
                 Matcher::Native(n)
             }
             None => {
-                fail(format!("`native: {id}` is not an engine rule in snipe {}", snipe_core::VERSION));
+                fail(
+                    format!("`native: {id}` is not an engine rule in snipe {}", snipe_core::VERSION),
+                    "the pack names a rule built into a newer snipe, so this one has no code to run for it",
+                    "the rule runs with the engine's own code",
+                );
                 return (None, errors, warnings);
             }
         },
         BlockKind::Graph(g) => match snipe_graph::compile(&g.value(), rule.block.fix.as_ref()) {
             Ok(c) => Matcher::Graph(c),
             Err(e) => {
-                fail(e);
+                fail(
+                    e,
+                    "the project query could not be compiled, so the rule cannot ask the graph its question",
+                    "the rule compiles and asks its question of the graph",
+                );
                 return (None, errors, warnings);
             }
         },
@@ -298,13 +321,21 @@ fn compile_one(loaded: &LoadedRule, shared: &SharedRegexes) -> Compiled1 {
             Ok(t) => {
                 for l in &rule.languages {
                     if !matches!(l, Language::Json | Language::Yaml | Language::Toml) {
-                        fail(format!("`target:` rules read JSON, YAML and TOML, not {l}"));
+                        fail(
+                            format!("`target:` rules read JSON, YAML and TOML, not {l}"),
+                            "a `target:` rule reads the data in a file, which only those three languages hold",
+                            "the rule runs on JSON, YAML and TOML",
+                        );
                     }
                 }
                 Matcher::Target(t)
             }
             Err(e) => {
-                fail(e);
+                fail(
+                    e,
+                    "the rule's `target:` could not be compiled, so it cannot say which part of the data it looks at",
+                    "the rule compiles and reads its target",
+                );
                 return (None, errors, warnings);
             }
         },
@@ -319,7 +350,11 @@ fn compile_one(loaded: &LoadedRule, shared: &SharedRegexes) -> Compiled1 {
         (Some(v), true) => match parse_data_fix(v, &loaded.data) {
             Ok(f) => Some(f),
             Err(e) => {
-                fail(format!("invalid `fix:`: {e}"));
+                fail(
+                    format!("invalid `fix:`: {e}"),
+                    "the rule's fix edits your data, and one that cannot be read would edit it wrongly or not at all",
+                    "the rule's fix is read and applied",
+                );
                 None
             }
         },
@@ -332,14 +367,18 @@ fn compile_one(loaded: &LoadedRule, shared: &SharedRegexes) -> Compiled1 {
         Some(v) => match parse_fix(v) {
             Ok(f) => Some(f),
             Err(e) => {
-                fail(format!("invalid `fix:`: {e}"));
+                fail(
+                    format!("invalid `fix:`: {e}"),
+                    "the rule's fix edits your data, and one that cannot be read would edit it wrongly or not at all",
+                    "the rule's fix is read and applied",
+                );
                 None
             }
         },
         None => None,
     };
-    let files = if rule.files.is_empty() { None } else { globs(&rule.files).map_err(&mut fail).ok() };
-    let exclude = globs(&rule.exclude).map_err(&mut fail).unwrap_or_else(|_| GlobSet::empty());
+    let files = if rule.files.is_empty() { None } else { globs(&rule.files).map_err(|e| fail(e, GLOB_WHY, GLOB_AFTER)).ok() };
+    let exclude = globs(&rule.exclude).map_err(|e| fail(e, GLOB_WHY, GLOB_AFTER)).unwrap_or_else(|_| GlobSet::empty());
     let needs_semantic = match &matcher {
         Matcher::Match(_) => match_flags.0,
         Matcher::Native(n) => n.needs_semantic(),

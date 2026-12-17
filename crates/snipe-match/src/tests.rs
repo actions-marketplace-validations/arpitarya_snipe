@@ -27,7 +27,7 @@ fn matches(language: Language, block: &str, src: &str) -> Vec<String> {
         .dfs()
         .filter(|n| kinds.as_ref().is_none_or(|k| k.contains(&n.kind_id())))
         .filter_map(|n| compiled.try_match(n, model.as_ref()))
-        .map(|m| interpolate(r.block.message.as_deref().unwrap(), &m, src))
+        .map(|m| interpolate(&r.block.message.as_ref().unwrap().text(), &m, src))
         .collect()
 }
 

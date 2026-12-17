@@ -24,6 +24,14 @@ entry is corrected by a new one. Distinct from `INTERVIEW.md`, which is the
 
 ---
 
+## 2026-12-16 — W-200 closed; W-202 built, its range audit sent to the decider  ·  Claude Code (Sonnet 5.5)
+
+- **Asked:** *"implement all the green items"*, then *"If there are any blockers, mark them as red. If there aren't, go ahead and implement it till the closure."* The agent-closable greens were W-200 and W-202; W-95 waits on a release, and the research greens are Cowork's (rule 37a).
+- **Done:** (uncommitted) **W-200 closed** — L12 in the engine, the editor and `snipe test`, and decision 9 in the types (`ConfigError`, `LoadError`, `EngineError::Usage`, the CLI's `fail`, MCP argument errors). **W-202 built**: per-hunk `format/unformatted` with *Format this region* / *Format file*, whole-file refusal, `file_wide`; the audit ran and found 205 rules flagging a whole statement. W-201 is now 🟢 (2,973 rule files, planned one pack per session; not started). Records SR-LAW-12, SR-LAW-13, SR-RULE-FORMAT, SR-FORMATTER and the glossary say what was built. 1290 tests pass.
+- **Decided / left open:** W-202 is 🔴 with two questions: an `at: $CAPTURE` key in the `snipe` block (so a rule can name the part to flag), and `file_wide: true` in place of L13's `scope: file` (`scope:` already means something). `similar =2.7.0` was added to `snipe-engine` (D-21 covers "diffs"; the L11 record is not edited). A string error from a library crate is given its three parts where the CLI takes it, with the command's reason. CI fingerprints hash `what` (digits stripped) + `why` for three-part messages.
+- **Mistakes:** the disk went over the L9 ceiling (a 14 GB stale `target/debug/incremental`): deleted it and the gitignored `fixtures/**/__pycache__`. A first whole-file refusal broke 118 rules' examples: narrowed to ranges covering a unit with two or more top-level nodes. The `CARGO_TARGET_DIR` in `.claude/settings.local.json` points at a missing directory: overridden per command, not edited. My first draft of the W-202 row put progress text in a queue row, which the row shape forbids: moved into the item file.
+- **Next:** the decider rules on W-202; then W-201 (one pack per session) and the W-202 retune.
+
 ## 2026-11-24 — voice docket: W-192, W-142, W-105 ruled; W-143 to the backlog  ·  Cowork (Opus 5.5)
 
 - **Asked:** *"Fetch all the open work items and its details so that we can go to voice mode and ratify them."* — then, by voice, *"Let's go one by one."* and *"file it"*.

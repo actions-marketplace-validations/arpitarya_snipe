@@ -197,7 +197,11 @@ fn stylelint_maps_utf16_edits_to_auto() {
     assert_eq!(apply(&text, &both).lines().nth(1), Some("a { color: #fff; margin: 0; }"));
     let empty = find(&d, "adapter/stylelint/block-no-empty");
     assert_eq!((empty.fix, empty.start, empty.end), (FixClass::Manual, at(3, 3), at(3, 5)));
-    assert_eq!(empty.message, "Empty block");
+    // The tool's message and place are `what`; its rule summary, from the mapping, `why` (L12 decision 7).
+    assert_eq!(empty.what.as_deref(), Some("Empty block (stylelint, line 3)"));
+    assert!(empty.why.as_deref().unwrap().contains("`block-no-empty`"), "{:?}", empty.why);
+    assert!(empty.after_fix.as_deref().unwrap().starts_with("Changing the code by hand as stylelint's documentation explains"), "{:?}", empty.after_fix);
+    assert!(empty.message.starts_with("Empty block (stylelint, line 3) — "), "{}", empty.message);
     assert!(empty.steps[0].contains("https://stylelint.io/user-guide/rules/block-no-empty"));
     assert_eq!(find(&d, "adapter/stylelint/color-no-invalid-hex").fix, FixClass::Manual);
 }

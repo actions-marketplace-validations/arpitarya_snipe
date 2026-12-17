@@ -170,7 +170,11 @@ pub(crate) fn discover_with(project: &mut Project, paths: &[PathBuf], filtered: 
             config_dirs.extend(folders_down_to(r, &root));
             if r.starts_with(&root) { inside.push(r.clone()) } else { outside.push(r.clone()) }
         } else {
-            return Err(EngineError::Usage(format!("no such file or folder: {}", normalize_path(r))));
+            return Err(EngineError::usage(
+                format!("no such file or folder: {}", normalize_path(r)),
+                "snipe was told to check a path that is not on disk, so it has nothing to read",
+                "snipe checks the path you meant",
+            ));
         }
     }
     // Folders inside the project are walked from the project root, so the
@@ -257,7 +261,12 @@ pub(crate) fn discover_with(project: &mut Project, paths: &[PathBuf], filtered: 
         }
         for id in names {
             if project.rules.get(&id).is_none() && snipe_rules::engine_rule(&id).is_none() {
-                return Err(EngineError::Config(snipe_config::ConfigError::new(Some(path.clone()), format!("unknown rule `{id}`"))));
+                return Err(EngineError::Config(snipe_config::ConfigError::new(
+                    Some(path.clone()),
+                    format!("unknown rule `{id}`"),
+                    "no pack in `extends` and no local rule has this id, so the setting would apply to nothing and a typo would go unseen",
+                    "the setting applies to the rule it names",
+                )));
             }
         }
     }

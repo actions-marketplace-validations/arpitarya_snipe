@@ -177,6 +177,8 @@ The decider asked for an SR for the linter itself, covering JavaScript, TypeScri
 - **2026-11-09 (W-172, round 2):** a `target:` rule's `schema:` compiles each regex it names the first time a value is tested against it, not when the rule is compiled (every rule that named a table built every pattern of it: 1.8 MiB in a project that extends `data/recommended`); a pattern this engine cannot read is still read as "might match".
 - **2026-11-08 (W-162):** an adapter's findings carry no other-file edits (`files` empty); only snipe's own rules make multi-file fixes ([SR-MULTI-FILE-FIXES](0119_multi-file-fixes.md)).
 
+- **Built 2026-12-16.** An adapter finding is mapped onto the three parts of [L12](0014_LAW-12-every-message-explains-itself.md): the tool's message is `what`, the manifest's rule summary is `why` (a mapping with none is refused), the mapped rung gives `after_fix`; the four manifests (oxlint, Ruff, stylelint, html-validate) carry the summaries. (W-200, closed 2026-12-16)
+
 ### Alternatives considered
 
 - **Embed Biome's analyzer for JS/CSS lint rules:** rejected. Its rule engine isn't a stable library and its rules aren't in snipe's Markdown format. Biome stays in snipe for formatting only ([SR-FORMATTER](0105_formatter.md)).

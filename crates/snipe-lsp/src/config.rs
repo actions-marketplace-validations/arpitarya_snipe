@@ -964,8 +964,14 @@ pub fn locate(text: &str, message: &str, line: Option<usize>) -> (usize, usize) 
 
 /// One problem from the loader's message, placed in `text`.
 pub fn problem(text: &str, message: &str, line: Option<usize>, error: bool) -> Problem {
-    let (start, end) = locate(text, message, line);
-    Problem { start, end, message: message.to_owned(), error, suggestion: suggestion(message) }
+    problem_shown(text, message, message, line, error)
+}
+
+/// [`problem`] for a message in three parts (SR-LAW-12 decision 9): the
+/// span and the suggestion come from `what`, the editor shows `shown`.
+pub fn problem_shown(text: &str, what: &str, shown: &str, line: Option<usize>, error: bool) -> Problem {
+    let (start, end) = locate(text, what, line);
+    Problem { start, end, message: shown.to_owned(), error, suggestion: suggestion(what) }
 }
 
 /// The quick fix's edit for a problem: the unknown name replaced by the

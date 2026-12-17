@@ -313,3 +313,246 @@ fn l7_a_format_that_fails_is_reported_and_the_file_kept() {
     assert_eq!(fs::read_to_string(repo.join("bad.js")).unwrap(), "const = ;\n");
     let _ = fs::remove_dir_all(&repo);
 }
+
+/// A fixture rule whose `message:` is the three parts of SR-LAW-12.
+const THREE_PART: &str = r#"---
+id: fixture/js-eqeqeq
+title: L12 fixture rule
+languages: [javascript]
+fix: auto
+stability: stable
+---
+
+A fixture rule for L12.
+
+**Why:** `==` coerces its operands.
+
+```snipe
+match:
+  pattern: $A == $B
+message:
+  what: "`$A == $B` compares with coercion"
+  why: "`==` converts both sides before it compares them, so `0 == ''` is true"
+  after_fix: "`===` compares without converting; a comparison of two values of one type behaves the same"
+fix: "$A === $B"
+```
+
+## Examples
+
+### JavaScript
+
+#### Don't
+
+```js
+a == b;
+```
+
+#### Do
+
+```js
+a === b;
+```
+"#;
+
+/// SR-LAW-12 decisions 1 and 5: a rule's message is three parts, and every
+/// output carries them: `message` is the joined line, `what`, `why` and
+/// `after_fix` are fields beside it.
+#[test]
+fn l12_the_three_parts_reach_every_output() {
+    let repo = temp("l12-outputs");
+    fs::create_dir_all(repo.join(".snipe/rules/fixture")).unwrap();
+    fs::write(repo.join(".snipe/rules/fixture/js-eqeqeq.md"), THREE_PART).unwrap();
+    fs::write(repo.join("a.js"), "a == b;\n").unwrap();
+    let v = check_json(&repo, &[]);
+    let d = &v["diagnostics"][0];
+    assert_eq!(d["what"], "`a == b` compares with coercion", "{v:#}");
+    assert!(d["why"].as_str().unwrap().contains("converts both sides"), "{d:#}");
+    assert!(d["after_fix"].as_str().unwrap().starts_with("`===` compares without converting"), "{d:#}");
+    assert_eq!(
+        d["message"],
+        "`a == b` compares with coercion — `==` converts both sides before it compares them, so `0 == ''` is true. Fixing: `===` compares without converting; a comparison of two values of one type behaves the same.",
+        "the joined line"
+    );
+    let (_, sarif, _) = snipe(&repo, &["check", "--format", "sarif", "--no-cache"]);
+    let sarif: Value = serde_json::from_str(&sarif).unwrap();
+    let props = &sarif["runs"][0]["results"][0]["properties"];
+    assert_eq!(props["what"], d["what"], "{sarif:#}");
+    assert_eq!(props["afterFix"], d["after_fix"], "{sarif:#}");
+    let (_, text, _) = snipe(&repo, &["check", "--no-cache"]);
+    assert!(text.contains("compares with coercion — `==` converts both sides") && text.contains("Fixing: `===`"), "{text}");
+    let _ = fs::remove_dir_all(&repo);
+}
+
+/// SR-LAW-12 decision 1: a rule missing a part does not load.
+#[test]
+fn l12_the_loader_refuses_a_message_missing_a_part() {
+    let repo = temp("l12-loader");
+    let rule = THREE_PART.replace("  after_fix: \"`===` compares without converting; a comparison of two values of one type behaves the same\"\n", "");
+    fs::create_dir_all(repo.join(".snipe/rules/fixture")).unwrap();
+    fs::write(repo.join(".snipe/rules/fixture/js-eqeqeq.md"), rule).unwrap();
+    fs::write(repo.join("a.js"), "a == b;\n").unwrap();
+    let (code, _, err) = snipe(&repo, &["check"]);
+    assert_eq!(code, 2);
+    assert!(err.contains("`message:` is missing `after_fix`"), "{err}");
+    let empty = THREE_PART.replace("why: \"`==` converts both sides before it compares them, so `0 == ''` is true\"", "why: \"\"");
+    fs::write(repo.join(".snipe/rules/fixture/js-eqeqeq.md"), empty).unwrap();
+    let (code, _, err) = snipe(&repo, &["check"]);
+    assert_eq!(code, 2);
+    assert!(err.contains("`why` is empty"), "{err}");
+    let _ = fs::remove_dir_all(&repo);
+}
+
+/// SR-LAW-12 decision 9: the engine's own errors — a config it cannot read,
+/// a rule it cannot load, a command used wrongly — say what failed, why and
+/// what happens once it is fixed, in the joined line `<what> — <why>. Fixing:
+/// <after>.`
+#[test]
+fn l12_the_engines_own_errors_have_three_parts() {
+    let repo = temp("l12-errors");
+    let three = |err: &str, what: &str| {
+        let line = err.lines().find(|l| l.contains(what)).unwrap_or_else(|| panic!("no `{what}` in {err}"));
+        assert!(line.contains(" — ") && line.contains(". Fixing: "), "not three parts: {line}");
+    };
+    fs::write(repo.join("a.js"), "a;\n").unwrap();
+    // A config key it does not know.
+    fs::write(repo.join("snipe.toml"), "extend = []\n").unwrap();
+    let (code, _, err) = snipe(&repo, &["check"]);
+    assert_eq!(code, 2, "{err}");
+    three(&err, "unknown key `extend`");
+    // A config value out of its set.
+    fs::write(repo.join("snipe.toml"), "[rules]\n\"js/x\" = \"loud\"\n").unwrap();
+    let (code, _, err) = snipe(&repo, &["check"]);
+    assert_eq!(code, 2, "{err}");
+    three(&err, "invalid severity `loud`");
+    // A rule it cannot load.
+    fs::remove_file(repo.join("snipe.toml")).unwrap();
+    fs::create_dir_all(repo.join(".snipe/rules/fixture")).unwrap();
+    fs::write(repo.join(".snipe/rules/fixture/bad.md"), "no frontmatter\n").unwrap();
+    let (code, _, err) = snipe(&repo, &["check"]);
+    assert_eq!(code, 2, "{err}");
+    three(&err, "a rule file starts with `---` frontmatter");
+    fs::remove_dir_all(repo.join(".snipe")).unwrap();
+    // A command used wrongly, by the engine and by the CLI.
+    let (code, _, err) = snipe(&repo, &["check", "--rule", "nope/none"]);
+    assert_eq!(code, 2, "{err}");
+    three(&err, "unknown rule `nope/none`");
+    let (code, _, err) = snipe(&repo, &["check", "--format", "xml"]);
+    assert_eq!(code, 2, "{err}");
+    three(&err, "unknown --format `xml`");
+    let (code, _, err) = snipe(&repo, &["tree", "-e", "a;"]);
+    assert_eq!(code, 2, "{err}");
+    three(&err, "`-e` needs `--lang`");
+    let _ = fs::remove_dir_all(&repo);
+}
+
+/// SR-LAW-12 decision 6: `snipe test` fails a `why` that only repeats the
+/// rule's title.
+#[test]
+fn l12_snipe_test_fails_a_why_that_repeats_the_title() {
+    let repo = temp("l12-test");
+    fs::create_dir_all(repo.join(".snipe/rules/fixture")).unwrap();
+    fs::write(repo.join(".snipe/rules/fixture/js-eqeqeq.md"), THREE_PART).unwrap();
+    let (code, out, err) = snipe(&repo, &["test", ".snipe/rules/fixture/js-eqeqeq.md"]);
+    assert_eq!(code, 0, "{out}{err}");
+    let bad = THREE_PART.replace("why: \"`==` converts both sides before it compares them, so `0 == ''` is true\"", "why: \"L12 fixture rule\"");
+    fs::write(repo.join(".snipe/rules/fixture/js-eqeqeq.md"), bad).unwrap();
+    let (code, out, _) = snipe(&repo, &["test", ".snipe/rules/fixture/js-eqeqeq.md"]);
+    assert_eq!(code, 1, "{out}");
+    assert!(out.contains("`why` only repeats the rule's title"), "{out}");
+    let _ = fs::remove_dir_all(&repo);
+}
+
+/// SR-LAW-12 decision 8 and SR-LAW-13 decisions 2 and 5: `format/unformatted`
+/// is one finding per region, each on its own lines, each saying what differs,
+/// why and what the fix does; two regions split by a clean line are two.
+#[test]
+fn l12_and_l13_the_formatter_reports_each_region_alone() {
+    let repo = temp("l13-regions");
+    let clean = "const ok = 1;\n";
+    // Lines 1 and 6 are wrong; lines 2-5 are fine.
+    let text = format!("const a=1;\n{}const b=2;\n", clean.repeat(4));
+    fs::write(repo.join("a.js"), &text).unwrap();
+    let v = check_json(&repo, &[]);
+    let found: Vec<&Value> = v["diagnostics"].as_array().unwrap().iter().filter(|d| d["rule"] == "format/unformatted").collect();
+    assert_eq!(found.len(), 2, "one finding per region: {v:#}");
+    let lines = |d: &Value| (d["range"]["start"]["line"].as_u64().unwrap(), d["range"]["end"]["line"].as_u64().unwrap());
+    assert_eq!(lines(found[0]), (1, 1), "{:#}", found[0]);
+    assert_eq!(lines(found[1]), (6, 6), "{:#}", found[1]);
+    for d in &found {
+        assert!(d["what"].as_str().unwrap().starts_with("Line "), "{d:#}");
+        assert!(d["why"].as_str().unwrap().contains("spacing"), "{d:#}");
+        assert!(d["after_fix"].as_str().unwrap().contains("layout only"), "{d:#}");
+        // The fix touches only the region (SR-LAW-4 decision 10).
+        let edit = &d["fix"]["edits"][0];
+        let (s, e) = (edit["range"]["start"].as_u64().unwrap() as usize, edit["range"]["end"].as_u64().unwrap() as usize);
+        assert!(text[s..e].lines().count() <= 1, "{d:#}");
+    }
+    let _ = fs::remove_dir_all(&repo);
+}
+
+/// SR-LAW-13 decision 4: a rule whose finding covers the whole file (more
+/// than one top-level node) is an engine error, never drawn; a rule that
+/// declares `file_wide: true` has it drawn on line 1 with no underline.
+#[test]
+fn l13_a_whole_file_range_is_an_error_unless_the_rule_is_file_wide() {
+    let repo = temp("l13-whole");
+    let rule = r#"---
+id: fixture/whole-program
+title: L13 fixture rule
+languages: [javascript]
+fix: manual
+fix_reason: "a test fixture"
+fix_exception: restructure
+stability: stable
+---
+
+A fixture rule that matches the whole program.
+
+**Why:** a test.
+
+```snipe
+match:
+  kind: program
+message:
+  what: "This file has statements"
+  why: "the rule is written to match the whole program"
+  after_fix: "nothing changes; this is a test fixture"
+```
+
+## How to fix
+
+1. Nothing.
+
+## Examples
+
+### JavaScript
+
+#### Don't
+
+```js
+a();
+b();
+```
+
+#### Do
+
+```js
+// nothing
+```
+"#;
+    fs::create_dir_all(repo.join(".snipe/rules/fixture")).unwrap();
+    fs::write(repo.join(".snipe/rules/fixture/whole-program.md"), rule).unwrap();
+    fs::write(repo.join("a.js"), "a();\nb();\nc();\n").unwrap();
+    let (code, out, _) = snipe(&repo, &["check", "--format", "json", "--no-cache"]);
+    assert_eq!(code, 2, "an engine error: {out}");
+    let v: Value = serde_json::from_str(&out).unwrap();
+    let d = v["diagnostics"].as_array().unwrap().iter().find(|d| d["rule"] == "snipe/internal-error").unwrap();
+    assert!(d["what"].as_str().unwrap().contains("flagged the whole file"), "{d:#}");
+    assert!(v["diagnostics"].as_array().unwrap().iter().all(|d| d["rule"] != "fixture/whole-program"), "{v:#}");
+    // Declared, it is one marker on line 1 with an empty range.
+    fs::write(repo.join(".snipe/rules/fixture/whole-program.md"), rule.replace("stability: stable", "file_wide: true\nstability: stable")).unwrap();
+    let v = check_json(&repo, &[]);
+    let d = v["diagnostics"].as_array().unwrap().iter().find(|d| d["rule"] == "fixture/whole-program").unwrap();
+    assert_eq!((d["range"]["start"]["offset"].as_u64(), d["range"]["end"]["offset"].as_u64()), (Some(0), Some(0)), "{d:#}");
+    let _ = fs::remove_dir_all(&repo);
+}

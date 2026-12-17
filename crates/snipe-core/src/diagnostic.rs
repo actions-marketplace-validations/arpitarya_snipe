@@ -193,6 +193,43 @@ impl TextEdit {
     }
 }
 
+/// The three parts of a message (L12): what is off and where, the actual
+/// issue, and what fixing it does. Each is a deterministic template filled
+/// from the match (L5); `joined` is the one line every text output prints.
+#[derive(Clone, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+pub struct MessageParts {
+    pub what: String,
+    pub why: String,
+    pub after_fix: String,
+}
+
+impl MessageParts {
+    pub fn new(what: impl Into<String>, why: impl Into<String>, after_fix: impl Into<String>) -> Self {
+        MessageParts { what: what.into(), why: why.into(), after_fix: after_fix.into() }
+    }
+
+    /// The one-line form (SR-LAW-12 decision 5): `<what> — <why>. Fixing: <after_fix>.`
+    pub fn joined(&self) -> String {
+        let end = |s: &str| s.trim().trim_end_matches('.').trim_end().to_owned();
+        format!("{} — {}. Fixing: {}.", end(&self.what), end(&self.why), end(&self.after_fix))
+    }
+
+    /// The editor's three lines (SR-LAW-12 decision 5): `what`, `Why: …`,
+    /// `After fix: …`.
+    pub fn lines(&self) -> String {
+        format!("{}\nWhy: {}\nAfter fix: {}", self.what.trim(), self.why.trim(), self.after_fix.trim())
+    }
+
+    /// The parts as a diagnostic's three optional fields (`None` for a
+    /// plain message).
+    pub fn into_fields(parts: Option<MessageParts>) -> (Option<String>, Option<String>, Option<String>) {
+        match parts {
+            Some(p) => (Some(p.what), Some(p.why), Some(p.after_fix)),
+            None => (None, None, None),
+        }
+    }
+}
+
 /// One finding. Every diagnostic carries its fix (L4 decision 8): the
 /// finding's rung, the edits for `auto` and `suggest` (or the labelled
 /// `choices`), the steps and the exception for `manual`.
@@ -205,7 +242,17 @@ pub struct Diagnostic {
     pub end_byte: usize,
     pub start: Position,
     pub end: Position,
+    /// The joined line (SR-LAW-12 decision 5): `parts` joined, or a plain
+    /// message from a rule not yet migrated.
     pub message: String,
+    /// The message's three parts (L12); `None` only for a rule on the
+    /// migration switch (W-201).
+    #[serde(default)]
+    pub what: Option<String>,
+    #[serde(default)]
+    pub why: Option<String>,
+    #[serde(default)]
+    pub after_fix: Option<String>,
     /// This finding's rung: at most the rule's, lower when its own edit
     /// can't be proved (L4 decision 2).
     pub fix: FixClass,
@@ -242,6 +289,7 @@ impl Serialize for Diagnostic {
         use serde::ser::SerializeStruct;
         let readable = s.is_human_readable();
         let n = 13
+            + if readable { 3 * usize::from(self.what.is_some()) } else { 3 }
             + usize::from(!readable || self.data.is_some())
             + usize::from(!readable || !self.choices.is_empty())
             + usize::from(!readable || self.fix_exception.is_some())
@@ -255,6 +303,13 @@ impl Serialize for Diagnostic {
         st.serialize_field("start", &self.start)?;
         st.serialize_field("end", &self.end)?;
         st.serialize_field("message", &self.message)?;
+        // The three parts: omitted from JSON while a rule is unmigrated,
+        // always there for the cache's positional codec.
+        if !readable || self.what.is_some() {
+            st.serialize_field("what", &self.what)?;
+            st.serialize_field("why", &self.why)?;
+            st.serialize_field("after_fix", &self.after_fix)?;
+        }
         st.serialize_field("fix", &self.fix)?;
         st.serialize_field("edits", &self.edits)?;
         st.serialize_field("steps", &self.steps)?;
@@ -291,6 +346,33 @@ fn de_data<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<serde_json::
 }
 
 impl Diagnostic {
+    /// Give this finding the three parts of its message, and the joined
+    /// line as `message` (SR-LAW-12 decision 5).
+    pub fn set_parts(&mut self, parts: MessageParts) {
+        self.message = parts.joined();
+        self.what = Some(parts.what);
+        self.why = Some(parts.why);
+        self.after_fix = Some(parts.after_fix);
+    }
+
+    /// Add a clause about this finding's situation (a baseline's count, an
+    /// expiry): to `why` for a three-part message, which stays joined, else
+    /// to the plain message after `sep`.
+    pub fn add_context(&mut self, sep: &str, clause: &str) {
+        match self.parts() {
+            Some(mut p) => {
+                p.why = format!("{}{sep}{clause}", p.why.trim_end().trim_end_matches('.'));
+                self.set_parts(p);
+            }
+            None => self.message = format!("{}{sep}{clause}", self.message),
+        }
+    }
+
+    /// The three parts, when this finding has them.
+    pub fn parts(&self) -> Option<MessageParts> {
+        Some(MessageParts::new(self.what.clone()?, self.why.clone()?, self.after_fix.clone()?))
+    }
+
     /// The edits `snipe fix` applies for this finding: its own, else the
     /// choice labelled `choice`, else its `default` choice (L4 decision 4).
     pub fn applicable_edits(&self, choice: Option<&str>) -> Option<&[TextEdit]> {

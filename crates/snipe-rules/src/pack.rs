@@ -286,7 +286,9 @@ fn read_rules(dir: &Path, errors: &mut Vec<LoadError>) -> Vec<RuleFile> {
             if file.is_dir() {
                 errors.push(LoadError::new(
                     Some(file.clone()),
-                    "rule files live at `<namespace>/<name>.md`, one folder deep (SR-RULE-FORMAT decision 1)",
+                    "rule files live at `<namespace>/<name>.md`, one folder deep",
+                    "the rule's id is its namespace and file name, so a deeper folder gives it no id (SR-RULE-FORMAT decision 1)",
+                    "the rule files are found and loaded",
                 ));
                 continue;
             }
@@ -298,7 +300,12 @@ fn read_rules(dir: &Path, errors: &mut Vec<LoadError>) -> Vec<RuleFile> {
             let text = match fs::read_to_string(&file) {
                 Ok(t) => t,
                 Err(e) => {
-                    errors.push(LoadError::new(Some(file.clone()), format!("cannot read: {e}")));
+                    errors.push(LoadError::new(
+                        Some(file.clone()),
+                        format!("cannot read: {e}"),
+                        "the file could not be opened, so its rule cannot be loaded",
+                        "the rule loads with the pack",
+                    ));
                     continue;
                 }
             };
@@ -365,9 +372,19 @@ fn read_data(dir: &Path, errors: &mut Vec<LoadError>) -> (BTreeMap<String, Arc<s
                     key.push(&text);
                     out.insert(name, Arc::new(v));
                 }
-                Err(e) => errors.push(LoadError::new(Some(f.clone()), format!("invalid JSON data table: {e}"))),
+                Err(e) => errors.push(LoadError::new(
+                    Some(f.clone()),
+                    format!("invalid JSON data table: {e}"),
+                    "a rule that reads this table would get nothing or the wrong thing, so the pack is refused instead",
+                    "the table loads and the rules that read it run",
+                )),
             },
-            Err(e) => errors.push(LoadError::new(Some(f.clone()), format!("cannot read: {e}"))),
+            Err(e) => errors.push(LoadError::new(
+                Some(f.clone()),
+                format!("cannot read: {e}"),
+                "the file could not be opened, so the rules that read this table have no data",
+                "the table loads with the pack",
+            )),
         }
     }
     (out, key.key())
@@ -483,9 +500,23 @@ pub fn load_pack_cached(dir: &Path, first_party_origin: bool) -> Result<Arc<Rule
 pub fn load_pack_from(dir: &Path, first_party_origin: bool) -> Result<RulePack, Vec<LoadError>> {
     let manifest_path = dir.join("snipe-pack.toml");
     let text = fs::read_to_string(&manifest_path)
-        .map_err(|e| vec![LoadError::new(Some(manifest_path.clone()), format!("cannot read the pack manifest: {e}"))])?;
+        .map_err(|e| {
+            vec![LoadError::new(
+                Some(manifest_path.clone()),
+                format!("cannot read the pack manifest: {e}"),
+                "a pack is described by its `snipe-pack.toml`, and without it snipe does not know what the pack holds",
+                "the pack loads",
+            )]
+        })?;
     let manifest: PackManifest = toml::from_str(&text)
-        .map_err(|e| vec![LoadError::new(Some(manifest_path.clone()), format!("invalid pack manifest: {}", e.message()))])?;
+        .map_err(|e| {
+            vec![LoadError::new(
+                Some(manifest_path.clone()),
+                format!("invalid pack manifest: {}", e.message()),
+                "snipe cannot tell what the pack holds from a manifest it cannot read, and will not guess",
+                "the pack loads",
+            )]
+        })?;
 
     let mut errors = Vec::new();
     let ours = semver::Version::parse(snipe_core::VERSION).expect("engine version is semver");
@@ -493,18 +524,27 @@ pub fn load_pack_from(dir: &Path, first_party_origin: bool) -> Result<RulePack, 
         Ok(min) if min > ours => {
             return Err(vec![LoadError::new(
                 Some(manifest_path),
-                format!(
-                    "{}@{} needs snipe {} or newer, but this is {}; upgrade snipe (SR-RULE-PACKS decision 5)",
-                    manifest.name, manifest.version, manifest.min_snipe, snipe_core::VERSION
-                ),
+                format!("{}@{} needs snipe {} or newer, but this is {}; upgrade snipe", manifest.name, manifest.version, manifest.min_snipe, snipe_core::VERSION),
+                "the pack uses rule features this snipe may not have, so it refuses to load rather than run them wrongly (SR-RULE-PACKS decision 5)",
+                "the pack loads under a snipe at or above that version",
             )]);
         }
         Ok(_) => {}
-        Err(e) => errors.push(LoadError::new(Some(manifest_path.clone()), format!("`min_snipe = \"{}\"`: {e}", manifest.min_snipe))),
+        Err(e) => errors.push(LoadError::new(
+            Some(manifest_path.clone()),
+            format!("`min_snipe = \"{}\"`: {e}", manifest.min_snipe),
+            "snipe compares its own version with this one, and cannot when it is not a version",
+            "snipe checks its version against the pack's minimum",
+        )),
     }
     for l in &manifest.languages {
         if Language::from_name(l).is_none() {
-            errors.push(LoadError::new(Some(manifest_path.clone()), format!("unknown language `{l}` in `languages`")));
+            errors.push(LoadError::new(
+                Some(manifest_path.clone()),
+                format!("unknown language `{l}` in `languages`"),
+                "the manifest lists the languages the pack's rules are for, and snipe has no grammar for this name",
+                "the pack lists only languages snipe supports",
+            ));
         }
     }
     let first_party = FIRST_PARTY_PACKS.iter().find(|p| p.manifest == manifest.name).map(|p| p.short).filter(|_| first_party_origin);
@@ -517,22 +557,36 @@ pub fn load_pack_from(dir: &Path, first_party_origin: bool) -> Result<RulePack, 
                 if ns != "graph" && namespace_pack(ns) != Some(short) {
                     errors.push(LoadError::new(
                         Some(rule.path.clone()),
-                        format!("namespace `{ns}` does not belong to {} (SR-RULE-PACKS decision 4)", manifest.name),
+                        format!("namespace `{ns}` does not belong to {}", manifest.name),
+                        "each first-party namespace is owned by one pack, so that a rule id says which pack it comes from (SR-RULE-PACKS decision 4)",
+                        "the rule lives in the pack that owns its namespace",
                     ));
                 }
                 if rule.block.external_fixer().is_some() {
-                    errors.push(LoadError::new(Some(rule.path.clone()), "first-party packs ship no external fixers (decision 12)"));
+                    errors.push(LoadError::new(
+                        Some(rule.path.clone()),
+                        "first-party packs ship no external fixers",
+                        "an external fixer runs another program on the user's files, and first-party packs are the ones snipe vouches for (SR-RULE-PACKS decision 12)",
+                        "the rule's fix is one of snipe's own rungs",
+                    ));
                 }
             }
             None => {
                 if RESERVED_NAMESPACES.contains(&ns) {
                     errors.push(LoadError::new(
                         Some(rule.path.clone()),
-                        format!("namespace `{ns}` is reserved for the first-party packs (SR-RULE-FORMAT decision 1)"),
+                        format!("namespace `{ns}` is reserved for the first-party packs"),
+                        "a rule id that looks first-party would be trusted as one, and a third-party pack cannot claim that trust (SR-RULE-FORMAT decision 1)",
+                        "the rule keeps a namespace of the pack's own",
                     ));
                 }
                 if rule.native_id().is_some() {
-                    errors.push(LoadError::new(Some(rule.path.clone()), "`native:` is accepted only in first-party packs (decision 10)"));
+                    errors.push(LoadError::new(
+                        Some(rule.path.clone()),
+                        "`native:` is accepted only in first-party packs",
+                        "`native:` hands a rule to code inside the engine, and only snipe's own packs may name that code (SR-RULE-PACKS decision 10)",
+                        "the rule is a `match:` or `target:` rule written in the rule file",
+                    ));
                 }
             }
         }
@@ -549,47 +603,94 @@ pub fn load_pack_from(dir: &Path, first_party_origin: bool) -> Result<RulePack, 
                     // `[pr]` (SR-CONFIG decision 11b, W-146).
                     for id in p.rules.keys().filter(|id| !(id.starts_with("git/") && crate::engine_rules::engine_rule(id).is_some())) {
                         if !rules.iter().any(|r| &r.id == id) {
-                            errors.push(LoadError::new(Some(path.clone()), format!("preset `{name}` names `{id}`, which is not in this pack")));
+                            errors.push(LoadError::new(
+                                Some(path.clone()),
+                                format!("preset `{name}` names `{id}`, which is not in this pack"),
+                                "a preset sets rules the pack holds, and a name the pack lacks would turn on nothing",
+                                "the preset's rules are on when it is extended",
+                            ));
                         }
                     }
                     for (sname, sc) in &p.scope.0 {
                         if let Err(e) = snipe_config::check_scope_name(sname) {
-                            errors.push(LoadError::new(Some(path.clone()), format!("preset `{name}`: {e}")));
+                            errors.push(LoadError::new(
+                                Some(path.clone()),
+                                format!("preset `{name}`: {e}"),
+                                "a scope name is a table key and is shown in findings, and `default` is the name of the one every file is in",
+                                "the preset's scope is known by its name",
+                            ));
                         }
                         if sc.files.as_ref().is_none_or(Vec::is_empty) {
-                            errors.push(LoadError::new(Some(path.clone()), format!("preset `{name}`: scope `{sname}` needs `files`")));
+                            errors.push(LoadError::new(
+                                Some(path.clone()),
+                                format!("preset `{name}`: scope `{sname}` needs `files`"),
+                                "a scope applies to the files it lists, so one with none applies to nothing",
+                                "the scope's settings apply to the files you list",
+                            ));
                         }
                         for id in sc.rules.keys() {
                             if !rules.iter().any(|r| &r.id == id) {
-                                errors.push(LoadError::new(Some(path.clone()), format!("preset `{name}`: scope `{sname}` names `{id}`, which is not in this pack")));
+                                errors.push(LoadError::new(
+                                    Some(path.clone()),
+                                    format!("preset `{name}`: scope `{sname}` names `{id}`, which is not in this pack"),
+                                    "a scope sets rules the pack holds, and a name the pack lacks would change nothing",
+                                    "the scope's settings apply to the rule",
+                                ));
                             }
                         }
                     }
                     for spec in &p.extends {
                         match ExtendsSpec::parse(spec) {
                             Ok(ExtendsSpec::FirstParty { preset, .. }) if preset == *name => {
-                                errors.push(LoadError::new(Some(path.clone()), format!("preset `{name}` extends itself")));
+                                errors.push(LoadError::new(
+                                    Some(path.clone()),
+                                    format!("preset `{name}` extends itself"),
+                                    "a preset that extends itself has no first rule to start from",
+                                    "the preset stands on its own rules or extends a different preset",
+                                ));
                             }
                             Ok(ExtendsSpec::FirstParty { .. }) => {}
                             Ok(_) => errors.push(LoadError::new(
                                 Some(path.clone()),
                                 format!("preset `{name}` extends `{spec}`: a preset extends only first-party presets, `snipe:<namespace>/<preset>`"),
+                                "a pack's preset can only count on presets that ship with snipe, because a third-party pack may not be installed",
+                                "the preset extends a first-party preset and loads",
                             )),
-                            Err(e) => errors.push(LoadError::new(Some(path.clone()), format!("preset `{name}`: {e}"))),
+                            Err(e) => errors.push(LoadError::new(
+                                Some(path.clone()),
+                                format!("preset `{name}`: {e}"),
+                                "`extends` names a preset in one fixed form, and snipe cannot tell which one this is",
+                                "the preset extends the one it names",
+                            )),
                         }
                     }
                     presets.insert(name.clone(), Preset { name: name.clone(), description: p.description, extends: p.extends, rules: p.rules, scope: p.scope.0 });
                 }
-                Err(e) => errors.push(LoadError::new(Some(path.clone()), format!("invalid preset: {}", e.message()))),
+                Err(e) => errors.push(LoadError::new(
+                    Some(path.clone()),
+                    format!("invalid preset: {}", e.message()),
+                    "snipe cannot tell which rules the preset turns on from a file it cannot read, and will not guess",
+                    "the preset loads and can be extended",
+                )),
             },
-            Err(_) => errors.push(LoadError::new(Some(path.clone()), format!("the manifest lists preset `{name}` but this file is missing"))),
+            Err(_) => errors.push(LoadError::new(
+                Some(path.clone()),
+                format!("the manifest lists preset `{name}` but this file is missing"),
+                "extending the preset would find no rules to turn on",
+                "the preset loads and can be extended",
+            )),
         }
     }
 
     let (data, data_hash) = read_data(&dir.join("data"), &mut errors);
     if !errors.is_empty() {
         let label = format!("{}@{}", manifest.name, manifest.version);
-        let mut out = vec![LoadError::new(Some(dir.to_owned()), format!("the pack {label} is refused: {} rule file problem(s) below", errors.len()))];
+        let mut out = vec![LoadError::new(
+            Some(dir.to_owned()),
+            format!("the pack {label} is refused: {} rule file problem(s) below", errors.len()),
+            "a pack loads whole or not at all, so that a broken rule cannot be dropped without a word",
+            "the pack loads once the problems below are fixed",
+        )];
         out.extend(errors);
         return Err(out);
     }

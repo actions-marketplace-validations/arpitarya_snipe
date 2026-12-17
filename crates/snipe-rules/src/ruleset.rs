@@ -103,7 +103,9 @@ fn check_fix(id: &str, own: FixClass, setting: &RuleSetting, file: &std::path::P
     {
         errors.push(LoadError::new(
             Some(file.to_owned()),
-            format!("rule `{id}`: `fix = \"{f}\"` would raise its fix, which is `{own}`; a project may only lower a rule's fix (SR-LAW-4 decision 16)"),
+            format!("rule `{id}`: `fix = \"{f}\"` would raise its fix, which is `{own}`; a project may only lower a rule's fix"),
+            "a rule's fix is only as safe as its author could prove, so a project can make it weaker but never claim a stronger rung (SR-LAW-4 decision 16)",
+            format!("rule `{id}` keeps a fix no stronger than `{own}`"),
         ));
     }
 }
@@ -116,16 +118,23 @@ fn check_options(rule: &RuleFile, setting: &RuleSetting, file: &std::path::Path,
                 let near = snipe_config::did_you_mean(name, rule.options.keys().map(String::as_str))
                     .map(|n| format!("; did you mean `{n}`?"))
                     .unwrap_or_default();
-                errors.push(LoadError::new(Some(file.to_owned()), format!("rule `{}` has no option `{name}`{near}", rule.id)));
+                errors.push(LoadError::new(
+                    Some(file.to_owned()),
+                    format!("rule `{}` has no option `{name}`{near}", rule.id),
+                    "an option the rule does not define would be ignored, and the rule would run with its default without a word",
+                    format!("rule `{}` runs with the option you set", rule.id),
+                ));
             }
             Some(spec) if !spec.accepts(value) => {
-                let why = match crate::calls::parse_call_items(value) {
+                let detail = match crate::calls::parse_call_items(value) {
                     Err(e) if spec.kind == "call[]" => format!(": {e}"),
                     _ => String::new(),
                 };
                 errors.push(LoadError::new(
                     Some(file.to_owned()),
-                    format!("rule `{}` option `{name}` must be a `{}` (SR-LINTER decision 5){why}", rule.id, spec.kind),
+                    format!("rule `{}` option `{name}` must be a `{}`{detail}", rule.id, spec.kind),
+                    "the rule reads the option as that type, and a value of another type would be read as something it is not (SR-LINTER decision 5)",
+                    format!("rule `{}` runs with the option as you set it", rule.id),
                 ))
             }
             Some(_) => {}
@@ -161,7 +170,12 @@ impl RuleSet {
             let spec = match ExtendsSpec::parse(spec_text) {
                 Ok(s) => s,
                 Err(e) => {
-                    errors.push(LoadError::new(config_file.clone(), e));
+                    errors.push(LoadError::new(
+                        config_file.clone(),
+                        e,
+                        "`extends` names a preset or a pack in one of four forms, and snipe cannot tell which one this is",
+                        "the entry loads the preset or pack it names",
+                    ));
                     continue;
                 }
             };
@@ -178,7 +192,12 @@ impl RuleSet {
                     ExtendsSpec::Pypi(n) => format!("`{spec_text}`: `{n}` is not installed in the Python environment{}", options.search.searched(false, true)),
                     ExtendsSpec::Path(p) => format!("`{spec_text}`: no snipe-pack.toml in `{p}`"),
                 };
-                errors.push(LoadError::new(config_file.clone(), msg));
+                errors.push(LoadError::new(
+                    config_file.clone(),
+                    msg,
+                    "the config extends a pack that is not installed where snipe looked, so its rules and presets are missing",
+                    "the pack loads and its presets apply",
+                ));
                 continue;
             };
             let first_party_origin = match &spec {
@@ -205,7 +224,12 @@ impl RuleSet {
             if let ExtendsSpec::FirstParty { pack: short, .. } = &spec
                 && !pack.first_party
             {
-                errors.push(LoadError::new(Some(dir.clone()), format!("`{spec_text}` resolved to {}, which is not the first-party pack `{short}`", pack.label())));
+                errors.push(LoadError::new(
+                    Some(dir.clone()),
+                    format!("`{spec_text}` resolved to {}, which is not the first-party pack `{short}`", pack.label()),
+                    "the `snipe:` prefix is reserved for the packs snipe ships, and a pack that merely carries the name is another author's",
+                    "`snipe:` names snipe's own pack, and a third-party pack is extended by its own name",
+                ));
                 continue;
             }
             let source = RuleSource::Pack {
@@ -275,6 +299,8 @@ impl RuleSet {
                         errors.push(LoadError::new(
                             Some(pack.dir.clone()),
                             format!("presets extend each other in a cycle: {} → {parent}", chain.join(" → ")),
+                            "a preset that extends itself, through others, has no first rule to start from",
+                            "the presets form a chain that ends, and each loads once",
                         ));
                         continue;
                     }
@@ -295,7 +321,12 @@ impl RuleSet {
                             .map(|n| format!("; did you mean `snipe:{n}`?"))
                             .unwrap_or_default();
                         let by = via.last().map(|v| format!(" (extended by {v})")).unwrap_or_default();
-                        errors.push(LoadError::new(config_file.clone(), format!("{} has no preset `{preset}`{near}{by}", pack.label())));
+                        errors.push(LoadError::new(
+                            config_file.clone(),
+                            format!("{} has no preset `{preset}`{near}{by}", pack.label()),
+                            "the pack defines the presets it lists and no other, so extending one it lacks would turn on no rules",
+                            "the preset's rules are on",
+                        ));
                         continue;
                     }
                 },
@@ -333,6 +364,8 @@ impl RuleSet {
                             errors.push(LoadError::new(
                                 Some(rule.path.clone()),
                                 format!("namespace `{ns}` is reserved for the first-party packs; a local rule may use it only as an ejected copy of a pack rule (`snipe rules eject`)"),
+                                "a rule id that looks first-party would be trusted as one, and a local rule cannot claim that trust",
+                                "the rule keeps its own namespace, or is ejected from the pack rule it replaces",
                             ));
                             continue;
                         }
@@ -341,7 +374,9 @@ impl RuleSet {
                             if !ok {
                                 errors.push(LoadError::new(
                                     Some(rule.path.clone()),
-                                    "`native:` is accepted only in first-party packs and in an ejected copy of one of their rules (SR-RULE-PACKS decision 10)",
+                                    "`native:` is accepted only in first-party packs and in an ejected copy of one of their rules",
+                                    "`native:` hands a rule to code inside the engine, and only snipe's own packs may name that code (SR-RULE-PACKS decision 10)",
+                                    "the rule is a `match:` or `target:` rule written in the rule file",
                                 ));
                                 continue;
                             }
@@ -385,6 +420,8 @@ impl RuleSet {
                 errors.push(LoadError::new(
                     Some(r.rule.path.clone()),
                     format!("`native: {native}` is not an engine rule in snipe {}{min}", snipe_core::VERSION),
+                    "the pack names a rule built into a newer snipe, so this one has no code to run for it",
+                    "the rule runs with the engine's own code",
                 ));
             }
         }
@@ -410,7 +447,12 @@ impl RuleSet {
                         let near = snipe_config::did_you_mean(id, merged.keys().map(String::as_str))
                             .map(|n| format!("; did you mean `{n}`?"))
                             .unwrap_or_default();
-                        errors.push(LoadError::new(Some(f.path.clone()), format!("unknown rule `{id}`{near}")));
+                        errors.push(LoadError::new(
+                            Some(f.path.clone()),
+                            format!("unknown rule `{id}`{near}"),
+                            "no pack in `extends` and no local rule has this id, so the setting would apply to nothing and a typo would go unseen",
+                            "the setting applies to the rule it names",
+                        ));
                     }
                 }
             };

@@ -2,7 +2,7 @@
 //! what `snipe test` runs (SR-RULE-AUTHORING decisions 1 and 3,
 //! SR-RULE-FORMAT decisions 7 and 8, SR-RULE-PACKS decision 10).
 
-use crate::{fail, load};
+use crate::{fail, load, usage};
 use clap::{Args, Subcommand};
 use snipe_cache::Key;
 use snipe_config::Config;
@@ -229,7 +229,13 @@ fn fix_stats(packs_dir: Option<&Path>, check: bool, json: bool) -> ExitCode {
         Some(d) => {
             let mut v: Vec<PathBuf> = match std::fs::read_dir(d) {
                 Ok(it) => it.flatten().map(|e| e.path()).filter(|p| p.join("snipe-pack.toml").is_file()).collect(),
-                Err(e) => return fail(format!("{}: {e}", d.display())),
+                Err(e) => {
+                    return fail(usage(
+                        format!("{}: {e}", d.display()),
+                        "`--packs` points at a folder of packs to count, and it could not be read",
+                        "the fix counts are printed for the packs in the folder",
+                    ));
+                }
             };
             v.sort();
             v
@@ -243,7 +249,13 @@ fn fix_stats(packs_dir: Option<&Path>, check: bool, json: bool) -> ExitCode {
     for dir in &dirs {
         let pack = match load_pack(dir) {
             Ok(p) => p,
-            Err(e) => return fail(errors_text(&e)),
+            Err(e) => {
+                return fail(usage(
+                    errors_text(&e),
+                    "the counts are read from the rules of each pack, and a pack that does not load has none",
+                    "the counts are printed for every pack",
+                ));
+            }
         };
         let name = dir.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| pack.manifest.name.clone());
         stats.push(snipe_rules::FixStats::of(&name, pack.rules.iter().map(|r| &**r)));
@@ -304,22 +316,38 @@ fn eject(id: &str) -> ExitCode {
         Err(e) => return fail(e),
     };
     let Some(r) = project.rules.get(id) else {
-        return fail(format!("no rule `{id}` in this project"));
+        return fail(usage(
+            format!("no rule `{id}` in this project"),
+            "`eject` copies a rule from a pack into your rules folder, and none of the packs this project extends has this id",
+            "the rule is copied and your copy shadows the pack's",
+        ));
     };
     if r.source == RuleSource::Local {
-        return fail(format!("`{id}` is already a local rule ({})", snipe_core::normalize_path(&r.rule.path)));
+        return fail(usage(
+            format!("`{id}` is already a local rule ({})", snipe_core::normalize_path(&r.rule.path)),
+            "`eject` copies a pack's rule into your rules folder, and this one is already there",
+            "the local rule stays as it is; edit it in place",
+        ));
     }
     let (ns, name) = id.split_once('/').expect("ids are namespace/name");
     let dest = project.config.rules_dir().join(ns).join(format!("{name}.md"));
     if dest.exists() {
-        return fail(format!("{} exists", snipe_core::normalize_path(&dest)));
+        return fail(usage(
+            format!("{} exists", snipe_core::normalize_path(&dest)),
+            "copying the rule there would overwrite a file that is already in your rules folder",
+            "the rule is copied once the existing file is moved or removed",
+        ));
     }
     let copy = |from: &Path, to: &Path| -> std::io::Result<()> {
         std::fs::create_dir_all(to.parent().expect("a folder"))?;
         std::fs::copy(from, to).map(|_| ())
     };
     if let Err(e) = copy(&r.rule.path, &dest) {
-        return fail(e);
+        return fail(usage(
+            format!("{}: {e}", snipe_core::normalize_path(&dest)),
+            "the rule file could not be copied into your rules folder",
+            "the rule is copied and your copy shadows the pack's",
+        ));
     }
     let cases = r.rule.path.with_file_name(format!("{name}.cases.md"));
     if cases.is_file() {
@@ -396,20 +424,38 @@ fn plain_segment(s: &str) -> bool {
 
 pub fn new_rule(args: NewRuleArgs) -> ExitCode {
     let Some((ns, name)) = args.id.split_once('/').filter(|(a, b)| plain_segment(a) && plain_segment(b)) else {
-        return fail("a rule id is `<namespace>/<name>`, each letters, digits, `-`, `_` or `.`");
+        return fail(usage(
+            "a rule id is `<namespace>/<name>`, each letters, digits, `-`, `_` or `.`",
+            "the id becomes a folder and a file name in your rules folder, so it cannot hold a path separator or start with a dot",
+            "the rule is written at `<namespace>/<name>.md`",
+        ));
     };
     let mut languages = Vec::new();
     for l in &args.lang {
         match Language::from_name(l) {
             Some(x) => languages.push(x),
-            None => return fail(format!("unknown language `{l}`")),
+            None => {
+                return fail(usage(
+                    format!("unknown language `{l}`"),
+                    "a rule is written for languages snipe supports, and it has no grammar for this name",
+                    "the rule is written for the languages you name",
+                ));
+            }
         }
     }
     let Some(fix) = FixClass::parse(&args.fix) else {
-        return fail("--fix is `auto`, `suggest` or `manual`");
+        return fail(usage(
+            "--fix is `auto`, `suggest` or `manual`",
+            "the rule's fix is one of three rungs, and snipe will not guess which you mean (SR-LAW-4)",
+            "the rule is written with the fix rung you pick",
+        ));
     };
     if args.scope != "file" && args.scope != "project" {
-        return fail("--scope is `file` or `project`");
+        return fail(usage(
+            "--scope is `file` or `project`",
+            "a rule reads one file or the whole project, and only those two exist",
+            "the rule is written for the scope you pick",
+        ));
     }
     let project = match load(&[], EngineOptions::from_env()) {
         Ok(p) => p,
@@ -417,11 +463,19 @@ pub fn new_rule(args: NewRuleArgs) -> ExitCode {
     };
     let dest = project.config.rules_dir().join(ns).join(format!("{name}.md"));
     if dest.exists() {
-        return fail(format!("{} exists", snipe_core::normalize_path(&dest)));
+        return fail(usage(
+            format!("{} exists", snipe_core::normalize_path(&dest)),
+            "writing the new rule there would overwrite a rule that is already in your rules folder",
+            "the new rule is written once the existing file is moved or removed",
+        ));
     }
     let text = template(&args.id, &languages, &args.scope, fix);
     if let Err(e) = std::fs::create_dir_all(dest.parent().expect("a folder")).and_then(|_| std::fs::write(&dest, text)) {
-        return fail(e);
+        return fail(usage(
+            format!("{}: {e}", snipe_core::normalize_path(&dest)),
+            "the rule file could not be written into your rules folder",
+            "the rule is written and `snipe test` can run it",
+        ));
     }
     println!("wrote {}; next: write a failing Don't, then `snipe tree` and `snipe test {}`", snipe_core::normalize_path(&dest), args.id);
     ExitCode::SUCCESS

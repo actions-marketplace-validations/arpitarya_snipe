@@ -4,6 +4,8 @@
 name = "html-validate"
 binary = "html-validate"
 licence = "MIT"
+# What `why` says of a finding whose tool gives no summary line (SR-LAW-12 decision 7); `{rule}` is the tool's rule.
+why = "html-validate's rule `{rule}` flags markup that its rule set treats as invalid or against a convention it enforces"
 default = false
 languages = ["html"]
 version_args = ["--version"]

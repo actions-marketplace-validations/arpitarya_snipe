@@ -24,7 +24,19 @@ pub(crate) fn check_config(config: &snipe_config::Config) -> Result<(), EngineEr
     }
     FlagOptions::from_options(&config.section_options("flags"))
         .and_then(|o| o.patterns().map(|_| ()))
-        .map_err(|e| EngineError::Config(snipe_config::ConfigError::new(config.root_file().map(Path::to_path_buf), e)))
+        .map_err(flags_config_error(config))
+}
+
+/// A `[flags]` problem read from the config, as the engine's own error.
+fn flags_config_error(config: &snipe_config::Config) -> impl Fn(String) -> EngineError + '_ {
+    |e| {
+        EngineError::Config(snipe_config::ConfigError::new(
+            config.root_file().map(Path::to_path_buf),
+            e,
+            "the flag rules read `[flags]` to find where flags are asked for, and a setting that does not parse would make them look in the wrong places",
+            "the flag rules look where the settings say",
+        ))
+    }
 }
 
 /// Whether a compiled rule is one of the flag rules.
@@ -122,16 +134,15 @@ impl Project {
     /// `snipe flags accessors`: every accessor in force — the patterns of
     /// `[flags]` and its presets, then the wrappers found through the graph.
     pub fn flag_accessors(&mut self) -> Result<Vec<flags::Accessor>, EngineError> {
-        let config_error = |e: String| EngineError::Config(snipe_config::ConfigError::new(self.config.root_file().map(Path::to_path_buf), e));
         let options = self.config.section_options("flags");
-        let parsed = FlagOptions::from_options(&options).map_err(config_error)?;
+        let parsed = FlagOptions::from_options(&options).map_err(flags_config_error(&self.config))?;
         if !parsed.is_on() {
             return Ok(Vec::new());
         }
         let config = self.graph_config()?;
         let sources = self.graph_sources()?;
         let graph = self.build_graph(&sources, config);
-        let report = self.flag_report(&graph, &sources, &options).map_err(|e| EngineError::Config(snipe_config::ConfigError::new(self.config.root_file().map(Path::to_path_buf), e)))?;
+        let report = self.flag_report(&graph, &sources, &options).map_err(flags_config_error(&self.config))?;
         Ok(report.accessors)
     }
 }

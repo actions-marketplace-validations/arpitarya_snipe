@@ -577,7 +577,7 @@ pub fn ci_branch(vars: &BTreeMap<String, String>) -> Option<String> {
         .map(|b| b.strip_prefix("refs/heads/").map(str::to_owned).unwrap_or(b))
 }
 
-fn finding(rule: &str, severity: Severity, file: String, message: String, data: Value) -> Diagnostic {
+fn finding(rule: &str, severity: Severity, file: String, parts: snipe_core::MessageParts, data: Value) -> Diagnostic {
     let r = snipe_rules::engine_rule(rule).expect("a git rule is an engine rule");
     let pos = Position { line: 1, column: 1 };
     Diagnostic {
@@ -588,7 +588,10 @@ fn finding(rule: &str, severity: Severity, file: String, message: String, data: 
         end_byte: 0,
         start: pos,
         end: pos,
-        message,
+        message: parts.joined(),
+        what: Some(parts.what),
+        why: Some(parts.why),
+        after_fix: Some(parts.after_fix),
         fix: r.fix,
         edits: Vec::new(),
         steps: r.steps.iter().map(|s| s.to_string()).collect(),
@@ -724,7 +727,11 @@ impl Project {
                             PrData::Found(p) => {
                                 let problems = pr.description_problems(&p);
                                 if !problems.is_empty() {
-                                    let msg = format!("pull request \"{}\": {}", quote(&p.title, 72), problems.join("; "));
+                                    let msg = snipe_core::MessageParts::new(
+                                        format!("Pull request \"{}\" breaks the description rules", quote(&p.title, 72)),
+                                        problems.join("; "),
+                                        "Editing the title or description on the pull request fixes it; no code changes",
+                                    );
                                     out.push(finding(PR_DESCRIPTION, severity, "pr".into(), msg, json!({ "title": p.title, "problems": problems })));
                                 }
                             }
@@ -786,10 +793,14 @@ impl Project {
             return None;
         }
         let example = b.example(&name, types);
-        let mut msg = format!("branch \"{name}\": {}", problems.join("; "));
-        if let Some(e) = &example {
-            msg.push_str(&format!(". A name that passes: \"{e}\""));
-        }
+        let msg = snipe_core::MessageParts::new(
+            format!("Branch \"{name}\" breaks the branch-name rules"),
+            problems.join("; "),
+            match &example {
+                Some(e) => format!("Renaming the branch (`git branch -m`) to \"{e}\" fixes it; no commit changes"),
+                None => "Renaming the branch (`git branch -m`) as the problems say fixes it; no commit changes".to_owned(),
+            },
+        );
         Some(finding(BRANCH_NAME, severity, format!("branch:{name}"), msg, json!({ "branch": name, "problems": problems, "example": example })))
     }
 }
@@ -804,13 +815,17 @@ fn commit_finding(rules: &CommitRules, severity: Severity, file: String, commit:
     let header = message.lines().next().unwrap_or("");
     let example = rules.example(message);
     let what = match commit {
-        Some(c) => format!("commit {} \"{}\"", c.id.get(..7).unwrap_or(&c.id), quote(header, 80)),
-        None => format!("commit message \"{}\"", quote(header, 80)),
+        Some(c) => format!("Commit {} \"{}\" breaks the commit-message rules", c.id.get(..7).unwrap_or(&c.id), quote(header, 80)),
+        None => format!("Commit message \"{}\" breaks the commit-message rules", quote(header, 80)),
     };
-    let mut msg = format!("{what}: {}", problems.join("; "));
-    if let Some(e) = &example {
-        msg.push_str(&format!(". Write it as: \"{e}\""));
-    }
+    let msg = snipe_core::MessageParts::new(
+        what,
+        problems.join("; "),
+        match &example {
+            Some(e) => format!("Rewording the message as \"{e}\" fixes it; only the message changes, never the code"),
+            None => "Rewording the message as the problems say fixes it; only the message changes, never the code".to_owned(),
+        },
+    );
     Some(finding(
         COMMIT_MESSAGE,
         severity,
@@ -829,11 +844,14 @@ fn size_finding(pr: &PrRules, severity: Severity, stat: &[(String, u64, u64)]) -
         return None;
     }
     let excluded = stat.len() - counted.len();
-    let msg = format!(
-        "the change is {lines} lines ({added} added, {deleted} deleted) in {} files, more than `[pr] max_lines` {}{}",
-        counted.len(),
-        pr.max_lines,
-        if excluded > 0 { format!("; {excluded} lockfile or generated files not counted") } else { String::new() }
+    let msg = snipe_core::MessageParts::new(
+        format!("The change is {lines} lines ({added} added, {deleted} deleted) in {} files", counted.len()),
+        format!(
+            "it is more than `[pr] max_lines` {}{}, so the pull request is too large to review well",
+            pr.max_lines,
+            if excluded > 0 { format!(" ({excluded} lockfile or generated files not counted)") } else { String::new() }
+        ),
+        "Splitting it into smaller pull requests brings each under the limit; the code itself is the same",
     );
     Some(finding(PR_SIZE, severity, "pr".into(), msg, json!({ "lines": lines, "max": pr.max_lines, "added": added, "deleted": deleted, "files": counted.len(), "excluded": excluded })))
 }

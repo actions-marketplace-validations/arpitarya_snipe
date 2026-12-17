@@ -68,3 +68,5 @@ description: "Recurring terms, defined once."
 | trusted publishing | a registry (npm, PyPI) accepting an upload because GitHub's OIDC token proves it came from one named workflow and environment — no stored token; SR-PACKAGES decision 11 |
 | `dist` | the checked set of 17 npm tarballs and 14 wheels one `ci.yml` run assembles; `publish.yml` uploads exactly that set and never builds its own; SR-PACKAGES decision 11 |
 | half-published | a release some of whose packages reached a registry before a publish failed; withdrawn by the decider with `scripts/withdraw.sh`; SR-PACKAGES decision 12 |
+| three-part message | a message as `what` / `why` / `after_fix`, joined as `<what> — <why>. Fixing: <after_fix>.`; the editor shows it as three lines; SR-LAW-12 |
+| `file_wide` | a rule key (`file_wide: true`) for a rule whose finding is about the whole file: it is drawn as an empty range at 1:1, the one exception to the smallest-span law; SR-LAW-13, SR-RULE-FORMAT |

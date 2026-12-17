@@ -38,24 +38,29 @@ pub struct ExceptionsArgs {
     as_of: Option<String>,
 }
 
+/// A flag of `snipe exceptions` that the shared reader refused.
+fn exception_input(e: String) -> crate::Stop {
+    crate::Stop::Usage(snipe_report::exceptions::input_error(e))
+}
+
 pub fn exceptions(a: ExceptionsArgs) -> ExitCode {
-    let run = || -> Result<(String, bool), String> {
+    let run = || -> Result<(String, bool), crate::Stop> {
         if !["text", "json", "csv", "markdown"].contains(&a.format.as_str()) {
-            return Err(format!("unknown --format `{}` (text, json, csv or markdown)", a.format));
+            return Err(crate::bad_format("--format", &a.format, "text, json, csv or markdown").into());
         }
         let filter = Filter {
-            expiring: a.expiring.as_deref().map(|s| parse_days("expiring", s)).transpose()?,
+            expiring: a.expiring.as_deref().map(|s| parse_days("expiring", s)).transpose().map_err(exception_input)?,
             expired: a.expired,
             mine: a.mine,
             rules: a.rule.clone(),
             path: a.path.clone(),
         };
-        let group_by = a.group_by.as_deref().map(GroupBy::parse).transpose()?;
-        let fail_at = a.fail_if_expiring.as_deref().map(|s| parse_days("fail-if-expiring", s)).transpose()?;
+        let group_by = a.group_by.as_deref().map(GroupBy::parse).transpose().map_err(exception_input)?;
+        let fail_at = a.fail_if_expiring.as_deref().map(|s| parse_days("fail-if-expiring", s)).transpose().map_err(exception_input)?;
         let common = crate::Common { as_of: a.as_of.clone(), ..Default::default() };
-        let mut p = load(&[], engine_options(&common)?).map_err(|e| e.to_string())?;
-        let all = p.exceptions().map_err(|e| e.to_string())?;
-        let report = build(&all, &filter, group_by)?;
+        let mut p = load(&[], engine_options(&common)?)?;
+        let all = p.exceptions()?;
+        let report = build(&all, &filter, group_by).map_err(exception_input)?;
         if all.as_of.date.is_none() && a.format == "text" {
             eprintln!("warning: no as-of date ({}); days left are not shown", all.as_of.source);
         }

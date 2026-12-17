@@ -5,6 +5,8 @@
 name = "ruff"
 binary = "ruff"
 licence = "MIT"
+# What `why` says of a finding whose tool gives no summary line (SR-LAW-12 decision 7); `{rule}` is the tool's rule.
+why = "Ruff's rule `{rule}` flags code that its rule set treats as a mistake, a risk or a style it enforces"
 default = true
 languages = ["python"]
 version_args = ["--version"]

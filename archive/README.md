@@ -28,6 +28,7 @@ Rules: [SR-WORK-ARCHIVE](../records/0057_WORK-archive.md).
 
 | file | closed | where the live answer lives now |
 |---|---|---|
+| [`W-200-three-part-messages-engine.md`](open/W-200-three-part-messages-engine.md) | 2026-12-16 | done — [SR-LAW-12](../records/0014_LAW-12-every-message-explains-itself.md) decisions 1 and 5–9 are built: three-part messages in the schema, every output and the editor, `snipe test`, and the engine's own errors; the rule messages still on the plain string are [W-201](../work/open/W-201-three-part-messages-every-rule.md) |
 | [`W-172-l8-budgets-over-on-main.md`](open/W-172-l8-budgets-over-on-main.md) | 2026-11-28 | done — [SR-LAW-8](../records/0010_LAW-8-performance-budgets.md) decision 5a; the budgets in [`perf/budgets.toml`](../perf/budgets.toml) hold on CI's reference runner (`check_cold_10k` 9,197 ms p95 of 13,118; `lsp_after_edit` 4.0 ms of 5) |
 | [`W-169-rules-lint-segfault.md`](open/W-169-rules-lint-segfault.md) | 2026-11-28 | done — the musl `strncmp` over-read is fixed in `snipe-lang`; 32 of 32 `ci` runs since 11-08 that ran the build legs have all eight green |
 | [`W-192-defaults-on-and-off.md`](open/W-192-defaults-on-and-off.md) | 2026-11-24 | done — the page of defaults [`docs/rules/defaults.md`](../docs/rules/defaults.md), `py/strict`, `py/pylint`, `py/pydocstyle`, and the 23 Oxlint correctness ports in `js/recommended`, `react/recommended`, `ts/recommended` at `error` (ruled 2026-11-24; each stays `preview`, [SR-RULE-PACKS](../records/0101_rule-packs.md) decision 9) |

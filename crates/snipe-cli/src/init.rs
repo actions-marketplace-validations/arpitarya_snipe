@@ -6,7 +6,7 @@
 //! The spell pack too, with its words file filled by `spell learn`, unless
 //! `--no-spell` (SR-SPELL decision 1, W-112).
 
-use crate::fail;
+use crate::{fail, usage};
 use clap::Args;
 use snipe_core::{Language, template};
 use snipe_rules::first_party;
@@ -280,20 +280,47 @@ fn fux_index_note(root: &Path, by_registry: &std::collections::BTreeMap<Registry
     lines
 }
 
+/// A file template that did not render: a fault in snipe, not in the project.
+fn template_failed(e: impl std::fmt::Display) -> snipe_core::MessageParts {
+    usage(
+        format!("a template did not render: {e}"),
+        "snipe fills its own templates, so this is a fault in this snipe build and not in your project",
+        "`init` writes the files once the build is fixed; report it with this message",
+    )
+}
+
 pub fn init(args: InitArgs) -> ExitCode {
     let targets = match snipe_agents::parse_targets(&args.agents) {
         Ok(t) => t,
-        Err(e) => return fail(format!("--agents: {e}")),
+        Err(e) => {
+            return fail(usage(
+                format!("--agents: {e}"),
+                "`--agents` names the coding agents to write skill and hook files for, and snipe knows only the ones it lists",
+                "the agent files are written for the agents you name",
+            ));
+        }
     };
     let hooks = match args.git_hooks.as_deref().map(crate::git_hooks::parse).transpose() {
         Ok(h) => h,
-        Err(e) => return fail(e),
+        Err(e) => {
+            return fail(usage(
+                e,
+                "`--git-hooks` installs the hooks snipe has, and it has none by this name",
+                "the hooks you name are installed",
+            ));
+        }
     };
     // `Some((provider, None))` is the check workflow; with a schedule, the auto-fix one.
     let ci = match (args.ci.as_deref(), args.autofix.as_deref()) {
         (Some(p), w) => match (crate::ci::parse_provider(p), w.map(crate::ci::parse_schedule).transpose()) {
             (Ok(p), Ok(w)) => Some((p, w)),
-            (Err(e), _) | (_, Err(e)) => return fail(e),
+            (Err(e), _) | (_, Err(e)) => {
+                return fail(usage(
+                    e,
+                    "`--ci` and `--autofix` choose which workflow file is written, and snipe has a template only for the ones it names",
+                    "the workflow is written for the provider and schedule you pick",
+                ));
+            }
         },
         _ => None,
     };
@@ -301,17 +328,33 @@ pub fn init(args: InitArgs) -> ExitCode {
     if let Some((p, None)) = ci
         && let Err(e) = crate::ci::check_workflow(p, snipe_core::VERSION)
     {
-        return fail(e);
+        return fail(usage(
+            e,
+            "this provider has no check workflow to write, and it is refused before any file is written so the project is left as it was",
+            "the check workflow is written for a provider that has one",
+        ));
     }
     let forced = match args.registry.as_deref() {
         None => None,
         Some("npm") => Some(Registry::Npm),
         Some("pypi") => Some(Registry::Pypi),
-        Some(other) => return fail(format!("--registry is `npm` or `pypi`, not `{other}`")),
+        Some(other) => {
+            return fail(usage(
+                format!("--registry is `npm` or `pypi`, not `{other}`"),
+                "the packs are installed from one of those two registries, and snipe will not guess a third",
+                "the packs are added from the registry you pick",
+            ));
+        }
     };
     let root = match std::env::current_dir().and_then(std::fs::canonicalize) {
         Ok(r) => r,
-        Err(e) => return fail(e),
+        Err(e) => {
+            return fail(usage(
+                format!("cannot resolve the current folder: {e}"),
+                "`init` writes the config into the folder it runs in, and that folder could not be found",
+                "the config is written in the folder you run `init` from",
+            ));
+        }
     };
     let mut warnings = Vec::new();
     if let Ok(Some(existing)) = snipe_config::load_file(&root, &mut warnings) {
@@ -323,7 +366,7 @@ pub fn init(args: InitArgs) -> ExitCode {
                 };
                 match written {
                     Ok(lines) => lines.iter().for_each(|l| println!("{l}")),
-                    Err(e) => return fail(e),
+                    Err(e) => return fail(usage(e, "the workflow file could not be written into the project", "the workflow is written and your CI runs it")),
                 }
             }
             return match &hooks {
@@ -331,7 +374,11 @@ pub fn init(args: InitArgs) -> ExitCode {
                 None => ExitCode::SUCCESS,
             };
         }
-        return fail(format!("{} already configures snipe here", snipe_core::normalize_path(&existing.path)));
+        return fail(usage(
+            format!("{} already configures snipe here", snipe_core::normalize_path(&existing.path)),
+            "`init` writes a new config, and a second one in the same folder would shadow or be shadowed by the first",
+            "the existing config is left as it is; edit it, or remove it and run `init` again",
+        ));
     }
 
     // `--agents --no-install` installs nothing, so the skills package must
@@ -341,7 +388,11 @@ pub fn init(args: InitArgs) -> ExitCode {
         && args.no_install
         && let Err(e) = snipe_agents::package::locate(&root)
     {
-        return fail(format!("{e}\nnothing was written; install it, or run `snipe init` without --no-install"));
+        return fail(usage(
+            format!("the skills package cannot be found: {e}"),
+            "`--no-install` installs nothing, so the package that holds the agent skills must already be here at this snipe's version, and nothing was written",
+            "`init` writes the agent files once the package is installed, or without `--no-install` it installs it",
+        ));
     }
 
     let languages = detect_languages(&root);
@@ -449,7 +500,7 @@ pub fn init(args: InitArgs) -> ExitCode {
         let names: Vec<String> = targets.iter().map(|t| format!("\"{}\"", t.name())).collect();
         match template::render("init/snipe-agents.toml", &[("targets", &names.join(", "))]) {
             Ok(s) => s,
-            Err(e) => return fail(e),
+            Err(e) => return fail(template_failed(e)),
         }
     };
     // The `#:schema` line (W-157, SR-CONFIG decision 6): the schema npm
@@ -460,7 +511,7 @@ pub fn init(args: InitArgs) -> ExitCode {
     };
     let config = match template::render("init/snipe.toml", &[("schema", &schema), ("extends", &quoted.join(", ")), ("agents", &agents_section)]) {
         Ok(c) => c,
-        Err(e) => return fail(e),
+        Err(e) => return fail(template_failed(e)),
     };
     let rules_dir = root.join(".snipe").join("rules");
     // The words file is never overwritten: `spell learn` only appends to it.
@@ -488,7 +539,11 @@ pub fn init(args: InitArgs) -> ExitCode {
             std::fs::write(&gi, format!("{current}{sep}{line}"))
         });
     if let Err(e) = written {
-        return fail(e);
+        return fail(usage(
+            format!(".gitignore: {e}"),
+            "`init` adds the cache folder to `.gitignore` so it is not committed, and the file could not be written",
+            "the cache folder is ignored by git",
+        ));
     }
     let langs: Vec<&str> = languages.iter().map(|l| l.name()).collect();
     println!("languages: {}", if langs.is_empty() { "none found".into() } else { langs.join(", ") });
@@ -518,8 +573,20 @@ pub fn init(args: InitArgs) -> ExitCode {
             println!("running: {}", c.join(" "));
             match Command::new(&c[0]).args(&c[1..]).current_dir(&root).status() {
                 Ok(s) if s.success() => {}
-                Ok(s) => return fail(format!("`{}` exited with {s}; run it by hand once it can succeed", c.join(" "))),
-                Err(e) => return fail(format!("cannot run `{}`: {e}; run it by hand", c.join(" "))),
+                Ok(s) => {
+                    return fail(usage(
+                        format!("`{}` exited with {s}", c.join(" ")),
+                        "`init` installs the packs by running your package manager, and the command did not succeed",
+                        "the packs are installed once you run the command by hand and it succeeds",
+                    ));
+                }
+                Err(e) => {
+                    return fail(usage(
+                        format!("cannot run `{}`: {e}", c.join(" ")),
+                        "`init` installs the packs by running your package manager, and the program could not be started",
+                        "the packs are installed once you run the command by hand",
+                    ));
+                }
             }
         }
     }
@@ -545,7 +612,13 @@ pub fn init(args: InitArgs) -> ExitCode {
                     println!("\n{n}");
                 }
             }
-            Err(e) => return fail(format!("the agent files were not written: {e}\nthen run `snipe sync-agents`")),
+            Err(e) => {
+                return fail(usage(
+                    format!("the agent files were not written: {e}"),
+                    "the skill and hook files for your agents could not be written into the project",
+                    "`snipe sync-agents` writes them once the cause is gone",
+                ));
+            }
         }
     }
     if let Some((p, w)) = ci {
@@ -555,7 +628,7 @@ pub fn init(args: InitArgs) -> ExitCode {
         };
         match written {
             Ok(lines) => lines.iter().for_each(|l| println!("{l}")),
-            Err(e) => return fail(e),
+            Err(e) => return fail(usage(e, "the workflow file could not be written into the project", "the workflow is written and your CI runs it")),
         }
     }
     if let Some(hooks) = &hooks {
@@ -572,7 +645,7 @@ fn install_hooks(root: &Path, hooks: &[&str]) -> ExitCode {
             }
             ExitCode::SUCCESS
         }
-        Err(e) => fail(e),
+        Err(e) => fail(usage(e, "the git hooks could not be written into the repository", "the hooks run before each commit and push")),
     }
 }
 

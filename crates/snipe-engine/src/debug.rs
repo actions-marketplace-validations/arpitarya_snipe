@@ -93,19 +93,43 @@ impl Project {
             let near = snipe_config::did_you_mean(id, self.compiled.iter().map(|c| c.id()))
                 .map(|n| format!("; did you mean `{n}`?"))
                 .unwrap_or_default();
-            return Err(EngineError::Usage(format!("unknown rule `{id}`{near}")));
+            return Err(EngineError::usage(
+                format!("unknown rule `{id}`{near}"),
+                "no pack in `extends` and no local rule has this id, so there is nothing to explain",
+                "`match --explain` explains the rule you meant",
+            ));
         };
         let (abs, rel, language) = self.locate(file)?;
         if !matches!(c.matcher, Matcher::Match(_)) {
-            return Err(EngineError::Usage(format!("`{id}` is not a `match:` rule; `match --explain` explains `match:` rules")));
+            return Err(EngineError::usage(
+                format!("`{id}` is not a `match:` rule; `match --explain` explains `match:` rules"),
+                "only a `match:` rule has a pattern to step through, and this one matches in another way",
+                "`match --explain` explains a `match:` rule",
+            ));
         }
         if !c.applies_to_language(language) {
             let langs: Vec<&str> = c.loaded.rule.languages.iter().map(|l| l.name()).collect();
-            return Err(EngineError::Usage(format!("`{id}` does not apply to {} ({rel}); it is for {}", language.name(), langs.join(", "))));
+            return Err(EngineError::usage(
+                format!("`{id}` does not apply to {} ({rel}); it is for {}", language.name(), langs.join(", ")),
+                "the rule never runs on this file's language, so there is no match to explain",
+                "`match --explain` explains the rule on a file of a language it is for",
+            ));
         }
         let grammar = Grammar::for_language(language);
-        let explainer = Explainer::new(&c.loaded.rule, grammar, &c.loaded.data).map_err(|e| EngineError::Usage(format!("`{id}` on {}: {e}", language.name())))?;
-        let text = std::fs::read_to_string(&abs).map_err(|e| EngineError::Usage(format!("{rel}: {e}")))?;
+        let explainer = Explainer::new(&c.loaded.rule, grammar, &c.loaded.data).map_err(|e| {
+            EngineError::usage(
+                format!("`{id}` on {}: {e}", language.name()),
+                "the rule's pattern could not be set up for this language, so it cannot be stepped through",
+                "`match --explain` steps through the pattern",
+            )
+        })?;
+        let text = std::fs::read_to_string(&abs).map_err(|e| {
+            EngineError::usage(
+                format!("{rel}: {e}"),
+                "the file could not be read, so there is no code to explain the match on",
+                "`match --explain` runs on the file's code",
+            )
+        })?;
         let text = text.strip_prefix('\u{feff}').map(str::to_owned).unwrap_or(text);
         let root = snipe_lang::parse(language, &text);
         let semantic = if c.needs_semantic { snipe_semantic::build(language, &root, &text) } else { None };
