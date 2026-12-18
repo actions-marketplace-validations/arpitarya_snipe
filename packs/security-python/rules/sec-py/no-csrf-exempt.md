@@ -17,7 +17,10 @@ A view is not decorated with `@csrf_exempt`.
 match:
   kind: decorator
   regex: '^@\s*((django\.views\.decorators\.csrf\.)|(csrf\.))?csrf_exempt\b'
-message: 'This view skips the CSRF check'
+message:
+  what: "`$$MATCH` removes the CSRF check from this view"
+  why: "Without the token check any page the user visits can submit a form to this view as the user (CWE-352)"
+  after_fix: "Removes the decorator so the view checks the CSRF token; a webhook then stops working until it has its own authentication, so confirm the view is not one before accepting"
 fix:
   - remove: $$MATCH
 ```

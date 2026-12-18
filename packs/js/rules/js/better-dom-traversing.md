@@ -26,7 +26,10 @@ match:
   not: { any: [{ has: { stopBy: end, kind: optional_chain } }, { inside: { kind: assignment_expression, field: left } }] }
 constraints:
   E: { not: { any: [{ regex: '^props$' }, { regex: '\.props$' }] } }
-message: "Use the named child property"
+message:
+  what: "`$$MATCH` indexes a child list to get the first child"
+  why: "The named property (`firstChild` or `firstElementChild`) says which child is read and avoids indexing a collection, so the intent is clearer and no list is touched"
+  after_fix: "The named property replaces the index; on an element with no children it gives `null` where the index gave `undefined`, so code that tests for `undefined` needs a look"
 fix:
   - replace: { target: $W1, with: "$E.firstChild" }
   - replace: { target: $W2, with: "$E.firstElementChild" }

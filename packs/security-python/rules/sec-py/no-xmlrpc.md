@@ -22,7 +22,11 @@ match:
     - has:
         field: function
         regex: '^(xmlrpc\.(client|server)\.)?(ServerProxy|Server|SimpleXMLRPCServer|SimpleXMLRPCRequestHandler|MultiCall|DocXMLRPCServer|CGIXMLRPCRequestHandler)$'
-message: '`xmlrpc` parses XML unsafely; call `defusedxml.xmlrpc.monkey_patch()` at start-up, or use JSON'
+        pattern: $FN
+message:
+  what: "`$FN` creates an `xmlrpc` client or server"
+  why: "`xmlrpc` parses XML with the standard parser, so a crafted request or response carries an entity expansion bomb or reads files (CWE-776)"
+  after_fix: "Call `defusedxml.xmlrpc.monkey_patch()` once at start-up before any `xmlrpc` object exists, or move the API to JSON; where that call goes depends on your start-up code"
 ```
 
 ## How to fix

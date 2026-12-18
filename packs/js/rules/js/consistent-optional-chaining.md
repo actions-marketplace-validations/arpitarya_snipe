@@ -38,7 +38,10 @@ match:
         - has: { field: right, pattern: $R2 }
 constraints:
   A: { matches: base }
-message: "Read `$A` the same way on both sides"
+message:
+  what: "`$A` is read with `?.` on one side of this `||`/`&&` and with `.` on the other"
+  why: "Mixed access on one base makes the reader wonder whether `$A` can be missing; and a plain `.` on a base that may be missing throws a TypeError"
+  after_fix: "Both sides then read `$A` the same way; adding `?.` turns a throw on a missing `$A` into `undefined`, and removing it turns an `undefined` back into a throw, so confirm which one you want"
 fix:
   - replace: { target: $R1, with: "$A?.$C" }
   - replace: { target: $R2, with: "$A.$C" }

@@ -19,7 +19,10 @@ match:
   all:
     - has: {field: function, kind: attribute, has: {field: attribute, regex: '^exception$', pattern: $M}}
     - has: {field: arguments, has: {kind: keyword_argument, pattern: $K, all: [{has: {field: name, regex: '^exc_info$'}}, {has: {field: value, regex: '^(False|0|None)$'}}]}}
-message: "Write `.error(...)`"
+message:
+  what: "`.exception(...)` is called with `$K`"
+  why: "`exception` exists to log the traceback; turning that off leaves an `error` call under a misleading name"
+  after_fix: "The call becomes `.error(...)` without the keyword; it logs at the same level and without the traceback, as `$K` already asked"
 fix:
   - replace: {target: $M, with: error}
   - remove: $K

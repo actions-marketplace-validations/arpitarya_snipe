@@ -19,7 +19,10 @@ match:
   any:
     - pattern: "new Promise(($R) => $R($X))"
     - pattern: "new Promise(($R) => { $R($X); })"
-message: "Write `Promise.resolve($X)`"
+message:
+  what: "A `new Promise` wrapper only resolves with `$X`"
+  why: "The executor callback adds a layer that does nothing but call `$R`, which is noise around what `Promise.resolve` states directly"
+  after_fix: "`Promise.resolve($X)` replaces it; if `$X` is already a promise it is returned as is rather than wrapped in a new one, which is the only change"
 fix: "Promise.resolve($X)"
 ```
 

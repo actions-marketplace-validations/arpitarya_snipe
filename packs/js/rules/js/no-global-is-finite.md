@@ -20,7 +20,10 @@ constraints:
   F: { kind: identifier, regex: '^isFinite$' }
 where:
   $F: builtin
-message: "Use `Number.isFinite` instead of the global `isFinite`"
+message:
+  what: "`$$MATCH` calls the global `isFinite`, which converts its argument first"
+  why: "The global coerces its argument to a number, so `isFinite('12')` is `true`, and a string or `null` passes a check meant for numbers"
+  after_fix: "`Number.isFinite` replaces it and checks the value as it is; a numeric string now gives `false`, so check calls that pass strings"
 fix: "Number.isFinite($$$ARGS)"
 ```
 

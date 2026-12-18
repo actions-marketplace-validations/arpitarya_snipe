@@ -16,8 +16,11 @@ A class with no bases is written without empty parentheses.
 match:
   kind: argument_list
   regex: '^\(\s*\)$'
-  inside: {kind: class_definition}
-message: "Remove the empty parentheses"
+  inside: {kind: class_definition, has: {field: name, pattern: $N}}
+message:
+  what: "The class `$N` has empty parentheses and no bases"
+  why: "The empty parentheses say nothing and suggest a base list that was forgotten or removed"
+  after_fix: "The `()` is removed so the header reads `class $N:`; the class is the same"
 fix: ""
 ```
 

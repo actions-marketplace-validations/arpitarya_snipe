@@ -19,7 +19,10 @@ A file holds at least one statement; one with only comments or whitespace is rep
 match:
   kind: program
   not: { has: { not: { kind: comment }, regex: "." } }
-message: "This file has no code"
+message:
+  what: "This file holds no code, only comments or whitespace (line $$LINE)"
+  why: "An empty file is a leftover or an unfinished placeholder that a build or a glob still picks up, and a reader cannot tell which it is"
+  after_fix: "You either delete the file or write the code it was meant to hold; either way nothing empty is left to be picked up"
 ```
 
 ## How to fix

@@ -19,7 +19,10 @@ match:
   kind: optional_parameter
   has: { kind: type_annotation, has: { kind: predefined_type, regex: '^boolean$' } }
   not: { has: { field: value, regex: '(?s).' } }
-message: "Give this optional boolean a default value"
+message:
+  what: "`$$MATCH` is an optional boolean with no default"
+  why: "Without a default the parameter can be `true`, `false` or `undefined`, so the function must handle three states where two were meant"
+  after_fix: "You write `name = false` (or `true`) in place of `name?: boolean`; the parameter is then always a boolean, and you decide which value callers get when they omit it"
 ```
 
 ## How to fix

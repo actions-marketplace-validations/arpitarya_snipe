@@ -13,7 +13,10 @@ A fixture rule for the L3 language matrix (SR-LAW-3); it checks nothing real.
 ```snipe
 match:
   pattern: $A == $B
-message: "Use === instead of =="
+message:
+  what: "Use === instead of =="
+  why: "the fixture rule flags this spot as a problem"
+  after_fix: "fixing it removes the flagged spot"
 fix: "$A === $B"
 ```
 

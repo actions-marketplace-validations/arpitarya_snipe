@@ -28,7 +28,10 @@ match:
     - pattern: $O.createDecipheriv($C, $$$R)
 constraints:
   C: { regex: '(?i)^["'']([a-z0-9-]*-ecb|des[a-z0-9-]*|rc[24][a-z0-9-]*|bf[a-z0-9-]*|blowfish[a-z0-9-]*|idea[a-z0-9-]*|cast5[a-z0-9-]*|seed[a-z0-9-]*)["'']$' }
-message: "This cipher or mode is broken or leaves the key and IV to the library"
+message:
+  what: "A broken cipher or mode, or `createCipher` without an IV, is used here (line $$LINE)"
+  why: "`createCipher` derives its key with MD5 and no salt and reuses a zero IV, ECB turns equal blocks into equal ciphertext, and DES, RC4 and Blowfish are broken, so the data can be recovered"
+  after_fix: "You switch to `createCipheriv` with AES-256-GCM, a random IV per message and a properly derived key; the key, the IV and the stored format change together, so data encrypted before must be migrated"
 ```
 
 ## How to fix

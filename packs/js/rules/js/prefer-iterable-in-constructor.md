@@ -17,7 +17,10 @@ match:
   pattern: "new $C([...$X])"
 constraints:
   C: { regex: '^(Set|Map|WeakSet|WeakMap)$' }
-message: "Pass the iterable directly"
+message:
+  what: "`new $C([...$X])` copies `$X` into an array before the constructor gets it"
+  why: "The constructor accepts any iterable, so the spread builds a temporary array that is thrown away"
+  after_fix: "`new $C($X)` builds the same collection without the extra array; the contents are the same"
 fix: "new $C($X)"
 ```
 

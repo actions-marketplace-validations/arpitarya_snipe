@@ -25,7 +25,10 @@ constraints:
   I: { regex: '^[0-4]$' }
   D: { any: [{ kind: string }, { kind: regex }] }
   A: { kind: identifier }
-message: "Pass the limit to `split`"
+message:
+  what: "`$S.split($D)` cuts the whole string but only its first parts are read"
+  why: "Without a limit `split` splits at every separator, however long `$S` is, and builds an array whose later items nobody reads"
+  after_fix: "A limit that covers the parts you read is added to `split`; the parts you read are the same, only the unused rest is no longer made"
 fix:
   - replace: { target: $IDX, with: "$S.split($D, $I|map(0:1,1:2,2:3,3:4,4:5))[$I]" }
   - edit-text: { target: $ONE, pattern: '\.split\((.*)\)(;?)$', replace: '.split(${1}, 1)${2}' }

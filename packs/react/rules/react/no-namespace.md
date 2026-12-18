@@ -18,7 +18,10 @@ JSX element names have no namespace (`<svg:circle>`); React does not support the
 match:
   any: [{ kind: jsx_opening_element }, { kind: jsx_self_closing_element }]
   has: { field: name, kind: jsx_namespace_name, pattern: $N }
-message: "React doesn't support the namespaced name `$N`"
+message:
+  what: "`$N` is a namespaced JSX element name"
+  why: "React does not support namespaced names, so it renders the element as an unknown tag and the namespace is lost, which breaks SVG or XML content that relied on it"
+  after_fix: "You use the plain tag (such as `<circle>` inside `<svg>`) or a component; the element then renders as a known one, so check that it still looks right"
 ```
 
 ## How to fix

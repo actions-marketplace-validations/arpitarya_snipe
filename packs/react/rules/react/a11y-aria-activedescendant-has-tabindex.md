@@ -27,7 +27,10 @@ match:
       has: {kind: jsx_attribute, regex: ^tabIndex\b}
   - not:
       has: {kind: jsx_expression}
-message: Add a `tabIndex` to an element that uses `aria-activedescendant`
+message:
+  what: "`<$N>` sets `aria-activedescendant` but has no `tabIndex`"
+  why: "`aria-activedescendant` points focus into an element's children, but an element that can never be focused never receives the keys, so the attribute does nothing for keyboard users"
+  after_fix: "Adds `tabIndex={0}` (the element joins the tab order) or `tabIndex={-1}` (focused from code only); you choose, and the first changes keyboard navigation order"
 fix:
   choices:
     - label: in the tab order

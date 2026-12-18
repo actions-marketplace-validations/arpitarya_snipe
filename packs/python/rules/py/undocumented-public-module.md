@@ -20,7 +20,10 @@ match:
   kind: module
   not: {has: {nthChild: 1, kind: expression_statement, has: {nthChild: 1, any: [{kind: string}, {kind: concatenated_string}]}}}
   has: {nthChild: 1}
-message: "Add a docstring"
+message:
+  what: "This public module starts with code, not a docstring (line $$LINE)"
+  why: "`help()`, editors and generated docs show the module docstring; without one a reader must read the file to learn what the module is for"
+  after_fix: "Write a docstring as the first statement of the file: one line on what the module provides; the code is unchanged"
 ```
 
 ## How to fix

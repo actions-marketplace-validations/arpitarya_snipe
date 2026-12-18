@@ -25,7 +25,10 @@ match:
         any:
         - {kind: else_clause}
         - {kind: elif_clause}
-message: This block is empty; remove it
+message:
+  what: "This `TYPE_CHECKING` block holds only `pass` or `...` (line $$LINE)"
+  why: "The block imports nothing, so it only suggests that type-only imports belong here and adds a branch that does nothing"
+  after_fix: "The whole `if TYPE_CHECKING:` block is deleted; nothing ran in it, so behaviour is the same"
 fix: [remove]
 ```
 

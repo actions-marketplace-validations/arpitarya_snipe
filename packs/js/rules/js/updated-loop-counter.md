@@ -25,7 +25,10 @@ match:
     stopBy: end
     kind: statement_block
     inside: { kind: for_statement, field: body, has: { field: initializer, has: { kind: variable_declarator, has: { field: name, pattern: $I } } } }
-message: "The loop counter `$I` is changed inside the loop body"
+message:
+  what: "The loop counter `$I` is changed inside the body of its own `for` loop"
+  why: "The counter is then changed in two places, the loop header and the body, so the iteration is hard to follow and easy to break when either place changes"
+  after_fix: "Moving the change into the loop's update part, using `continue`, or rewriting as a `while` loop leaves one place that steps `$I`; the right rewrite depends on what the skip was for, so you pick it"
 ```
 
 ## How to fix

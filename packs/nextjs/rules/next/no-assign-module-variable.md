@@ -17,7 +17,10 @@ No variable is declared with the name `module`.
 match:
   kind: variable_declarator
   has: { field: name, kind: identifier, regex: '^module$', pattern: $N }
-message: "Do not declare a variable named `module`"
+message:
+  what: "`$N` is declared as a variable and shadows the module object"
+  why: "In a Next.js page a variable named `module` shadows the module object the bundler relies on, which breaks the build in confusing ways"
+  after_fix: "The variable and every reference to it are renamed to `mod`, or `mod2` and so on if that is taken; behaviour is the same, but an exported name would change for importers"
 fix:
   - rename-symbol: { target: $N, to: "$FRESH(mod)", scope: binding }
 ```

@@ -18,7 +18,10 @@ Elements are not added to the front of an array with `unshift`.
 
 match:
   pattern: $A.unshift($$$X)
-message: "`unshift` moves every element; push to the end, or build a new array"
+message:
+  what: "`$A.unshift(…)` adds elements to the front of `$A`"
+  why: "Adding to the front shifts every existing element, so each call costs time proportional to the length of `$A`, and code that reads from the front and the back is easy to get backwards"
+  after_fix: "You push at the end and read from the end, or build a new array like `[item, ...$A]`; the order of the elements changes unless every reader is switched too, so this needs checking"
 ```
 
 ## How to fix

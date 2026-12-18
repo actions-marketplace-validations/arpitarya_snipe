@@ -25,7 +25,10 @@ match:
           - regex: '^\(\s*\)$'
           - has: {nthChild: 1, kind: string, regex: '^[rbuRBU]*(""|'''')$'}
           - has: {kind: keyword_argument, all: [{has: {field: name, regex: '^(msg|reason)$'}}, {has: {field: value, regex: '^[rbuRBU]*(""|'''')$'}}]}
-message: "Say why the test fails"
+message:
+  what: "`$$MATCH` fails the test without saying why"
+  why: "A failure with no message leaves the test report with just \"Failed\", so the reader has to open the test and work out what went wrong"
+  after_fix: "Pass a message, such as `pytest.fail(\"the parser accepted an empty file\")`; the test fails at the same place and the report now says why"
 ```
 
 ## How to fix

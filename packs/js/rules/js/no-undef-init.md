@@ -22,7 +22,10 @@ match:
       any:
       - {kind: lexical_declaration, regex: ^let\b}
       - {kind: variable_declaration}
-message: Do not initialise to `undefined`; it already is
+message:
+  what: "`$X` is initialised to `undefined`"
+  why: "A variable declared without a value is already `undefined`, so the initialiser adds noise and suggests the value was set on purpose"
+  after_fix: "The `= undefined` is removed, leaving `$X` declared without a value; it holds `undefined` just as before"
 fix: $X
 ```
 

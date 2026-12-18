@@ -16,7 +16,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: "$P.removeChild($N)"
-message: "Use `.remove()`"
+message:
+  what: "`$P.removeChild($N)` removes a node through a reference to its parent"
+  why: "The call needs the parent in hand, and it throws a `NotFoundError` if `$P` is not really the node's parent"
+  after_fix: "`$N.remove()` removes the node from whatever parent it has, and does nothing when it has none; where `removeChild` would have thrown, the code now carries on silently"
 fix: "$N.remove()"
 ```
 

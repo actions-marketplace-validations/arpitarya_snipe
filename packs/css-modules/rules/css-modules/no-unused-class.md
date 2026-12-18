@@ -21,7 +21,10 @@ A module is left alone when any importer reads it by a computed name (`styles[na
 graph:
   module:
     classes: unused
-message: "`.$CLASS` is defined in `$FILE` but no file reads `styles.$CLASS`"
+message:
+  what: "`.$CLASS` is defined in `$FILE` but no file reads `styles.$CLASS`"
+  why: "A class nobody reads is dead CSS that every page downloads, and it hides which classes the component really uses"
+  after_fix: "Deleting the rule removes the unused styles and nothing that reads the module changes; a class built by a name at run time, or used by code outside the repo, would lose its style, so look before accepting"
 fix:
   - else:
     do: [remove-rule]

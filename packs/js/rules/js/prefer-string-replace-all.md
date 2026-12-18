@@ -18,7 +18,10 @@ match:
   pattern: $S.replace($R, $T)
 constraints:
   R: { kind: regex, has: { kind: regex_flags, regex: '^g$' } }
-message: "Use `.replaceAll()` for a global replace"
+message:
+  what: "`$S.replace($R, …)` replaces every match through a `g` flag on the regex"
+  why: "That every occurrence is replaced is carried by a flag the reader must spot at the end of the regex, instead of by the method name"
+  after_fix: "`$S.replaceAll($R, …)` keeps the regex and makes the same replacements; only the method name changes"
 fix: "$S.replaceAll($R, $T)"
 ```
 

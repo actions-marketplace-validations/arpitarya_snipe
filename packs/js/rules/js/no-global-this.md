@@ -19,7 +19,10 @@ since: 0.5.0
 match:
   kind: this
   not: { inside: { stopBy: end, any: [{kind: function_declaration}, {kind: function_expression}, {kind: method_definition}, {kind: class_body}, {kind: generator_function_declaration}, {kind: generator_function}] } }
-message: "At the top level `this` is `undefined` in a module and the global object in a script; name what you mean"
+message:
+  what: "`$$MATCH` is used at the top level, outside any function or class"
+  why: "At the top level `this` is `undefined` in a module and the global object in a script, so its value depends on how the file is loaded, which the code cannot see"
+  after_fix: "You write what you meant, `globalThis` for the global object or `undefined` for none; the code then behaves the same however the file is loaded"
 ```
 
 ## How to fix

@@ -20,7 +20,10 @@ match:
     - pattern: $X.pivot($$$A)
     - pattern: $X.unstack($$$A)
   inside: { kind: module, stopBy: end, has: { any: [{kind: import_statement}, {kind: import_from_statement}], regex: '^(import|from)\s+pandas\b' } }
-message: "Use `.pivot_table()` instead of `.pivot()` or `.unstack()`"
+message:
+  what: "`$X` is reshaped with `.pivot()` or `.unstack()`"
+  why: "`pivot` raises a ValueError when the index and column pair has duplicates, and `unstack` fails the same way on a duplicated index, while `pivot_table` handles duplicates with an explicit aggregation"
+  after_fix: "You rewrite it as `pivot_table(index=..., columns=..., values=..., aggfunc=...)` and choose the aggregation; duplicates are then combined by it where they used to raise, so the shape of the result can change"
 ```
 
 ## How to fix

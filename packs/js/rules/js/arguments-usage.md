@@ -21,7 +21,10 @@ match:
   regex: '^arguments$'
   inside: { stopBy: end, any: [{kind: function_declaration}, {kind: function_expression}, {kind: method_definition}] }
   not: { inside: { kind: member_expression, field: property } }
-message: "Use a rest parameter (`...args`) instead of `arguments`"
+message:
+  what: "`arguments` is read inside a function body (line $$LINE)"
+  why: "`arguments` is an array-like object, not a real array, it is unnamed, and arrow functions do not have their own, so code using it is harder to read and breaks when moved into an arrow function"
+  after_fix: "Adding a named rest parameter `...args` gives a real array under a name the reader can see; every use of `arguments` in the function must be switched to it by hand"
 ```
 
 ## How to fix

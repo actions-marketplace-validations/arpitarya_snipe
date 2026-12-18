@@ -21,7 +21,10 @@ A word counts as a use wherever a file writes it: a string, a template, an attri
 graph:
   sheets:
     classes: unused
-message: "`.$CLASS` is declared in `$FILE` but no file that loads it uses it"
+message:
+  what: "`.$CLASS` is declared in `$FILE` but no file that loads it uses it"
+  why: "A class nobody writes is dead CSS that every page downloads, and it hides which classes the markup really uses"
+  after_fix: "Deleting the rule drops the unused styles with no change to the files that load the sheet; markup outside the repo, or a class name built at run time, would lose its style, so check or list the sheet in `[graph] keep` first"
 fix:
   - else:
     do: [remove-rule]

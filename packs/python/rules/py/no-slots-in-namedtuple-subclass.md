@@ -20,7 +20,11 @@ match:
   not: {has: {field: body, has: {kind: expression_statement, has: {kind: assignment, has: {field: left, regex: '^__slots__$'}}}}}
   all:
     - has: {field: body, has: {nthChild: 1, pattern: $FIRST}}
-message: "Define `__slots__ = ()`"
+    - has: {field: name, pattern: $C}
+message:
+  what: "Class `$C` subclasses a `namedtuple` without defining `__slots__`"
+  why: "Without `__slots__` every instance carries a `__dict__`, losing the compactness that made it a namedtuple"
+  after_fix: "`__slots__ = ()` is added; instances no longer take attributes of their own, so code that sets any now raises AttributeError"
 fix:
   - insert-before: {target: $FIRST, text: "__slots__ = ()\n    "}
 ```

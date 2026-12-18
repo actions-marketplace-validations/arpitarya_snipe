@@ -18,11 +18,15 @@ A stub does not chain assignments (`a = b = 1`), unpack (`a, b = 1, 2`) or assig
 ```snipe
 match:
   kind: assignment
+  has: {field: left, pattern: $L}
   any:
     - has: {field: right, kind: assignment}
     - has: {field: left, any: [{kind: pattern_list}, {kind: tuple_pattern}, {kind: list_pattern}, {kind: attribute}, {kind: subscript}]}
   not: {inside: {kind: assignment}}
-message: "Declare one name at a time"
+message:
+  what: "The assignment to `$L` chains, unpacks or targets an attribute or item"
+  why: "Type checkers read only a simple `name: type` or `name = value` in a stub, so any other assignment form is not understood and its names go undeclared"
+  after_fix: "You declare each name on its own line as `name: type`, so checkers see every name; no code runs in a stub, so only the declarations change"
 ```
 
 ## How to fix

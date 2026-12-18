@@ -35,7 +35,10 @@ match:
               has: { field: parameters, has: { stopBy: end, kind: object_pattern } }
               inside: { kind: arguments, inside: { kind: call_expression, has: { field: function, regex: '^test(\.only)?$' } } }
         - pattern: $W2
-message: "Mark the test skipped instead of returning early"
+message:
+  what: "This test returns early when `$C` and still reports a pass"
+  why: "A test that returns early is counted as passed though it checked nothing, so the report overstates what ran and a test that never runs goes unnoticed"
+  after_fix: "Replaces the early `return` with the framework's skip (`this.skip()` in Mocha, `test.skip(condition)` in Playwright); the test is reported as skipped instead of passed, so the run's totals change"
 fix:
   - replace: { target: $R1, with: "this.skip();" }
   - replace: { target: $W2, with: "test.skip($C);" }

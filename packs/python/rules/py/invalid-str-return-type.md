@@ -17,9 +17,12 @@ since: 0.5.0
 ```snipe
 match:
   kind: return_statement
-  has: {any: [{kind: integer}, {kind: float}, {kind: none}, {kind: 'true'}, {kind: 'false'}, {kind: list}, {kind: tuple}, {kind: dictionary}, {kind: string, regex: '^[bB]'}]}
+  has: {pattern: $R, any: [{kind: integer}, {kind: float}, {kind: none}, {kind: 'true'}, {kind: 'false'}, {kind: list}, {kind: tuple}, {kind: dictionary}, {kind: string, regex: '^[bB]'}]}
   inside: {kind: function_definition, stopBy: {kind: function_definition}, has: {field: name, regex: '^__str__$'}}
-message: "`__str__` must return a str"
+message:
+  what: "`__str__` returns `$R`, which is not a `str`"
+  why: "`str(obj)`, `print(obj)` and f-strings call `__str__` and raise `TypeError` when the result is not a string, so printing the object crashes"
+  after_fix: "Return a `str`; the text is yours to decide, and printing and formatting the object then work"
 ```
 
 ## How to fix

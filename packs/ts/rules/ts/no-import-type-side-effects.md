@@ -27,7 +27,10 @@ match:
           all:
             - has: { kind: import_specifier }
             - not: { has: { kind: import_specifier, not: { regex: '^type\s' } } }
-message: "Every specifier is a type; write `import type`"
+message:
+  what: "Every specifier in `$NI` is marked `type` inline"
+  why: "An import of only inline `type` specifiers still loads the module at run time with its side effects, because `verbatimModuleSyntax` keeps a bare `import \"m\"`"
+  after_fix: "It becomes `import type`, with the `type` keywords removed from the specifiers; the whole import is then erased, so the module is no longer loaded"
 fix:
   - insert-before: { target: $CL, text: "type " }
   - edit-text: { target: $NI, pattern: '(\{|,)(\s*)type\s+', replace: '$1$2' }

@@ -170,7 +170,10 @@ match:
     - all: [{ pattern: "waitFor(() => queryAllByAltText($$$A))" }, { pattern: $W61 }]
     - all: [{ pattern: "waitFor(() => queryAllByTitle($$$A))" }, { pattern: $W62 }]
     - all: [{ pattern: "waitFor(() => queryAllByTestId($$$A))" }, { pattern: $W63 }]
-message: "Use a `findBy` query"
+message:
+  what: "`$$MATCH` is a `waitFor` around a single query"
+  why: "`findBy` is exactly `waitFor` plus the query in one call, so the longer form is more code that says the same, with a wrapper callback that is easy to get wrong"
+  after_fix: "The call becomes the matching `findBy` or `findAllBy` query with the same arguments; it waits the same way, so the result is the same"
 fix:
   - replace: { target: $W0, with: 'screen.findByRole($$$A)' }
   - replace: { target: $W1, with: 'screen.findByLabelText($$$A)' }

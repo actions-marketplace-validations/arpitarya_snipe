@@ -23,15 +23,20 @@ match:
         - has:
             field: function
             regex: '^((Crypto|Cryptodome)\.Cipher\.)?(DES|DES3|ARC2|ARC4|Blowfish|CAST|XOR)\.new$'
+            pattern: $W
     - kind: call
       all:
         - has:
             field: function
             regex: '^(algorithms\.)(TripleDES|ARC4|ARC2|Blowfish|CAST5|IDEA|SEED)$'
+            pattern: $W
     - kind: call
-      all: [{ has: { field: function, regex: '^(modes\.)?ECB$' } }]
-    - { kind: attribute, regex: '\.MODE_ECB$' }
-message: 'This cipher or mode is weak; use AES-GCM or ChaCha20-Poly1305'
+      all: [{ has: { field: function, regex: '^(modes\.)?ECB$', pattern: $W } }]
+    - { kind: attribute, regex: '\.MODE_ECB$', pattern: $W }
+message:
+  what: "`$W` is a weak cipher or ECB mode"
+  why: "These ciphers have small blocks or known attacks, and ECB encrypts equal blocks to equal output, so the data's structure shows through (CWE-327)"
+  after_fix: "Use AES-GCM or ChaCha20-Poly1305 with a fresh random nonce per message; key size, nonce handling and the stored format all change, so existing data must be re-encrypted"
 ```
 
 ## How to fix

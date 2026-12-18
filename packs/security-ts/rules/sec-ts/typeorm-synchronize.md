@@ -20,7 +20,10 @@ match:
         context: '({ synchronize: true })'
         selector: pair
     - has: { field: value, kind: 'true', pattern: $T }
-message: "`synchronize: true` changes the database schema on every start"
+message:
+  what: "`$$MATCH` rewrites the database schema on every start"
+  why: "`synchronize` makes the database match the entities each time the app starts, so a renamed field drops a column and its data, against whatever database the app is pointed at (CWE-1188)"
+  after_fix: "It becomes `synchronize: false`, so the schema changes only through migrations; confirm the project has them, or write them, before relying on this"
 fix:
   - replace: { target: $T, with: 'false' }
 ```

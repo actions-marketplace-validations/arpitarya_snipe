@@ -19,7 +19,10 @@ match:
   all:
   - has: {field: function, regex: ^datetime\.datetime\.now$}
   - has: {field: arguments, regex: '^\(\s*\)$|^\(\s*(tz\s*=\s*)?None\s*\)$'}
-message: 'Pass a time zone: `now(tz=...)`'
+message:
+  what: "`$$MATCH` is called without a time zone"
+  why: "Without one it returns a naive local time, so the result depends on the machine and cannot be compared safely with aware datetimes"
+  after_fix: "`tz=datetime.timezone.utc` makes the result timezone-aware in UTC; check that UTC was meant, and update comparisons with naive datetimes, which now raise"
 fix: datetime.datetime.now(tz=datetime.timezone.utc)
 ```
 

@@ -29,7 +29,10 @@ match:
         - pattern: $S4.nunique() > 1
         - pattern: $W4
   inside: { kind: module, stopBy: end, has: { any: [{kind: import_statement}, {kind: import_from_statement}], regex: '^(import|from)\s+pandas\b' } }
-message: "Use `(s.iloc[0] == s).all()` to test for a constant series"
+message:
+  what: "`$$MATCH` counts every distinct value only to test whether the series is constant"
+  why: "`nunique` scans and hashes the whole series to count distinct values, while comparing each value with the first stops early and is much faster on a large series"
+  after_fix: "The test becomes `(s.iloc[0] == s).all()` (or its `not`), which gives the same answer for normal data; an empty series raises and `NaN` is not equal to itself, so check those cases"
 fix:
   - replace: { target: $W1, with: "($S1.iloc[0] == $S1).all()" }
   - replace: { target: $W2, with: "(not ($S2.iloc[0] == $S2).all())" }

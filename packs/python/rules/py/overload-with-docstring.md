@@ -23,7 +23,10 @@ match:
     inside:
       kind: function_definition
       inside: {kind: decorated_definition, has: {kind: decorator, regex: '^@(typing\.)?overload$'}}
-message: "Move the docstring to the implementation"
+message:
+  what: "An `@overload` function carries a docstring (line $$LINE)"
+  why: "Only the implementation's docstring is shown by `help()`; text on an overload is never read, so the explanation is lost"
+  after_fix: "The docstring becomes `...`, so its text is deleted from the overload; move it onto the implementation, where it is shown, or it is lost"
 fix: "..."
 ```
 

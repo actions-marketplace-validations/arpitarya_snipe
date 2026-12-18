@@ -24,7 +24,10 @@ match:
         - inside: {kind: except_clause}
         - inside: {kind: parenthesized_expression, inside: {kind: except_clause}}
         - inside: {kind: as_pattern, inside: {kind: except_clause}}
-message: "Write the exceptions as a tuple"
+message:
+  what: "`except` is given the expression `$$MATCH` instead of exception names"
+  why: "`A or B` evaluates to just `A`, so `B` is never caught, and `A + B` is not an exception at all; the handler does not catch what it appears to"
+  after_fix: "You list the exceptions in a tuple, `except (A, B):`; the handler then catches every one named, so errors that used to pass through will now be caught"
 ```
 
 ## How to fix

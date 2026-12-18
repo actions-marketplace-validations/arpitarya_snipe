@@ -40,7 +40,10 @@ match:
         - not: { precedes: { kind: html_character_reference } }
 transform:
   T: { substring: { source: $C, startChar: 1, endChar: -1 } }
-message: "Write this string without the braces"
+message:
+  what: "`$$MATCH` wraps a plain string in braces"
+  why: "Braces around a string literal add nothing, since `title=\"Save\"` and `title={\"Save\"}` mean the same, and the extra syntax suggests a computed value"
+  after_fix: "Removes the braces, writing a plain attribute string or plain text; the value is the same"
 fix:
   - replace: { target: $A, with: '$P=$S' }
   - replace: { target: $X, with: '$T' }

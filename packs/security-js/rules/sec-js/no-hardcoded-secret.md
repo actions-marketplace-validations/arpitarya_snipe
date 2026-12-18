@@ -37,7 +37,10 @@ match:
         - regex: '(?i)^["'']?[\w$]*(password|passwd|pwd|secret|api_?key|apikey|auth_?token|access_?token|private_?key|client_?secret)[\w$]*["'']?\s*:\s*["''][^"'']{8,}["'']$'
         - not:
             regex: '(?i)^["'']?[\w$]*(name|header|field|cookie|label|prefix|url|path|endpoint)[\w$]*["'']?\s*:'
-message: "A secret is written into the source here"
+message:
+  what: "A secret (cloud key, token, private key or password) is written as a literal in the source, at line $$LINE"
+  why: "Source goes to every clone, CI log and build, so a secret in it is as public as the repository; removing it later does not unpublish it, and an attacker can use it to act as the owner"
+  after_fix: "You read the value from the environment or a secret store at start-up and revoke the committed one as leaked; the code needs that secret configured wherever it runs"
 ```
 
 ## How to fix

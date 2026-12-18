@@ -20,7 +20,10 @@ match:
   pattern: await $X
 type:
   $X: { not: { any: [thenable, any, unknown] } }
-message: "`$X` is not a Promise or a thenable, so awaiting it does nothing"
+message:
+  what: "`await $X` waits on a value that is not a Promise or thenable"
+  why: "Awaiting a non-thenable only delays the code after it by a tick; it usually means a call believed to be asynchronous is not, or a Promise was unwrapped twice"
+  after_fix: "`await` is removed, leaving `$X`; the pause it made goes with it, so code after this line that relied on that tick runs earlier"
 fix: "$X"
 ```
 

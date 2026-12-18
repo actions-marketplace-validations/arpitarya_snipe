@@ -20,7 +20,10 @@ match:
   pattern: $O.$M($$$ARGS)
 constraints:
   M: { regex: ^(hasOwnProperty|isPrototypeOf|propertyIsEnumerable)$ }
-message: "Call `Object.prototype.$M` through `.call`, or use `Object.hasOwn`"
+message:
+  what: "`$O.$M(...)` calls an `Object.prototype` method on the object itself"
+  why: "`$O` can define its own `$M` or have no prototype at all (`Object.create(null)`), and then the call runs the wrong code or throws, so the answer is wrong or the line crashes"
+  after_fix: "`Object.prototype.$M.call($O, ...)` always runs the built-in; the result is the same unless `$O` deliberately defines its own `$M`, which this call would now bypass"
 fix: "Object.prototype.$M.call($O, $$$ARGS)"
 ```
 

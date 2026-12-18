@@ -108,6 +108,7 @@ utils:
 match:
   kind: call_expression
   matches: describe-call
+  has: { field: function, pattern: $D }
   not: { has: { field: function, regex: '\.each' } }
   any:
     - has: { field: arguments, not: { has: { nthChild: 2 } } }
@@ -115,7 +116,10 @@ match:
     - has: { field: arguments, has: { nthChild: 2, any: [{ kind: arrow_function }, { kind: function_expression }], has: { field: parameters, has: { nthChild: 1 } } } }
     - has: { field: arguments, has: { nthChild: 2, any: [{ kind: arrow_function }, { kind: function_expression }], has: { field: parameter, kind: identifier } } }
     - has: { field: arguments, has: { nthChild: 2, any: [{ kind: arrow_function }, { kind: function_expression }], has: { field: body, has: { kind: return_statement } } } }
-message: "`describe` needs a synchronous callback with no parameters"
+message:
+  what: "The `$D` callback is not a plain synchronous function with no parameters"
+  why: "The runner calls the `describe` callback synchronously to collect tests, so an `async` one registers its tests after collection is over and they never run; parameters and returns are ignored"
+  after_fix: "Make the callback a non-async function with no parameters that returns nothing, and add one if it is missing; the tests inside are then collected and run, and any awaited setup moves into a hook"
 ```
 
 ## How to fix

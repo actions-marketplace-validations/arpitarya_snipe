@@ -33,7 +33,10 @@ match:
               not: { has: { field: source, pattern: $SRC } }
     - kind: export_specifier
       has: { field: alias, regex: '^default$' }
-message: "Export it with `export default` rather than as `default`"
+message:
+  what: "`$$MATCH` exports a name as `default` through a named clause"
+  why: "`export { x as default }` is a default export written as a named one, so readers looking for `export default`, and tools keyed on that form, miss it"
+  after_fix: "A lone `export { x as default };` becomes `export default x;`, the same default export; a clause with several specifiers or a `from` source carries no edit"
 fix:
   - replace: { target: $S, with: "export default $N;" }
 ```

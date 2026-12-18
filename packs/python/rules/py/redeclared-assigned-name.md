@@ -21,7 +21,10 @@ match:
   not: {regex: '^_$'}
   follows: {stopBy: end, kind: identifier, pattern: $N}
   inside: {any: [{kind: pattern_list}, {kind: tuple_pattern}, {kind: list_pattern}], inside: {kind: assignment, field: left}}
-message: "`$N` is bound twice here"
+message:
+  what: "`$N` is bound twice in this unpacking"
+  why: "The second binding overwrites the first, so one of the unpacked values is lost without any error"
+  after_fix: "Rename one target, or use `_` for a value you discard; which value was meant for which name is yours to decide, and the lost value is then either kept or visibly dropped"
 ```
 
 ## How to fix

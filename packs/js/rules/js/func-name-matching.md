@@ -18,14 +18,19 @@ A function expression with a name, assigned to a variable, a property or an obje
 match:
   any:
     - kind: variable_declarator
-      has: { field: value, kind: function_expression, has: { field: name, kind: identifier } }
+      has: { field: name, pattern: $BINDING }
+      all: [{ has: { field: value, kind: function_expression, has: { field: name, kind: identifier, pattern: $FN } } }]
       not: { pattern: { context: "var $X = function $X($$$P) { $$$S }", selector: variable_declarator } }
-    - pattern: "$O.$A = function $B($$$P) { $$$S }"
+    - pattern: "$O.$BINDING = function $FN($$$P) { $$$S }"
       not: { pattern: "$Q.$X = function $X($$$R) { $$$T }" }
     - kind: pair
-      has: { field: value, kind: function_expression, has: { field: name, kind: identifier } }
+      has: { field: key, pattern: $BINDING }
+      all: [{ has: { field: value, kind: function_expression, has: { field: name, kind: identifier, pattern: $FN } } }]
       not: { pattern: { context: "({ $X: function $X($$$P) { $$$S } })", selector: pair } }
-message: "The function's name differs from the name it is assigned to"
+message:
+  what: "`$BINDING` is assigned a function expression named `$FN`"
+  why: "A stack trace shows the function's own name, not the variable's, so a name that differs from the binding sends the reader to something they cannot search for"
+  after_fix: "Giving both the same name, or dropping the function's own name, makes traces match the code; behaviour is unchanged unless the function refers to itself as `$FN`, which you then update"
 ```
 
 ## How to fix

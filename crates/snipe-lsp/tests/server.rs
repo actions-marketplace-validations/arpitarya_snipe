@@ -364,7 +364,7 @@ fn same_diagnostics_as_check_on_every_fixture() {
             .diagnostics
             .iter()
             .filter(|d| d.file == f.rel)
-            .map(|d| (d.rule.clone(), d.message.clone(), utf16(&text, d.start_byte), utf16(&text, d.end_byte)))
+            .map(|d| (d.rule.clone(), d.parts().map(|p| p.lines()).unwrap_or_else(|| d.message.clone()), utf16(&text, d.start_byte), utf16(&text, d.end_byte)))
             .collect();
         assert_eq!(got, want, "{}", f.rel);
         compared += want.len();

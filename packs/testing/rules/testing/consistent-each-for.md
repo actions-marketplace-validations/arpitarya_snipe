@@ -112,8 +112,11 @@ match:
     kind: member_expression
     all:
       - has: { field: property, regex: '^each$' }
-      - regex: '^(it|test|describe|suite)(\.(only|skip|concurrent))*\.each$'
-message: "Use `.for` instead of `.each`"
+      - { regex: '^(it|test|describe|suite)(\.(only|skip|concurrent))*\.each$', pattern: $FN }
+message:
+  what: "`$FN` declares a parameterised test with `.each`"
+  why: "`.each` spreads each row into separate callback arguments, while `.for` passes the row as one value and hands the test context in as the second argument, so a suite that mixes them reads two ways and cannot reach the context from `.each`"
+  after_fix: "Switching to `.for` and destructuring the row (`([a, b]) => …`) keeps the same cases; every callback that took the row's values as separate parameters must change shape"
 ```
 
 ## How to fix

@@ -46,7 +46,10 @@ match:
     inside:
       stopBy: { any: [{ matches: loop }, { matches: fn }] }
       matches: loop
-message: "This `break` is inside nested control flow; move the inner part into a function or label the target"
+message:
+  what: "A bare `break` leaves the nearest loop or `switch`, which sits inside another loop (line $$LINE)"
+  why: "With nested control flow a reader has to count braces to see which statement a bare `break` ends, and moving code around can quietly change its target"
+  after_fix: "A labelled `break` or a helper function that `return`s names the target; you decide which one, and the code stops at the same place it did before"
 ```
 
 ## How to fix

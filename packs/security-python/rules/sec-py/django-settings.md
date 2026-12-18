@@ -21,12 +21,12 @@ match:
   all:
     - { kind: assignment }
     - any:
-        - all: [{ has: { field: left, regex: '^DEBUG$' } }, { has: { field: right, kind: 'true' } }]
+        - all: [{ has: { field: left, regex: '^DEBUG$', pattern: $NAME } }, { has: { field: right, kind: 'true' } }]
         - all:
-            - { has: { field: left, regex: '^ALLOWED_HOSTS$' } }
+            - { has: { field: left, regex: '^ALLOWED_HOSTS$', pattern: $NAME } }
             - { has: { field: right, regex: '^\[\s*[''"]\*[''"]\s*\]$' } }
         - all:
-            - { has: { field: left, regex: '^SECRET_KEY$' } }
+            - { has: { field: left, regex: '^SECRET_KEY$', pattern: $NAME } }
             - has:
                 field: right
                 kind: string
@@ -36,8 +36,12 @@ match:
             - has:
                 field: left
                 regex: '^(SESSION_COOKIE_SECURE|CSRF_COOKIE_SECURE|SECURE_SSL_REDIRECT|SESSION_COOKIE_HTTPONLY)$'
+                pattern: $NAME
             - { has: { field: right, kind: 'false', pattern: $B } }
-message: 'This Django setting is unsafe outside development'
+message:
+  what: "`$NAME` is left at a development value"
+  why: "A live `DEBUG` shows settings and source in error pages, `ALLOWED_HOSTS = [\"*\"]` accepts forged Host headers, a literal `SECRET_KEY` sits in the repository, and cookie flags that are off let cookies travel over plain HTTP"
+  after_fix: "A cookie or redirect flag is set to `True` and the site may then need HTTPS to work; `DEBUG`, `ALLOWED_HOSTS` and `SECRET_KEY` get no edit because their values come from the deployment, and a committed key must be rotated"
 fix:
   - replace: { target: $B, with: 'True' }
 ```

@@ -5,7 +5,7 @@ description: "Arpit, 2026-12-16 (Cowork voice): rewrite every rule's message int
 item: W-201
 filed: 2026-12-16
 filed_by: "Arpit (Cowork voice, Opus 5.5)"
-updated: 2026-12-16
+updated: 2026-12-18
 updated_by: "Claude Code (Sonnet 5.5)"
 ball: agent
 ---
@@ -16,9 +16,9 @@ ball: agent
 
 | step | what we do | what it gives us | state |
 |---|---|---|---|
-| 1 | List every rule's message: 1,952 `message:` lines in `packs/*/rules` today, plus native rules | the size of the job | ⏳ |
-| 2 | Rewrite them pack by pack into `what`, `why`, `after_fix`, each proven by `snipe test` | every message explains itself | ⏳ |
-| 3 | Remove W-200's migration switch; a plain-string `message:` no longer loads | the law is total | ⏳ |
+| 1 | List every rule's message: 1,952 `message:` lines in `packs/*/rules` today, plus native rules | the size of the job | ✅ 1,952 pattern/graph/target rules + 1,023 `native:` rules (their text is built in Rust) |
+| 2 | Rewrite them pack by pack into `what`, `why`, `after_fix`, each proven by `snipe test` | every message explains itself | 🟡 the 1,952 done 2026-12-18; the 1,023 native rules not started |
+| 3 | Remove W-200's migration switch; a plain-string `message:` no longer loads | the law is total | 🟡 switched off (`PLAIN_MESSAGES_ALLOWED = false`, every test fixture converted); the constant and the `Plain` form are deleted with step 2's last rule |
 
 **Arpit, 2026-12-16 (voice):** *"Create work items so that L9 and L10 can be implemented for all the laws."*
 
@@ -32,9 +32,9 @@ Every first-party rule in all 27 packs, and every native and engine rule, carrie
 
 | DoD | what | state |
 |---|---|---|
-| 1 · packs | all packs pass `snipe test` with W-200's checks on | ⏳ |
-| 2 · natives | `crates/snipe-native` messages in three parts | ⏳ |
-| 3 · switch | migration switch gone; SR-LAW-12's veto command prints nothing | ⏳ |
+| 1 · packs | all packs pass `snipe test` with W-200's checks on | ✅ 2,974 rules · 62,077 checks · 0 failed (2026-12-18) |
+| 2 · natives | `crates/snipe-native` messages in three parts | ⏳ 1,023 rules; design below |
+| 3 · switch | migration switch gone; SR-LAW-12's veto command prints nothing | 🟡 switch is `false` and the veto command prints nothing; the constant is still in the source |
 
 ## Blockers
 
@@ -48,3 +48,11 @@ No SR affected beyond SR-LAW-12's consequence line.
 
 - `why` must not be the rule title reworded. Write it from the rule's docs, not from its name.
 - A mechanical rewrite will pass the empty checks and fail the spirit; review samples.
+
+## What was done (2026-12-18)
+
+Sonnet agents, one slice of about 65 rules each (30 slices), then a check by `snipe test` over every pack folder. 312 rules had no capture to name the spot; each got `(line $$LINE)`, a new built-in (SR-RULE-FORMAT decision 3b) that prints the line the match starts on and never the matched text, so a secret is not echoed. 200 rules had a capture added to their `match:` (on a node the pattern already named, or one new `has:` clause), so `what` could name the spot; every example still passes. Nine `ts/` type rules (`await-thenable`, `no-floating-promises`, …) are not exercised here (no TypeScript 7.1 on this machine; `snipe test` runs 0 checks on them), so their text and captures are unproven until W-105.
+
+## What is left: the 1,023 native rules (DoD 2)
+
+A `native:` rule builds its text in Rust (`NativeFinding.message`), so it has no `message:` block; its finding is one plain string with no `why` or `after_fix`. Proposed, not built: a native rule's `message:` block carries `why` and `after_fix` (templates with no captures; `$$LINE` allowed), the native's own text stays `what`, the loader refuses a native rule without both, and `snipe test` runs the same checks on it. The `what` strings that are constant in Rust then need the line or a name in them (234 construction sites in `crates/snipe-native/src`). This is a rule-format change (SR-RULE-FORMAT decision 3) and about 1,023 `why`/`after_fix` pairs to write, one pack folder per agent. `spell/inconsistent-term` builds its whole sentence in `crates/snipe-native/src/spell.rs` and ignores its file's `message:`.

@@ -108,8 +108,11 @@ utils:
 match:
   kind: expression_statement
   inside: { kind: program }
-  has: { any: [{ matches: test-call }, { matches: hook-call }] }
-message: "Put this inside a `describe` block"
+  has: { any: [{ matches: test-call, has: { field: function, pattern: $F } }, { matches: hook-call, has: { field: function, pattern: $F } }] }
+message:
+  what: "`$F` is at the top of the file, outside any `describe`"
+  why: "A top-level `describe` names the unit under test in every report line and scopes the file's hooks, so a test or hook outside one is unlabelled and its hooks apply to the whole file"
+  after_fix: "Wrap it in a `describe` block with a name you choose; the test runs the same, reports under that name, and any hooks now apply only inside the block"
 ```
 
 ## How to fix

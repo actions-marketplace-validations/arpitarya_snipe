@@ -20,7 +20,10 @@ match:
 constraints:
   L: {not: {regex: '^[rRbB]?[fF]'}, any: [{kind: string}, {kind: integer}, {kind: float}, {kind: none}, {kind: 'true'}, {kind: 'false'}]}
   R: {any: [{kind: identifier}, {kind: attribute}, {kind: call}, {kind: subscript}]}
-message: "Put `$R` first"
+message:
+  what: "`$L == $R` puts the constant `$L` before the tested value `$R`"
+  why: "Code reads best as the thing tested, then the value it is tested against; the reversed order makes the reader pause to see which side is the variable"
+  after_fix: "`$R == $L` replaces it; the result is the same for ordinary types, but the other side's `__eq__` is now called first, which can differ for a custom class"
 fix: "$R == $L"
 ```
 

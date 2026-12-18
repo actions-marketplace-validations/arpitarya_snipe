@@ -22,7 +22,10 @@ match:
     - inside: { kind: class_body, inside: { kind: class_declaration, has: { kind: class_heritage, regex: '\b(Pure)?Component\b' } } }
     - not: { inside: { kind: class_body, has: { stopBy: end, kind: member_expression, all: [{ has: { field: object, kind: this } }, { has: { field: property, pattern: $M } }] } } }
     - not: { inside: { kind: class_body, has: { stopBy: end, kind: shorthand_property_identifier_pattern, pattern: $M } } }
-message: "`$M` is never used"
+message:
+  what: "The method `$M` is never used in its class"
+  why: "An unused method is dead code that still has to be read and maintained, and it suggests behaviour the component does not have"
+  after_fix: "The method is deleted; that is safe unless something outside the class calls `$M` through a ref, so search for such callers first"
 fix:
   - remove
 ```

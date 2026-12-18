@@ -24,7 +24,10 @@ match:
     inside: {kind: except_clause, stopBy: {kind: function_definition}}
 constraints:
   L: {regex: '^(logging|logger|log|LOGGER|LOG|_logger|_log|self\.logger|self\.log)$'}
-message: "Use `$L.exception` to keep the traceback"
+message:
+  what: "`$L.error` is called inside an `except` block"
+  why: "`error` logs only the message, so the traceback of the exception being handled is lost and the failure is hard to trace"
+  after_fix: "`$L.exception` logs at the same level and adds the traceback; the log record gains the traceback and nothing else changes"
 fix: "$L.exception"
 ```
 

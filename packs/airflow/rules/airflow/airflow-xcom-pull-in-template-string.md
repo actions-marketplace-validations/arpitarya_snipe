@@ -19,7 +19,10 @@ match:
   kind: string
   regex: '\{\{\s*(ti|task_instance)\.xcom_pull\('
   inside: { kind: module, stopBy: end, has: { any: [{kind: import_statement}, {kind: import_from_statement}], regex: '^(import|from)\s+airflow\b' } }
-message: "Pass the upstream task's `.output` instead of an `xcom_pull` template"
+message:
+  what: "An `xcom_pull` call is written inside a template string (line $$LINE)"
+  why: "A template string hides the dependency, so Airflow does not know this task needs the upstream task, and the pull can run before the value exists or point at a task id that has since been renamed"
+  after_fix: "Passing `upstream_task.output` hands over the same value and records the dependency between the two tasks; the argument becomes a reference to the upstream task, so check the order the tasks run in"
 ```
 
 ## How to fix

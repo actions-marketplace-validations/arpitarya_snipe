@@ -46,7 +46,10 @@ match:
     - pattern: log.debug($V, $$$REST)
 where:
   $V: { from_source: { tables: [sources/express, sources/koa, sources/nextjs] } }
-message: "`$V` comes from the request and is written to the log as it is"
+message:
+  what: "`$V` comes from the request and is written to the log as it is"
+  why: "A value with a newline in it writes a line the attacker composed, so a forged entry sits beside the real ones and can hide an attack or frame someone (log injection)"
+  after_fix: "Line breaks in the value are replaced by a space before it is logged; only log text that held line breaks changes, and you confirm nothing downstream parses the line"
 fix:
   - replace: {target: $V, with: 'String($V).replace(/[\r\n]+/g, " ")'}
 ```

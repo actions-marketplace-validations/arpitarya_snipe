@@ -21,7 +21,10 @@ match:
   inside:
     kind: argument_list
     inside: {kind: call, has: {field: function, regex: '^(os\.(chmod|mkdir|makedirs|fchmod|lchmod)|\w+\.chmod)$'}}
-message: "`$N` is decimal; write `0o$N`"
+message:
+  what: "File mode `$N` is a decimal literal"
+  why: "Modes are octal bit sets; `644` in decimal is `0o1204`, a different and usually wrong set of permissions, so the file may end up unreadable or world-writable"
+  after_fix: "`0o$N` is the octal mode the digits were probably meant to be; check that it is the permission you want, because the file's mode changes from the decimal reading"
 fix: "0o$N"
 ```
 

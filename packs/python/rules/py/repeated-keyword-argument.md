@@ -19,7 +19,10 @@ match:
   kind: keyword_argument
   has: {field: name, pattern: $N}
   follows: {stopBy: end, kind: keyword_argument, has: {field: name, pattern: $N}}
-message: "`$N` is passed twice"
+message:
+  what: "The call passes the keyword `$N` more than once"
+  why: "Python rejects a repeated keyword argument with a SyntaxError, and a duplicate arriving through `**` raises a TypeError, so the call never runs"
+  after_fix: "Which of the two values is meant is yours to decide; once only one `$N` is left the call is valid and uses that value"
 ```
 
 ## How to fix

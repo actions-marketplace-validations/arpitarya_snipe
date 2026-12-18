@@ -18,13 +18,19 @@ match:
   kind: comment
   all:
     - regex: '^/\*\*[^*/]'
+    - pattern: $BLOCK
     - any:
         - all:
             - regex: '(^/\*\*|\n)[ \t]*(\*[ \t]*)?@access\b'
             - not: {regex: '@access[ \t]+(package|private|protected|public)\b'}
             - pattern: $BAD
         - regex: '(^/\*\*|\n)[ \t]*(\*[ \t]*)?@(access|package|private|protected|public)\b[\s\S]*\n[ \t]*(\*[ \t]*)?@(access|package|private|protected|public)\b'
-message: "`@access` takes package, private, protected or public, and a block holds one access tag; keep the one you mean"
+transform:
+  TAG: { replace: { source: $BLOCK, replace: '(?s)^.*?(@(?:access[ \t]+[^\s*]+|access|package|private|protected|public)).*$', by: '$1' } }
+message:
+  what: "The JSDoc access tag `$TAG` is not a known level, or the block has more than one access tag"
+  why: "Documentation tools ignore or mis-file a member whose access level is misspelt or stated twice, so the published API says something the author did not mean"
+  after_fix: "Offers each valid level for an unknown `@access`, or keeps one tag when there are two; you pick the level you mean, and the generated docs then list the member under it"
 fix:
   choices:
     - label: package

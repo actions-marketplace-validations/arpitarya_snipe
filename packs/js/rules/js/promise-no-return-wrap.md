@@ -43,7 +43,10 @@ match:
         - all: [{ pattern: $CRES }, { pattern: Promise.resolve($V3) }]
         - all: [{ pattern: $CREJ }, { pattern: Promise.reject($V4) }]
         - kind: call_expression
-message: "Return the value (or throw the error) instead of wrapping it in `Promise.resolve` or `Promise.reject`"
+message:
+  what: "`$$MATCH` wraps a value or an error in `Promise.resolve` or `Promise.reject` inside a `.then()` or `.catch()` callback"
+  why: "The callback's result is already wrapped in a promise, so `Promise.resolve(x)` adds only noise, and a returned `Promise.reject(e)` hides a `throw` that a reader would spot at once"
+  after_fix: "`return x` and `throw e` give exactly the same resulting promise. Where a `try` in the callback would now catch the new `throw`, snipe only suggests the change, so you confirm that is intended"
 auto_when:
   not: { inside: { kind: try_statement, stopBy: { any: [{kind: arrow_function}, {kind: function_expression}, {kind: function_declaration}, {kind: method_definition}] } } }
 fix:

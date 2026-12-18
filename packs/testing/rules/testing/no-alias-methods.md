@@ -110,6 +110,7 @@ match:
     field: function
     has:
       field: property
+      pattern: $ALIAS
       any:
         - { regex: '^toBeCalled$', pattern: $A0 }
         - { regex: '^toBeCalledTimes$', pattern: $A1 }
@@ -122,7 +123,10 @@ match:
         - { regex: '^lastReturnedWith$', pattern: $A8 }
         - { regex: '^nthReturnedWith$', pattern: $A9 }
         - { regex: '^toThrowError$', pattern: $A10 }
-message: "`$$MATCH` uses an alias; use the canonical matcher name"
+message:
+  what: "`$ALIAS` is a deprecated alias of a matcher"
+  why: "Jest and Vitest keep this name only for older code; the aliases are deprecated and Jest 30 removed them, so a suite that uses one breaks on upgrade and reads inconsistently next to the canonical names"
+  after_fix: "The matcher is renamed to its canonical name; it does the same thing, so results are unchanged"
 fix:
   - replace: { target: $A0, with: toHaveBeenCalled }
   - replace: { target: $A1, with: toHaveBeenCalledTimes }

@@ -66,7 +66,10 @@ match:
                               - has: {nthChild: 1, kind: type, pattern: $AY}
                               - has: {nthChild: 2, kind: type, regex: '^(None|Any)$'}
                               - not: {has: {nthChild: 3}}
-message: "Annotate a simple `__iter__` or `__aiter__` as returning an iterator"
+message:
+  what: "This `__iter__` or `__aiter__` is annotated as a generator but only yields (line $$LINE)"
+  why: "A caller of `iter()` gets an iterator and can only call `next()` on it, so `Generator` promises `send()` and `throw()` that the caller cannot use"
+  after_fix: "The annotation becomes `Iterator[T]` (or `AsyncIterator[T]`) imported from `collections.abc`; no runtime change, but check that the body does not rely on `send()`"
 fix:
   - replace: { target: $G, with: "Iterator" }
   - replace: { target: $GS, with: "Iterator[$Y]" }

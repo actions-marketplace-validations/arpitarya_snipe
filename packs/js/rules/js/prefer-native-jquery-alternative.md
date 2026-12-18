@@ -32,7 +32,10 @@ match:
     - all:
         - any: [{ pattern: "$.inArray($X, $L)" }, { pattern: "jQuery.inArray($X, $L)" }]
         - pattern: $W5
-message: "Use the built-in instead of jQuery"
+message:
+  what: "`$$MATCH` is a jQuery helper that the language already has"
+  why: "jQuery 3 deprecates `isArray`, `parseJSON`, `now` and `trim`, so the call relies on library code that is going away, and it keeps jQuery loaded for what the platform already does"
+  after_fix: "The built-in replaces the call; jQuery's versions accept `null` and array-likes that the built-ins treat differently (`$.trim(null)` is an empty string, `null.trim()` throws), so check what the argument can be"
 fix:
   - replace: { target: $W1, with: "Array.isArray($X)" }
   - replace: { target: $W2, with: "JSON.parse($X)" }

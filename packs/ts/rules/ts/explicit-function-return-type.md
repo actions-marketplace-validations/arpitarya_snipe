@@ -26,7 +26,10 @@ match:
   - not:
       has: {field: name, regex: ^(constructor|set)$}
   - not: {regex: ^(get|set|static\s+(get|set))\s}
-message: Declare this function's return type
+message:
+  what: "This function declares no return type (line $$LINE)"
+  why: "Without a written return type the contract is whatever the body happens to return, so a wrong return is caught at each caller instead of at the function"
+  after_fix: "Add `: ReturnType` after the parameter list; you decide the type, and the compiler then checks every return against it"
 ```
 
 ## How to fix

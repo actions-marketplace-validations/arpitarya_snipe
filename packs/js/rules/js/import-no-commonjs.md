@@ -18,13 +18,20 @@ A module uses `import` and `export`, not `require()` at its top level, `module.e
 match:
   any:
     - kind: expression_statement
+      all: [{ pattern: $STMT }]
       any:
         - pattern: "module.exports = $X;"
         - pattern: "exports.$P = $X;"
     - kind: lexical_declaration
       pattern: "const $A = require($S);"
+      all: [{ pattern: $STMT }]
       inside: { kind: program }
-message: "Use `import`/`export` instead of CommonJS"
+transform:
+  LINE: { replace: { source: $STMT, replace: '(?s)^([^{;\n]*?)\s*(?:[{;\n].*)?$', by: '$1' } }
+message:
+  what: "`$LINE` is CommonJS, not an ES module `import` or `export`"
+  why: "ES modules can be analysed statically, and mixing module systems in one project invites interop surprises such as a missing default export"
+  after_fix: "You turn `require` into `import` and `module.exports` or `exports.x` into `export`, and set the package's module type; the file then loads as an ES module, which changes how it can be loaded by others"
 ```
 
 ## How to fix

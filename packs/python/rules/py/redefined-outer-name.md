@@ -28,7 +28,10 @@ match:
   inside: {kind: function_definition, stopBy: end}
 where:
   $N: shadowed
-message: "`$N` hides the outer name of that name"
+message:
+  what: "`$N` inside this function has the name of a variable, function or import from an enclosing scope"
+  why: "Inside the function the outer `$N` is hidden, so an edit that meant the outer one silently gets the inner one"
+  after_fix: "Renaming the inner name keeps the outer `$N` reachable; you choose the new name and change the inner uses to it"
 ```
 
 ## How to fix

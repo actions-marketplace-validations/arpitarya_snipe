@@ -21,7 +21,10 @@ constraints:
   P: { regex: ^process$ }
 where:
   $P: undeclared
-message: "Read this setting from the config module, not `process.env`"
+message:
+  what: "`process.env` is read directly here (line $$LINE)"
+  why: "Environment reads scattered through the code are untyped, unvalidated and hard to find, where one module that reads them all is the single list of what the program needs"
+  after_fix: "You read each variable once in a config module, validate it there and import the value here; the program then lists its settings in one place and fails early on a bad one"
 ```
 
 ## How to fix

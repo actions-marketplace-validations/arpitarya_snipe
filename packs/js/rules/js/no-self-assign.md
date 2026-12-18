@@ -20,7 +20,10 @@ match:
       has: { field: left, kind: identifier }
       inside: { kind: expression_statement, stopBy: neighbor, pattern: $ST }
     - pattern: $A = $A
-message: "Assigning `$A` to itself does nothing"
+message:
+  what: "`$A = $A` assigns `$A` to itself"
+  why: "The assignment has no effect, so it is dead code and usually a typo for a different name, which leaves the intended assignment missing"
+  after_fix: "A statement on a plain variable is removed, which is exact but hides what was meant to be assigned, so check whether another value was intended; property targets carry no edit"
 fix:
   - remove: $ST
 ```

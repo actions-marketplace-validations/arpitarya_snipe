@@ -29,7 +29,10 @@ match:
           - {kind: dictionary_splat}
           - {kind: list_splat}
     - has: {nthChild: 1}
-message: Say `check=True` or `check=False`
+message:
+  what: "`subprocess.run($$$A)` does not say what a failing command does"
+  why: "Without `check=` a command that exits with an error returns quietly, so the failure goes unnoticed unless the return code is read; naming `check` makes the choice visible"
+  after_fix: "`check=False` is added, which keeps today's behaviour; change it to `True` if a failing command should raise `CalledProcessError`"
 fix: subprocess.run($$$A, check=False)
 ```
 

@@ -20,7 +20,10 @@ match:
   all:
     - regex: '^/\*\*[^*/]'
     - regex: '(^/\*\*|\n)[ \t]*(\*[ \t]*)?@(param|arg|argument|returns?|type|property|prop|this|throws|yields|satisfies|template)\b[ \t]*\{[^}\n]*\bimport\('
-message: "Bring the type in once with `@import { Name } from \"module\"` and use it by name"
+message:
+  what: "A JSDoc type spells out an inline `import(\"module\").Name` (line $$LINE)"
+  why: "An inline `import()` type repeats the module path at every use, is hard to read, and has to be edited in each place when the module moves"
+  after_fix: "You add one `@import { Name } from \"module\"` block near the top and use `Name` in the tags; the types mean the same, but pick where the block goes and make sure `Name` does not clash with a name the file already binds"
 ```
 
 ## How to fix

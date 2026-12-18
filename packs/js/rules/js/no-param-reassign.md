@@ -26,7 +26,10 @@ match:
       has: { kind: identifier, pattern: $P }
 where:
   $P: { binding: [param] }
-message: "`$P` is a parameter; assign to a new variable instead"
+message:
+  what: "`$P` is a parameter, but it is assigned to here"
+  why: "Reassigning a parameter hides the value the caller passed, so later code cannot tell the original from the new one, and in sloppy mode it also changes `arguments`"
+  after_fix: "Assign to a new local variable and use it from here on; you choose its name, and the parameter keeps the caller's value"
 ```
 
 ## How to fix

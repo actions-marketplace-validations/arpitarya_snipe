@@ -18,7 +18,10 @@ match:
   pattern: "[$A, $$$R]"
   not: {has: {kind: list_splat}}
   inside: {kind: for_statement, field: right}
-message: "Iterate a tuple"
+message:
+  what: "The `for` loop iterates the list literal `$$MATCH`"
+  why: "A list literal is built again every time the loop is reached, while a tuple of constants is built once when the code is compiled"
+  after_fix: "A tuple literal replaces the list; the loop visits the same items in the same order, and nothing else changes"
 fix: "($A, $$$R)"
 ```
 

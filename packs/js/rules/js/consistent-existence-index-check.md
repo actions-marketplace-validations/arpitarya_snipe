@@ -31,7 +31,10 @@ match:
       all:
         - has: { field: name, pattern: $I }
         - has: { field: value, kind: call_expression, has: { field: function, kind: member_expression, has: { field: property, regex: '^(indexOf|lastIndexOf|findIndex|findLastIndex)$' } } }
-message: "Compare the index with `=== -1` or `!== -1`"
+message:
+  what: "`$$MATCH` checks the index of a search with a range comparison"
+  why: "`indexOf`-style methods return `-1` for not found, and comparing with `-1` says exactly that, while `< 0` and `>= 0` leave the reader to work out the meaning"
+  after_fix: "`< 0` becomes `=== -1` and `>= 0` or `> -1` becomes `!== -1`; these give the same answer because the index is never below -1, so behaviour is unchanged"
 fix: "$I $OP|map(<:===, >=:!==, >:!==) -1"
 ```
 

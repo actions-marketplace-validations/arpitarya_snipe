@@ -30,7 +30,10 @@ match:
 type:
   $O: any
   $INNER: { not: any }
-message: "`$O` is typed `any`, so `$$MATCH` is not type-checked"
+message:
+  what: "`$O` is typed `any`, so `$$MATCH` is not type-checked"
+  why: "Every property of a value typed `any` is `any` too, so one untyped value spreads unchecked code through everything that reads from it"
+  after_fix: "Give `$O` a type, by annotating it or narrowing it before the access, or validate it if it comes from `JSON.parse`; the access is then checked against that type"
 ```
 
 ## How to fix

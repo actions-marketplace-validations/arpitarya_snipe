@@ -21,6 +21,7 @@ match:
     has:
       field: name
       regex: (?i)(password|passwd|pwd|passphrase)
+      pattern: $N
     all:
     - has:
         field: value
@@ -30,6 +31,7 @@ match:
     has:
       field: key
       regex: (?i)(password|passwd|pwd|passphrase)
+      pattern: $N
     all:
     - has:
         field: value
@@ -39,12 +41,16 @@ match:
     has:
       field: left
       regex: (?i)(password|passwd|pwd|passphrase)$
+      pattern: $N
     all:
     - has:
         field: right
         kind: string
         regex: ^.[^\s]{1,}.$
-message: A password is written in the code; read it from a secret store or the environment
+message:
+  what: "`$N` is given a password written in the code"
+  why: "Anyone with the source has the password, and it cannot be rotated without a release"
+  after_fix: "The password is read from a secret store or the environment under a name you choose; also rotate the one already committed, which stays in the history"
 ```
 
 ## How to fix

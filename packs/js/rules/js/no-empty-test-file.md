@@ -23,7 +23,10 @@ match:
       stopBy: end
       kind: call_expression
       has: { field: function, regex: '^(it|test|specify)\b' }
-message: "This test file has no test"
+message:
+  what: "This test file has no `it`, `test` or `specify` call (line $$LINE)"
+  why: "A file named as a test but holding no test is counted as tested while it checks nothing, which gives false confidence in coverage"
+  after_fix: "You write the tests this file was meant to hold, or delete it; the suite then checks something or no longer lists a file that checks nothing"
 ```
 
 ## How to fix

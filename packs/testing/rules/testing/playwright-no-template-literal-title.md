@@ -111,7 +111,10 @@ match:
     - any:
       - { not: { has: { kind: template_substitution } }, has: { kind: string_fragment, regex: '^[^"\\]*$', pattern: $F } }
       - { has: { kind: template_substitution } }
-message: "Use a plain string as the title"
+message:
+  what: "The test title is the template literal $$MATCH"
+  why: "Titles key reports, retries and `--grep`; a template title, and especially one with `${...}`, can change from run to run, so the test cannot be tracked or selected reliably"
+  after_fix: "A template with no `${...}` becomes a plain string with the same text; one with interpolation is left for you to rewrite by hand"
 fix: '"$F"'
 ```
 

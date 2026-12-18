@@ -20,12 +20,15 @@ match:
   kind: function_definition
   has: {field: name, regex: '^__init__$'}
   any:
-    - inside: {kind: block, inside: {kind: class_definition, has: {field: name, regex: '^[^_]'}, any: [{inside: {kind: module}}, {inside: {kind: decorated_definition, inside: {kind: module}}}]}}
-    - inside: {kind: decorated_definition, inside: {kind: block, inside: {kind: class_definition, has: {field: name, regex: '^[^_]'}, any: [{inside: {kind: module}}, {inside: {kind: decorated_definition, inside: {kind: module}}}]}}}
+    - inside: {kind: block, inside: {kind: class_definition, has: {field: name, pattern: $C, regex: '^[^_]'}, any: [{inside: {kind: module}}, {inside: {kind: decorated_definition, inside: {kind: module}}}]}}
+    - inside: {kind: decorated_definition, inside: {kind: block, inside: {kind: class_definition, has: {field: name, pattern: $C, regex: '^[^_]'}, any: [{inside: {kind: module}}, {inside: {kind: decorated_definition, inside: {kind: module}}}]}}}
   all:
     - not: {has: {field: body, has: {nthChild: 1, kind: expression_statement, has: {nthChild: 1, any: [{kind: string}, {kind: concatenated_string}]}}}}
     - not: {inside: {kind: decorated_definition, has: {kind: decorator, regex: '^@((typing\.)?(overload|override)|\w+\.(setter|deleter))$'}}}
-message: "Add a docstring"
+message:
+  what: "The `__init__` of the public class `$C` has no docstring"
+  why: "`help()` and editors show the `__init__` docstring as the way to construct the class; without one callers must read the body to learn what the arguments mean"
+  after_fix: "Write a docstring as the first statement of `__init__` saying what the arguments are and what the object starts as; the code is unchanged"
 ```
 
 ## How to fix

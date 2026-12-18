@@ -542,6 +542,9 @@ fn interpolate_with(template: &str, m: &Match, source: &str, strict: bool) -> Re
             let name = &template[name_start..name_start + name_len];
             let value = if dollars == 2 && name == "MATCH" {
                 Some(source[m.start..m.end].to_owned())
+            } else if dollars == 2 && name == "LINE" {
+                // L12: the spot, for a rule whose match must not be printed (a secret).
+                Some((source[..m.start].bytes().filter(|b| *b == b'\n').count() + 1).to_string())
             } else if name_len > 0 && dollars == 3 {
                 m.multi_span(name).map(|(s, e)| source[s..e].to_owned()).or_else(|| m.single.get(name).map(|c| c.text.clone()))
             } else if name_len > 0 && dollars == 1 {

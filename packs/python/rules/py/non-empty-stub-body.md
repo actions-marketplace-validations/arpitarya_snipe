@@ -21,7 +21,10 @@ match:
   - not: {regex: '^(\.\.\.|pass|"""[\s\S]*""")$'}
   - not:
       has: {kind: expression_statement, regex: '^(\.\.\.|"""[\s\S]*""")$', nthChild: 1}
-message: A stub's body is `...`
+message:
+  what: "This stub function has a body that is more than `...` (line $$LINE)"
+  why: "A stub only declares a signature for a type checker; a real body is never run from a stub and only misleads readers into thinking it is the implementation"
+  after_fix: "The body becomes `...`; layout only for callers, since a stub is never executed"
 fix: '...'
 ```
 

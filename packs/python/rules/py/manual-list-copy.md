@@ -26,7 +26,10 @@ match:
         all:
           - has: {nthChild: 1, kind: expression_statement, has: {kind: call, pattern: $R.append($X)}}
           - not: {has: {nthChild: 2}}
-message: "Write `$R.extend($Y)`"
+message:
+  what: "This loop appends every item of `$Y` to `$R` one by one"
+  why: "A loop whose only job is to append each item copies the sequence one call at a time, where `extend` copies it in one call and says so"
+  after_fix: "The loop becomes `$R.extend($Y)`; the same items land in `$R`, but the loop variable `$X` is no longer bound after it, so check it is not read later"
 fix: "$R.extend($Y)"
 ```
 

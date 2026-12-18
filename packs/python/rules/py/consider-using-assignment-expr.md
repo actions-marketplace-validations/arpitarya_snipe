@@ -41,7 +41,10 @@ match:
                 not: {has: {nthChild: 3}}
                 has: {nthChild: 1, kind: identifier, all: [{pattern: $N}, {pattern: $C}]}
             - not: {has: {kind: elif_clause}}
-message: "Assign `$N` in the `if` with `:=`"
+message:
+  what: "`$N` is assigned on one line and tested on the next"
+  why: "The statement that assigns `$N` exists only to feed the test below it, so the name is bound one line away from where it is used"
+  after_fix: "`if $N := ...:` binds the name in the test and removes the assignment line; the walrus needs Python 3.8, and the line can grow past the line length"
 fix:
   - remove: $PREV
   - replace: { target: $C, with: "($N := $V)" }

@@ -18,7 +18,10 @@ match:
   pattern: $A < $B and $B < $C
 constraints:
   B: {kind: identifier}
-message: "Write `$A < $B < $C`"
+message:
+  what: "`$A < $B and $B < $C` compares `$B` twice"
+  why: "The same range test is written as two comparisons and `$B` is repeated, so the two copies can drift apart when one is edited"
+  after_fix: "`$A < $B < $C` states the range once and gives the same result, since `$B` is a plain name that is evaluated once"
 fix: "$A < $B < $C"
 ```
 

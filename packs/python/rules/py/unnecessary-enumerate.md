@@ -23,8 +23,11 @@ match:
         - has: {field: right, kind: call, pattern: $RIGHT, all: [{has: {field: function, regex: '^enumerate$'}}, {has: {field: arguments, all: [{has: {nthChild: 1, pattern: $Y}}, {not: {has: {nthChild: 2}}}]}}]}
     - all:
         - has: {field: left, any: [{kind: pattern_list}, {kind: tuple_pattern}], all: [{has: {nthChild: 2, regex: '^_$'}}, {not: {has: {nthChild: 3}}}]}
-        - has: {field: right, kind: call, all: [{has: {field: function, regex: '^enumerate$'}}, {has: {field: arguments, all: [{has: {nthChild: 1}}, {not: {has: {nthChild: 2}}}]}}]}
-message: "Drop the half of `enumerate` that is not used"
+        - has: {field: right, kind: call, all: [{has: {field: function, regex: '^enumerate$'}}, {has: {field: arguments, all: [{has: {nthChild: 1, pattern: $Y}}, {not: {has: {nthChild: 2}}}]}}]}
+message:
+  what: "`enumerate($Y)` is used but half of each pair is thrown away"
+  why: "`enumerate` builds an `(index, value)` pair on each step and the loop discards one half, which costs work and hides what the loop reads"
+  after_fix: "When the index is `_`, the loop iterates `$Y` itself; when the value is `_`, you iterate `range(len($Y))`, which needs a sized sequence, so check that `$Y` has a length"
 fix:
   - replace: {target: $LEFT, with: $V}
   - replace: {target: $RIGHT, with: $Y}

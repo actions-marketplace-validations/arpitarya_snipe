@@ -116,7 +116,10 @@ match:
     - all: [{ pattern: "expect($A <= $B).$M(false)" }, { pattern: $W7 }]
 constraints:
   M: { regex: '^(toBe|toEqual|toStrictEqual)$' }
-message: "Use a comparison matcher"
+message:
+  what: "`$$MATCH` compares inside `expect` and asserts the boolean"
+  why: "The comparison matchers print both values when they fail, while a boolean assertion prints only `true` and `false`, so you must rerun to see the numbers"
+  after_fix: "It becomes `expect($A)` with the matching comparison matcher on `$B`; the assertion means the same, and a failure now shows both values"
 fix:
   - replace: { target: $W0, with: 'expect($A).toBeGreaterThan($B)' }
   - replace: { target: $W1, with: 'expect($A).toBeGreaterThanOrEqual($B)' }

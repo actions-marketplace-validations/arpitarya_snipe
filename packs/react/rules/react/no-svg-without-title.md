@@ -32,7 +32,10 @@ match:
             - { kind: jsx_element, has: { field: open_tag, has: { field: name, regex: '^title$' } } }
 fix:
   - insert-after: {target: $N, text: ' aria-hidden="true"'}
-message: "Give this SVG a `<title>`, or hide it with `aria-hidden=\"true\"` if it is decorative"
+message:
+  what: "This `<svg>` has no `<title>`, label or `aria-hidden` (line $$LINE)"
+  why: "Screen readers announce an unlabelled SVG as \"image\" with no name, or read out its raw contents, so a user who cannot see it gets noise or nothing"
+  after_fix: "`aria-hidden=\"true\"` is added, which hides the SVG from assistive technology; that is right only when the SVG is decorative, otherwise write a `<title>` instead of accepting it"
 ```
 
 ## How to fix

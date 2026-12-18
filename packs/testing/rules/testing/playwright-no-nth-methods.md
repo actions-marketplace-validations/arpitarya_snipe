@@ -108,9 +108,12 @@ utils:
 match:
   kind: call_expression
   all:
-    - has: { field: function, kind: member_expression, has: { field: property, regex: '^(first|last|nth)$' } }
+    - has: { field: function, kind: member_expression, has: { field: property, regex: '^(first|last|nth)$', pattern: $NTH } }
     - has: { field: function, has: { field: object, kind: call_expression } }
-message: "Locate the element by what it is, not its position"
+message:
+  what: "`.$NTH()` picks an element by its position in the page"
+  why: "Position-based locators break when the order of the page changes, and silently pick the wrong element"
+  after_fix: "Add the distinguishing text, name or role to the locator, or `filter({ hasText })`; it then finds the element by what it is, and you must decide what distinguishes it"
 ```
 
 ## How to fix

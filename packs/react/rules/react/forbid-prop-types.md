@@ -23,7 +23,10 @@ match:
     any:
       - { kind: assignment_expression, has: { field: left, regex: '\.propTypes$' } }
       - { any: [{ kind: field_definition }, { kind: public_field_definition }], regex: '^static\s+propTypes\b' }
-message: "`$$MATCH` is too vague; say the shape"
+message:
+  what: "`$$MATCH` validates almost nothing about the prop"
+  why: "A vague prop type accepts nearly any value, so a wrong prop passes validation and the mistake surfaces later; `arrayOf` and `shape` say what is expected"
+  after_fix: "You replace it with `arrayOf(...)`, `shape({...})` or `objectOf(...)` using the real type; wrong values are then reported in development"
 ```
 
 ## How to fix

@@ -39,7 +39,10 @@ match:
             any:
               - { pattern: $I++, all: [{ pattern: $POSTINC }] }
               - { pattern: ++$I, all: [{ pattern: $PREINC }] }
-message: "The counter `$I` moves away from the condition that ends this loop"
+message:
+  what: "The counter `$I` moves away from the condition that ends this `for` loop"
+  why: "A counter that moves the wrong way never meets the end condition, so the loop never ends and the program hangs or runs out of memory"
+  after_fix: "Offers flipping the update or the comparison; which half is wrong is your call, and choosing the wrong one changes how many times the loop runs"
 fix:
   choices:
     - label: flip the update

@@ -17,9 +17,12 @@ A method does not rebind its `self` or `cls` parameter.
 ```snipe
 match:
   kind: assignment
-  has: {field: left, kind: identifier, regex: '^(self|cls)$'}
+  has: {field: left, kind: identifier, pattern: $N, regex: '^(self|cls)$'}
   inside: {kind: function_definition, stopBy: end, has: {field: parameters, regex: '^\(\s*(self|cls)\b'}, inside: {kind: block, inside: {kind: class_definition}}}
-message: "Rebinding `self` or `cls` changes only the local name"
+message:
+  what: "`$N` is reassigned inside a method"
+  why: "Rebinding the parameter changes only the local name, so the instance or class the caller holds is untouched even though the code reads as if it were replaced"
+  after_fix: "You give the new value its own name; the method then keeps `$N` pointing at the real instance or class, and later lines must use the new name"
 ```
 
 ## How to fix

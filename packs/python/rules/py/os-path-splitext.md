@@ -18,7 +18,10 @@ since: 0.5.0
 match:
   kind: call
   has: {field: function, regex: '^os\.path\.splitext$'}
-message: "Use `Path(p).suffix` and `.stem`"
+message:
+  what: "`$$MATCH` splits a path into root and extension by hand as strings"
+  why: "`pathlib` keeps the path as an object with its own operations, one API instead of several string functions, so the string pair is easy to misuse and hard to recombine"
+  after_fix: "Rewrite with `Path(p).stem` and `Path(p).suffix`, importing `pathlib.Path`; the root is then a name without its directory, so code that needs the full path before the extension is yours to adjust"
 ```
 
 ## How to fix

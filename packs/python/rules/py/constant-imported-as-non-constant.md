@@ -20,7 +20,10 @@ match:
   all:
     - has: {field: name, regex: '^_*[A-Z][A-Z0-9_]*$', not: {regex: '\.'}}
     - has: {field: alias, pattern: $A, not: {regex: '^_*[A-Z][A-Z0-9_]*$'}}
-message: "`$A` is a constant's alias; write it in capitals"
+message:
+  what: "`$A` is a CONSTANT imported under a lowercase alias"
+  why: "The alias hides that the name is a constant, so a reader may treat `$A` as a variable and assign to it or expect it to change"
+  after_fix: "You drop the alias or write it in capitals and rename each use of `$A`; the value is untouched, so behaviour does not change"
 ```
 
 ## How to fix

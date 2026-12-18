@@ -18,7 +18,7 @@ since: 0.5.0
 match:
   kind: function_definition
   all:
-    - has: {field: name, regex: '^__(a)?iter__$'}
+    - has: {field: name, pattern: $N, regex: '^__(a)?iter__$'}
     - has: {field: return_type, regex: '^((typing|collections\.abc)\.)?(Iterable|AsyncIterable)\b'}
     - any:
         - all: [{ has: { field: return_type, regex: '^((typing|collections\.abc)\.)(Async)?Iterable\b', pattern: $QUAL } }]
@@ -27,7 +27,10 @@ match:
         - all: [{ has: { field: return_type, regex: '^AsyncIterable\b', pattern: $T2 } }, { inside: { kind: module, stopBy: end, has: { kind: import_from_statement, regex: '^from\s+typing\s+import\b[^\n]*\bAsyncIterable\b' } } }]
         - all: [{ has: { field: return_type, regex: '^AsyncIterable\b', pattern: $A2 } }, { inside: { kind: module, stopBy: end, has: { kind: import_from_statement, regex: '^from\s+collections\.abc\s+import\b[^\n]*\bAsyncIterable\b' } } }]
         - regex: ''
-message: "Return an iterator type"
+message:
+  what: "`$N` is annotated to return an iterable, not an iterator"
+  why: "`iter()` needs an iterator, so an `Iterable` return type lets an object through type checks that `for` cannot actually use"
+  after_fix: "The annotation becomes `Iterator[...]` (`AsyncIterator[...]` for `__aiter__`) and the name is imported where `Iterable` was; type checkers will now require the method to return a real iterator, so a body that returns only an iterable will be flagged"
 fix:
   - edit-text: { target: $QUAL, pattern: '\A((?:typing|collections\.abc)\.(?:Async)?)Iterable', replace: '${1}Iterator' }
   - edit-text: { target: $T1, pattern: '\AIterable', replace: 'Iterator' }

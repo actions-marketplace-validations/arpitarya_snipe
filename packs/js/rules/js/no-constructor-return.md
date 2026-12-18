@@ -33,7 +33,10 @@ auto_when:
     - all:
         - has: { any: [{ kind: number }, { kind: string }, { kind: "true" }, { kind: "false" }, { kind: "null" }] }
         - not: { inside: { stopBy: end, any: [{kind: class_declaration}, {kind: class}], has: { kind: class_heritage } } }
-message: "Do not return a value from a constructor"
+message:
+  what: "This constructor returns a value (line $$LINE)"
+  why: "Returning an object from a constructor replaces the instance that `new` built, and a returned primitive is ignored, which surprises every caller of the class"
+  after_fix: "The `return` is removed and `new` gives the instance as usual; a bare `return this;` or a primitive in a class without `extends` was ignored, so behaviour is unchanged"
 fix:
   - replace: { target: $THIS, with: "return;" }
   - replace: { target: $PRIM, with: "return;" }

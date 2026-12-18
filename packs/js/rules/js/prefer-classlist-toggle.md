@@ -24,7 +24,10 @@ match:
 constraints:
   ADD: { regex: '^["'']add["'']$' }
   REM: { regex: '^["'']remove["'']$' }
-message: "Use `$E.classList.toggle($N, $C)`"
+message:
+  what: "`$E.classList` adds or removes `$N` depending on a condition"
+  why: "Two branches, or a computed method name, express one on-or-off switch, so the reader has to compare them to see it and the class name can be edited in one branch only"
+  after_fix: "`$E.classList.toggle($N, $C)` makes the class present when the condition is true and absent otherwise, as before; the condition is evaluated once in the same place"
 fix:
   - replace: { target: $IF, with: "$E.classList.toggle($N, $C);" }
   - replace: { target: $CALL, with: "$E.classList.toggle($N, $C)" }

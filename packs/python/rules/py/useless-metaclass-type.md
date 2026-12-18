@@ -17,7 +17,10 @@ match:
   kind: expression_statement
   regex: '^__metaclass__\s*=\s*type$'
   inside: {kind: block, inside: {kind: class_definition}}
-message: "`__metaclass__` does nothing in Python 3"
+message:
+  what: "`$$MATCH` sets a Python 2 metaclass inside a class body"
+  why: "Python 3 ignores `__metaclass__`, and every class already has the metaclass `type`, so the line is a leftover that does nothing"
+  after_fix: "The assignment is removed; the class is still of type `type`, so behaviour does not change"
 fix: [remove]
 ```
 

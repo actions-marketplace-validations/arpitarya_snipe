@@ -18,7 +18,10 @@ A class's bases are not literals — a number, a string, `None`, a list.
 match:
   any: [{kind: integer}, {kind: float}, {kind: string}, {kind: none}, {kind: 'true'}, {kind: 'false'}, {kind: list}, {kind: dictionary}, {kind: tuple}]
   inside: {kind: argument_list, inside: {kind: class_definition, field: superclasses}}
-message: "A base must be a class"
+message:
+  what: "`$$MATCH` is a literal value, not a class, in the list of bases"
+  why: "Python needs a class here, so creating the class raises `TypeError` the moment its definition runs, usually at import time"
+  after_fix: "Name the real base class in place of the literal; which class was meant is yours to decide, and the class then inherits from it"
 ```
 
 ## How to fix

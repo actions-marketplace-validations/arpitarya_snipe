@@ -21,7 +21,10 @@ match:
     - {kind: jsx_self_closing_element}
   - has: {field: name, regex: ^(a|button|input|select|textarea|option)$}
   - has: {kind: jsx_attribute, pattern: $R, regex: '^role=["''](article|banner|complementary|contentinfo|definition|dialog|document|feed|figure|form|group|heading|img|list|listitem|log|main|marquee|math|navigation|none|note|presentation|region|status|table|term|timer|toolbar|tooltip)["'']'}
-message: Do not give an interactive element a non-interactive role
+message:
+  what: "`$R` gives a native interactive element a non-interactive role"
+  why: "The element still takes focus and clicks but is announced as something that cannot be used, which contradicts what the user can actually do"
+  after_fix: "Removes the role, so the element is announced as the control it is; confirm that is intended, or swap in a non-interactive element if it was never meant to be used"
 fix: [remove: $R]
 ```
 

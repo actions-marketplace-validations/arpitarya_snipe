@@ -39,7 +39,10 @@ match:
           - inside: { any: [{ kind: parenthesized_expression }, { kind: variable_declarator }, { kind: return_statement }, { kind: arguments }, { kind: expression_statement }] }
           - pattern: $CMP
       - regex: ''
-message: '`a < b < c` compares a boolean with `c`; write `a < b && b < c`'
+message:
+  what: "`$A $O1 $B $O2 $C` is a chained comparison"
+  why: "JavaScript evaluates `$A $O1 $B` to `true` or `false` first and compares that boolean with `$C`, so the range check gives the wrong answer"
+  after_fix: "`$A $O1 $B && $B $O2 $C` tests both ends as written; `$B` is now evaluated twice, so it should have no side effects, and the result differs from the old always-wrong test"
 fix:
   - replace: { target: $CMP, with: "$A $O1 $B && $B $O2 $C" }
 ```

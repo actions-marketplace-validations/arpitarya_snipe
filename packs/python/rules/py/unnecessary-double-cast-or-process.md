@@ -19,7 +19,10 @@ constraints:
   F: {regex: '^(list|tuple|set|sorted)$'}
   G: {regex: '^(list|tuple)$'}
   X: {not: {any: [{kind: keyword_argument}, {kind: list_splat}, {kind: dictionary_splat}]}}
-message: "Drop the inner `$G()`"
+message:
+  what: "`$F()` is applied to `$G($X)`, so the iterable is copied twice"
+  why: "The inner `$G()` builds a whole new collection only for `$F()` to read and copy it again, which costs time and memory for nothing"
+  after_fix: "The inner `$G()` is removed and `$F($X)` is kept; the result is the same, built once"
 fix: "$F($X)"
 ```
 

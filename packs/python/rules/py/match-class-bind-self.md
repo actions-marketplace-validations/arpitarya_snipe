@@ -27,7 +27,10 @@ match:
         has: {kind: dotted_name, regex: '^[A-Za-z_]\w*$', not: {regex: '^_$'}, pattern: $N}
         not: {has: {kind: keyword_pattern}}
     - not: {has: {nthChild: 3}}
-message: "Write `$C() as $N`: the builtin binds the whole subject"
+message:
+  what: "`$C($N)` looks like it extracts a value from the subject"
+  why: "For the builtin `$C`, the one positional sub-pattern is matched against the whole subject, so nothing is pulled out and the pattern reads as if something were"
+  after_fix: "`$C() as $N` matches the same subjects and binds the same value to `$N`; behaviour does not change"
 fix: "$C() as $N"
 ```
 

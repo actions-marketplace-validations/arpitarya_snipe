@@ -16,7 +16,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: 'os.getcwd()'
-message: "Use pathlib: `Path.cwd`"
+message:
+  what: "`os.getcwd()` returns the working directory as a plain string (line $$LINE)"
+  why: "A string cannot be joined or inspected as a path without more `os.path` calls, so mixing it with `pathlib` makes path code harder to read"
+  after_fix: "`pathlib.Path.cwd()` returns a `Path` instead of a string, so code that treats the result as a `str` needs `str(...)`; `pathlib` must be imported"
 fix: 'pathlib.Path.cwd()'
 ```
 

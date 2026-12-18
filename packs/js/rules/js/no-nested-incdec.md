@@ -27,7 +27,10 @@ match:
       inside:
         kind: for_statement
         field: increment
-message: Put the increment on its own line
+message:
+  what: "`$$MATCH` changes a variable inside a larger expression"
+  why: "Whether the surrounding expression sees the old or the new value depends on `i++` versus `++i`, which is easy to misread and gives an off-by-one when guessed wrong"
+  after_fix: "Put the `++` or `--` on its own line; you decide whether the old or new value was meant, and the line then reads the same way every time"
 ```
 
 ## How to fix

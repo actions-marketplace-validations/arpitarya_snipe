@@ -22,7 +22,10 @@ match:
     all:
       - has: {nthChild: 1, kind: expression_statement, has: {kind: await, has: {kind: call, has: {field: function, regex: '^(asyncio|trio|anyio)\.sleep$'}}}}
       - not: {has: {nthChild: 2}}
-message: "Wait on an event instead of sleeping in a loop"
+message:
+  what: "This `while` loop only sleeps and re-checks its condition (line $$LINE)"
+  why: "The loop wakes on a timer, not when the condition changes, so it polls too often and burns wake-ups or reacts late"
+  after_fix: "The code that makes the condition true sets an `asyncio.Event` and this side awaits `event.wait()`; both sides change, and the wait ends the moment the event is set"
 ```
 
 ## How to fix

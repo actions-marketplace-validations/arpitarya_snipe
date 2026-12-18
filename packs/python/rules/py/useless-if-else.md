@@ -16,7 +16,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: $A if $C else $A
-message: "Both branches are `$A`"
+message:
+  what: "`$A if $C else $A` gives `$A` on both sides"
+  why: "Both branches have the same value, so the condition `$C` decides nothing and a reader wastes time looking for the difference"
+  after_fix: "`$A` replaces the whole expression; the value is the same, but `$C` is no longer evaluated, which matters if it has side effects"
 fix: "$A"
 ```
 

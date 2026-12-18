@@ -107,9 +107,12 @@ utils:
       - inside: { kind: statement_block, inside: { matches: describe-fn } }
 match:
   kind: return_statement
-  has: { nthChild: 1 }
+  has: { nthChild: 1, pattern: $V }
   inside: { kind: statement_block, inside: { matches: test-fn } }
-message: "Await in an `async` test instead of returning"
+message:
+  what: "The test returns `$V` instead of awaiting it"
+  why: "A returned promise is easy to lose in a refactor, and then the test finishes before the assertion runs and passes without checking anything"
+  after_fix: "Make the callback `async` and replace `return <promise>` with `await <promise>`; the test waits for the same promise, and a returned non-promise value should simply be removed"
 ```
 
 ## How to fix

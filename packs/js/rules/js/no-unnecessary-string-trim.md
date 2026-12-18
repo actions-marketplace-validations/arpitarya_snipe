@@ -25,7 +25,10 @@ match:
 constraints:
   T: { kind: string, regex: '^.[^"'']*[^\s"'']["'']$' }
   U: { kind: string, regex: '^["''][^\s"''][^"'']*["'']$' }
-message: "Trim only the side the check reads"
+message:
+  what: "`trim()` is called before `startsWith` or `endsWith` on `$S`, which reads only one end"
+  why: "The check looks at one end of the string, so trimming the other end is wasted work, and the full `trim` hides which side the result depends on"
+  after_fix: "`trimStart` or `trimEnd` replaces `trim`; the result is the same because the search text cannot reach the side that is no longer trimmed"
 fix:
   - replace: { target: $P1, with: trimStart }
   - replace: { target: $P2, with: trimEnd }

@@ -23,7 +23,10 @@ match:
     inside:
       kind: class_body
       inside: { kind: class_declaration, has: { field: name, pattern: $CLASS } }
-message: "Use `$CLASS` instead of `this` in a static method"
+message:
+  what: "`this` in a static method of `$CLASS` is the class only when called on it"
+  why: "Called on a subclass or detached from the class, `this` is something else, which is rarely what the code means and gives a hard-to-trace undefined or wrong member"
+  after_fix: "`$CLASS` replaces `this` and always names this class; a subclass calling the method now still reaches `$CLASS`, not itself, so check for code that relied on that"
 fix: "$CLASS"
 ```
 

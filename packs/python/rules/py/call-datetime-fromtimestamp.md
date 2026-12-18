@@ -27,7 +27,10 @@ match:
           - {nthChild: 2}
           - kind: keyword_argument
             has: {field: name, regex: ^tz$}
-message: 'Pass a time zone: `fromtimestamp(ts, tz=...)`'
+message:
+  what: "`datetime.datetime.fromtimestamp($T)` has no time zone"
+  why: "Without a zone it returns a naive local time, so the result depends on the machine and cannot be compared safely with aware datetimes"
+  after_fix: "`tz=datetime.timezone.utc` makes the result timezone-aware in UTC; check that UTC was meant, and update comparisons with naive datetimes, which now raise"
 fix: datetime.datetime.fromtimestamp($T, tz=datetime.timezone.utc)
 ```
 

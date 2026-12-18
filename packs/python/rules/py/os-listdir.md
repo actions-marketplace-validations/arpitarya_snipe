@@ -16,7 +16,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: 'os.listdir($P)'
-message: "Use pathlib: `Path.iterdir`"
+message:
+  what: "`os.listdir($P)` lists `$P` as plain name strings"
+  why: "The result is bare names that must be joined back to `$P` with `os.path` before use, and mixing that with `pathlib` makes path code harder to read"
+  after_fix: "A list of the names from `pathlib.Path($P).iterdir()` replaces it and keeps the same names; `iterdir` can instead hand you full `Path` objects if you drop the `.name`, and `pathlib` must be imported"
 fix: '[p.name for p in pathlib.Path($P).iterdir()]'
 ```
 

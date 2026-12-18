@@ -18,7 +18,10 @@ since: 0.5.0
 match:
   pattern: $X.stack($$$A)
   inside: { kind: module, stopBy: end, has: { any: [{kind: import_statement}, {kind: import_from_statement}], regex: '^(import|from)\s+pandas\b' } }
-message: "Use `.melt()` instead of `.stack()`"
+message:
+  what: "`$X.stack()` moves columns into the index with `.stack()`"
+  why: "`stack` hides the columns in a MultiIndex, so later code has to unstack or index by level, while `melt` names its id and value columns explicitly in a flat frame"
+  after_fix: "You rewrite it with `.melt(id_vars=..., value_vars=...)` and choose the columns; the result is a flat frame, not a Series with a MultiIndex, so code that reads it must change too"
 ```
 
 ## How to fix

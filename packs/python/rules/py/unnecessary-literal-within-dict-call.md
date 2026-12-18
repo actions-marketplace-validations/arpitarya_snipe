@@ -18,7 +18,10 @@ match:
   pattern: dict($D)
 constraints:
   D: {any: [{kind: dictionary}, {kind: dictionary_comprehension}]}
-message: "Drop the `dict()` call"
+message:
+  what: "`dict()` wraps the freshly built `$D`"
+  why: "The outer call copies a dict that was just built, which costs time and creates a second object for nothing"
+  after_fix: "The `dict()` call is dropped and `$D` is kept; the contents are the same, but the value is now the original object, so check any code that mutates it expecting a copy"
 fix: "$D"
 ```
 

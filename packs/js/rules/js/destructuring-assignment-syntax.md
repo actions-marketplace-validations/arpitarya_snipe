@@ -28,7 +28,10 @@ match:
   has: { kind: variable_declarator, pattern: $DECL }
 constraints:
   O: { any: [{ kind: identifier }, { kind: this }] }
-message: "Destructure `$A` and `$B` from `$O` together"
+message:
+  what: "`$A` and `$B` are read from `$O` in two consecutive declarations"
+  why: "Two lines that each name `$O` and one property say the same thing twice; one destructuring names the source once and lists the properties together"
+  after_fix: "The two declarations become `const { $A, $B } = $O;`; the same variables are set, but a comment between them is lost and a getter with side effects on `$O` could run in a different order"
 fix:
   - replace: { target: $DECL, with: "{ $A, $B } = $O" }
   - remove: $NEXT

@@ -23,7 +23,10 @@ match:
         regex: '^(redirect|(.*\.)?(HttpResponseRedirect|HttpResponsePermanentRedirect|RedirectResponse))$'
     - { has: { field: arguments, has: { nthChild: 1, pattern: $U } } }
 where: { $U: { from_source: { tables: [sources/django, sources/flask, sources/fastapi] } } }
-message: '`$U` comes from the request and is a redirect target'
+message:
+  what: "`$U` comes from the request and is a redirect target"
+  why: "A link on another site can send your users to a look-alike page that starts from yours, which makes phishing links look trustworthy (CWE-601)"
+  after_fix: "Redirect to a named route or check the target against the allowed hosts; you choose the allowed destinations, and a link with an outside target is refused"
 ```
 
 ## How to fix

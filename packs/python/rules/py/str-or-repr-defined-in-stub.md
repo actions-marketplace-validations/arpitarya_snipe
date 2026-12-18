@@ -17,7 +17,7 @@ A stub class does not declare `__str__` or `__repr__` returning `str`.
 match:
   kind: function_definition
   all:
-  - has: {field: name, regex: ^__(str|repr)__$}
+  - has: {field: name, pattern: $N, regex: ^__(str|repr)__$}
   - has: {field: parameters, regex: ^\(\s*self\s*\)$}
   - has: {field: return_type, regex: ^str$}
   - not:
@@ -25,7 +25,10 @@ match:
   - inside:
       kind: block
       inside: {kind: class_definition}
-message: '`object` already declares this'
+message:
+  what: "The stub class declares `$N` returning `str`"
+  why: "`object` already declares `__str__` and `__repr__` with this signature, so the declaration adds nothing to the interface and clutters the stub"
+  after_fix: "The declaration is removed; type checkers still see `$N` through `object`, so nothing about the type changes"
 fix: [remove]
 ```
 

@@ -27,7 +27,10 @@ match:
         any:
           - inside: {kind: function_definition, stopBy: end, has: {field: name, regex: '^__(setitem|post_init)__$'}}
           - inside: {kind: function_definition, stopBy: end, inside: {kind: decorated_definition, has: {kind: decorator, regex: '^@((typing\.)?override|\w+\.setter)$'}}}
-message: "Make the boolean parameter keyword-only"
+message:
+  what: "The parameter `$$MATCH` is a boolean flag a caller can pass by position"
+  why: "A bare `True` or `False` at a call site says nothing about what it switches on, so readers must open the function to learn it"
+  after_fix: "You put `*` before the parameter so callers must name it, and update the calls that pass it by position; any call left positional then raises `TypeError`"
 ```
 
 ## How to fix

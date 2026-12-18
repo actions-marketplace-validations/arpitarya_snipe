@@ -27,7 +27,10 @@ match:
             - pattern: "const { $A, $B } = { $A: $X, $B: $Y, ...$O };"
             - pattern: "let { $A, $B } = { $A: $X, $B: $Y, ...$O };"
         - has: { kind: variable_declarator, pattern: $W2 }
-message: "Put the defaults in the destructuring pattern"
+message:
+  what: "`$A` takes its default from a throwaway object spread over `$O`"
+  why: "A temporary object is built only to supply defaults, and each default sits apart from the name it is for, so the intent is harder to read and the object is allocated for nothing"
+  after_fix: "The default moves into the pattern as `$A = …`; it now applies only when the value is `undefined`, so an explicit `undefined` in `$O` used to override it and will not any more"
 fix:
   - replace: { target: $W1, with: "{ $A = $X } = { ...$O }" }
   - replace: { target: $W2, with: "{ $A = $X, $B = $Y } = { ...$O }" }

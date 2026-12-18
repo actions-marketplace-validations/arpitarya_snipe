@@ -411,6 +411,8 @@ question its maintainers left open. The forks and the rulings are in
 
 - **Built 2026-12-16.** `snipe spell learn`'s read failure and `snipe init`'s refusals carry the three parts of [L12](0014_LAW-12-every-message-explains-itself.md). (W-200, closed 2026-12-16)
 
+- **Built 2026-12-18.** `spell/inconsistent-term` has a three-part message in its rule file, but the finding text is built in `crates/snipe-native/src/spell.rs` as one sentence and ignores it; that waits on W-201's native step ([L12](0014_LAW-12-every-message-explains-itself.md)). (W-201, 2026-12-18)
+
 ### Alternatives considered
 
 - **Wrap or ship CSpell** — rejected: an npm dependency tree (L11), mixed

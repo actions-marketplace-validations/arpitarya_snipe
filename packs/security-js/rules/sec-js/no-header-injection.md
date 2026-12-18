@@ -28,7 +28,10 @@ match:
     - pattern: h.header($N, $V)
 where:
   $V: { from_source: { tables: [sources/express, sources/koa, sources/nextjs] } }
-message: "`$V` comes from the request and is written into a response header"
+message:
+  what: "`$V` comes from the request and is written into a response header"
+  why: "A value with a carriage return and line feed in it ends the header and starts another one, or the body, so an attacker can inject headers or split the response (response splitting)"
+  after_fix: "The value is encoded or stripped of line breaks, whichever you pick; the header text may change when the value held characters that were encoded or removed"
 fix:
   choices:
     - label: encode

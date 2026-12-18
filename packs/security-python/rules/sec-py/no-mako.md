@@ -29,7 +29,10 @@ where:
       - { imported-from: { module: mako.template, name: Template } }
       - { imported-from: mako.template }
       - { imported-from: { module: mako, name: template } }
-message: 'Mako does not escape by default; use Jinja2 with autoescape, or set `default_filters=[''h'']`'
+message:
+  what: "`$T` is a Mako template, which does not escape output unless told to"
+  why: "Without `default_filters` every `${value}` is written into the page unescaped, so a hostile value becomes a script (CWE-79)"
+  after_fix: "Adds `default_filters=[\"str\", \"h\"]` so output is HTML-escaped; templates that print markup on purpose then show it as text until you add `|n`, so review each one"
 fix: '$T($$$A, default_filters=["str", "h"])'
 ```
 

@@ -24,7 +24,10 @@ match:
     - all:
         - not: { regex: '^(on[A-Z]|ref\b)' }
         - has: { kind: jsx_expression, has: { kind: member_expression, regex: '^this\.handle[A-Z]\w*$' } }
-message: "Name handler methods `handle…` and the props they go to `on…`"
+message:
+  what: "`$$MATCH` mixes up the `on…` and `handle…` naming"
+  why: "The two prefixes say at a glance which side of an event a name is on, the prop that receives it or the method that handles it; a mismatch makes handlers harder to find and follow"
+  after_fix: "You rename the method to `handle<Event>` or the prop to `on<Event>` and update every reference; behaviour is the same"
 ```
 
 ## How to fix

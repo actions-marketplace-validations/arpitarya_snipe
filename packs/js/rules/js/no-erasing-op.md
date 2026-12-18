@@ -21,7 +21,10 @@ match:
     - pattern: $X & 0
     - pattern: 0 & $X
     - pattern: 0 / $X
-message: "`$$MATCH` is always zero; write `0`, or use the value you meant"
+message:
+  what: "`$$MATCH` always gives zero"
+  why: "Multiplying by zero, `& 0` and `0 /` throw away the other operand after computing it, so the value is a constant; the `0` is usually a typo or leftover from debugging"
+  after_fix: "`0` replaces the expression; this is the same number for finite values, but `NaN * 0` was `NaN`, a BigInt needs `0n`, and the side effects of the other operand are dropped"
 fix: "0"
 ```
 

@@ -18,7 +18,10 @@ forces a narrowing.
 match:
   kind: predefined_type
   regex: ^any$
-message: "`any` turns off type-checking here; use `unknown` and narrow it"
+message:
+  what: "`$$MATCH` is written as a type here"
+  why: "`any` silently turns off checking for every value it touches, while `unknown` keeps the checks and forces a narrowing"
+  after_fix: "It becomes `unknown`; code that used the value freely now needs a type check or narrowing before it compiles"
 fix: "unknown"
 ```
 

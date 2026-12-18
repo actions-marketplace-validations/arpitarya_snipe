@@ -26,8 +26,12 @@ match:
       has:
         nthChild: 1
         kind: string
+        pattern: $MODE
         regex: ^.(?i:aes-\d+-(ecb|cbc)|aes\d+).$
-message: ECB leaks patterns and CBC has no integrity; use AES-GCM
+message:
+  what: "`$MODE` picks an AES mode that is ECB or CBC without authentication"
+  why: "ECB encrypts equal plaintext blocks to equal ciphertext and leaks patterns; CBC has no integrity check, so ciphertext can be altered undetected (bit flipping, padding oracles)"
+  after_fix: "AES-GCM adds an authentication tag that is checked on decryption; the ciphertext format changes, so stored data must be re-encrypted and the tag stored and passed back"
 ```
 
 ## How to fix

@@ -108,9 +108,12 @@ utils:
 match:
   kind: call_expression
   all:
-    - has: { field: function, regex: '^test\.(skip|fixme|fail|slow)$' }
+    - has: { field: function, regex: '^test\.(skip|fixme|fail|slow)$', pattern: $A }
     - has: { field: arguments, not: { has: { any: [{ kind: string }, { kind: template_string }] } } }
-message: "Say why"
+message:
+  what: "`$A` is called with no description"
+  why: "An annotation without a reason is a skipped or flagged test nobody can judge later, and the description is what shows in the report"
+  after_fix: "Add a string reason, such as `$A(isMobile, \"no hover on touch\")`; the test behaves the same and the report now says why"
 ```
 
 ## How to fix

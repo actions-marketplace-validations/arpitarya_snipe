@@ -48,7 +48,10 @@ match:
         - {kind: jsx_opening_element}
         has: {kind: jsx_attribute, regex: '^id=["'']', has: {kind: string, pattern: $ID}}
     - {regex: '.'}
-message: Tie this label to its control with `htmlFor`, or put the control inside it
+message:
+  what: "This `<label>` has no `htmlFor` and wraps no control (line $$LINE)"
+  why: "An unconnected label is not announced with its field, and clicking it does not focus the field, so the field has no name for a screen-reader user"
+  after_fix: "Adds `htmlFor` pointing at the `id` of the next sibling control that has a static `id`; confirm it is the intended control, and a label with no such sibling gets no edit, so you wrap the control or add an `id` yourself"
 fix:
   - insert-after: { target: $N, text: " htmlFor=$ID" }
 ```

@@ -110,7 +110,10 @@ match:
     - has: { field: key, regex: '^timeout$' }
     - has: { field: value, kind: number }
     - inside: { kind: object, inside: { kind: arguments, inside: { kind: call_expression, has: { field: function, kind: member_expression, has: { field: property, regex: '^(click|dblclick|fill|type|press|pressSequentially|check|uncheck|setChecked|hover|focus|tap|selectOption|setInputFiles|dragTo|clear|blur|selectText|scrollIntoViewIfNeeded|dispatchEvent)$' } } } } }
-message: "Use the configured action timeout"
+message:
+  what: "`$$MATCH` overrides the action timeout for this one call"
+  why: "A per-call timeout hides a slow page behind one long wait and drifts from the project's configured `actionTimeout`"
+  after_fix: "The option is removed so the action uses the configured timeout; if that is shorter than this value, a slow action that used to pass may now time out"
 fix: [remove]
 ```
 

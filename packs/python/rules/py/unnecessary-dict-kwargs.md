@@ -26,7 +26,10 @@ transform:
   I: { substring: { source: $D, startChar: 1, endChar: -1 } }
   K: { replace: { source: $I, replace: '["'']([A-Za-z_]\w*)["'']\s*:\s*', by: '$1=' } }
   T: { replace: { source: $K, replace: ',\s*$', by: '' } }
-message: "Pass the keys as keyword arguments"
+message:
+  what: "The call unpacks the dict literal `$D` with `**`"
+  why: "A dict literal of identifier keys is built only to be unpacked again; keyword arguments say the same without making the dict"
+  after_fix: "The dict becomes keyword arguments (`key=value`); the call receives the same arguments, so behaviour does not change"
 fix: "$T"
 ```
 

@@ -26,7 +26,10 @@ constraints:
   T: {kind: identifier}
   A: {kind: identifier}
   B: {kind: identifier}
-message: "Swap with `$A, $B = $B, $A`"
+message:
+  what: "`$A` and `$B` are swapped through the temporary `$T`"
+  why: "Three statements do what one tuple assignment does, and the extra name `$T` is left behind in scope"
+  after_fix: "`$A, $B = $B, $A` swaps them in one statement; `$T` is no longer bound afterwards, so any later use of it would now fail"
 fix:
   - remove: $S2
   - remove: $S3

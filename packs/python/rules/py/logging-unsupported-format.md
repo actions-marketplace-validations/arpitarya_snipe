@@ -20,8 +20,11 @@ match:
   nthChild: 1
   regex: '%[-#0 +]*(\*|\d+)?(\.(\*|\d+))?[hlL]?[^-#0 +*.\dhlLsradiouxXeEfFgGc%(]'
   not: {regex: '%%'}
-  inside: {kind: argument_list, inside: {kind: call, has: {field: function, regex: '^(logging|log|logger|_log|_logger|LOG|LOGGER)\.(debug|info|warning|warn|error|critical|exception)$'}}}
-message: "Unsupported `%` conversion in the format"
+  inside: {kind: argument_list, inside: {kind: call, has: {field: function, pattern: $LOG, regex: '^(logging|log|logger|_log|_logger|LOG|LOGGER)\.(debug|info|warning|warn|error|critical|exception)$'}}}
+message:
+  what: "The format string of `$LOG` has a `%` conversion that Python does not know"
+  why: "`%` formatting only knows `s r a d i o u x X e E f F g G c %`, so `logging` reports a formatting error instead of the message when the record is emitted"
+  after_fix: "Use a conversion `%` formatting supports, such as `%s` or `%d`; which one fits the value is yours to decide, and the message then logs normally"
 ```
 
 ## How to fix

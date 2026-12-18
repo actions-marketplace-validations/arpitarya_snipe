@@ -18,7 +18,10 @@ match:
   kind: string
   has: {kind: string_content, regex: '^[^.]', pattern: $C}
   inside: {kind: argument_list, regex: '^\(\s*["''][^"'']*["'']\s*\)$', inside: {kind: call, has: {field: function, regex: '\.with_suffix$'}}}
-message: 'The suffix needs a leading dot'
+message:
+  what: "`with_suffix` is given `$$MATCH`, which has no leading dot"
+  why: "`with_suffix` requires the suffix to start with a dot and raises `ValueError: Invalid suffix` when it does not, so the call crashes"
+  after_fix: "The suffix becomes `\".$C\"`, so the call succeeds; the resulting path is the one the dot-less form was meant to give"
 fix: '".$C"'
 ```
 

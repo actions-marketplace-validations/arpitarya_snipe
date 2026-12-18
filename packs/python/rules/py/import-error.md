@@ -19,7 +19,10 @@ An `import a.b` or `from a.b import x` is reported when `a` is a module or a reg
 graph:
   python:
     imports: unresolved
-message: "Unable to import `$SOURCE`"
+message:
+  what: "`$SOURCE` is not a module of this project"
+  why: "The import raises `ModuleNotFoundError` when it runs, so the importing code fails at load time"
+  after_fix: "You correct the module name, or add the file the import names, or guard an optional import with `try ... except ImportError`; the import then resolves, or fails in a way the code handles"
 ```
 
 ## How to fix

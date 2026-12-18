@@ -27,7 +27,10 @@ match:
         - inside: { stopBy: { any: [{ kind: function_expression }, { kind: function_declaration }, { kind: method_definition }, { kind: generator_function }, { kind: generator_function_declaration }] }, any: [{ kind: function_expression }, { kind: function_declaration }], has: { field: name, pattern: $NAME } }
         - pattern: $NAMED
     - regex: ''
-message: "Do not use `$$MATCH`; name the function instead"
+message:
+  what: "`$$MATCH` reaches the running function through the `arguments` object"
+  why: "`arguments.callee` and `arguments.caller` throw a TypeError in strict mode, and they stop the engine from inlining the function, so the code is both fragile and slower"
+  after_fix: "Referring to the function by its own name does the same lookup; if the name is reassigned or shadowed inside, it can point elsewhere, and an anonymous function is given a name"
 fix:
   - edit-text: { target: $FN, pattern: '\Afunction\s*(\*?)\s*\(', replace: "function${1} $FRESH(self)(" }
   - replace: { target: $ANON, with: "$FRESH(self)" }

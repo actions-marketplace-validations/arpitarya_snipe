@@ -16,7 +16,10 @@ A ternary that picks the smaller (or larger) of two values is written `Math.min`
 ```snipe
 match:
   pattern: "$A > $B ? $B : $A"
-message: "Use `Math.min()`"
+message:
+  what: "`$A > $B ? $B : $A` is a hand-written minimum"
+  why: "The ternary repeats both operands, so the reader has to work out that it picks the smaller one"
+  after_fix: "`Math.min($A, $B)` returns the same for numbers; it converts both arguments to numbers and gives `NaN` if either is not a number, where the ternary returned one of the operands unchanged"
 fix: "Math.min($A, $B)"
 ```
 

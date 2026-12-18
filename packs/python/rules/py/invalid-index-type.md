@@ -19,8 +19,11 @@ match:
   kind: subscript
   all:
     - has: {field: value, any: [{kind: list}, {kind: tuple}, {kind: string}, {kind: list_comprehension}]}
-    - has: {field: subscript, any: [{kind: float}, {kind: string}, {kind: list}, {kind: dictionary}, {kind: set}, {kind: none}]}
-message: "A sequence literal is indexed with a non-integer; this raises TypeError"
+    - has: {field: subscript, pattern: $I, any: [{kind: float}, {kind: string}, {kind: list}, {kind: dictionary}, {kind: set}, {kind: none}]}
+message:
+  what: "A sequence literal is indexed with `$I`, which is not an integer or slice"
+  why: "Lists, tuples and strings accept only integers or slices as an index, so this line raises `TypeError` every time it runs"
+  after_fix: "Use an integer index or a slice; which element was meant is yours to decide, and the line then returns that element instead of raising"
 ```
 
 ## How to fix

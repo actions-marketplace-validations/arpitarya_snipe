@@ -17,10 +17,13 @@ An `async def` does not call a function that opens a file — `open`, `io.open`,
 ```snipe
 match:
   kind: call
-  has: {field: function, regex: '^(open|io\.open|io\.open_code|codecs\.open|tempfile\.(TemporaryFile|NamedTemporaryFile|SpooledTemporaryFile))$'}
+  has: {field: function, pattern: $F, regex: '^(open|io\.open|io\.open_code|codecs\.open|tempfile\.(TemporaryFile|NamedTemporaryFile|SpooledTemporaryFile))$'}
   inside: {kind: function_definition, regex: '^async\s', stopBy: {any: [{kind: function_definition}, {kind: lambda}]}}
 
-message: "This call blocks the event loop"
+message:
+  what: "`$F` opens a file with a blocking call inside an `async def`"
+  why: "While the call waits for the disk or file system, no other task on the event loop runs, so everything else in the program stalls with it"
+  after_fix: "You use an async file API (`anyio.open_file`, `aiofiles.open`) or run the call in a thread with `await asyncio.to_thread(...)`; the function then awaits the file and other tasks keep running"
 ```
 
 ## How to fix

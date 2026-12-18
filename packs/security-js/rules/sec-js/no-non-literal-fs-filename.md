@@ -85,7 +85,10 @@ match:
 constraints:
   FS: { regex: '^(fs|fsp|fsPromises|fs\.promises|fse|fsExtra)$' }
   P: { not: { any: [ { kind: string }, { regex: '^`[^`$]*`$' } ] } }
-message: "The path `$P` is not a literal; check that no request value reaches it"
+message:
+  what: "`$FS` is given the path `$P`, which is not a literal"
+  why: "A path computed at run time is where path traversal bugs come from: if a request value reaches it, `../` or an absolute path reads or overwrites files outside the intended folder"
+  after_fix: "You use a literal where the file is fixed, or resolve the path against a base folder and check it stays inside, then suppress the finding with a reason naming that check"
 ```
 
 ## How to fix

@@ -107,8 +107,11 @@ utils:
       - inside: { kind: statement_block, inside: { matches: describe-fn } }
 match:
   kind: call_expression
-  has: { field: function, regex: '^userEvent\.(click|dblClick|tripleClick|hover|unhover|tab|type|clear|selectOptions|deselectOptions|upload|paste|keyboard|pointer|copy|cut)$' }
-message: "Call user-event through `userEvent.setup()`"
+  has: { field: function, pattern: $UE, regex: '^userEvent\.(click|dblClick|tripleClick|hover|unhover|tab|type|clear|selectOptions|deselectOptions|upload|paste|keyboard|pointer|copy|cut)$' }
+message:
+  what: "`$UE` is called directly on `userEvent`"
+  why: "Each direct call starts a fresh session, so held keys and pointer state do not carry from one call to the next as they do for a real user"
+  after_fix: "You create an instance with `userEvent.setup()` at the start of the test and call the action on it; state such as held keys then persists across calls, which can change what a test sees"
 ```
 
 ## How to fix

@@ -24,7 +24,10 @@ match:
       any:
         - pattern: "const [$V, $SET] = useState($$$I);"
         - pattern: "const [$V, $SET] = React.useState($$$I);"
-message: "Calling `$SET` while rendering renders again, forever"
+message:
+  what: "`$SET` is called directly in the component's body"
+  why: "Setting state while rendering schedules another render, which sets state again, so the component loops until React stops it with an error"
+  after_fix: "You move the call into an event handler or `useEffect`, or into the initial state; the component renders once per real change instead of looping"
 ```
 
 ## How to fix

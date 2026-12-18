@@ -22,7 +22,10 @@ match:
     - pattern: $T | NoReturn
     - pattern: $T | typing.Never
     - pattern: $T | typing.NoReturn
-message: "`Never` in a union adds nothing; write `$T`"
+message:
+  what: "`$T` is unioned with `Never` or `NoReturn`"
+  why: "`Never` has no values, so `T | Never` is just `T`, and the extra member hints at a meaning the type does not have"
+  after_fix: "The annotation becomes `$T`, which is the same type; only the annotation text changes"
 fix: "$T"
 ```
 

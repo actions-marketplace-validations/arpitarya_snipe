@@ -25,9 +25,12 @@ match:
     - has:
         field: value
         any:
-          - {kind: dictionary, has: {kind: pair, has: {field: key, kind: string, regex: '^["''](?:args|asctime|created|exc_info|exc_text|filename|funcName|levelname|levelno|lineno|module|msecs|message|msg|name|pathname|process|processName|relativeCreated|stack_info|thread|threadName|taskName)["'']$'}}}
-          - {kind: call, all: [{has: {field: function, regex: '^dict$'}}, {has: {field: arguments, has: {kind: keyword_argument, has: {field: name, regex: '^(?:args|asctime|created|exc_info|exc_text|filename|funcName|levelname|levelno|lineno|module|msecs|message|msg|name|pathname|process|processName|relativeCreated|stack_info|thread|threadName|taskName)$'}}}}]}
-message: "An `extra` key clashes with a `LogRecord` attribute"
+          - {kind: dictionary, has: {kind: pair, has: {field: key, kind: string, pattern: $KEY, regex: '^["''](?:args|asctime|created|exc_info|exc_text|filename|funcName|levelname|levelno|lineno|module|msecs|message|msg|name|pathname|process|processName|relativeCreated|stack_info|thread|threadName|taskName)["'']$'}}}
+          - {kind: call, all: [{has: {field: function, regex: '^dict$'}}, {has: {field: arguments, has: {kind: keyword_argument, has: {field: name, pattern: $KEY, regex: '^(?:args|asctime|created|exc_info|exc_text|filename|funcName|levelname|levelno|lineno|module|msecs|message|msg|name|pathname|process|processName|relativeCreated|stack_info|thread|threadName|taskName)$'}}}}]}
+message:
+  what: "The `extra` key `$KEY` is also a built-in attribute of `LogRecord`"
+  why: "`logging` raises `KeyError` when an `extra` key would overwrite a record attribute, so the log call itself fails and the message is lost"
+  after_fix: "Rename the key, for example `name` to `user_name`; the new name is yours to decide, and any formatter that reads the old key must be updated to match"
 ```
 
 ## How to fix

@@ -23,7 +23,10 @@ match:
   - has: {field: name, regex: ^link$}
   - has: {kind: jsx_attribute, regex: '^rel=["'']stylesheet["'']'}
   - has: {kind: jsx_attribute, regex: '^href=["''](?:[^h/]|/[^/])'}
-message: Import the stylesheet instead of linking it
+message:
+  what: "`$$MATCH` links a local stylesheet with a tag"
+  why: "An imported stylesheet is bundled, optimised and code-split, while a link tag bypasses all of that"
+  after_fix: "You `import` the CSS file in the page or layout and delete the `<link>`; the stylesheet then goes through the bundler and joins the module graph"
 ```
 
 ## How to fix

@@ -17,7 +17,10 @@ match:
   kind: call
   pattern: $F.readlines()
   inside: {kind: for_statement, field: right}
-message: "Iterate `$F` directly"
+message:
+  what: "`$F.readlines()` loads every line of `$F` into a list before the loop starts"
+  why: "The file object yields its lines one at a time, so the list holds the whole file in memory for nothing, which costs memory and start-up time on a large file"
+  after_fix: "The loop iterates `$F` directly; it sees the same lines in the same order, read as the loop goes"
 fix: "$F"
 ```
 

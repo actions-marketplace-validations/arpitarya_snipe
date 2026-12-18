@@ -38,7 +38,10 @@ match:
       inside:
         kind: call_expression
         has: { field: function, kind: member_expression, has: { field: property, regex: '^(then|catch)$' } }
-message: "Avoid nesting promise chains; return the inner promise and chain the next step"
+message:
+  what: "This `.then()` or `.catch()` sits inside another promise callback instead of continuing the outer chain (line $$LINE)"
+  why: "Nested chains rebuild the callback pyramid that promises were meant to remove, and a rejection inside the inner chain is easy to lose because nothing outside it handles it"
+  after_fix: "The inner promise is returned from the outer callback and its `.then()` moves up to the outer chain, so the steps read in a line; the result is the same only if the moved callback uses nothing the outer callback declared, which you check"
 fix:
   - replace: { target: match, with: "$B" }
   - insert-after: { target: $OUTER, text: ".then($I)" }

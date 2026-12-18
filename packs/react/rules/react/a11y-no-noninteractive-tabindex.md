@@ -25,7 +25,10 @@ match:
   - has: {kind: jsx_attribute, regex: '^tabIndex=(["'']|\{\s*)[0-9]', pattern: $T}
   - not:
       has: {kind: jsx_attribute, regex: '^role=["''](button|checkbox|combobox|gridcell|link|listbox|menu|menubar|menuitem|menuitemcheckbox|menuitemradio|option|radio|radiogroup|scrollbar|searchbox|slider|spinbutton|switch|tab|tablist|textbox|tree|treegrid|treeitem|tabpanel)["'']|^role=\{'}
-message: Remove `tabIndex` from a non-interactive element
+message:
+  what: "`$T` puts a non-interactive element in the tab order"
+  why: "Tabbing to something that does nothing wastes keyboard users' time and confuses screen-reader users, who hear an element they cannot act on"
+  after_fix: "Either removes `tabIndex`, taking the element out of the tab order, or sets `tabIndex={-1}`, so it stays focusable from code only; you pick, and either way Tab no longer stops on it"
 fix:
   choices:
     - label: remove tabIndex

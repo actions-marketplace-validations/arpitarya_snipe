@@ -28,12 +28,16 @@ match:
   kind: method_definition
   inside: { kind: class_body }
   has: { field: body, kind: statement_block }
+  all: [{ has: { field: name, pattern: $M } }]
   not:
     any:
       - regex: '^(?:@[^\n]*\s+)*(?:(?:public|private|protected|readonly|async|override|abstract|declare)\s+)*static\b'
       - has: { field: name, regex: '^constructor$' }
       - has: { field: body, has: { stopBy: { matches: boundary }, any: [{ kind: this }, { kind: super }] } }
-message: "This method doesn't use `this`; make it static or a function"
+message:
+  what: "The method `$M` never uses `this` or `super`"
+  why: "A method that never touches its instance is a plain function inside a class; as `static` or a free function it says it needs no instance, and callers need not build one"
+  after_fix: "Making `$M` `static` or moving it out means callers reach it through the class or by name instead of through an instance, so each call site must be updated by hand"
 ```
 
 ## How to fix

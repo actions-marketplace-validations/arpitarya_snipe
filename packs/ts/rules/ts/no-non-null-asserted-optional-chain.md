@@ -20,7 +20,10 @@ match:
     stopBy: neighbor
     any: [{ kind: member_expression }, { kind: call_expression }, { kind: subscript_expression }]
     has: { kind: optional_chain, stopBy: neighbor }
-message: "`?.` says this can be undefined; `!` says it can't"
+message:
+  what: "`$X` follows `?.` with a `!`"
+  why: "The two contradict each other: `?.` allows `undefined` and `!` asserts it never happens, so the compiler is told to ignore the case the code just allowed for"
+  after_fix: "The `!` is removed, leaving `$X`; its type now includes `undefined`, which later code may not handle and the compiler will then flag"
 fix: "$X"
 ```
 

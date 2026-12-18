@@ -19,17 +19,22 @@ match:
   any:
     - all:
         - { pattern: '$T.extractall($$$A)' }
+        - { has: { field: function, pattern: $FN } }
         - not:
             has:
               field: arguments
               has: { kind: keyword_argument, has: { field: name, regex: '^filter$' } }
     - all:
         - { pattern: 'shutil.unpack_archive($$$B)' }
+        - { has: { field: function, pattern: $FN } }
         - not:
             has:
               field: arguments
               has: { kind: keyword_argument, has: { field: name, regex: '^filter$' } }
-message: '`extractall` follows member paths out of the folder; pass `filter="data"`'
+message:
+  what: "`$FN` extracts archive members without a path filter"
+  why: "A member named `../../etc/cron.d/x`, an absolute path or a symlink writes outside the target folder (CWE-22)"
+  after_fix: "Adds `filter=\"data\"`, which refuses such members; an archive that carries device files or special permissions will then fail to extract"
 fix: '$T.extractall($$$A, filter="data")'
 ```
 

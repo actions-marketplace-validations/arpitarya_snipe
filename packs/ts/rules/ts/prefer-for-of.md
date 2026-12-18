@@ -29,7 +29,10 @@ match:
             kind: identifier
             pattern: $I
             not: { inside: { kind: subscript_expression, pattern: '$A[$I]', not: { any: [{ inside: { kind: assignment_expression, field: left } }, { inside: { kind: augmented_assignment_expression, field: left } }, { inside: { kind: update_expression } }] } } }
-message: "`$I` only indexes `$A`; loop with `for (const … of $A)`"
+message:
+  what: "`$I` is only used to read `$A[$I]` in this loop"
+  why: "The index is noise when only the element is wanted, and a counting loop can go out of bounds or skip an element, which `for…of` cannot"
+  after_fix: "Loop with `for (const item of $A)` and replace each `$A[$I]` in the body with the element name; `for…of` reads through the iterator, which differs on a sparse array or a subclass"
 fix:
   - edit-text: { pattern: '\Afor\s*\([^;]*;[^;]*;[^)]*\)', replace: "for (const $FRESH(item) of $A)" }
   - edit-text: { pattern: '\b$A\[\s*$I\s*\]', replace: "$FRESH(item)" }

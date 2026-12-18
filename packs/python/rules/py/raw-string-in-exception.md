@@ -23,7 +23,10 @@ match:
   any:
     - all: [{ pattern: $MSG }, { inside: { kind: raise_statement, stopBy: end, pattern: $STMT } }]
     - regex: ''
-message: "Assign the message to a variable before raising"
+message:
+  what: "The message `$$MATCH` is written into the `raise` call itself"
+  why: "The traceback prints the `raise` line and then the message, so a literal there appears twice"
+  after_fix: "The message moves into a variable on the line above, named `msg` or the first unused `msg2`, ...; it is now built even if building the exception fails first"
 fix:
   - insert-before: { target: $STMT, text: "$FRESH(msg) = $MSG", line: true }
   - replace: { target: $MSG, with: "$FRESH(msg)" }

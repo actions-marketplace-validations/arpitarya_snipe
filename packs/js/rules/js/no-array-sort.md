@@ -18,7 +18,10 @@ The result of `.sort()` is not used as a value; `.toSorted()` returns a sorted c
 match:
   pattern: $A.sort($$$X)
   not: { inside: { kind: expression_statement } }
-message: "`.sort()` mutates `$A`; use `.toSorted()`"
+message:
+  what: "`$A.sort(...)` is used as a value, but it sorts `$A` itself as a side effect"
+  why: "`.sort()` reorders the array in place and returns that same array, so whoever reads the result also silently reorders `$A` for every other holder of it"
+  after_fix: "`$A.toSorted(...)` returns a sorted copy and leaves `$A` as it was; code further on that relied on `$A` being sorted by this call will now see the original order"
 fix: "$A.toSorted($$$X)"
 ```
 

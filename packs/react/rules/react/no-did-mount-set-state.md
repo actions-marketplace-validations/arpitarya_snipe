@@ -21,7 +21,10 @@ match:
     stopBy: { any: [{ kind: function_declaration }, { kind: function_expression }, { kind: arrow_function }, { kind: method_definition }] }
     kind: method_definition
     has: { field: name, regex: '^componentDidMount$' }
-message: "`this.setState` in `componentDidMount` renders twice"
+message:
+  what: "`this.setState` runs directly in `componentDidMount` (line $$LINE)"
+  why: "The update triggers a second render before the browser paints, which wastes work, and the state is usually something that could be computed during render"
+  after_fix: "You compute the value in `render` from props and state, or move the update into an event handler; the component then renders once on mount instead of twice"
 ```
 
 ## How to fix

@@ -36,7 +36,10 @@ match:
                 has: { field: name, regex: '^(NaN|Infinity)$' }
               - kind: formal_parameters
                 has: { stopBy: end, kind: identifier, regex: '^(NaN|Infinity)$' }
-message: "Use the global constant"
+message:
+  what: "`$$MATCH` is a long spelling of a global constant"
+  why: "`Number.NaN` and `Number.POSITIVE_INFINITY` are the same values as the globals `NaN` and `Infinity`, so the longer spelling makes the reader wonder whether it differs"
+  after_fix: "The global `NaN` or `Infinity` replaces it and is the identical value"
 fix:
   - replace: { target: $W1, with: NaN }
   - replace: { target: $W2, with: Infinity }

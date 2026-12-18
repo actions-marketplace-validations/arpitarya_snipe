@@ -33,7 +33,10 @@ match:
 constraints:
   A: { matches: operand }
   B: { matches: operand }
-message: "Combine the conditions"
+message:
+  what: "A ternary on `$A` holds a second ternary on `$B` that repeats a branch"
+  why: "The nested ternary repeats one of its results, so the two conditions are really one `&&` or `||` that the nesting hides, and a reader has to follow both levels to see it"
+  after_fix: "One ternary with the conditions joined by `&&` or `||` replaces it; it picks the same value for every input"
 fix:
   - replace: { target: $AND, with: "$A && $B ? $X : $Y" }
   - replace: { target: $OR, with: "$A || $B ? $X : $Y" }

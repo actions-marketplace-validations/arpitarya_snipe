@@ -35,7 +35,10 @@ match:
             stopBy: end
             matches: comp-fn
             has: { field: parameters, has: { nthChild: 1, any: [{ kind: identifier, pattern: $P }, { kind: required_parameter, has: { field: pattern, kind: identifier, pattern: $P } }] } }
-message: "Destructure the props instead of reading `$$MATCH`"
+message:
+  what: "`$$MATCH` reads a prop or state value by member access"
+  why: "Reading `props.x` at each use hides which props the component needs; destructuring once at the top lists them in one place"
+  after_fix: "You write `const { ... } = props` at the top of the component and use the names; behaviour is the same, and the component's inputs are visible at a glance"
 ```
 
 ## How to fix

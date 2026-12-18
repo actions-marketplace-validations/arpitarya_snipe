@@ -18,8 +18,11 @@ An AWS CDK policy does not use `AnyPrincipal` or `StarPrincipal`.
 
 match:
   kind: new_expression
-  has: { field: constructor, regex: '(^|\.)(AnyPrincipal|StarPrincipal)$' }
-message: "This policy grants access to anyone, including anonymous users"
+  has: { field: constructor, pattern: $C, regex: '(^|\.)(AnyPrincipal|StarPrincipal)$' }
+message:
+  what: "`new $C()` creates a principal that matches anyone, including anonymous callers"
+  why: "A wildcard principal in a policy makes the resource public: any AWS account, or an unauthenticated request, is allowed in"
+  after_fix: "You must name the account, role or service that needs access; afterwards only that principal is allowed, and callers who got in through the wildcard are refused"
 ```
 
 ## How to fix

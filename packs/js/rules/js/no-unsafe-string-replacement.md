@@ -37,7 +37,10 @@ match:
               - kind: identifier
                 regex: '^(undefined)$'
       - not: { has: { nthChild: 3 } }
-message: "Insert the computed replacement through a function"
+message:
+  what: "`replace` gets the computed string `$R`, whose `$` sequences are read as patterns"
+  why: "`replace` reads `$&`, `$1` and `$<name>` inside a replacement string, so a computed value that carries a `$` from input garbles the output, which passes every test until such input arrives"
+  after_fix: "The value is wrapped as `() => $R` and inserted exactly as written; a replacement that was meant to use `$1` or `$&` loses that meaning, so review before accepting"
 fix:
   - replace: { target: $R, with: "() => $R" }
 ```

@@ -110,7 +110,10 @@ match:
   all:
     - has: { field: function, kind: member_expression, has: { field: object, stopBy: end, kind: call_expression, has: { field: function, regex: '^expect\.(poll|element)$' } } }
     - inside: { stopBy: end, matches: test-fn, regex: '^async' }
-message: "Await `expect.poll`"
+message:
+  what: "`$AW` polls but is not awaited"
+  why: "`expect.poll` returns a promise; without `await` the test ends before the polling finishes, so a failure is lost or surfaces later in an unrelated test"
+  after_fix: "`await` is added before the assertion inside the `async` test; polling now finishes before the test ends and a real failure fails this test, so a test that was passing by accident may start to fail"
 fix:
   - insert-before: { target: $AW, text: 'await ' }
 ```

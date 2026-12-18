@@ -24,7 +24,10 @@ match:
       field: value
       pattern: $V
       kind: 'false'
-message: 'Script can read this cookie; set `httpOnly: true` unless the page must read it'
+message:
+  what: "`$$MATCH` lets page script read this cookie"
+  why: "A cookie readable from JavaScript is stolen by any XSS flaw on the page, and a session cookie in particular lets the attacker act as the user"
+  after_fix: "The value becomes `true`, so script can no longer read the cookie; front-end code that reads it through `document.cookie` will stop seeing it"
 fix:
 - replace:
     target: $V

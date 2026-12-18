@@ -17,7 +17,10 @@ A condition tests a sequence's truth, `if items:`, not `if len(items):`.
 match:
   pattern: len($X)
   inside: {any: [{kind: if_statement}, {kind: elif_clause}, {kind: while_statement}, {kind: not_operator}]}
-message: "Test `$X` directly"
+message:
+  what: "`len($X)` is used as a truth test of `$X`"
+  why: "An empty container is already falsy, so asking for its length first adds a call and hides that the test is just 'is it empty'"
+  after_fix: "`$X` is tested directly; for built-in containers the result is the same, but a type whose `__bool__` differs from its `__len__` would behave differently"
 fix: "$X"
 ```
 

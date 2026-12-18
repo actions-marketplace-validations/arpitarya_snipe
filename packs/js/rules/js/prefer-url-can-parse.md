@@ -19,7 +19,10 @@ match:
       not: { has: { kind: finally_clause } }
     - pattern: "try { new URL($$$A); return true; } catch ($E) { return false; }"
       not: { has: { kind: finally_clause } }
-message: "Return `URL.canParse(...)`"
+message:
+  what: "`new URL($$$A)` is built in a `try` only to return `true` or `false`"
+  why: "The check builds a `URL` and uses an exception for an ordinary yes or no, which costs a throw on every invalid input and is a lot of lines for one answer"
+  after_fix: "`return URL.canParse($$$A);` gives the same boolean with no object and no throw; it needs a runtime that has `URL.canParse`"
 fix: "return URL.canParse($$$A);"
 ```
 

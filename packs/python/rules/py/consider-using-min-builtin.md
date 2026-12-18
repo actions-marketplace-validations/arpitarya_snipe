@@ -20,7 +20,10 @@ match:
     if $X > $Y:
         $X = $Y
   not: {has: {any: [{kind: else_clause}, {kind: elif_clause}]}}
-message: "Write `$X = min($X, $Y)`"
+message:
+  what: "`if $X > $Y: $X = $Y` keeps the smaller of `$X` and `$Y`"
+  why: "A four-line branch computes a minimum, and the reader has to work out the intent from the comparison and the assignment"
+  after_fix: "`$X = min($X, $Y)` says it directly; on equal values `min` keeps the first argument, so a type where equal values differ, or NaN, may give another result"
 fix: "$X = min($X, $Y)"
 ```
 

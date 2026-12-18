@@ -39,7 +39,10 @@ constraints:
   J: { regex: '^(jwt|jsonwebtoken|jws)$' }
   J2: { regex: '^(jwt|jsonwebtoken|jws)$' }
   J3: { regex: '^(jwt|jsonwebtoken|jws|jwtDecode)$' }
-message: "This JWT check lets the token choose its algorithm, accepts `none`, or does not verify"
+message:
+  what: "`$$MATCH` lets the token choose its algorithm, accepts `none`, or does not verify"
+  why: "Without an `algorithms` list a token can pick its own: `none` carries no signature, and an RSA public key used as an HMAC secret lets anyone mint valid tokens; `decode` only reads a token without checking it"
+  after_fix: "You pick the algorithm the issuer signs with (RS256, HS256 or ES256) and `verify` accepts only that one; tokens signed with any other algorithm are then rejected"
 fix:
   choices:
     - label: RS256

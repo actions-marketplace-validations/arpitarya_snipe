@@ -32,7 +32,10 @@ match:
             - { kind: template_string, has: { kind: template_substitution, has: { kind: identifier, pattern: $I } } }
             - { kind: call_expression, pattern: String($I) }
             - { kind: call_expression, pattern: $I.toString() }
-message: "`$I` is the array index; key by the item's id"
+message:
+  what: "`$I` is the array position, used as this element's `key`"
+  why: "An index key follows position, not the item, so inserting, removing or reordering items makes React reuse the wrong element and carry its state, such as typed text or focus, onto another item"
+  after_fix: "A key from the item's data, such as `item.id`, stays with the item when the list changes; you pick the field, and elements then keep their own state through reorders"
 ```
 
 ## How to fix

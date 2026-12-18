@@ -22,7 +22,10 @@ match:
   all:
     - not: {regex: 'python'}
   not: {follows: {stopBy: end, regex: '.'}}
-message: "This shebang does not run Python"
+message:
+  what: "The shebang `$$MATCH` does not name Python"
+  why: "The shebang picks the program that runs the file, so a `.py` file with a shell or other interpreter named here is run by the wrong program when executed directly"
+  after_fix: "You decide which interpreter the script needs, normally `#!/usr/bin/env python3`; executing the file then runs it as Python"
 ```
 
 ## How to fix

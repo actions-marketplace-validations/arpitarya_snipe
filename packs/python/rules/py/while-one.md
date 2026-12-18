@@ -17,7 +17,10 @@ match:
   kind: integer
   regex: '^1$'
   inside: {kind: while_statement, field: condition}
-message: "Write `while True:`"
+message:
+  what: "`while 1:` uses the integer `1` as its always-true condition (line $$LINE)"
+  why: "`True` states that the loop runs until a `break`, while `1` makes the reader decode a number as a boolean"
+  after_fix: "`True` replaces `1`; the loop runs exactly as before, so behaviour does not change"
 fix: "True"
 ```
 

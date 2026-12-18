@@ -19,7 +19,10 @@ A package's `__init__.py` defines no functions or classes.
 match:
   any: [{kind: function_definition}, {kind: class_definition}, {kind: decorated_definition}]
   inside: {kind: module}
-message: "Move this definition to a submodule and import it here"
+message:
+  what: "This `__init__.py` defines a function or class instead of only importing (line $$LINE)"
+  why: "Code in `__init__.py` runs on every import of the package and is hard to find, because readers look for definitions in a named submodule"
+  after_fix: "Move the definition to a submodule and import it here, listing it in `__all__`; the public name stays importable from the package, and the code now loads from a file named for it"
 ```
 
 ## How to fix

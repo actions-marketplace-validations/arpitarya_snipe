@@ -76,7 +76,10 @@ constraints:
   F: { kind: identifier, regex: '^Function$' }
 where:
   $F: builtin
-message: "Do not build functions with the `Function` constructor"
+message:
+  what: "`$$MATCH` builds a function from a string"
+  why: "`Function` compiles its string as code in the global scope, so it is `eval` under another name: attacker-influenced text becomes code execution, and tools and engines cannot analyse or optimise it"
+  after_fix: "Where the arguments are plain strings, a function expression with the same parameters and body replaces it; it now closes over local scope rather than only global scope, so check the names it can see"
 fix:
   - replace: { target: $M1, with: "function () { $F11 }" }
   - replace: { target: $M2, with: "function ($F21) { $F22 }" }

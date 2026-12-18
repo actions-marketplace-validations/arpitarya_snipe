@@ -112,7 +112,10 @@ match:
   has: { field: function, has: { field: property, pattern: $M } }
 where:
   $M: { in: matchers }
-message: "`$M` is restricted in this project"
+message:
+  what: "`$M` is a matcher this project has restricted"
+  why: "The project lists it in `matchers` because a stricter matcher says more (`toBe(false)` over `toBeFalsy()`); a looser one accepts values the test does not mean to allow, so a wrong value can pass"
+  after_fix: "Use the matcher the project prefers; the stricter one may fail where the loose one passed, which shows what the value really was"
 ```
 
 ## How to fix

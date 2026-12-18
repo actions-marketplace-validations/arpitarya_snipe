@@ -114,7 +114,10 @@ match:
       has: { field: function, kind: member_expression, regex: '\.(resolves|rejects)\.', has: { field: object, matches: expect-chain } }
       all:
         - inside: { stopBy: end, matches: test-fn, regex: '^async' }
-message: "This `expect` does not assert, or is not awaited"
+message:
+  what: "`$$MATCH` does not assert, or its promise is not awaited"
+  why: "`expect(x)` with no matcher, `expect(x).toBe` without the call, or an unawaited `.resolves` all pass without checking anything"
+  after_fix: "An unawaited `.resolves` or `.rejects` inside an `async` test gets an `await`, which makes it really check; any other mistake is left for you to correct, and the test may then start to fail"
 fix:
   - insert-before: { target: $AW, text: 'await ' }
 ```

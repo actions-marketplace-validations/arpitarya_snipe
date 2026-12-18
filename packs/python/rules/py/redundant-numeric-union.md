@@ -17,7 +17,10 @@ since: 0.5.0
 match:
   kind: binary_operator
   pattern: int | float
-message: "Write `float`"
+message:
+  what: "`$$MATCH` names `int` beside `float`, which already accepts it"
+  why: "Type checkers accept an `int` where `float` is annotated, so the union repeats what `float` already covers"
+  after_fix: "The annotation becomes `float`; the accepted values are the same and only the annotation text changes"
 fix: "float"
 ```
 

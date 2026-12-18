@@ -18,7 +18,7 @@ A variable with no type annotation that starts as `null`, `undefined` (`let` or 
 match:
   kind: variable_declarator
   all:
-    - has: { field: name, kind: identifier }
+    - has: { field: name, kind: identifier, pattern: $N }
     - not: { has: { field: type, kind: type_annotation } }
     - any:
         - has: { field: value, kind: array, regex: '^\[\s*\]$' }
@@ -27,7 +27,10 @@ match:
             - any:
                 - inside: { kind: lexical_declaration, regex: '^let\b' }
                 - inside: { kind: variable_declaration }
-message: "Give this variable a type annotation; it would evolve with each assignment"
+message:
+  what: "`$N` has no type and starts as `null`, `undefined` or `[]`"
+  why: "The variable has no type of its own: the compiler infers `any` or a union from later writes, so a wrong write is not caught where it is made"
+  after_fix: "Write the type you mean for `$N`; only you know what it will hold, and the compiler then rejects wrong writes at the line that makes them"
 ```
 
 ## How to fix

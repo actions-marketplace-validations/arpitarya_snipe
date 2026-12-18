@@ -35,7 +35,10 @@ match:
             not: {precedes: {stopBy: end, matches: positional}}
     - has: {kind: list_splat}
     - has: {matches: generic, precedes: {stopBy: end, matches: generic}}
-message: "Put `Generic` after the other base classes"
+message:
+  what: "`Generic` is listed before another base class (line $$LINE)"
+  why: "Python builds the method resolution order from the bases in order, and `Generic` first can raise `TypeError` at class creation or put `Generic` ahead of the real bases"
+  after_fix: "`Generic` moves after the last positional base, which changes the class's method resolution order as asked; a comment on the moved base may need moving by hand"
 fix:
   - remove: $G
   - insert-after: { target: $LAST, text: ", $G" }

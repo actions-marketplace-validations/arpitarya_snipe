@@ -21,7 +21,10 @@ match:
   all:
     - has: {field: condition, regex: '^sys\.version_info\s*<\s*'}
     - has: {kind: else_clause}
-message: "Test `>=` and put the newer branch first"
+message:
+  what: "An `if sys.version_info < (...)` with an `else` puts the older branch first (line $$LINE)"
+  why: "Stubs read newest version first and typeshed's other checks use `>=`, so the older-first form is harder to compare with them"
+  after_fix: "The condition becomes `>=` and the two branches swap places; the stub declares the same things for each version, only in a different order"
 ```
 
 ## How to fix

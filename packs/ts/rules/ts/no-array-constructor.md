@@ -23,7 +23,10 @@ match:
       - pattern: new Array($ONE)
       - pattern: Array($ONE)
       - has: { field: type_arguments, pattern: $T }
-message: "Use an array literal instead of the Array constructor"
+message:
+  what: "`Array($$$ARGS)` builds an array with the constructor"
+  why: "`new Array(a, b)` and `new Array(n)` mean different things (items versus a length), so a change of argument count silently changes the result; the literal says what it means"
+  after_fix: "It becomes `[$$$ARGS]`, an array of those items; the result is the same for several arguments"
 fix: "[$$$ARGS]"
 ```
 

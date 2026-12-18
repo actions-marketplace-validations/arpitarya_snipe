@@ -112,7 +112,10 @@ match:
     - { kind: member_expression, regex: '^jasmine\.stringMatching$', pattern: $J4 }
     - { kind: member_expression, regex: '^jasmine\.', all: [{ not: { regex: '^jasmine\.(any|anything|objectContaining|arrayContaining|stringMatching)$' } }, { not: { inside: { kind: member_expression, field: object } } }] }
     - { kind: call_expression, has: { field: function, kind: identifier, regex: '^(fail|pending|spyOn)$' } }
-message: "Jasmine globals are not part of Jest; use Jest's own API"
+message:
+  what: "`$$MATCH` is a Jasmine global that Jest's runner does not define"
+  why: "Jest's Jasmine compatibility is legacy: the `jest-circus` runner, the default since Jest 27, does not define these, so the line fails at run time"
+  after_fix: "`jasmine.any`, `anything`, `objectContaining`, `arrayContaining` and `stringMatching` are rewritten to the same matchers on `expect`, so behaviour is unchanged; `spyOn`, `fail`, `pending` and other `jasmine.*` are only reported, since Jest's counterparts behave differently"
 fix:
   - replace: { target: $J0, with: expect.any }
   - replace: { target: $J1, with: expect.anything }

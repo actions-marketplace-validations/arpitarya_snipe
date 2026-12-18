@@ -20,7 +20,10 @@ match:
 constraints:
   A: {kind: string, not: {regex: '^[rRbBuU]*[fFbB]'}}
   B: {kind: string, not: {regex: '^[rRbBuU]*[fFbB]'}}
-message: "Drop the `+`"
+message:
+  what: "`+` joins the literal `$A` to another string literal"
+  why: "Python joins adjacent literals when it compiles, but `+` is an operation done at run time and hides that the text is one constant"
+  after_fix: "The two literals sit side by side with no `+`; the resulting string is identical, layout only"
 fix: "$A $B"
 ```
 

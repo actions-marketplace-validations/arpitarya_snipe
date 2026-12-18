@@ -29,7 +29,10 @@ match:
 constraints:
   E: { kind: identifier, regex: '(^e|E)rrors$' }
   M: { not: { kind: spread_element } }
-message: "Throw `AggregateError` with `$E`"
+message:
+  what: "`throw new Error(...)` discards the errors collected in `$E`"
+  why: "The guard has just found errors in the collection, but a plain `Error` carries only a message, so whoever catches it cannot see which failures happened"
+  after_fix: "`new AggregateError($E, ...)` keeps the collected errors on the thrown error's `errors` property; the thrown type changes to `AggregateError`, so a `catch` that checks the error's type needs review"
 fix:
   - replace: { target: $NEW, with: "new AggregateError($E, $M)" }
 ```

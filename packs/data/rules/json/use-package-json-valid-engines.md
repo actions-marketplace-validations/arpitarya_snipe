@@ -23,7 +23,10 @@ assert:
     "*":
       type: string
       matches: '^\s*[<>=~^v|\s*xX0-9.+A-Za-z-]*[0-9xX*][<>=~^v|\s*xX0-9.+A-Za-z-]*$'
-message: "`engines` needs an object of version ranges; `$VALUE` is not one"
+message:
+  what: "`engines` needs an object of version ranges, and `$VALUE` is not one"
+  why: "npm and Node's package managers read `engines` as semver ranges, so a value they cannot parse is ignored and the guard the author wrote does nothing"
+  after_fix: "You write a real range such as `>=18`; package managers then enforce it and warn users on an unsupported Node version"
 ```
 
 ## How to fix

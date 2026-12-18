@@ -24,7 +24,10 @@ match:
       - regex: '\breadonly\b'
       - regex: '^(?:@[^\n]*\s+)*(private|protected)\s'
       - has: { kind: private_property_identifier }
-message: "Make this public static field `readonly`"
+message:
+  what: "This public `static` field with a value can be reassigned from any module (line $$LINE)"
+  why: "A public static field is global state that any module can change, which makes behaviour depend on who ran last; `readonly` would make it the constant it usually is"
+  after_fix: "The field becomes `static readonly`, so TypeScript refuses any assignment to it; the runtime value is unchanged, but code elsewhere that assigns the field will now fail to compile, so check for that first"
 fix:
   - edit-text: { pattern: '\bstatic(\s+)', replace: 'static readonly${1}' }
 ```

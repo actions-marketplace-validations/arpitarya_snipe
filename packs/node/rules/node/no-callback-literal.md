@@ -24,7 +24,10 @@ match:
           nthChild: 1
           any: [{kind: string}, {kind: template_string}]
           pattern: $A
-message: "Pass `new Error($A)` as the callback's error, not a bare string"
+message:
+  what: "`$A` is a string passed as the error argument of the callback"
+  why: "Error-first callbacks expect an `Error` or `null`; a string has no stack trace and breaks `err instanceof Error` and `err.message` in the caller"
+  after_fix: "`new Error($A)` replaces the string, so the callback receives an `Error` with the same message and a stack trace; a caller that compared the error to a string will now see an object"
 fix:
   - replace: { target: $A, with: "new Error($A)" }
 ```

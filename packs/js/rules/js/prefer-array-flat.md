@@ -15,7 +15,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: "[].concat(...$A)"
-message: "Use `.flat()`"
+message:
+  what: "`[].concat(...$A)` flattens `$A` by spreading it into `concat`"
+  why: "Spreading passes every inner array as a separate argument, which throws a `RangeError` once there are enough of them, and the call hides that the intent is to flatten"
+  after_fix: "`$A.flat()` flattens one level as `concat` did and returns the same array, without the argument-count limit"
 fix: "$A.flat()"
 ```
 

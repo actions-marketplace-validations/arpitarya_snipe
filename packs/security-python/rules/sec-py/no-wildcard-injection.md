@@ -22,10 +22,14 @@ match:
     - has:
         field: function
         regex: '^(os\.system|os\.popen|subprocess\.(run|call|check_call|check_output|Popen))$'
+        pattern: $FN
     - has:
         field: arguments
         has: { nthChild: 1, kind: string, regex: '\b(tar|chown|chmod|rsync)\b[^''\"]*\*' }
-message: '`*` is expanded by the shell, so a file named like an option changes the command'
+message:
+  what: "`$FN` runs a command with `*` that the shell expands"
+  why: "A file named `--checkpoint-action=exec=sh x.sh` in the folder is expanded into an option, so whoever can create files there runs commands (CWE-155)"
+  after_fix: "List the files with `glob` and pass them after `--` as a list; the command then treats every name as a file, and the call itself changes shape"
 ```
 
 ## How to fix

@@ -16,7 +16,10 @@ A `Date` is copied with `new Date(date)`, not `new Date(date.getTime())`.
 
 match:
   pattern: new Date($D.getTime())
-message: "`new Date($D)` clones the date; `.getTime()` is not needed"
+message:
+  what: "`new Date($D.getTime())` copies a date through its timestamp"
+  why: "The `Date` constructor already reads the timestamp of a `Date` it is given, so the `.getTime()` call is extra noise on a very common operation"
+  after_fix: "It becomes `new Date($D)`; the copy holds the same time, so the result is unchanged"
 fix: "new Date($D)"
 ```
 

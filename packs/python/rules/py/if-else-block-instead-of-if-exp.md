@@ -23,7 +23,10 @@ match:
         $X = $B
 constraints:
   X: {any: [{kind: identifier}, {kind: attribute}]}
-message: "Write `$X = $A if $C else $B`"
+message:
+  what: "This `if`/`else` only assigns `$X` in each branch"
+  why: "Four lines state one assignment, and the reader has to check that both branches set the same name"
+  after_fix: "`$X = $A if $C else $B` replaces the block with the same result; review it if the branches were long, since the statement form becomes one expression"
 fix: "$X = $A if $C else $B"
 ```
 

@@ -29,7 +29,10 @@ match:
     - all:
         - kind: call_expression
         - regex: '\b(jwt|jsonwebtoken)\.sign\(\s*[^,]+,\s*["''`]'
-message: "A key or IV is a literal here"
+message:
+  what: "A literal key or IV is given to a cipher, an HMAC or `jwt.sign` (line $$LINE)"
+  why: "A key in the source is in every clone and build, so whoever reads the code can decrypt the data or forge signatures; a fixed IV makes equal messages give equal ciphertext and breaks GCM completely"
+  after_fix: "You read the key from the environment or a key service (rotating it if committed) and make a fresh random IV per message; data encrypted under the old key or IV needs migrating"
 ```
 
 ## How to fix

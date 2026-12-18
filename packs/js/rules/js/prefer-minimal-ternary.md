@@ -16,7 +16,10 @@ A ternary whose two branches call the same function with one argument is written
 ```snipe
 match:
   pattern: "$C ? $F($A) : $F($B)"
-message: "Move the ternary into the call"
+message:
+  what: "`$C ? $F(...) : $F(...)` calls `$F` in both branches of the ternary"
+  why: "The call is written twice, so the one thing that differs, the argument, is buried in the repetition"
+  after_fix: "`$F($C ? $A : $B)` calls `$F` once with the chosen argument; `$F` is now looked up before the condition is evaluated, which matters only if evaluating either has a side effect"
 fix: "$F($C ? $A : $B)"
 ```
 

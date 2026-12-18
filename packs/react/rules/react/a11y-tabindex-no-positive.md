@@ -17,7 +17,10 @@ since: 0.5.0
 match:
   kind: jsx_attribute
   regex: '^tabIndex=(["'']|\{\s*)\+?0*[1-9]'
-message: "Use `tabIndex` 0 or -1; a positive value breaks the page's tab order"
+message:
+  what: "`$$MATCH` jumps this element ahead of the page's tab order"
+  why: "A positive `tabIndex` pulls the element ahead of everything in document order, which no one expects and is hard to maintain as the page changes"
+  after_fix: "Sets `tabIndex={0}`, so the element takes its place in document order and moves in the tab sequence; where the order mattered, reorder the markup instead"
 fix: "tabIndex={0}"
 ```
 

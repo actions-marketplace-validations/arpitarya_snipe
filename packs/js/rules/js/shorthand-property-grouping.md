@@ -20,7 +20,10 @@ match:
   inside: { kind: object }
   follows: { stopBy: end, kind: pair }
   precedes: { stopBy: end, kind: pair }
-message: "Group shorthand properties at the start or the end"
+message:
+  what: "The shorthand property `$$MATCH` sits between `key: value` pairs in this object literal"
+  why: "Mixed in with pairs, shorthand properties are hard to spot; grouped, a reader sees at once which values come from variables of the same name"
+  after_fix: "Moving the shorthand properties together at the start or the end of the literal is layout only, unless a later duplicate key or a spread depended on the order; the order you choose is yours"
 ```
 
 ## How to fix

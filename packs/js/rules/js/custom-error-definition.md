@@ -18,9 +18,12 @@ A class whose name ends in `Error` extends `Error` (or another error class). Ups
 
 match:
   kind: class_declaration
-  has: { field: name, regex: 'Error$' }
+  has: { field: name, regex: 'Error$', pattern: $N }
   not: { has: { kind: class_heritage, regex: 'Error\b' } }
-message: "A class named `…Error` should extend `Error`"
+message:
+  what: "The class `$N` is named like an error but does not extend `Error`"
+  why: "Without `extends Error` the object has no stack trace and fails `instanceof Error`, so error handlers and logging miss it"
+  after_fix: "You add `extends Error`, call `super(message)` first in the constructor and set `this.name`; the class then carries a stack, and its constructor body changes"
 ```
 
 ## How to fix

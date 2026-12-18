@@ -363,6 +363,8 @@ That's 34 rules: 9 auto, 11 suggest and 14 manual. **33 ship today** (all but `m
 
 - **Built 2026-12-16.** The loader takes `message:` as `what`, `why` and `after_fix` and refuses a missing or empty part ([L12](0014_LAW-12-every-message-explains-itself.md)); a plain string loads only while `PLAIN_MESSAGES_ALLOWED` is on (W-201). A rule may say `file_wide: true` for a finding that is the whole file ([L13](0015_LAW-13-flag-the-smallest-span.md)); `js/no-barrel-files`, `js/no-restricted-syntax` and `py/unsorted-imports` do. (W-200 closed, W-202 built, 2026-12-16)
 
+- **Built 2026-12-18.** The migration switch `PLAIN_MESSAGES_ALLOWED` is `false`: a plain-string `message:` no longer loads, and all 1,952 pattern, graph and target rules of the 27 packs carry `what`/`why`/`after_fix` ([L12](0014_LAW-12-every-message-explains-itself.md)). The 1,023 `native:` rules are not yet on three parts. (W-201, 2026-12-18)
+
 ### Alternatives considered
 
 - **Built-in rules embedded in the binary** (this record's 2026-10-18 version): superseded by the decider's ruling of 2026-10-19. Its argument, that rules and engine can't drift apart, is kept by one version and `min_snipe`.

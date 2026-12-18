@@ -19,11 +19,14 @@ A class defined in a public class's body, whose name does not start with `_`, ha
 match:
   kind: class_definition
   not: {has: {field: body, has: {nthChild: 1, kind: expression_statement, has: {nthChild: 1, any: [{kind: string}, {kind: concatenated_string}]}}}}
-  has: {field: name, regex: '^[^_]'}
+  has: {field: name, pattern: $N, regex: '^[^_]'}
   any:
     - inside: {kind: block, inside: {kind: class_definition, has: {field: name, regex: '^[^_]'}, any: [{inside: {kind: module}}, {inside: {kind: decorated_definition, inside: {kind: module}}}]}}
     - inside: {kind: decorated_definition, inside: {kind: block, inside: {kind: class_definition, has: {field: name, regex: '^[^_]'}, any: [{inside: {kind: module}}, {inside: {kind: decorated_definition, inside: {kind: module}}}]}}}
-message: "Add a docstring"
+message:
+  what: "The public nested class `$N` has no docstring"
+  why: "`help()`, editors and generated docs show the docstring; without one, a reader of the outer class cannot tell what `$N` is for without reading it"
+  after_fix: "Write a docstring as the first statement of `$N`: one line on what it is for; the code is unchanged"
 ```
 
 ## How to fix

@@ -29,7 +29,10 @@ match:
       - kind: return_statement
       - kind: assignment_expression
       - kind: arguments
-message: "Don't use what `ReactDOM.render` returns; use a ref"
+message:
+  what: "The value returned by `ReactDOM.render` is stored, returned or passed on (line $$LINE)"
+  why: "The return value is a legacy handle that is `null` in some cases and gone in newer APIs, so code that depends on it breaks silently or on upgrade"
+  after_fix: "A `const x = ReactDOM.render(…)` statement keeps the call and drops the binding; confirm `x` is never read, otherwise pass a ref to the root element and use that instead"
 fix:
   - replace: {target: $DECL, with: 'ReactDOM.render($$$A);'}
 ```

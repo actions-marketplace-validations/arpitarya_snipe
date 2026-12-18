@@ -19,7 +19,10 @@ Each `import`, `export … from` and `import()` of a module of the project whose
 graph:
   cycle:
     form: [import, export, dynamic]
-message: "This import leads back to this module"
+message:
+  what: "This import leads back to the module that contains it (line $$LINE)"
+  why: "A module in a cycle sees its partner's exports half-initialised, so a name that works in one import order is `undefined` in another"
+  after_fix: "You move what both modules need into a third module, or pass the dependency in as an argument; the cycle is gone and the load order stops mattering"
 ```
 
 ## How to fix

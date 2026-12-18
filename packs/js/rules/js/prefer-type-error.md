@@ -36,7 +36,10 @@ match:
       - inside:
           kind: statement_block
           inside: { matches: guarded, field: consequence }
-message: "Throw a `TypeError` when a type check fails"
+message:
+  what: "`$$MATCH` is thrown after a type check fails, as a plain `Error`"
+  why: "A plain `Error` does not say the value had the wrong type, so a caller cannot tell it apart from other failures except by reading the message"
+  after_fix: "`new TypeError(…)` with the same message is thrown; callers that catch `Error` still catch it, and those that test `instanceof TypeError` now match"
 fix: "new TypeError($$$A)"
 ```
 

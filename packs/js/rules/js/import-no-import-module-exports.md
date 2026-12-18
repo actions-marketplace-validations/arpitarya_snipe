@@ -17,13 +17,19 @@ A file with `import` declarations does not also assign `module.exports` or `expo
 ```snipe
 match:
   kind: expression_statement
+  all: [{ pattern: $STMT }]
   any:
     - pattern: "module.exports = $X;"
     - pattern: "exports.$P = $X;"
   inside:
     kind: program
     has: { kind: import_statement }
-message: "This file imports, so export with `export`"
+transform:
+  LINE: { replace: { source: $STMT, replace: '(?s)^([^{;\n]*?)\s*(?:[{;\n].*)?$', by: '$1' } }
+message:
+  what: "`$LINE` assigns CommonJS exports in a file that uses `import`"
+  why: "Mixing the two systems in one file breaks under bundlers that treat it as an ES module, where `module` and `exports` are not defined"
+  after_fix: "You replace it with `export default …` or named exports; the file is then a pure ES module, but code that `require`s it sees a different shape"
 ```
 
 ## How to fix

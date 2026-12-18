@@ -20,7 +20,10 @@ match:
   # TypeScript's `undefined` type (`T | undefined`) is not the identifier,
   # and `void 0` is not a type (W-139 corpus: a fix that was not a fixpoint)
   not: { inside: { kind: literal_type, stopBy: neighbor } }
-message: "Use `void 0`, or leave the value out, rather than `undefined`"
+message:
+  what: "`undefined` is written as an identifier (line $$LINE)"
+  why: "`undefined` is an ordinary name that a local variable or parameter can shadow, while leaving the value out or writing `void 0` always gives the real undefined value"
+  after_fix: "`void 0` replaces it and evaluates to the same value; where the position allows, leaving the value out reads better, so the reviewer picks"
 fix: "void 0"
 ```
 

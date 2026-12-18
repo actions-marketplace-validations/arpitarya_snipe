@@ -17,7 +17,10 @@ Code iterates with `for`, not `while` (Pylint's opt-in `while_used` extension).
 ```snipe
 match:
   kind: while_statement
-message: "Iterate with `for`"
+message:
+  what: "This `while` loop could iterate with `for` (line $$LINE)"
+  why: "A `for` loop states what it iterates over and cannot forget to advance, while a `while` loop with a hand-kept counter can run forever or skip an item"
+  after_fix: "You rewrite the loop as a `for` over a range, a sequence or an iterator; the loop then ends by itself, but a condition that is not a plain iteration needs its own care"
 ```
 
 ## How to fix

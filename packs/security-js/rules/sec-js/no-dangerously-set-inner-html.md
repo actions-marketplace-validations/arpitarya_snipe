@@ -41,7 +41,10 @@ constraints:
   V: { not: { any: [ { kind: string }, { regex: '^`[^`$]*`$' } ] } }
 where:
   $V: { not: { calls: sanitizers } }
-message: "`$V` becomes HTML here without one of: $OPTION.sanitizers (add yours to `sanitizers`); markup in it runs in the page"
+message:
+  what: "`$V` becomes HTML here without passing through a sanitizer"
+  why: "`dangerouslySetInnerHTML` puts the string into the page as markup, so scripts or event handlers inside it run for every visitor (XSS)"
+  after_fix: "You render the value as text, or pass it through a sanitizer such as `DOMPurify.sanitize` with a narrow tag list; markup the page relied on may be stripped"
 ```
 
 ## How to fix

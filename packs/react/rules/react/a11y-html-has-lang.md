@@ -25,7 +25,10 @@ match:
       has: {kind: jsx_attribute, regex: ^lang\b}
   - not:
       has: {kind: jsx_expression}
-message: Add a `lang` attribute to `<html>`
+message:
+  what: "This `<html>` has no `lang` attribute (line $$LINE)"
+  why: "Screen readers pick their pronunciation rules from `lang`; without it they guess, often reading text in the wrong language's voice"
+  after_fix: "You set `lang` to the page's language, for example `lang=\"en\"`; the screen reader then pronounces the text correctly"
 ```
 
 ## How to fix

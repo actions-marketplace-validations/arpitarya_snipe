@@ -17,7 +17,10 @@ An `else` block whose only statement is an `if` is written as `else if`.
 match:
   kind: else_clause
   has: { kind: statement_block, pattern: "{ if ($C) $$$BODY }" }
-message: "An `else` holding only an `if` reads better as `else if`"
+message:
+  what: "An `else` block holds only `if ($C)`"
+  why: "The extra block and indentation say nothing the `else if` form does not, and they hide that the branches are one chain"
+  after_fix: "The block becomes `else if ($C)`; layout only, the same branches run in the same cases"
 fix: "else if ($C) $$$BODY"
 ```
 

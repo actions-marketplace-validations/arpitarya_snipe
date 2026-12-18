@@ -20,7 +20,10 @@ match:
     - any:
         - regex: '\n[ \t]*\*\*'
         - regex: '[ \t]\*\*+/$'
-message: "Start each JSDoc line with one `*`, and close the block with `*/`"
+message:
+  what: "A JSDoc line starts with more than one `*`, or the block ends with `**/` (line $$LINE)"
+  why: "The extra asterisk is read as part of the description text or as bold markup, so rendered docs show stray characters"
+  after_fix: "The extra asterisks are removed so each line starts with one `*` and the block ends `*/`; comment layout only, the wording and the code are unchanged"
 fix:
   - edit-text: { pattern: '(\n[ \t]*)\*\*+([^/])', replace: '${1}*${2}' }
   - edit-text: { pattern: '([ \t\n])\*\*+/\z', replace: '${1}*/' }

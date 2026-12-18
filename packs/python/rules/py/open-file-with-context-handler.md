@@ -19,7 +19,10 @@ match:
   kind: assignment
   has: {field: right, kind: call, has: {field: function, regex: '^(open|io\.open|codecs\.open|tempfile\.(TemporaryFile|NamedTemporaryFile))$'}}
   not: {inside: {kind: with_statement, stopBy: end}}
-message: "Open the file in a `with` statement"
+message:
+  what: "A file is opened with a bare `open`-style call and bound to a name outside a `with` block (line $$LINE)"
+  why: "Only `with` closes the file when an exception is raised; a bare `open` leaks the handle until garbage collection, which can exhaust file descriptors or leave buffered writes unflushed"
+  after_fix: "Write `with open(...) as f:` and move the code that uses `f` into the block; the file then closes at the block's end, and `f` is no longer usable after it"
 ```
 
 ## How to fix

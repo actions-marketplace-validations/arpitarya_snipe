@@ -16,7 +16,10 @@ A line continuation `\` inside parentheses, brackets or braces is removed.
 match:
   kind: line_continuation
   inside: {stopBy: end, any: [{kind: parenthesized_expression}, {kind: argument_list}, {kind: list}, {kind: tuple}, {kind: dictionary}, {kind: set}, {kind: parameters}, {kind: subscript}]}
-message: "Remove the backslash; the brackets already continue the line"
+message:
+  what: "A `\\` line continuation sits inside brackets that already continue the line (line $$LINE)"
+  why: "Lines already continue inside brackets, so the backslash is noise, and it becomes a syntax error if a space ends up after it"
+  after_fix: "The backslash is removed and the brackets continue the line as before; layout only"
 fix: "\n"
 ```
 

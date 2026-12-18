@@ -18,7 +18,10 @@ An import does not climb to a parent package with `..`: `from ..models import Us
 match:
   kind: relative_import
   regex: '^\.\.'
-message: "Import from the absolute module path"
+message:
+  what: "`$$MATCH` is a relative import from a parent package"
+  why: "A parent-relative import ties the module to where it sits in the tree, so moving the file or the package breaks it, and a reader has to count dots to see where it points"
+  after_fix: "The absolute path names the module wherever the file sits; it depends on your package layout, so you write it, and the import then survives moving the file"
 ```
 
 ## How to fix

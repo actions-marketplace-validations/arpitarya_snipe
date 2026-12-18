@@ -36,7 +36,10 @@ match:
         - has: { field: attribute, regex: '^(mat)$', pattern: $G15 }
         - has: { field: attribute, regex: '^(add_docstring|add_newdoc|add_newdoc_ufunc|alltrue|asfarray|byte_bounds|cast|cfloat|clongfloat|compat|complex_|cumproduct|deprecate|deprecate_with_doc|disp|fastCopyAndTranspose|find_common_type|float_|geterrobj|Inf|Infinity|infty|in1d|issctype|issubclass_|issubsctype|longcomplex|longfloat|lookfor|mat|maximum_sctype|msort|NaN|NINF|NZERO|obj2sctype|PINF|product|PZERO|recfromcsv|recfromtxt|round_|row_stack|safe_eval|sctype2char|set_numeric_ops|set_string_function|seterrobj|singlecomplex|sometrue|source|string_|tracemalloc_domain|trapz|unicode_|who)$' }
   inside: { kind: module, stopBy: end, has: { any: [{kind: import_statement}, {kind: import_from_statement}], regex: '^(import|from)\s+numpy\b' } }
-message: "`$$MATCH` was removed in NumPy 2"
+message:
+  what: "`$$MATCH` is a name NumPy 2 removed from the main namespace"
+  why: "NumPy 2.0 dropped it, so the line raises an AttributeError under NumPy 2"
+  after_fix: "The replacement name is the same object or function, so behaviour is unchanged; a name with no plain alias keeps its finding and needs the migration guide's rewrite"
 auto_when: { regex: '^np\.(alltrue|product|cumproduct|round_|sometrue|row_stack|Inf|Infinity|infty|PINF|NaN|cfloat|complex_|clongfloat|longcomplex|longfloat|float_|singlecomplex|string_|unicode_|mat)$' }
 fix:
   - replace: { target: $G0, with: "all" }

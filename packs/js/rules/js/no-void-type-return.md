@@ -22,7 +22,10 @@ match:
     stopBy: { any: [{kind: function_declaration}, {kind: function_expression}, {kind: arrow_function}, {kind: method_definition}, {kind: generator_function_declaration}, {kind: generator_function}] }
     any: [{kind: function_declaration}, {kind: function_expression}, {kind: arrow_function}, {kind: method_definition}, {kind: generator_function_declaration}, {kind: generator_function}]
     has: { field: return_type, regex: ':\s*void$' }
-message: "This function's return type is `void`; it should not return a value"
+message:
+  what: "`$$MATCH` returns a value from a function whose return type is `void`"
+  why: "The caller has been told nothing comes back, so the returned value is silently thrown away, or the declared type is wrong"
+  after_fix: "You either remove the value from the `return` or change the return type; the signature and the code then agree, and callers that read the value need the type change"
 ```
 
 ## How to fix

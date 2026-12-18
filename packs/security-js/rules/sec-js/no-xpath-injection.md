@@ -29,7 +29,10 @@ match:
     - pattern: $D.evaluate($Q, $$$REST)
 constraints:
   Q: { any: [ { kind: template_string, regex: '\$\{' }, { kind: binary_expression } ] }
-message: "An XPath expression is built from a value here; a value in it can add predicates"
+message:
+  what: "The XPath expression `$Q` is built from a value"
+  why: "A value in the expression can close the predicate and add its own, so `' or '1'='1` reads every node (XPath injection)"
+  after_fix: "You bind values as XPath variables, or accept only values that match a strict pattern before they enter the expression; how a value is bound depends on the XPath library"
 ```
 
 ## How to fix

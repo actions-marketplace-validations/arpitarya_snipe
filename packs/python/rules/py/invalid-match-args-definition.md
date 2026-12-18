@@ -20,8 +20,11 @@ match:
   inside: {kind: expression_statement, inside: {kind: block, inside: {kind: class_definition}}}
   all:
     - has: {field: left, regex: '^__match_args__$'}
-    - has: {field: right, not: {kind: tuple}}
-message: "`__match_args__` must be a tuple of strings"
+    - has: {field: right, pattern: $V, not: {kind: tuple}}
+message:
+  what: "`__match_args__` is set to `$V`, which is not a tuple"
+  why: "`match` reads `__match_args__` to bind positional patterns, so any value other than a tuple of names raises `TypeError` at the first `case Class(x, y)` that uses it"
+  after_fix: "Write it as a tuple of attribute-name strings, such as `(\"x\", \"y\")`; which attributes take part and in what order is yours to decide, and positional patterns then work"
 ```
 
 ## How to fix

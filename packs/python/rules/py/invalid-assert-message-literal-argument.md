@@ -20,7 +20,10 @@ match:
   pattern: assert $C, $M
 constraints:
   M: {any: [{kind: list}, {kind: tuple}, {kind: set}, {kind: dictionary}]}
-message: "The literal after the comma is the message, not a condition"
+message:
+  what: "The literal `$M` after the comma is the message of this `assert`"
+  why: "`assert x, [y]` checks only `x`; the literal after the comma becomes the failure message, so a second condition written there is never checked"
+  after_fix: "Write a string message, or assert the condition the literal stood for; which one was meant is yours to decide, and the assert then checks what you intended"
 ```
 
 ## How to fix

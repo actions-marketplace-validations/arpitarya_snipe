@@ -22,7 +22,10 @@ match:
       all: [{ pattern: $CN }]
     - pattern: $O.$M.call($O, $$$A)
       all: [{ pattern: $CM }]
-message: "This `.call()` is not needed; call the function directly"
+message:
+  what: "`$$MATCH` uses `.call()` where a plain call does the same"
+  why: "`f.call(undefined, a)` is `f(a)` and `obj.m.call(obj, a)` is `obj.m(a)`, so the longer form only hides that the call is ordinary"
+  after_fix: "A plain call replaces it, which is identical for a plain identifier called with `undefined` or `o.m.call(o, ...)`; a `null` receiver or a complex callee is offered for review, since a plain call may bind `this` differently"
 auto_when:
   regex: '^([A-Za-z_$][\w$]*\.call\(\s*undefined\b|[A-Za-z_$][\w$]*\.[A-Za-z_$][\w$]*\.call\()'
 fix:

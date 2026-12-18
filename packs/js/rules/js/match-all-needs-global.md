@@ -18,7 +18,10 @@ match:
   pattern: $S.matchAll($R)
 constraints:
   R: { kind: regex, not: { has: { kind: regex_flags, regex: g } } }
-message: "`matchAll()` throws on a regex without the `g` flag; add it"
+message:
+  what: "`matchAll($R)` is given a regex without the `g` flag"
+  why: "`matchAll()` throws a TypeError when its regular expression lacks the `g` flag, so this call fails at run time"
+  after_fix: "Adding `g` to `$R` makes the call run and yield every match; any code that relied on the throw (unlikely) would now get results"
 fix:
   - insert-after: { target: $R, text: "g" }
 ```

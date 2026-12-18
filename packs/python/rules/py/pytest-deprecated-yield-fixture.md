@@ -17,7 +17,10 @@ match:
   kind: attribute
   regex: '^pytest\.yield_fixture$'
   inside: {kind: decorator, stopBy: end}
-message: "Write `pytest.fixture`"
+message:
+  what: "`$$MATCH` is the deprecated spelling of `pytest.fixture`"
+  why: "pytest deprecated `yield_fixture` in 6.2 because `pytest.fixture` supports `yield` itself, so the old name only adds a deprecation warning and can be removed in a later release"
+  after_fix: "The decorator becomes `pytest.fixture`, which handles `yield` the same way; only the name changes and the fixture behaves as before"
 fix: "pytest.fixture"
 ```
 

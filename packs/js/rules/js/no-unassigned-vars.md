@@ -28,7 +28,10 @@ match:
       - inside: { kind: ambient_declaration, stopBy: end }
 where:
   $N: [{ not: reassigned }, { not: unused }]
-message: "`$N` is read but never assigned, so it's always undefined"
+message:
+  what: "`$N` is declared without a value and never assigned, yet it is read"
+  why: "A variable that is read but never assigned always holds `undefined`, so this is a bug (a forgotten assignment) or dead code"
+  after_fix: "Assign the value `$N` should hold, or write `undefined` directly if that is what is meant; you decide, and the reads then see a real value"
 ```
 
 ## How to fix

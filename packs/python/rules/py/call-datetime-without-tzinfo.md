@@ -30,7 +30,10 @@ match:
           - {nthChild: 8}
           - {kind: list_splat}
           - {kind: dictionary_splat}
-message: Pass `tzinfo=` to make this datetime aware
+message:
+  what: "`$$MATCH` builds a naive datetime with no `tzinfo`"
+  why: "A naive datetime has no zone, so comparing or converting it silently assumes local time and gives a different answer on a machine in another zone; mixing it with an aware datetime raises a TypeError"
+  after_fix: "`tzinfo=datetime.timezone.utc` makes the value aware in UTC; check the code meant UTC and that comparisons with remaining naive datetimes are updated, or they will now raise"
 fix: datetime.datetime($$$A, tzinfo=datetime.timezone.utc)
 ```
 

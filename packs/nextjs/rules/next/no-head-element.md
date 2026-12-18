@@ -23,7 +23,10 @@ match:
       inside: { kind: jsx_element, has: { kind: jsx_closing_element, has: { field: name, pattern: $CLOSE } } }
     - kind: jsx_self_closing_element
       has: { field: name, regex: '^head$', pattern: $OPEN }
-message: "Use `<Head>` from `next/head` instead of `<head>`"
+message:
+  what: "`<$OPEN>` is a raw head element in a page"
+  why: "Next.js manages the document head, so a raw `<head>` in a page is duplicated or ignored"
+  after_fix: "`<Head>` from `next/head` replaces it, and the import is added if missing; its children are now moved into the document's head when the page renders, which a raw `<head>` did not do"
 fix:
   - replace: { target: $OPEN, with: Head }
   - replace: { target: $CLOSE, with: Head }

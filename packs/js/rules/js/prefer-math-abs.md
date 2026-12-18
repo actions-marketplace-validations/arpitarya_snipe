@@ -16,7 +16,10 @@ A ternary that negates negative values is written `Math.abs`.
 ```snipe
 match:
   pattern: "$X < 0 ? -$X : $X"
-message: "Use `Math.abs()`"
+message:
+  what: "`$X < 0 ? -$X : $X` is a hand-written absolute value"
+  why: "The ternary spells out the sign check and repeats `$X` three times, so the reader has to work out that it is an absolute value"
+  after_fix: "`Math.abs($X)` returns the same for numbers; it converts its argument to a number first, so a non-number that the ternary passed through unchanged now gets converted"
 fix: "Math.abs($X)"
 ```
 

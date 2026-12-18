@@ -19,7 +19,10 @@ match:
   any: [{kind: jsx_opening_element}, {kind: jsx_self_closing_element}]
   has: { field: name, regex: '^img$' }
   not: { inside: { kind: jsx_element, has: { field: open_tag, has: { field: name, regex: '^picture$' } } } }
-message: "Use `<Image>` from `next/image` instead of `<img>`"
+message:
+  what: "`$$MATCH` is a raw image element, not `next/image`"
+  why: "A raw `<img>` sends the original file to every device, where `<Image>` resizes, lazy-loads and serves modern formats"
+  after_fix: "You replace it with `<Image>` from `next/image` and supply `width` and `height` or `fill`; the image is then resized and lazy-loaded, and its layout size must be stated"
 ```
 
 ## How to fix

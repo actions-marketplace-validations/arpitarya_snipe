@@ -46,7 +46,10 @@ match:
                   kind: statement_block
                   not: { has: { stopBy: { any: [{ kind: function_expression }, { kind: function_declaration }, { kind: arrow_function }, { kind: method_definition }, { kind: class }] }, kind: return_statement } }
     - regex: ''
-message: Use a `for … of` loop instead of `.forEach`
+message:
+  what: "`forEach` on `$A` is written as a statement with an arrow callback"
+  why: "A `forEach` callback cannot `break`, `continue`, `return` from the outer function or `await`, so those needs force workarounds or extra state"
+  after_fix: "A `for (const $X of $A)` loop replaces it, with `return` inside turning into `continue`; it iterates by the iterator, so a sparse array or a `Map` visits different items than `forEach` did"
 fix:
   - replace: { target: $STMT, with: "for (const $X of $A) $B" }
 ```

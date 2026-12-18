@@ -19,7 +19,10 @@ match:
 constraints:
   N: { regex: '^["''](allowfullscreen|async|autofocus|autoplay|checked|controls|default|defer|disabled|formnovalidate|hidden|inert|ismap|itemscope|loop|multiple|muted|nomodule|novalidate|open|playsinline|readonly|required|reversed|selected)["'']$' }
   V: { regex: '^["''`]false["''`]$' }
-message: "Any value turns `$N` on; remove the attribute instead"
+message:
+  what: "`setAttribute` sets the boolean attribute `$N` to the string `\"false\"`"
+  why: "A boolean attribute is on whenever it is present, whatever its value, so `setAttribute(\"disabled\", \"false\")` disables the element instead of enabling it"
+  after_fix: "`removeAttribute($N)` takes the attribute off, which is what \"false\" was meant to do; confirm that off was the intent and not on"
 fix: "$E.removeAttribute($N)"
 ```
 

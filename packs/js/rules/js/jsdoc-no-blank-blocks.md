@@ -18,7 +18,10 @@ match:
   all:
     - regex: '^/\*\*[^*/]'
     - regex: '^/\*\*[\s*]*\*/$'
-message: "This JSDoc block is empty; remove it or write the documentation"
+message:
+  what: "A JSDoc block holds only whitespace and asterisks (line $$LINE)"
+  why: "An empty block documents nothing, yet tells tools and readers that the code below it is documented"
+  after_fix: "The empty block is removed; no code changes and no documentation is lost, because it held none"
 fix:
   - remove
 ```

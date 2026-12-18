@@ -28,7 +28,10 @@ utils:
 match:
   matches: docstring
   regex: '^[rRuU]?((?:"""|'''''')\s*(?:"""|'''''')|"\s*"|''\s*'')$'
-message: "Write the docstring, or remove it"
+message:
+  what: "This docstring is empty or only whitespace (line $$LINE)"
+  why: "An empty docstring tells tools and readers that documentation exists, and then gives none; `help()` and doc generators show a blank"
+  after_fix: "You write what the code does in the docstring, or delete the empty string; running code does not change, but `__doc__` becomes real text or `None`"
 ```
 
 ## How to fix

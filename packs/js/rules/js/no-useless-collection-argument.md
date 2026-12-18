@@ -18,7 +18,10 @@ match:
   any: [{ pattern: "new $C([])" }, { pattern: "new $C(undefined)" }, { pattern: "new $C(null)" }]
 constraints:
   C: { regex: '^(Set|Map|WeakSet|WeakMap)$' }
-message: "An empty argument adds nothing; write `new $C()`"
+message:
+  what: "`new $C` is given an empty array, `undefined` or `null`"
+  why: "The collection starts empty either way, so the argument adds nothing and makes the reader wonder whether something was meant to be filled in"
+  after_fix: "`new $C()` creates the same empty collection; behaviour is unchanged"
 fix: "new $C()"
 ```
 

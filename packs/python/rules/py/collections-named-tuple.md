@@ -18,8 +18,11 @@ A stub declares a named tuple as a `typing.NamedTuple` subclass, not with `colle
 ```snipe
 match:
   kind: call
-  has: {field: function, regex: '^(collections\.)?namedtuple$'}
-message: "Declare a `typing.NamedTuple` class"
+  has: {field: function, pattern: $F, regex: '^(collections\.)?namedtuple$'}
+message:
+  what: "`$F(...)` declares a named tuple without field types"
+  why: "`collections.namedtuple` gives every field the type `Any`, so a stub that uses it tells a type checker nothing about the fields"
+  after_fix: "You declare `class Name(NamedTuple):` with one typed field per line, choosing each type; checkers then see the real field types"
 ```
 
 ## How to fix

@@ -34,7 +34,10 @@ match:
       - has:
           field: right
           pattern: $Y
-message: Use the compound assignment operator
+message:
+  what: "`$X = $X $OP ...` names `$X` on both sides of the assignment"
+  why: "The variable is written twice, so an edit can change one copy and not the other, and the reader has to check that both are the same variable to see that this is an update"
+  after_fix: "`$X $OP= $Y` does the same update with `$X` named once; the result is identical"
 fix: "$X $OP= $Y"
 ```
 

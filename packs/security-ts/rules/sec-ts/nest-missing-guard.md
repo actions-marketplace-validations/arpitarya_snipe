@@ -18,6 +18,9 @@ A class decorated `@Controller` carries `@UseGuards`, or the file registers a gl
 match:
   all:
     - any:
+        - has: { field: name, pattern: $N }
+        - has: { kind: class_declaration, stopBy: end, has: { field: name, pattern: $N } }
+    - any:
         - kind: export_statement
         - kind: class_declaration
           not:
@@ -33,7 +36,10 @@ match:
           has:
             stopBy: end
             regex: 'APP_GUARD|useGlobalGuards'
-message: "This controller has no `@UseGuards`; its routes answer anyone"
+message:
+  what: "Controller `$N` has no `@UseGuards` and no global guard in this file"
+  why: "A route with no guard answers anyone, so one forgotten controller is an open door (CWE-862); a guard registered in another file is not seen here, so this warns"
+  after_fix: "Add `@UseGuards(AuthGuard)` to `$N`, or register `APP_GUARD` once and mark public routes `@Public()`; you choose the guard, and unauthenticated callers are then refused"
 ```
 
 ## How to fix

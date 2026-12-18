@@ -119,7 +119,10 @@ match:
     - all:
       - has: { field: function, has: { field: property, regex: '^(toBe|toEqual|toStrictEqual)$', pattern: $X } }
       - has: { field: arguments, pattern: $XA, all: [{ has: { nthChild: 1, regex: '^NaN$', kind: identifier } }, { not: { has: { nthChild: 2 } } }] }
-message: "Use the matcher made for this value"
+message:
+  what: "`$$MATCH` uses a deep-equality matcher on a primitive"
+  why: "For a primitive `toBe` is the exact check and reads as one, and `toBeNull`, `toBeUndefined` and `toBeNaN` say what is expected and print better failures"
+  after_fix: "The matcher becomes `toBe` or the dedicated one for `null`, `undefined` or `NaN`; the assertion passes and fails on the same values"
 fix:
   - replace: { target: $P, with: toBe }
   - replace: { target: $N, with: toBeNull }

@@ -18,7 +18,10 @@ since: 0.5.0
 match:
   kind: member_expression
   has: { field: object, kind: new_expression }
-message: "Name the new instance before reading from it"
+message:
+  what: "`$$MATCH` reads a member straight off a `new` expression"
+  why: "`new Foo().bar` and `new Foo.Bar()` look alike but do opposite things, and `new` binds differently with and without an argument list, so the reader has to remember precedence to see which is meant"
+  after_fix: "You assign the instance to a named `const` and read the member from it; the behaviour stays the same and the line no longer depends on `new` precedence"
 ```
 
 ## How to fix

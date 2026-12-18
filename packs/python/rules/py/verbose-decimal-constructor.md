@@ -23,7 +23,10 @@ match:
       has:
         kind: string
         has: {kind: string_content, pattern: $N}
-message: Write `$F($N)`
+message:
+  what: "`$F(\"$N\")` builds a `Decimal` from the string of an integer"
+  why: "An int converts to a `Decimal` exactly, and the string only adds a parse step and extra quotes"
+  after_fix: "`$F($N)` replaces it; the `Decimal` value is the same, so behaviour does not change"
 fix: $F($N)
 ```
 

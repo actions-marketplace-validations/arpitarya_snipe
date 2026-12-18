@@ -108,8 +108,11 @@ match:
   kind: jsx_attribute
   all:
     - has: { kind: property_identifier, regex: '^data-testid$' }
-    - has: { kind: string, regex: '[^A-Za-z0-9_\-"'']' }
-message: "Use letters, digits, `-` and `_` in a test id"
+    - has: { kind: string, pattern: $ID, regex: '[^A-Za-z0-9_\-"'']' }
+message:
+  what: "The test id $ID contains characters other than letters, digits, `-` and `_`"
+  why: "Test ids are an API between components and tests; a shape such as spaces or punctuation makes them harder to predict, to query and to search for"
+  after_fix: "You choose a new id with only letters, digits, `-` and `_` and update every query that names the old one; the markup otherwise renders the same"
 ```
 
 ## How to fix

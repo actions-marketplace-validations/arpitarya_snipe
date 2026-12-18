@@ -20,7 +20,10 @@ match:
   inside: {kind: argument_list, inside: {kind: call, has: {field: function, regex: '^pytest\.mark\.parametrize$'}}}
 transform:
   I: { substring: { source: $T, startChar: 1, endChar: -1 } }
-message: "Write the values as a list"
+message:
+  what: "`$T` gives the `parametrize` values as a tuple, not a list"
+  why: "Both forms work, so this only makes the suite inconsistent: the same data is written two ways and readers cannot rely on one form"
+  after_fix: "The brackets change to `[...]`; the same cases run in the same order, so behaviour is unchanged"
 fix: "[$I]"
 ```
 

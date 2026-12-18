@@ -119,7 +119,10 @@ match:
     - kind: string_fragment
       regex: '^(describe|it|test)\b'
       inside: { kind: string, nthChild: 1, inside: { kind: arguments, inside: { kind: call_expression, has: { field: function, regex: '^(describe|it|test)$' } } } }
-message: "Fix this title"
+message:
+  what: "`$$MATCH` is not a valid test title"
+  why: "The title is how a test is found in a report and selected with `-t`; an empty, non-string, padded or self-prefixed title breaks one or both"
+  after_fix: "Padding spaces are trimmed, which changes only the title text; an empty, non-string or repeated-prefix title is left for you to rewrite, and anything that selects the test by its old title needs updating"
 fix:
   - replace: { target: $T, with: '$T|trim' }
 ```

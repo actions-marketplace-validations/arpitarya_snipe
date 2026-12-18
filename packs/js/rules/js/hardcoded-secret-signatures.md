@@ -20,13 +20,17 @@ match:
   has:
     field: function
     regex: (^|\.)jwt\.(sign|verify)$|^(sign|verify)$
+    pattern: $F
   all:
   - has:
       field: arguments
       has:
         nthChild: 2
         kind: string
-message: The signing secret is in the code; read it from a secret store
+message:
+  what: "`$F` is called with a string literal as its signing key"
+  why: "Anyone with the source or the repository history can read the literal and mint tokens the server accepts as valid"
+  after_fix: "You load the key from the environment or a secret manager; the committed secret is already exposed and must be rotated, and tokens signed with it stop verifying"
 ```
 
 ## How to fix

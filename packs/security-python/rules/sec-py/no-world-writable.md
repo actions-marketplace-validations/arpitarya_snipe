@@ -19,7 +19,10 @@ match: { all: [{ pattern: 'os.chmod($P, $M)' }] }
 constraints:
   M:
     regex: '^(0o?[0-7]*[2367]|0o?[0-7]*7[0-7]?[2367]|stat\.S_IWOTH|stat\.S_IRWXO|0o?[0-7]{0,2}77[0-7]|0o?[0-7]*[2367])$'
-message: '`$M` makes the file writable by everyone'
+message:
+  what: "`$M` makes the file writable by everyone"
+  why: "Any local user can then change the file, which for a script, config or socket means running code as its owner (CWE-732)"
+  after_fix: "Sets the mode to `0o600`, so only the owner can read and write; other users or groups who needed access lose it, so pick `0o644` or `0o755` if they should keep reading or running it"
 fix: 'os.chmod($P, 0o600)'
 ```
 

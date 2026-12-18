@@ -24,7 +24,10 @@ match:
   - has:
       field: value
       kind: 'true'
-message: Expanding entities lets an XML document read local files (XXE)
+message:
+  what: "`$$MATCH` turns on entity expansion in this XML parser"
+  why: "Entity expansion lets a document pull in local files and URLs (XML external entities), so an attacker who controls the XML can read files or reach internal services"
+  after_fix: "Removing `noent: true` stops entities being expanded, so the XML can no longer read files; a document that needs entities must be trusted first, and its parse result will change"
 ```
 
 ## How to fix

@@ -16,7 +16,10 @@ A bare `(x := value)` statement is written `x = value`.
 match:
   kind: expression_statement
   has: {kind: parenthesized_expression, has: {kind: named_expression, pattern: $N := $V}}
-message: "Write `$N = $V`"
+message:
+  what: "`($N := $V)` is a walrus used as a whole statement"
+  why: "The walrus exists to bind a name inside a larger expression; as a statement it is only an assignment written in an unusual way"
+  after_fix: "`$N = $V` binds the same name to the same value; behaviour does not change"
 fix: "$N = $V"
 ```
 

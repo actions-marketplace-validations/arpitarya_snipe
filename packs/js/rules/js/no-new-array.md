@@ -16,7 +16,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: "new Array($N)"
-message: "Use `Array.from({ length })` or an array literal"
+message:
+  what: "`new Array($N)` means a length for a number and one element for anything else"
+  why: "`new Array(3)` makes three empty slots but `new Array(\"3\")` an array holding `\"3\"`, so the same call has two meanings depending on the type of its argument at run time"
+  after_fix: "Offers `Array.from({ length: $N })` for a length or `[$N]` for one element; pick the one you meant, because they build different arrays (and `Array.from` fills with `undefined`, not holes)"
 fix:
   choices:
     - label: a length

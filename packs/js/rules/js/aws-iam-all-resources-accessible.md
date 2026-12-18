@@ -30,7 +30,10 @@ match:
   - has:
       field: value
       regex: ^\[\s*.\*.\s*\]$
-message: This statement applies to every resource; name the ones it needs
+message:
+  what: "`$$MATCH` applies this policy statement to every resource"
+  why: "A wildcard resource extends the permission to everything in the account, including resources created later that nobody reviewed"
+  after_fix: "You must name the resource ARNs the principal needs; afterwards the permission covers only those, and calls on other resources will be denied"
 ```
 
 ## How to fix

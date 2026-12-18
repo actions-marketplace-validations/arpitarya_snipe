@@ -19,7 +19,10 @@ match:
     - pattern: "if ($C) $E.setAttribute($N, $V); else $E.removeAttribute($N);"
 constraints:
   V: { regex: '^(""|''''|``)$' }
-message: "Use `$E.toggleAttribute($N, $C)`"
+message:
+  what: "`$E` gets the attribute `$N` set to `\"\"` or removed by an `if`/`else` on `$C`"
+  why: "The two halves of an on/off attribute are written as two calls in two branches, so a reader must check that the branches use the same name and mirror each other"
+  after_fix: "`$E.toggleAttribute($N, $C)` does both halves in one call; the attribute ends up present or absent exactly as before"
 fix: "$E.toggleAttribute($N, $C);"
 ```
 

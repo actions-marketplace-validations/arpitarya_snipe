@@ -20,7 +20,10 @@ match:
   has: { field: function, regex: '^(airflow\.)?(DAG|dag)$' }
   not: { has: { field: arguments, has: { kind: keyword_argument, regex: '^(schedule|schedule_interval|timetable)\s*=' } } }
   inside: { kind: module, stopBy: end, has: { any: [{kind: import_statement}, {kind: import_from_statement}], regex: '^(import|from)\s+airflow\b' } }
-message: "Pass `schedule=` to this DAG"
+message:
+  what: "This DAG sets none of `schedule`, `schedule_interval` or `timetable` (line $$LINE)"
+  why: "Airflow 2 quietly falls back to a daily schedule and Airflow 3 to no schedule at all, so the DAG runs at a time nobody chose, or never runs, depending on the installed version"
+  after_fix: "Writing `schedule=` with a cron string, a timetable or `None` makes the run times explicit; you decide the value, and the DAG's existing run times change if the old default was not what you wanted"
 ```
 
 ## How to fix

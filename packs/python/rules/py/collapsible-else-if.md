@@ -21,7 +21,10 @@ match:
     not: {has: {nthChild: 2}}
     has: {kind: if_statement, pattern: "if $C:\n    $S", not: {has: {any: [{kind: else_clause}, {kind: elif_clause}]}}}
   inside: {kind: if_statement, inside: {kind: module}}
-message: "Write `elif $C:`"
+message:
+  what: "An `else:` holds nothing but `if $C:`"
+  why: "The extra `else:` plus `if` adds one level of indentation to every following branch, so a chain of tests drifts to the right and is harder to follow"
+  after_fix: "`elif $C:` flattens the nesting; the inner `if` moves up one level and its body is re-indented, and the branches run the same"
 fix: "elif $C:\n    $S"
 ```
 

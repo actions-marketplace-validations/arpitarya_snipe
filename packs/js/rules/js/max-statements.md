@@ -25,7 +25,10 @@ match:
     field: body
     kind: statement_block
     has: { nthChild: 11, not: { kind: comment } }
-message: "This function has more than ten statements; split it"
+message:
+  what: "This function body has more than ten statements (line $$LINE)"
+  why: "A long function does several things at once; split, each part can be named, read and tested on its own"
+  after_fix: "You move a coherent group of statements into a function whose name says what it does and call it; behaviour stays the same, but the group's variables become parameters and return values you must choose"
 ```
 
 ## How to fix

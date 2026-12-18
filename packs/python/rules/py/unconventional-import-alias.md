@@ -19,7 +19,10 @@ match:
   not: {regex: '^np$'}
   pattern: $A
   inside: {kind: aliased_import, field: alias, has: {field: name, regex: '^numpy$'}}
-message: "Import numpy as `np`"
+message:
+  what: "numpy is imported as `$A` instead of `np`"
+  why: "`np` is the alias NumPy's docs and nearly every codebase use, so another name makes the file harder to read and snippets harder to paste in or search for"
+  after_fix: "The alias and each use of `$A` in this file become `np`; the module imported is the same, so behaviour does not change"
 fix:
   - rename-symbol-local: {target: $A, to: np}
 ```

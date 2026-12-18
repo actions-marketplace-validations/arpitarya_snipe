@@ -20,7 +20,10 @@ match:
   all:
   - regex: ^/\*\*[^*/]
   - regex: (?m)^[ \t]*(?:/\*\*|\*)[ \t]*@next(?:[ \t]+[^{\s]|[ \t]*(?:\*/|\r?\n[ \t]*\*(?:[ \t]*@|[ \t]*\r?\n|/)))
-message: Give the `@next` tag a `{type}`
+message:
+  what: "A JSDoc `@next` tag has no `{type}` right after it (line $$LINE)"
+  why: "Without the type, tools and readers cannot check what callers may pass to `next()`, so a wrong argument is not caught"
+  after_fix: "You write the type of the value passed to `next()` in braces after `@next`; tools then check callers against it, so a mismatched call may be reported. Which type is correct is yours to say"
 ```
 
 ## How to fix

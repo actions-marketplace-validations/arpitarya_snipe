@@ -26,7 +26,10 @@ match:
   inside:
     stopBy: { any: [{ kind: function_declaration }, { kind: function_expression }, { kind: method_definition }, { kind: class_body }, { kind: arrow_function, inside: { kind: variable_declarator, has: { field: name, regex: '^[A-Z]' } } }] }
     matches: comp-fn
-message: "A function component has no `this`"
+message:
+  what: "`this` is used inside a function component (line $$LINE)"
+  why: "A function component has no instance, so `this` is `undefined` and `this.props` throws a TypeError when the component renders"
+  after_fix: "You read `props` from the parameter and keep state in `useState` and refs in `useRef`; the component then reads real values instead of crashing"
 ```
 
 ## How to fix

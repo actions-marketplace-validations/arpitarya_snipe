@@ -24,7 +24,10 @@ constraints:
   R: { regex: '^(fs\.)?readFileSync$' }
   P: { kind: string, regex: '\.json["'']$' }
   D: { kind: identifier }
-message: "Import `$P` as JSON"
+message:
+  what: "`$D` is loaded at start-up by reading and parsing `$P` by hand"
+  why: "The dependency on the JSON file is hidden in a run-time call that bundlers and type checkers cannot see, and `readFileSync` resolves the path from the working directory, so it breaks when the program starts elsewhere"
+  after_fix: "`import $D from $P with { type: 'json' }` declares the dependency statically; the path now resolves from this module instead of the working directory, so check that it was meant relative to this file"
 fix: "import $D from $P with { type: \"json\" };"
 ```
 

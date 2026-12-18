@@ -22,6 +22,7 @@ match:
         - has:
             field: function
             regex: '^(requests|httpx|session|client|s|self\.session|self\.client)\.(get|post|put|patch|delete|head|options|request|stream|send)$|^(requests|httpx)\.(Client|AsyncClient|Session)$'
+            pattern: $T
         - has:
             field: arguments
             has:
@@ -30,11 +31,14 @@ match:
               pattern: $KW
     - kind: call
       all:
-        - has: { field: function, regex: '^ssl\._create_unverified_context$|^ssl\.wrap_socket$' }
-    - { kind: attribute, regex: '^ssl\.PROTOCOL_(SSLv2|SSLv3|SSLv23|TLSv1|TLSv1_1)$' }
-    - { pattern: '$C.check_hostname = False' }
-    - { pattern: '$C.verify_mode = ssl.CERT_NONE' }
-message: 'TLS verification is off or pinned to an old protocol'
+        - has: { field: function, regex: '^ssl\._create_unverified_context$|^ssl\.wrap_socket$', pattern: $T }
+    - { kind: attribute, regex: '^ssl\.PROTOCOL_(SSLv2|SSLv3|SSLv23|TLSv1|TLSv1_1)$', pattern: $T }
+    - all: [{ pattern: '$C.check_hostname = False' }, { has: { field: left, pattern: $T } }]
+    - all: [{ pattern: '$C.verify_mode = ssl.CERT_NONE' }, { has: { field: left, pattern: $T } }]
+message:
+  what: "`$T` runs with certificate checks off or an old TLS protocol"
+  why: "Without the check anyone on the network path can pose as the server and read or change the traffic, including passwords and tokens (CWE-295)"
+  after_fix: "Removes `verify=False` so certificates are checked again; a server on a private CA then needs its bundle passed as `verify=`, and the other forms are rewritten by hand"
 fix:
   - { remove: $KW }
 ```

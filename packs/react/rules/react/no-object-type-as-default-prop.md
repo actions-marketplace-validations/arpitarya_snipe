@@ -29,7 +29,10 @@ match:
     any:
       - inside: { kind: formal_parameters, inside: { matches: comp-fn } }
       - inside: { kind: required_parameter, inside: { kind: formal_parameters, inside: { matches: comp-fn } } }
-message: "This default is a new value on every render; hoist it to a constant"
+message:
+  what: "A destructured prop has a default that is a new object, array or function (line $$LINE)"
+  why: "The default is a new value on every render, so a memoised child or an effect dependency sees a change each time and re-renders or re-runs for nothing"
+  after_fix: "You hoist the default to a module-level constant such as `const NO_ITEMS = []` and name it; the value is then the same each render, so memoised children and effects stop reacting"
 ```
 
 ## How to fix

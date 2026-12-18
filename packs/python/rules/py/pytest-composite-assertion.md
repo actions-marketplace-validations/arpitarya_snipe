@@ -21,7 +21,10 @@ match:
     - all: [{ pattern: assert $A and $B }, { pattern: $AND }]
     - all: [{ pattern: "assert not ($A or $B)" }, { pattern: $NOR }]
     - regex: ''
-message: "Assert one condition at a time"
+message:
+  what: "This `assert` joins several conditions with `and`, or negates an `or`, in one statement (line $$LINE)"
+  why: "When a composite assert fails, pytest reports the whole expression and not which part was false, so you have to re-run or debug to find the one that failed"
+  after_fix: "Each condition gets its own `assert`, so a failure names the one that failed; the second still runs only if the first held, but an assert with a message has to be split by hand"
 fix:
   - replace: { target: $AND, with: "assert $A" }
   - insert-after: { target: $AND, text: "assert $B", line: true }

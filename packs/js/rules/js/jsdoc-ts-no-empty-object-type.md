@@ -19,7 +19,10 @@ match:
   all:
   - regex: ^/\*\*[^*/]
   - regex: (?m)^[ \t]*(?:/\*\*|\*)[ \t]*@\w+[ \t]*\{[^{}\n]*\{[ \t]*\}
-message: The `{}` type accepts almost anything; write `object`, `unknown` or the shape you mean
+message:
+  what: "A JSDoc type uses the empty object type `{}`, as `{{}}` or inside a generic such as `{Array<{}>}` (line $$LINE)"
+  why: "`{}` does not mean an empty object: it accepts every value except `null` and `undefined`, so the type checks almost nothing"
+  after_fix: "You pick `object` (any non-primitive), `unknown` (any value, checked before use) or write the real shape. Each narrows or widens what the checker accepts, so code passing a primitive or relying on the loose type may be reported"
 fix:
   choices:
     - label: object

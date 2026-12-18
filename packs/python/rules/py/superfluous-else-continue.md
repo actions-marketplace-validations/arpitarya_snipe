@@ -25,12 +25,16 @@ match:
         kind: if_statement
         all:
           - has: {field: consequence, matches: ends}
+          - has: {field: condition, pattern: $COND}
           - not: {has: {kind: elif_clause, not: {has: {field: consequence, matches: ends}}}}
     - inside: {any: [{kind: for_statement}, {kind: while_statement}], stopBy: {any: [{kind: function_definition}, {kind: class_definition}]}}
     - any:
       - all: [{ kind: else_clause }, { has: { field: body, pattern: $B } }, { pattern: $ELSE }]
       - regex: ''
-message: "Remove the `else`; the `continue` already leaves the branch"
+message:
+  what: "An `else` or `elif` follows the `if $COND` branch that ends in `continue`"
+  why: "After `continue` the code below runs only when the branch did not, so the `else` adds a level of nesting for nothing and hides the straight flow of the loop"
+  after_fix: "The `else` is removed and its body moves up one level; the code runs the same, only a name bound in the body is now bound on the other path too, and an `elif` needs the manual rewrite"
 fix:
   - unwrap-block: { target: $B, within: $ELSE }
 ```

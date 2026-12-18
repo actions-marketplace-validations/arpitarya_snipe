@@ -18,11 +18,14 @@ A class that derives from a class whose name ends in `Exception` — `Exception`
 match:
   kind: class_definition
   all:
-    - has: {field: name, not: {regex: 'Error$'}}
+    - has: {field: name, not: {regex: 'Error$'}, pattern: $N}
     - has:
         field: superclasses
         has: {any: [{kind: identifier}, {kind: attribute}], regex: 'Exception$'}
-message: "Name the exception `…Error`"
+message:
+  what: "The exception class `$N` has no `Error` suffix"
+  why: "PEP 8 asks that an exception that is an error end in `Error`, so `except` clauses and tracebacks read for what they catch"
+  after_fix: "You rename the class and every `raise`, `except` and import that names it, in other files too; behaviour is the same once all uses are renamed"
 ```
 
 ## How to fix

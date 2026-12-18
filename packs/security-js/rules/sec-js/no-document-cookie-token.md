@@ -23,7 +23,10 @@ match:
     - all:
         - pattern: document.cookie += $W
         - regex: '(?i)(token|jwt|session|auth|secret|password|sid)\w*\s*='
-message: "A credential is written to a cookie script can read"
+message:
+  what: "A token, session id or password is written to `document.cookie`, where script can read it (line $$LINE)"
+  why: "A cookie that script can write has no `HttpOnly` flag, so script can read it back, and any XSS bug on the page steals the credential"
+  after_fix: "The server sends the credential with `Set-Cookie` and `HttpOnly`, so page script no longer sees it; the code that read the cookie must call the API instead"
 ```
 
 ## How to fix

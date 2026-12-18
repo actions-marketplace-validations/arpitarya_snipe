@@ -20,7 +20,10 @@ match:
   has: {field: function, regex: '^input$'}
   inside: {kind: function_definition, regex: '^async\s', stopBy: {any: [{kind: function_definition}, {kind: lambda}]}}
 
-message: "This call blocks the event loop"
+message:
+  what: "`input()` in an `async def` stops the event loop (line $$LINE)"
+  why: "While `input()` waits for the user, no other task on the loop runs, so the whole program freezes"
+  after_fix: "You read in a thread with `await asyncio.to_thread(input, ...)`; the function awaits the line and other tasks keep running while it waits"
 ```
 
 ## How to fix

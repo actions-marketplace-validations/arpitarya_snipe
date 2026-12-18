@@ -34,7 +34,10 @@ match:
         - follows:
             kind: lexical_declaration
             has: { kind: variable_declarator, all: [{ has: { field: name, pattern: $X } }, { has: { field: value, matches: builtin_error } }] }
-message: "Don't overwrite the error's own metadata"
+message:
+  what: "`$$MATCH` overwrites the `name`, `stack`, `cause` or `errors` that the error's constructor set"
+  why: "Code that reads `error.name` or `error.stack` trusts the values the constructor gave, so overwriting them makes logs and error handlers report something false"
+  after_fix: "You pick by purpose: a `cause` option in the constructor, an error subclass that sets `name`, or a property of your own such as `code`; the error then keeps true built-in metadata"
 ```
 
 ## How to fix

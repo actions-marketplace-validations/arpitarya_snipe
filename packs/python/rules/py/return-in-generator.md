@@ -24,7 +24,11 @@ match:
     stopBy: {kind: function_definition}
     has: {stopBy: {any: [{kind: function_definition}, {kind: lambda}, {kind: class_definition}]}, kind: yield}
     not: {regex: '^async\s'}
-message: "A generator's return value is discarded by `for`; yield it"
+    all: [{has: {field: name, pattern: $F}}]
+message:
+  what: "The generator `$F` returns a value"
+  why: "A value returned from a generator goes into `StopIteration.value`, which a `for` loop throws away, so callers never see it; it was usually meant to be yielded"
+  after_fix: "You decide whether to `yield` the value or move the non-generator part into its own function; afterwards the value reaches the caller instead of being discarded"
 ```
 
 ## How to fix

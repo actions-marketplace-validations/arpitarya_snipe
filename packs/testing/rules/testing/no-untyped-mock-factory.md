@@ -110,7 +110,10 @@ match:
   not: { has: { field: type_arguments, kind: type_arguments } }
 constraints:
   P: { kind: string }
-message: "Give the mock factory the module's type"
+message:
+  what: "`jest.mock($P, …)` has a factory with no module type"
+  why: "Without the type argument the factory can return anything, so a mock that drifts from the real module still compiles and the test passes against an API that no longer exists"
+  after_fix: "A `typeof import($P)` type argument is added, so the compiler checks the factory against the real module; run-time behaviour is unchanged, but a drifted factory becomes a type error to fix"
 fix:
   - replace: { target: $W0, with: 'jest.mock<typeof import($P)>($P, $F)' }
   - replace: { target: $W1, with: 'jest.mock<typeof import($P)>($P, $F, $O)' }

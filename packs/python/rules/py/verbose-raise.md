@@ -22,7 +22,10 @@ match:
     has: {kind: as_pattern, has: {kind: as_pattern_target, has: {kind: identifier, pattern: $E}}}
 constraints:
   E: {kind: identifier}
-message: "Write a bare `raise`"
+message:
+  what: "`raise $E` re-raises the exception the handler caught"
+  why: "A bare `raise` keeps the original traceback exactly, while `raise $E` adds an extra line pointing at the re-raise, which makes the trace harder to read"
+  after_fix: "A bare `raise` replaces it and raises the same exception; only the traceback loses the extra line"
 fix: "raise"
 ```
 

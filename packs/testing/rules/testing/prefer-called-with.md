@@ -108,8 +108,11 @@ utils:
 match:
   kind: call_expression
   matches: matcher-call
-  has: { field: function, all: [{ has: { field: property, regex: '^(toBeCalled|toHaveBeenCalled)$' } }, { not: { regex: '\.not\.' } }] }
-message: "Assert the arguments with `toHaveBeenCalledWith`"
+  has: { field: function, all: [{ has: { field: property, regex: '^(toBeCalled|toHaveBeenCalled)$', pattern: $M } }, { not: { regex: '\.not\.' } }] }
+message:
+  what: "`$M` checks that a mock was called, not what it was called with"
+  why: "A call made with the wrong values still passes `toHaveBeenCalled`, so the test cannot catch a bug in the arguments"
+  after_fix: "Replace it with `toHaveBeenCalledWith(...)` naming the arguments you expect; the arguments are yours to state, and the test then fails when the call is made with other values"
 ```
 
 ## How to fix

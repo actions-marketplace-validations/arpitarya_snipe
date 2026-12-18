@@ -20,7 +20,10 @@ match:
   any:
   - regex: ^(?://|/\*\*?)[ \t]*@ts-(?:ignore|nocheck)\b
   - regex: ^(?://|/\*\*?)[ \t]*@ts-expect-error[ \t]*(?:\*/)?$
-message: 'Don''t silence the type checker with `@ts-ignore` or `@ts-nocheck`; use `@ts-expect-error: <why>`'
+message:
+  what: "`$$MATCH` switches off type checking, or expects an error without saying why"
+  why: "`@ts-ignore` hides an error for good, even after the code it excused changes, and a bare `@ts-expect-error` gives the next reader no reason to trust it; both let real type errors slip through"
+  after_fix: "You fix the type error, or replace the comment with `// @ts-expect-error: <why>`, which fails once the error is gone. Fixing the error may change what the checker reports elsewhere; the reason text is yours to write"
 ```
 
 ## How to fix

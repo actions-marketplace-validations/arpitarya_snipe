@@ -23,7 +23,10 @@ match:
         - nthChild: 2
         - follows: { kind: decorator, pattern: $FIRST, not: { regex: '^@(\w+\.)*receiver\b' } }
     - follows: { kind: decorator, stopBy: end, not: { regex: '^@(\w+\.)*receiver\b' } }
-message: "Put `@receiver` first, above the other decorators"
+message:
+  what: "`$$MATCH` is not the first decorator on this signal handler"
+  why: "Django connects whatever `@receiver` wraps, so under another decorator it connects the undecorated function, and the other decorator never runs for signal calls"
+  after_fix: "The two decorators swap places, so `@receiver` connects the fully decorated function and the other decorator now runs on signals; check that the old order was not chosen on purpose"
 fix:
   - replace: { target: $FIRST, with: "$$MATCH" }
   - replace: "$FIRST"

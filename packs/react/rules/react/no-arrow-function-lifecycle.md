@@ -25,7 +25,10 @@ match:
         all:
           - has: { field: parameters, pattern: $P }
           - has: { field: body, kind: statement_block, pattern: $B }
-message: "Write `$N` as a method"
+message:
+  what: "`$N` is a class field holding an arrow function"
+  why: "React calls lifecycle methods on the instance, so the arrow's bound `this` buys nothing, and a field is created again for every instance instead of being shared on the prototype"
+  after_fix: "`$N` becomes a method with the same parameters and body; it behaves the same because React calls it on the instance, and it is shared across instances"
 fix: "$N$P $B"
 ```
 

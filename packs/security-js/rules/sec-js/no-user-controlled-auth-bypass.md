@@ -19,8 +19,12 @@ match:
   kind: if_statement
   has:
     field: condition
+    pattern: $COND
     regex: '(?i)(req|request)\.(cookies|query|body|headers|params)(\.|\[\s*["''])\s*(is_?admin|admin|is_?staff|superuser|is_?superuser|role|debug|bypass|skip_?auth|authorized|authenticated|internal|test_?mode|x-admin)'
-message: "A branch is chosen by a value the client writes"
+message:
+  what: "This `if` is decided by `$COND`, a value the client writes"
+  why: "The client writes every cookie, query value, header and body field, so whoever sets a flag like `isAdmin` or `bypass` gets the privileged branch"
+  after_fix: "You decide from server-side state such as the session, a verified token or a database row, and move debug switches to the environment; where that decision should come from is a design choice"
 ```
 
 ## How to fix

@@ -109,8 +109,11 @@ match:
   kind: call_expression
   all:
     - has: { field: function, kind: member_expression, has: { field: property, regex: '^locator$' } }
-    - has: { field: arguments, has: { nthChild: 1, kind: string } }
-message: "Use a user-facing locator"
+    - has: { field: arguments, has: { nthChild: 1, kind: string, pattern: $SEL } }
+message:
+  what: "`$SEL` is a CSS or XPath selector tied to the page's markup"
+  why: "CSS and XPath tie the test to the markup, so a refactor of the HTML breaks it, and they check nothing about what a user sees or what assistive technology can reach"
+  after_fix: "Use `getByRole`, `getByLabel`, `getByText` or `getByTestId`; the locator then survives markup changes, and you pick which one describes the element"
 ```
 
 ## How to fix

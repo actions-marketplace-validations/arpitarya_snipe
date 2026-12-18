@@ -42,7 +42,10 @@ match:
 constraints:
   K: {kind: identifier}
   D: {kind: identifier}
-message: Use `$V`
+message:
+  what: "`$D[$K]` looks up a value that the loop already holds as `$V`"
+  why: "`items()` already yields the value as `$V`, so the lookup repeats a hash and indexing for something in hand, and hides that the two are the same"
+  after_fix: "The lookup becomes `$V`, the same value; behaviour does not change as the lookup is not an assignment target"
 fix: $V
 ```
 

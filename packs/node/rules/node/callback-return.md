@@ -33,7 +33,10 @@ match:
           - inside: { kind: statement_block, inside: { any: [{kind: function_declaration}, {kind: function_expression}, {kind: arrow_function}, {kind: method_definition}, {kind: generator_function_declaration}, {kind: generator_function}] } }
 constraints:
   CB: { regex: ^(callback|cb|next)$ }
-message: "Code after `$CB(...)` still runs; return it: `return $CB(...)`"
+message:
+  what: "`$CB(...)` is called without returning, so the function carries on after the callback"
+  why: "Code after the callback keeps running, and the classic bug is `if (err) cb(err);` going on to call `cb` a second time with a result"
+  after_fix: "`return $CB(...)` stops the function there; the function now returns whatever the callback returns, which callers of callback-style functions rarely read"
 fix: "return $CB($$$ARGS);"
 ```
 

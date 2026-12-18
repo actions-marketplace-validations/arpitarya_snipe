@@ -25,7 +25,10 @@ match:
     - inside: {kind: import_from_statement, field: module_name, inside: {kind: module}}
 where:
   $M: {in: modules}
-message: "Import `$M` where it is used, not at module level"
+message:
+  what: "`$M` is imported at module level, though the project lists it as heavy"
+  why: "A module-level import of a slow module costs every program that imports this one, whether it uses `$M` or not"
+  after_fix: "You move the import into the functions that use `$M`; start-up gets faster for callers that never reach them, and the first call to such a function pays the import"
 ```
 
 ## How to fix

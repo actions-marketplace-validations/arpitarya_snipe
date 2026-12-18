@@ -107,9 +107,12 @@ utils:
 match:
   kind: expression_statement
   all:
-    - has: { kind: call_expression, has: { field: function, regex: '^(screen\.debug|debug|screen\.logTestingPlaygroundURL|logRoles|logDOM|prettyDOM|\w+\.debug)$' } }
+    - has: { kind: call_expression, has: { field: function, pattern: $DBG, regex: '^(screen\.debug|debug|screen\.logTestingPlaygroundURL|logRoles|logDOM|prettyDOM|\w+\.debug)$' } }
     - inside: { stopBy: end, kind: program, has: { kind: import_statement, has: { field: source, regex: '@testing-library/' } } }
-message: "Remove this debugging call"
+message:
+  what: "`$DBG` is a debugging call left in the test"
+  why: "Debug output floods the test log and slows the run; it is meant for a one-off look, not to stay in the suite"
+  after_fix: "The statement is deleted; the call only prints, so the test result is the same, but you lose the output if you were still using it"
 fix: [remove]
 ```
 

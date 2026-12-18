@@ -17,9 +17,12 @@ since: 0.5.0
 ```snipe
 match:
   kind: return_statement
-  has: {any: [{kind: float}, {kind: string}, {kind: none}, {kind: list}, {kind: tuple}, {kind: dictionary}]}
+  has: {pattern: $R, any: [{kind: float}, {kind: string}, {kind: none}, {kind: list}, {kind: tuple}, {kind: dictionary}]}
   inside: {kind: function_definition, stopBy: {kind: function_definition}, has: {field: name, regex: '^__hash__$'}}
-message: "`__hash__` must return an int"
+message:
+  what: "`__hash__` returns `$R`, which is not an `int`"
+  why: "`hash(obj)` raises `TypeError` unless `__hash__` returns an int, and the same call runs when the object is used as a dict key or set member, so those crash too"
+  after_fix: "Return an int, for example `hash((self.a, self.b))`; which fields feed the hash is yours to decide, and it must stay consistent with `__eq__`"
 ```
 
 ## How to fix

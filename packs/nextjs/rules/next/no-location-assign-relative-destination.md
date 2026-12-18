@@ -25,7 +25,10 @@ match:
     - pattern: location.assign($D)
 constraints:
   D: { kind: string, regex: '^["'']/(?:[^/]|$)' }
-message: "Navigate inside the app with the router, not `location`"
+message:
+  what: "`$D` is an in-app path set through `location`"
+  why: "Assigning to `location` reloads the whole app instead of navigating on the client"
+  after_fix: "You call `router.push($D)` from `next/navigation` or `next/router`, which needs the router obtained from a hook or import; navigation then stays on the client without a reload"
 ```
 
 ## How to fix

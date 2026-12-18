@@ -19,9 +19,12 @@ A private type alias in a stub is not named with a `T` suffix (`_FooT`), which i
 match:
   kind: assignment
   all:
-    - has: {field: left, kind: identifier, regex: '^_\w*[a-z0-9]T$'}
+    - has: {field: left, kind: identifier, pattern: $N, regex: '^_\w*[a-z0-9]T$'}
     - has: {field: type, regex: '^(typing\.|typing_extensions\.)?TypeAlias$'}
-message: "A `T` suffix marks a TypeVar, not an alias"
+message:
+  what: "The private type alias `$N` ends in `T`"
+  why: "A `T` suffix is the convention for a `TypeVar`, so a reader takes the alias for a type variable and misreads the stub"
+  after_fix: "You rename the alias without the `T` and update every use; it is then read as an alias, and the rename reaches every place that names it"
 ```
 
 ## How to fix

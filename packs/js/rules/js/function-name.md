@@ -18,8 +18,11 @@ A function declaration's name is camelCase (PascalCase is allowed for components
 
 match:
   kind: function_declaration
-  has: { field: name, not: { regex: '^[_a-z][a-zA-Z0-9]*$|^[A-Z][a-zA-Z0-9]*$' } }
-message: "Name the function in camelCase"
+  has: { field: name, pattern: $NAME, not: { regex: '^[_a-z][a-zA-Z0-9]*$|^[A-Z][a-zA-Z0-9]*$' } }
+message:
+  what: "The function name `$NAME` is not camelCase"
+  why: "Mixed naming styles make code read differently from file to file, and callers have to remember which style each function uses"
+  after_fix: "You choose the new name and update every call and import; the function's behaviour is unchanged"
 ```
 
 ## How to fix

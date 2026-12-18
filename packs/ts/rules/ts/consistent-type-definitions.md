@@ -22,7 +22,10 @@ match:
       has: {field: type_parameters, regex: .}
   - not:
       inside: {kind: export_statement, regex: ^export\s+default}
-message: Declare `$N` as an interface
+message:
+  what: "`type $N` is declared as an object type alias"
+  why: "Interfaces give clearer error messages, can be extended and merged, and are what the TypeScript handbook recommends for object shapes"
+  after_fix: "It becomes `interface $N`, with the same members; only code that relied on an alias, such as an intersection with it, behaves differently"
 fix: interface $N $B
 ```
 

@@ -19,7 +19,10 @@ match:
   all:
   - has: {field: function, kind: attribute, regex: '^(pathlib\.)?Path\(\s*(["'']\.["''])?\s*\)\.resolve$'}
   - has: {field: arguments, regex: ^\(\s*\)$}
-message: Write `Path.cwd()`
+message:
+  what: "`Path().resolve()` gets the current directory the long way (line $$LINE)"
+  why: "`cwd` names what is meant, and the empty `Path()` is easy to read as a mistake"
+  after_fix: "`Path.cwd()` replaces it; `cwd` does not resolve symlinks in the current directory's path, so the result can differ when the working directory is reached through a link"
 fix: Path.cwd()
 ```
 

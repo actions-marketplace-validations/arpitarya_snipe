@@ -16,7 +16,10 @@ since: 0.5.0
 match:
   kind: decorator
   regex: '^@pytest\.mark\.usefixtures(\(\s*\))?$'
-message: "This mark requests no fixtures"
+message:
+  what: "`$$MATCH` requests no fixtures"
+  why: "A `usefixtures` with no names requests nothing, so it does no work and suggests a fixture list that was forgotten"
+  after_fix: "The decorator is removed; behaviour does not change, since it did nothing"
 fix: [remove]
 ```
 

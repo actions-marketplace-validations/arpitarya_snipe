@@ -109,9 +109,13 @@ match:
   kind: call_expression
   matches: test-call
   all:
+    - has: { field: arguments, has: { nthChild: 1, pattern: $NAME } }
     - not: { has: { field: function, regex: '\.todo$' } }
     - has: { field: arguments, all: [{ has: { nthChild: 2 } }, { not: { has: { nthChild: 3 } } }] }
-message: "Give this test a timeout"
+message:
+  what: "The test $NAME has no timeout"
+  why: "Without a per-test timeout the expected duration is undocumented, and a hung test waits for the global default before it fails"
+  after_fix: "You add a timeout as the third argument or `{ timeout }`, picked from what the test does; a hung test then fails after that time and a test slower than it will fail"
 ```
 
 ## How to fix

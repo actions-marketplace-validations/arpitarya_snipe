@@ -18,7 +18,10 @@ match:
   kind: property_identifier
   inside: { kind: enum_body }
   pattern: $M
-message: "Give `$M` an explicit value"
+message:
+  what: "Enum member `$M` has no explicit value"
+  why: "Implicit values change when members are reordered or inserted, which silently changes data that was stored or sent with the old numbers"
+  after_fix: "It becomes `$M = '$M'`, a string value; this fixes today's order into a value, so check it before relying on it, as a number may have been meant"
 fix: "$M = '$M'"
 ```
 

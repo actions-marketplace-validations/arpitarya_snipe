@@ -27,7 +27,10 @@ constraints:
   MSG: { not: { kind: object } }
 where:
   $C: builtin
-message: "Pass the caught error as the cause: `new $C($MSG, { cause: $E })`"
+message:
+  what: "`throw new $C(…)` in a `catch` drops the caught error `$E`"
+  why: "Without the cause, the original error and its stack are lost, so a failure seen later cannot be traced back to what went wrong first"
+  after_fix: "`{ cause: $E }` is added as the second argument of `new $C(…)`; the message is the same and the original error stays reachable on `error.cause`"
 fix: "throw new $C($MSG, { cause: $E });"
 ```
 

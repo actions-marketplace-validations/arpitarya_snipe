@@ -27,7 +27,10 @@ match:
             field: name
             kind: identifier
             all: [{ regex: '^[a-z]' }, { not: { regex: '^(ul|ol|menu)$' } }]
-message: "`<li>` belongs inside `<ul>`, `<ol>` or `<menu>`"
+message:
+  what: "An `<li>` sits inside a plain HTML element that is not a list (line $$LINE)"
+  why: "A list item outside a list has no list semantics, so assistive technology does not announce the list or its length"
+  after_fix: "You make the wrapper a `<ul>`, `<ol>` or `<menu>`, or turn the items into another element; screen readers then announce the list and its length"
 ```
 
 ## How to fix

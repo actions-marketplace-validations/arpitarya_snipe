@@ -30,7 +30,10 @@ match:
       - not:
           has: {kind: jsx_attribute, regex: '^tabIndex=(["'']|\{\s*)-'}
     - has: {kind: jsx_attribute, regex: '^tabIndex=(["'']|\{\s*)[0-9]', pattern: $T}
-message: Do not hide a focusable element with `aria-hidden`
+message:
+  what: "`$H` hides a focusable element from assistive technology"
+  why: "Keyboard users can still tab to the element, but screen readers announce nothing when they do, leaving them on a control they cannot identify"
+  after_fix: "Either removes `aria-hidden`, exposing the element to assistive technology, or sets `tabIndex={-1}`, keeping it hidden but unfocusable; you pick, and the second also takes it out of keyboard reach"
 fix:
   choices:
     - label: remove aria-hidden

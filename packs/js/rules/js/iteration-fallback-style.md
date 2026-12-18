@@ -21,6 +21,7 @@ utils:
         not: { has: { stopBy: end, any: [{ kind: call_expression }, { kind: optional_chain }] } }
 match:
   kind: for_in_statement
+  has: { field: right, pattern: $SRC }
   not: { regex: '^for\s+await' }
   any:
     - all:
@@ -37,7 +38,10 @@ constraints:
   A: { matches: path }
   C: { matches: path }
   M: { regex: '^(keys|values|entries)$' }
-message: "Guard the loop with `if` instead of a fallback"
+message:
+  what: "The loop iterates `$SRC`, an empty fallback for a source that may be missing"
+  why: "The `if (source)` guard says the source may be missing; the fallback hides that inside the loop header and builds a throwaway empty array or object"
+  after_fix: "Wraps the loop in an `if` on the source; the body runs for the same values and is skipped when the source is missing, as the empty fallback did"
 fix:
   - replace: { target: $W1, with: "if ($A) {\nfor (const $X of $A) $B\n}" }
   - replace: { target: $W2, with: "if ($C) {\nfor (const $Y of Object.$M($C)) $D\n}" }

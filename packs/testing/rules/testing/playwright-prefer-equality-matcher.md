@@ -113,7 +113,10 @@ match:
     - all: [{ pattern: "expect($A !== $B).$M(false)" }, { pattern: $W3 }]
 constraints:
   M: { regex: '^(toBe|toEqual|toStrictEqual)$' }
-message: "Use an equality matcher"
+message:
+  what: "`$$MATCH` compares with `===` or `!==` inside `expect` and asserts the boolean"
+  why: "An equality matcher prints both values when it fails, while a boolean assertion prints only `true` and `false`, so you must rerun to see what differed"
+  after_fix: "It becomes `expect($A).toBe($B)` (or `not.toBe`); `toBe` compares by identity, so use `toEqual` or `toStrictEqual` instead if the values are objects"
 fix:
   - replace: { target: $W0, with: 'expect($A).toBe($B)' }
   - replace: { target: $W1, with: 'expect($A).not.toBe($B)' }

@@ -25,7 +25,10 @@ constraints:
     any:
       - { kind: arrow_function, regex: '^async\b' }
       - { kind: function_expression, regex: '^async\b' }
-message: "`$M` does not wait for an async callback"
+message:
+  what: "`$M` is given an `async` callback, but it does not wait for the promise that callback returns"
+  why: "The method treats the returned promise as the answer: `forEach` returns before the work ends, and `filter`, `some`, `every` and `find` see a truthy promise for every element"
+  after_fix: "A `for … of` loop with `await`, or `await Promise.all(items.map(async …))`, makes the work finish before the next line; which one to use depends on whether the steps must run in order, and the timing of the code after it changes"
 ```
 
 ## How to fix

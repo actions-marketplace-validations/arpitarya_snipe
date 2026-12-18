@@ -18,7 +18,10 @@ match:
   any:
     - pattern: parseInt($S)
     - pattern: Number.parseInt($S)
-message: "Pass the radix to `parseInt`"
+message:
+  what: "`parseInt($S)` is called without a radix"
+  why: "With no radix the base is guessed from the string, so a value starting with `0x` is read as base 16 and the same code gives different numbers for different input"
+  after_fix: "`parseInt($S, 10)` always reads base 10, which is the usual intent; a string with a `0x` prefix, which was read as hexadecimal before, now stops at the `x` and gives 0"
 fix: "parseInt($S, 10)"
 ```
 

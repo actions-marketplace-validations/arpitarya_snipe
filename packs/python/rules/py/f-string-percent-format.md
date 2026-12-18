@@ -20,7 +20,10 @@ match:
   has: {field: operator, regex: '^%$'}
   all:
     - has: {field: left, kind: string, regex: '^[rRbB]?[fF]'}
-message: "This f-string is formatted twice; put the values in the f-string"
+message:
+  what: "An f-string is the left operand of `%` (line $$LINE)"
+  why: "The f-string is already formatted when `%` runs, so the result is formatted a second time; this is usually a mistake and raises on any literal `%` in the text"
+  after_fix: "You move the `%` operands into the f-string's `{}` fields and drop `%`; the message is built once, and the result differs from today's if `%` was producing the output"
 ```
 
 ## How to fix

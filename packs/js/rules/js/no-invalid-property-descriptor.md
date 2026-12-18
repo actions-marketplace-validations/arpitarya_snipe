@@ -31,7 +31,10 @@ constraints:
   R: { regex: '^(Object|Reflect)$' }
   M: { regex: '^defineProperty$' }
   D: { kind: object, all: [{ has: { matches: data-key } }, { has: { matches: accessor } }] }
-message: "A descriptor has a value or accessors, not both"
+message:
+  what: "The descriptor for `$K` has both a value and an accessor"
+  why: "A property is either a stored value or a getter and setter, never both, so `$R.$M` throws a `TypeError` and the property is not defined"
+  after_fix: "You keep `value` and `writable` for a stored property, or `get` and `set` for a computed one, and remove the other; the property is then defined instead of throwing"
 ```
 
 ## How to fix

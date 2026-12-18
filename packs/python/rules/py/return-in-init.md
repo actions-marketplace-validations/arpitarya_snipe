@@ -17,12 +17,16 @@ since: 0.5.0
 match:
   kind: return_statement
   regex: '^return\s+\S'
+  has: {nthChild: 1, pattern: $V}
   not: {regex: '^return\s+None$'}
   inside:
     kind: function_definition
     stopBy: {kind: function_definition}
     has: {field: name, regex: '^__init__$'}
-message: "`__init__` must return None"
+message:
+  what: "`__init__` returns `$V`"
+  why: "Returning anything but `None` from `__init__` raises a TypeError when the class is instantiated, so the object can never be created"
+  after_fix: "The statement becomes a bare `return` and the value is dropped; the value was never usable because returning it raised, but check it was not meant for another method"
 fix: "return"
 ```
 

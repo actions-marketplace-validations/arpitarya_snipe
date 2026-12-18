@@ -42,7 +42,10 @@ match:
 constraints:
   I: {kind: identifier}
   L: {kind: identifier}
-message: Use `$X`
+message:
+  what: "`$L[$I]` looks up an item that the loop already holds as `$X`"
+  why: "`enumerate` already yields the item as `$X`, so the index lookup repeats work and hides that the two are the same value"
+  after_fix: "The lookup becomes `$X`, the same item; behaviour does not change since the subscript is not assigned to or deleted"
 fix: $X
 ```
 

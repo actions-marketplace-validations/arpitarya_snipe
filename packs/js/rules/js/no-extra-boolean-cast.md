@@ -24,7 +24,10 @@ match:
           any: [{ kind: if_statement }, { kind: while_statement }, { kind: do_statement }]
           field: condition
     - inside: { stopBy: neighbor, kind: ternary_expression, field: condition }
-message: "A condition already converts to boolean; `!!` is redundant"
+message:
+  what: "`!!$X` converts to boolean in a position that already does"
+  why: "An `if`, `while`, `do … while` or `? :` condition already reads its value as a boolean, so the `!!` changes nothing and only adds noise"
+  after_fix: "The condition becomes `$X`; layout only, the branch taken is the same"
 fix: "$X"
 ```
 

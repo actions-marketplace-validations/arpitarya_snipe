@@ -24,7 +24,10 @@ match:
       inside: {kind: function_definition, stopBy: end, regex: ^async\s}
 constraints:
   X: {kind: identifier}
-message: Write `yield from $Y`
+message:
+  what: "`for $X in $Y:` only yields each `$X`"
+  why: "The loop does by hand what `yield from $Y` does in one statement, and it is longer and hides that the generator simply delegates"
+  after_fix: "`yield from $Y` replaces the loop and yields the same items; it also forwards `send()` and `throw()` to the inner iterator, which the loop did not"
 fix: yield from $Y
 ```
 

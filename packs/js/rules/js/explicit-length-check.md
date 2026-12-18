@@ -20,7 +20,10 @@ match:
   inside:
     kind: parenthesized_expression
     inside: { any: [{kind: if_statement}, {kind: while_statement}], field: condition }
-message: "Compare `$X.length` with 0 explicitly"
+message:
+  what: "`$X.length` is used as a truthy condition on its own"
+  why: "A bare `.length` relies on a number being truthy, so the reader must infer that a count is being tested; the explicit comparison says it"
+  after_fix: "Writes `$X.length > 0`; same result for arrays and strings, but an object whose `length` is not a number (a custom class) can compare differently"
 fix: "$X.length > 0"
 ```
 

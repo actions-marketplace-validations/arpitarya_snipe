@@ -109,8 +109,12 @@ match:
   kind: call_expression
   all:
     - has: { field: function, regex: '^test\.step$' }
+    - has: { field: arguments, has: { nthChild: 1, pattern: $NAME } }
     - inside: { stopBy: end, kind: call_expression, has: { field: function, regex: '^test\.step$' } }
-message: "Do not nest steps"
+message:
+  what: "`test.step` named $NAME sits inside another step"
+  why: "Nested steps make the report a tree that is hard to read, where flat steps read as the test's script"
+  after_fix: "Moving the inner step out to the same level as its parent flattens the report; the code in the step still runs, but how the report groups it changes"
 ```
 
 ## How to fix

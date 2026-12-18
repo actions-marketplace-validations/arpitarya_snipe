@@ -18,7 +18,10 @@ A `# noqa` comment names the rules it silences: `# noqa: E501`.
 match:
   kind: comment
   regex: '(?i)#\s*noqa\s*($|#)|(?i)#\s*noqa:\s*$'
-message: "Name the rule codes: `# noqa: CODE`"
+message:
+  what: "`$$MATCH` silences every linter rule on its line"
+  why: "A blanket `noqa` also hides every new finding on that line, long after the one it was added for"
+  after_fix: "You name the codes the linter reports (`# noqa: E501`); only those rules stay silent, so other findings on the line appear and may need fixing"
 ```
 
 ## How to fix

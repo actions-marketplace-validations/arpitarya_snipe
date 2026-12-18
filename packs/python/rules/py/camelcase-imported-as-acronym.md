@@ -20,7 +20,10 @@ match:
   all:
     - has: {field: name, regex: '(^|\.)([A-Z])[a-z0-9]+([A-Z])[a-z0-9]+$'}
     - has: {field: alias, pattern: $A, regex: '^[A-Z]{2}$'}
-message: "`$A` is an acronym alias; name the import in CamelCase"
+message:
+  what: "`$A` aliases a CamelCase import to its initials"
+  why: "A two-capital alias reads as a constant and says nothing about what it names, so the reader has to look back at the import to learn what it stands for"
+  after_fix: "The import keeps its own name or gets a CamelCase alias you choose, and every use of `$A` in the file must be renamed to match; behaviour is unchanged"
 ```
 
 ## How to fix

@@ -109,7 +109,10 @@ match:
   kind: return_statement
   has: { nthChild: 1 }
   inside: { kind: statement_block, inside: { matches: test-fn } }
-message: "Await in an `async` test instead of returning"
+message:
+  what: "This test callback returns a value instead of awaiting it (line $$LINE)"
+  why: "A returned promise is easy to lose in a refactor, and then the test passes before its assertions have run; `await` shows the wait plainly"
+  after_fix: "Make the callback `async` and replace `return <promise>` with `await <promise>`; the test still waits for the work, and a returned value that is not a promise should simply be removed"
 ```
 
 ## How to fix

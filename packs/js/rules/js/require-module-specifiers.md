@@ -19,7 +19,10 @@ match:
       all: [{ pattern: $BARE }]
     - pattern: "import $D, {} from $S"
       all: [{ pattern: $DEF }]
-message: "Remove the empty `{}`"
+message:
+  what: "This import from `$S` has an empty `{}` specifier list"
+  why: "An empty list reads as if names were forgotten, while the plain `import \"m\"` form says the module is loaded only for its effects"
+  after_fix: "The empty braces are removed (`import \"m\"` or `import a from \"m\"`); the module loads exactly as before, so behaviour is the same"
 fix:
   - replace: { target: $BARE, with: "import $S;" }
   - replace: { target: $DEF, with: "import $D from $S;" }

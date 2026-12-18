@@ -44,7 +44,10 @@ match:
         - kind: 'false'
         - kind: template_string
       pattern: $R
-message: 'Put the value being tested first: `$R` before the literal'
+message:
+  what: "The literal `$L` is written on the left of the comparison with `$R`"
+  why: "Reading \"if red is the color\" is backwards: the variable comes first in speech and in code, and a literal first makes the condition harder to read"
+  after_fix: "The two sides swap places, so the comparison reads `$R` against `$L` with the same result; the operands are also evaluated in the other order, which matters if either has a side effect"
 fix:
 - replace:
     target: $L

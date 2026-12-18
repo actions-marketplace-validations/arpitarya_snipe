@@ -18,7 +18,10 @@ A `finally` block inside a loop does not `continue`.
 match:
   kind: continue_statement
   inside: {kind: finally_clause, stopBy: {any: [{kind: for_statement}, {kind: while_statement}, {kind: function_definition}]}}
-message: "`continue` in `finally` swallows exceptions"
+message:
+  what: "`continue` sits inside a `finally` clause (line $$LINE)"
+  why: "It silently drops any exception or `return` in flight when the `finally` runs, so errors vanish; before Python 3.8 it is a SyntaxError"
+  after_fix: "You move the `continue` after the `try` statement; an exception or `return` in flight is then no longer swallowed, so the loop may now stop on an error it used to hide"
 ```
 
 ## How to fix

@@ -23,7 +23,10 @@ match:
           field: arguments
           has: { kind: keyword_argument, has: { field: name, regex: '^usedforsecurity$' } }
 constraints: { H: { regex: '^(md5|sha1)$' } }
-message: '`hashlib.$H` is not collision resistant; use SHA-256, or pass `usedforsecurity=False` for a checksum'
+message:
+  what: "`hashlib.$H` is used without `usedforsecurity=False`"
+  why: "MD5 and SHA-1 can be forged by collision, so a digest of either proves nothing about who wrote the data (CWE-327)"
+  after_fix: "Becomes `hashlib.sha256`, so digests change and anything that stored or compared the old values must be recomputed; if this is only a checksum, pass `usedforsecurity=False` instead"
 fix: 'hashlib.sha256($$$A)'
 ```
 

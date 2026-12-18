@@ -20,7 +20,10 @@ match:
   has: { kind: string, pattern: $V }
   not: { regex: '^autoComplete=["'']\s*(on|off|(section-\S+\s+)?((shipping|billing)\s+)?((home|work|mobile|fax|pager)\s+)?(name|honorific-prefix|given-name|additional-name|family-name|honorific-suffix|nickname|username|new-password|current-password|one-time-code|organization-title|organization|street-address|address-line[123]|address-level[1-4]|country|country-name|postal-code|cc-name|cc-given-name|cc-additional-name|cc-family-name|cc-number|cc-exp|cc-exp-month|cc-exp-year|cc-csc|cc-type|transaction-currency|transaction-amount|language|bday|bday-day|bday-month|bday-year|sex|url|photo|tel|tel-country-code|tel-national|tel-area-code|tel-local|tel-local-prefix|tel-local-suffix|tel-extension|email|impp)(\s+webauthn)?)\s*["'']$' }
   inside: { any: [{kind: jsx_opening_element}, {kind: jsx_self_closing_element}], has: { field: name, regex: '^input$' } }
-message: "`$$MATCH` is not a valid autofill value"
+message:
+  what: "`$$MATCH` is not a valid autofill value"
+  why: "Browsers and password managers ignore an invalid autofill value, so users lose autofill, which hurts people with motor or memory impairments most"
+  after_fix: "Replaces the field name with the nearest valid HTML autofill name when exactly one is within two edits; confirm it is the field you meant, since the wrong one fills the wrong data"
 fix:
   - replace: { target: $V, with: "$V|nearest(name, honorific-prefix, given-name, additional-name, family-name, honorific-suffix, nickname, username, new-password, current-password, one-time-code, organization-title, organization, street-address, country, country-name, postal-code, cc-name, cc-given-name, cc-additional-name, cc-family-name, cc-number, cc-exp, cc-exp-month, cc-exp-year, cc-csc, cc-type, transaction-currency, transaction-amount, language, bday, bday-day, bday-month, bday-year, sex, url, photo, tel, tel-country-code, tel-national, tel-area-code, tel-local, tel-local-prefix, tel-local-suffix, tel-extension, email, impp, address-line1, address-line2, address-line3, address-level1, address-level2, address-level3, address-level4, on, off)" }
 ```

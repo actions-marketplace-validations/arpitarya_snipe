@@ -106,9 +106,14 @@ utils:
       - inside: { kind: program }
       - inside: { kind: statement_block, inside: { matches: describe-fn } }
 match:
-  any: [{ matches: test-call }, { matches: describe-call }]
+  any:
+    - { matches: test-call, has: { field: function, pattern: $FN } }
+    - { matches: describe-call, has: { field: function, pattern: $FN } }
   inside: { stopBy: end, any: [{ kind: if_statement }, { kind: switch_statement }, { kind: ternary_expression }] }
-message: "Use `test.skipIf` or `test.runIf` instead of a condition"
+message:
+  what: "`$FN` is declared inside a condition"
+  why: "A test declared inside a condition vanishes from the report when the condition is false, so nobody can tell it was skipped rather than passed"
+  after_fix: "`test.runIf(cond)` or `test.skipIf(!cond)` declares the test every time and reports it as skipped when the condition fails; pick the one that fits and rewrite the call by hand"
 ```
 
 ## How to fix

@@ -108,10 +108,13 @@ utils:
       - inside: { kind: statement_block, inside: { matches: describe-fn } }
 match:
   kind: call_expression
-  has: { field: function, regex: '^jest\.' }
+  has: { field: function, regex: '^jest\.', pattern: $METHOD }
 where:
   $$MATCH: { calls: methods }
-message: "`$$MATCH` is restricted in this project"
+message:
+  what: "`$METHOD` is a `jest` method this project has restricted"
+  why: "The project lists it in `methods` because it has a better convention (a shared fake-timer helper, a mock factory), so a direct call bypasses that convention and drifts from the rest of the suite"
+  after_fix: "Replace the call with the project's convention, which the rule cannot name for you; the replacement may behave differently, so check the tests it touches"
 ```
 
 ## How to fix

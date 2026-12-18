@@ -28,7 +28,10 @@ match:
     - all:
         - has: { field: value, kind: call_expression, has: { field: function, regex: '^(React\.)?useRef$' } }
         - not: { has: { field: name, regex: '^(ref|[a-z][A-Za-z0-9]*Ref)$' } }
-message: "Name this variable for what it holds: `…Context`, `…Id` or `…Ref`"
+message:
+  what: "`$$MATCH` is named for something other than what it holds"
+  why: "The suffix tells a reader what the variable is before they find its declaration: a `Context` goes in `useContext`, an `Id` in an attribute, a `Ref` in a `ref` prop, so a mismatch misleads them"
+  after_fix: "You rename the variable to end in `Context`, `Id` or `Ref`, using the editor's rename so every use follows; behaviour is the same, only the name changes"
 ```
 
 ## How to fix

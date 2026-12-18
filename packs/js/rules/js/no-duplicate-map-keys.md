@@ -26,7 +26,10 @@ match:
           inside: { kind: new_expression, has: { field: constructor, regex: '^Map$' } }
 constraints:
   K: { any: [{ kind: string }, { kind: number }] }
-message: "This `Map` has the key `$K` twice; the later entry replaces the earlier one"
+message:
+  what: "The key `$K` appears twice in this `new Map([...])`"
+  why: "The later entry replaces the earlier one without any warning, so one of the two values written is dead code and the map holds a value that may not be the intended one"
+  after_fix: "You decide which entry is meant, then fix the key of the wrong one or delete it; the map then holds both values or only the intended one"
 ```
 
 ## How to fix

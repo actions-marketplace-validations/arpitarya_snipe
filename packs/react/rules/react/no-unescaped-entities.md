@@ -16,7 +16,10 @@ JSX text doesn't contain `>`, `"`, `'` or `}` unescaped.
 match:
   kind: jsx_text
   regex: '[>"''}]'
-message: "Escape this character in JSX text, e.g. `&apos;` or `{\"'\"}`"
+message:
+  what: "This JSX text contains an unescaped `>`, `\"`, `'` or `}` (line $$LINE)"
+  why: "These characters are easy to misread as markup or code, and a stray `}` is usually a typo for an expression that was never closed"
+  after_fix: "Each such character becomes an HTML entity (`&gt;`, `&quot;`, `&apos;`, `&#125;`); the page shows the same text, and only the source changes"
 fix:
   - edit-text: { pattern: '>', replace: '&gt;' }
   - edit-text: { pattern: '"', replace: '&quot;' }

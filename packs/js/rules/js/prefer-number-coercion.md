@@ -29,7 +29,10 @@ match:
         - pattern: $W2
 constraints:
   V: { not: { kind: spread_element } }
-message: "Coerce with `Number`"
+message:
+  what: "`$V` is converted with `parseFloat` or `parseInt(…, 10)`, which read only a numeric prefix"
+  why: "These functions stop at the first non-digit, so `'50px'` quietly becomes 50 and `'12abc'` becomes 12, where `Number` gives `NaN` and exposes the bad input"
+  after_fix: "`Number($V)` (or `Math.trunc(Number($V))` for an integer) replaces it; input with trailing text now gives `NaN`, so where the prefix was intended, refuse the edit"
 fix:
   - replace: { target: $W1, with: "Number($V)" }
   - replace: { target: $W2, with: "Math.trunc(Number($V))" }

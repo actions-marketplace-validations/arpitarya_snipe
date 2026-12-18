@@ -110,7 +110,10 @@ match:
     - all: [{ pattern: "expect(await $P).not.$M($$$A)" }, { pattern: $W1 }]
 constraints:
   M: { regex: '^to' }
-message: "Use `await expect(…).resolves`"
+message:
+  what: "`expect(await $P)` unwraps the promise before asserting on it"
+  why: "`resolves` keeps the promise inside the assertion, so a rejection fails with the assertion's message, and the form matches `rejects`; awaiting outside makes it fail as a bare thrown error"
+  after_fix: "It becomes `await expect($P).resolves.<matcher>(...)` with the same matcher and arguments; the test passes and fails on the same values, and only the failure message changes"
 fix:
   - replace: { target: $W0, with: 'await expect($P).resolves.$M($$$A)' }
   - replace: { target: $W1, with: 'await expect($P).resolves.not.$M($$$A)' }

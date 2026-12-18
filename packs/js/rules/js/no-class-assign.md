@@ -20,7 +20,10 @@ match:
   kind: identifier
 where:
   $$MATCH: [write, { binding: class }]
-message: "`$$MATCH` is a class; don't assign to it"
+message:
+  what: "`$$MATCH` is the name of a class, and a new value is assigned to it"
+  why: "After the assignment the name no longer means the class, so every later use of `$$MATCH` silently refers to something else, and `new $$MATCH()` may fail"
+  after_fix: "You assign to a new variable instead; the class name keeps its meaning and the later code that used the new value must be pointed at the new name"
 ```
 
 ## How to fix

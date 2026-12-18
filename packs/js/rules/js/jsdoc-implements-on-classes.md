@@ -41,7 +41,10 @@ match:
         any:
           - matches: fn-decl
           - {kind: export_statement, has: {field: declaration, matches: fn-decl}}
-message: "`@implements` belongs on a class or constructor; mark this function `@class` or move the tag to the class"
+message:
+  what: "`@implements` is on the JSDoc of a plain function that is not marked `@class` or `@constructor` (line $$LINE)"
+  why: "A function does not implement an interface, so tools that read the tag either ignore it or treat the function as a class it is not"
+  after_fix: "Adding `@class` declares the function a constructor, or removing the line (moving it to the real class) drops the claim; which one is right depends on whether this function is a constructor, which you decide"
 fix:
   choices:
     - label: constructor

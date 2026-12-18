@@ -20,7 +20,10 @@ match:
   any: [{kind: arrow_function}, {kind: function_expression}]
   regex: '^async\b'
   inside: { kind: arguments, inside: { kind: call_expression, has: { field: function, kind: member_expression, has: { field: property, regex: '^finally$' } } } }
-message: "An async `finally` callback delays the chain and swallows nothing it throws into the result; make the cleanup synchronous or await it before"
+message:
+  what: "The callback given to `.finally()` is `async` (line $$LINE)"
+  why: "The chain waits for the callback's promise, but its value is dropped and a rejection from it replaces the original result or error, which is easy to miss"
+  after_fix: "A synchronous callback, or the awaited cleanup moved into a `try … finally` in an async function, makes the order explicit; you decide whether the cleanup must finish before the chain continues"
 ```
 
 ## How to fix

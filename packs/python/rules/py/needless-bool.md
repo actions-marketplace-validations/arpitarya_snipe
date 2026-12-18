@@ -21,7 +21,10 @@ match:
         return True
     else:
         return False
-message: "Return `bool($C)` directly"
+message:
+  what: "`if $C: return True else: return False` restates its own condition"
+  why: "The two branches only turn the condition into a bool, so a reader checks both branches to learn what a single expression says"
+  after_fix: "`return bool($C)` gives the same bool, since `bool` runs the same `__bool__` test as the `if` did; the text changes and the result does not"
 fix: "return bool($C)"
 ```
 

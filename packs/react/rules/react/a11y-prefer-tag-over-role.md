@@ -20,9 +20,12 @@ match:
   - any:
     - {kind: jsx_opening_element}
     - {kind: jsx_self_closing_element}
-  - has: {field: name, regex: ^(div|span)$}
-  - has: {kind: jsx_attribute, regex: '^role=["''](button|checkbox|radio|link|heading|img|list|listitem|navigation|main|banner|contentinfo|complementary|table|row|cell|columnheader|rowheader|textbox|separator|dialog|form|article|region|progressbar|meter|option|listbox|combobox)["'']$'}
-message: Use the native element instead of `role` on a `div` or `span`
+  - has: {field: name, regex: ^(div|span)$, pattern: $EL}
+  - has: {kind: jsx_attribute, regex: '^role=["''](button|checkbox|radio|link|heading|img|list|listitem|navigation|main|banner|contentinfo|complementary|table|row|cell|columnheader|rowheader|textbox|separator|dialog|form|article|region|progressbar|meter|option|listbox|combobox)["'']$', pattern: $RL}
+message:
+  what: "`<$EL>` is given `$RL` instead of using the native element"
+  why: "The native element brings keyboard handling, focus and states for free; a role brings only the announcement, so the custom element misbehaves for keyboard users"
+  after_fix: "You swap in the native element (`<button>`, `<a href>`, `<nav>`, ...) and drop the role; markup and styling change, but keyboard behaviour comes built in"
 ```
 
 ## How to fix

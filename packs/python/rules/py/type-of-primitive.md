@@ -19,7 +19,10 @@ match:
   all:
   - has: {field: function, regex: ^type$}
   - has: {field: arguments, regex: ^\(\s*(""|'')\s*\)$}
-message: Write `str`
+message:
+  what: "`$$MATCH` takes the type of a literal the long way round"
+  why: "The type of a literal is fixed, so the call computes at run time what the code could just name; it also reads as if the type were not known"
+  after_fix: "The builtin `str` is the same type object, so behaviour does not change; the call is dropped and the line is shorter"
 fix: str
 ```
 

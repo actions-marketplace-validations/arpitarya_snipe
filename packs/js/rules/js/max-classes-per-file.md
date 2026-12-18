@@ -20,7 +20,10 @@ match:
   any: [{kind: class_declaration}, {kind: class}]
   follows: { stopBy: end, any: [{kind: class_declaration}, {kind: export_statement, has: { kind: class_declaration }}, {kind: lexical_declaration, has: { stopBy: end, kind: class }}] }
   inside: { kind: program, stopBy: end }
-message: "This file declares more than one class; move this one to its own file"
+message:
+  what: "This class is the second or later class declared in this file (line $$LINE)"
+  why: "One class per file keeps each class findable by its file name and its imports explicit; several in one file hide the extras from search and tooling"
+  after_fix: "You move the class to its own file and import it where it is used; behaviour is the same, but every user of the class needs a new import and any private helper it shared must be exported"
 ```
 
 ## How to fix

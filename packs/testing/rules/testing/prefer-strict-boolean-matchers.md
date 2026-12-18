@@ -114,7 +114,10 @@ match:
     - all:
       - has: { field: function, has: { field: property, regex: '^toBeFalsy$', pattern: $F } }
       - has: { field: arguments, regex: '^\(\)$', pattern: $FA }
-message: "Use `toBe(true)` or `toBe(false)`"
+message:
+  what: "`$$MATCH` is a loose truthiness check"
+  why: "`toBeTruthy` and `toBeFalsy` pass for `1`, `\"\"`, `null` or `undefined`, so a value of the wrong type goes unnoticed and the test passes anyway"
+  after_fix: "`toBe(true)` or `toBe(false)` accepts only the exact boolean; a value that is merely truthy or falsy now fails the assertion, so a test that passed before may fail and show a real type bug"
 fix:
   - replace: { target: $T, with: toBe }
   - replace: { target: $TA, with: '(true)' }

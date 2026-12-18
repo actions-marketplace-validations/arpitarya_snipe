@@ -17,10 +17,13 @@ An `async def` does not call a function that runs a process to its end — `subp
 ```snipe
 match:
   kind: call
-  has: {field: function, regex: '^(subprocess\.(run|call|check_call|check_output|getoutput|getstatusoutput)|os\.(system|posix_spawn|posix_spawnp))$'}
+  has: {field: function, pattern: $F, regex: '^(subprocess\.(run|call|check_call|check_output|getoutput|getstatusoutput)|os\.(system|posix_spawn|posix_spawnp))$'}
   inside: {kind: function_definition, regex: '^async\s', stopBy: {any: [{kind: function_definition}, {kind: lambda}]}}
 
-message: "This call blocks the event loop"
+message:
+  what: "`$F(...)` runs a process to its end inside an `async def`"
+  why: "The call blocks the event loop until the process exits, so no other task on the loop runs meanwhile and timeouts and I/O stall"
+  after_fix: "You replace it with `asyncio.create_subprocess_exec` and `await proc.wait()`, or run it with `await asyncio.to_thread(...)`; the loop then keeps serving other tasks while the process runs, and the surrounding code must await the result"
 ```
 
 ## How to fix

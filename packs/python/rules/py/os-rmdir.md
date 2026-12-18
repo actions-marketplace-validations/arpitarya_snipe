@@ -16,7 +16,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: 'os.rmdir($P)'
-message: "Use pathlib: `Path.rmdir`"
+message:
+  what: "`os.rmdir($P)` removes the directory `$P` through the `os` string API"
+  why: "Path work split between `os` and `pathlib` is harder to read, and the string form does not chain with other path operations"
+  after_fix: "`pathlib.Path($P).rmdir()` removes the same empty directory and raises on the same errors; `pathlib` must be imported"
 fix: 'pathlib.Path($P).rmdir()'
 ```
 

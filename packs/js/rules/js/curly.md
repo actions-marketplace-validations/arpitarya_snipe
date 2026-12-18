@@ -22,7 +22,10 @@ match:
       has: { not: { any: [{kind: statement_block}, {kind: if_statement}] }, pattern: $S }
     - any: [{kind: for_statement}, {kind: for_in_statement}, {kind: while_statement}, {kind: do_statement}]
       has: { field: body, not: { kind: statement_block }, pattern: $S }
-message: "Wrap the body in braces"
+message:
+  what: "This `if`, `else` or loop body has no braces (line $$LINE)"
+  why: "Without braces, a second statement added under the first looks guarded by the condition but runs every time"
+  after_fix: "The body is wrapped in `{ }`; layout only, the code does the same as before"
 fix:
   - replace: { target: $S, with: "{ $S }" }
 ```

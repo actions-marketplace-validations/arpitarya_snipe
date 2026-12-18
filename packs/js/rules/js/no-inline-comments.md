@@ -23,7 +23,10 @@ match:
   inside: { kind: program, stopBy: end }
 where:
   $$MATCH: trailing
-message: "Put the comment on its own line"
+message:
+  what: "The comment `$$MATCH` shares a line with code"
+  why: "A comment above the code is easier to read and survives edits to the line, where a trailing one gets pushed off the screen or left behind"
+  after_fix: "The comment moves to its own line above the code, so no code changes; it may now read as describing what follows instead of that one line"
 fix:
   - move: { before: $P }
 ```

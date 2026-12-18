@@ -20,7 +20,10 @@ match:
   all:
     - has: {field: function, regex: '^self\.(assertTrue|assertFalse|assertIsNone|assertIsNotNone)$'}
     - has: {field: arguments, has: {nthChild: 1, any: [{kind: string}, {kind: integer}, {kind: float}, {kind: 'true'}, {kind: 'false'}, {kind: none}]}}
-message: "This assertion's result is fixed"
+message:
+  what: "`$$MATCH` asserts on a literal, so its result is fixed"
+  why: "The outcome never depends on the code under test, so the assertion tests nothing while reading as if it did"
+  after_fix: "Assert on the value under test, or call `self.fail(...)` for a deliberate failure; the test then depends on the code and may start to fail"
 ```
 
 ## How to fix

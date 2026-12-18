@@ -14,7 +14,10 @@ A fixture rule for the L3 language matrix (SR-LAW-3); it checks nothing real.
 match:
   kind: variable_declaration
   has: { kind: variable_declarator, pattern: $D }
-message: "Use let instead of var"
+message:
+  what: "Use let instead of var for `$D`"
+  why: "the fixture rule flags this spot as a problem"
+  after_fix: "fixing it removes the flagged spot"
 fix: "let $D;"
 ```
 

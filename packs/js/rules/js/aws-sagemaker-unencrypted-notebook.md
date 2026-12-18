@@ -17,7 +17,7 @@ An AWS CDK `CfnNotebookInstance` is created with a `kmsKeyId`.
 ```snipe
 match:
   kind: new_expression
-  has: { field: constructor, regex: '(^|\.)CfnNotebookInstance$' }
+  has: { field: constructor, pattern: $C, regex: '(^|\.)CfnNotebookInstance$' }
   not:
     has:
       field: arguments
@@ -25,7 +25,10 @@ match:
         - has: { kind: object, has: { kind: pair, has: { field: key, regex: '^["'']?kmsKeyId["'']?$' } } }
         - has: { kind: spread_element }
         - has: { kind: identifier, nthChild: 3 }
-message: "This notebook's volume is not encrypted with a KMS key"
+message:
+  what: "`new $C(...)` creates a notebook without a `kmsKeyId`"
+  why: "Without a customer KMS key the notebook's storage volume is not encrypted with a key the account controls, so you cannot restrict or revoke access to the data through the key"
+  after_fix: "You must pass `kmsKeyId` with the key that should encrypt the volume; the key has its own cost and policy, and changing it on an existing notebook replaces its volume"
 ```
 
 ## How to fix

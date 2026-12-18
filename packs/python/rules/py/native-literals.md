@@ -21,7 +21,10 @@ match:
   has: {field: function, pattern: $F}
 constraints:
   L: {any: [{kind: string, not: {regex: '^[rR]?[bBfF]'}}, {kind: integer}, {kind: float}]}
-message: "`$L` is already the right type"
+message:
+  what: "`$F($L)` converts a literal to the type it already has"
+  why: "The literal is already of that type, so the call does nothing but add noise and hide that the value is a constant"
+  after_fix: "The bare literal `$L` replaces the call; the value and its type are the same"
 fix: "$L"
 ```
 

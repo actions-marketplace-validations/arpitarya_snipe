@@ -28,7 +28,10 @@ match:
           not: {regex: ^return\s+None$}
     - not:
         has: {field: return_type, kind: type}
-message: Write a bare `return`
+message:
+  what: "`$$MATCH` in a function that never returns a real value"
+  why: "The explicit `None` suggests the function produces a result, so a reader looks for the value at the call sites and finds none; a bare `return` says it only exits early"
+  after_fix: "A bare `return` replaces it; the function still returns `None`, so behaviour is unchanged (layout only)"
 fix: return
 ```
 

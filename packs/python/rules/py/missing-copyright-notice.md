@@ -19,7 +19,10 @@ match:
   kind: module
   has: {nthChild: 1}
   not: {has: {kind: comment, stopBy: end, regex: '(?i)copyright\s+((\(c\)|©)\s+)?\d{4}'}}
-message: "Add a copyright notice"
+message:
+  what: "This file has no copyright notice in its comments (line $$LINE)"
+  why: "Some projects require every file to name its copyright holder so the notice survives when a file is copied out on its own"
+  after_fix: "You write the holder and the year as a comment at the top, for example `# Copyright 2026 <holder>`; the file then carries its own notice"
 ```
 
 ## How to fix

@@ -21,11 +21,14 @@ match:
     field: right
     kind: call
     all:
-    - has: {field: function, regex: '^(typing\.)?NamedTuple$'}
+    - has: {field: function, pattern: $F, regex: '^(typing\.)?NamedTuple$'}
     - has:
         field: arguments
         has: {kind: list}
-message: Write the NamedTuple as a class
+message:
+  what: "`$F(...)` declares a named tuple with the call syntax"
+  why: "The class form reads as a type and supports defaults, docstrings and methods, none of which the call form can carry"
+  after_fix: "You write `class Name(NamedTuple):` with one `field: type` line per entry, which type checkers read the same way; you add defaults or a docstring only if wanted"
 ```
 
 ## How to fix

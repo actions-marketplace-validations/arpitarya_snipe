@@ -21,9 +21,13 @@ that needs the new case.
 ```snipe
 match:
   kind: switch_statement
+  has: { field: value, pattern: $V }
 type:
   $$MATCH: non-exhaustive
-message: "This `switch` has no `case` for some members of its value's type, and no `default`"
+message:
+  what: "`switch $V` leaves out members of its value's type and has no `default`"
+  why: "When a member is added to the union, a `switch` that silently skips it lets the new value fall through to whatever comes after, instead of TypeScript pointing at the `switch`"
+  after_fix: "Add a `case` for each missing member, or a `default` if they share one behaviour; you decide what each does, and the compiler then flags a `switch` that falls behind"
 ```
 
 ## How to fix

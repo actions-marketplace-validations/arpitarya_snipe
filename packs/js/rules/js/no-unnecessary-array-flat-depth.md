@@ -15,7 +15,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: "$A.flat(1)"
-message: "`1` is the default depth"
+message:
+  what: "`$A.flat(1)` passes the default depth"
+  why: "`1` is already the default depth of `flat`, so the argument adds noise and suggests a non-default choice was made"
+  after_fix: "`$A.flat()` replaces it with the same result"
 fix: "$A.flat()"
 ```
 

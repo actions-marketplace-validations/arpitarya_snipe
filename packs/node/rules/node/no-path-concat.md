@@ -21,7 +21,10 @@ constraints:
   S: { kind: string, regex: '^.[/\\]' }
 where:
   $D: undeclared
-message: "Build the path with `path.join($D, ...)`, not `+`"
+message:
+  what: "`$D` is joined to the path `$S` with `+`"
+  why: "String concatenation hard-codes one separator and keeps `..` and doubled slashes, where `path.join` writes a path for the platform the code runs on"
+  after_fix: "`path.join($D, $S)` normalises the result for the platform; the file may need `path` imported first, and the string may lose a doubled slash"
 fix: "path.join($D, $S)"
 ```
 

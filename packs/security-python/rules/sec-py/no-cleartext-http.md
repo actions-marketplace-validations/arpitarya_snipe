@@ -21,6 +21,7 @@ match:
     - has:
         field: function
         regex: '^(requests|httpx)\.(get|post|put|patch|delete|head|options|request|stream)$'
+        pattern: $FN
     - has:
         field: arguments
         has:
@@ -28,7 +29,10 @@ match:
           kind: string
           regex: '^[rbf]?[''\"]http://'
           not: { regex: '^[rbf]?[''\"]http://(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0)' }
-message: 'This URL is plain HTTP; use `https://`'
+message:
+  what: "`$FN` is called with a plain `http://` URL"
+  why: "The request, and any token or password in it, crosses the network readable and changeable by anyone on the path (CWE-319)"
+  after_fix: "Switching to `https://` encrypts the traffic and checks the server's identity; the server must already serve HTTPS, so you may need a proxy or a private tunnel first"
 ```
 
 ## How to fix

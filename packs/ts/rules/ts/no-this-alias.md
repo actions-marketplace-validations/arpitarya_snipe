@@ -18,9 +18,12 @@ since: 0.1.0
 match:
   kind: variable_declarator
   all:
-    - has: { field: name, kind: identifier }
+    - has: { field: name, kind: identifier, pattern: $N }
     - has: { field: value, kind: this }
-message: "Use an arrow function instead of aliasing `this`"
+message:
+  what: "`this` is stored in the variable `$N`"
+  why: "Arrow functions keep the outer `this`, so an alias only adds a name to keep track of and invites using the wrong `this` inside a regular function"
+  after_fix: "Turn the callbacks that use `$N` into arrow functions and use `this` directly; arrows have their own `this` and `arguments` rules, so check each callback"
 ```
 
 ## How to fix

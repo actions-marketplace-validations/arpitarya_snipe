@@ -16,7 +16,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: set($X[::-1])
-message: "The reversal changes nothing; write `set($X)`"
+message:
+  what: "`set($X[::-1])` reverses `$X` before turning it into a set"
+  why: "A set has no order, so the reversed copy gives exactly the same set as `$X`; the slice only allocates a copy of the whole sequence for nothing"
+  after_fix: "`set($X)` replaces it; the set is identical, and it is built without the extra reversed copy"
 fix: "set($X)"
 ```
 

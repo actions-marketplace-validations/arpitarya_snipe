@@ -17,6 +17,8 @@ The result of `useState` is destructured into exactly two names, the second star
 ```snipe
 match:
   kind: variable_declarator
+  all:
+    - has: { field: name, pattern: $V }
   has: { field: value, kind: call_expression, has: { field: function, regex: '^(React\.)?useState$' } }
   not:
     has:
@@ -25,7 +27,10 @@ match:
       all:
         - has: { nthChild: 2, kind: identifier, regex: '^set[A-Z]' }
         - not: { has: { nthChild: 3 } }
-message: "Destructure `useState` as `[value, setValue]`"
+message:
+  what: "`useState` result bound to `$V` is not a `[value, setValue]` pair"
+  why: "The pair naming makes the setter findable from the value and the reverse, so a name like `state[1]` or `setter` hides what it updates"
+  after_fix: "You destructure into two names such as `[thing, setThing]`; behaviour is the same, and every use of the old name must follow the rename"
 ```
 
 ## How to fix

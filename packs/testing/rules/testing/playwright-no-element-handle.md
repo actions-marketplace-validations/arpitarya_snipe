@@ -109,7 +109,10 @@ match:
   any:
     - all: [{ pattern: "$P.$($S)" }, { pattern: $W0 }]
     - all: [{ pattern: "$P.$$($S)" }, { pattern: $W1 }]
-message: "Use a locator instead of an element handle"
+message:
+  what: "`$P` is queried for `$S` with an element handle instead of a locator"
+  why: "A handle points at one DOM node, which goes stale when the page re-renders, so a later action fails on a detached element; a locator finds the element again each time and auto-waits"
+  after_fix: "`locator(selector)` replaces the call; a locator is lazy and strict, so it waits for the element and errors if the selector matches several, where the handle resolved once; code that indexed the array `$$` returned needs `.all()` or `.nth()`"
 fix:
   - replace: { target: $W0, with: '$P.locator($S)' }
   - replace: { target: $W1, with: '$P.locator($S)' }

@@ -34,7 +34,10 @@ match:
             kind: template_substitution
             not:
               regex: CSS\.escape
-message: Escape the value with `CSS.escape()` before putting it in a selector
+message:
+  what: "A value is joined into a selector string given to `querySelector`, `closest` or `matches` without `CSS.escape` (line $$LINE)"
+  why: "An id or class with a special character such as `.` or `:` makes the selector invalid or match a different element than the one intended"
+  after_fix: "Wrapping the joined value in `CSS.escape()` makes it match literally, so the selector finds the right element for any id; you decide which parts of the string are values"
 ```
 
 ## How to fix

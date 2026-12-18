@@ -25,7 +25,10 @@ match:
     - pattern: "for (;;) { if ($D) break; $$$B }"
       not: { pattern: "for (;;) { if (!$C) break; $$$B }" }
       all: [{ pattern: $POS }]
-message: "Move the condition into the `while`"
+message:
+  what: "An endless loop starts by breaking out on a condition (line $$LINE)"
+  why: "The loop's exit hides inside the body as the first statement, so a reader sees `while (true)` and has to read on to learn when it stops"
+  after_fix: "The condition moves into the `while (…)` head (negated if it was the break condition); the loop runs the same iterations"
 fix:
   - replace: { target: $NEG, with: "while ($C) {\n  $$$B\n}" }
   - replace: { target: $POS, with: "while (!($D)) {\n  $$$B\n}" }

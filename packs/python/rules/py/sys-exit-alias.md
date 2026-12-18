@@ -18,7 +18,10 @@ match:
   kind: identifier
   regex: '^(exit|quit)$'
   inside: {kind: call, field: function}
-message: "Use `sys.exit`"
+message:
+  what: "`$$MATCH()` is the interactive-shell exit added by `site`"
+  why: "`exit` and `quit` are put into builtins by the `site` module for the interactive prompt, so they are missing under `python -S` and in frozen apps and the call raises a NameError"
+  after_fix: "The call becomes `sys.exit(...)`, which is always available and exits the same way; `sys` must be imported where the builtin was used"
 fix: "sys.exit"
 ```
 

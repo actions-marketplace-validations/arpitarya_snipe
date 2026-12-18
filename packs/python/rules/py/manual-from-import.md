@@ -16,7 +16,10 @@ since: 0.5.0
 match:
   kind: import_statement
   pattern: import $A.$B as $B
-message: "Write `from $A import $B`"
+message:
+  what: "`import $A.$B as $B` spells a `from` import with an alias"
+  why: "The alias repeats the module's own name, so the longer form says nothing the `from` form does not"
+  after_fix: "`from $A import $B` binds the same name to the same module; behaviour does not change"
 fix: "from $A import $B"
 ```
 

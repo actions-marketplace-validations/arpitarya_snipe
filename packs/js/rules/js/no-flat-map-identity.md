@@ -19,7 +19,10 @@ match:
     - pattern: $XS.flatMap(($X) => $X)
     - pattern: $XS.flatMap($X => $X)
     - pattern: "$XS.flatMap(function ($X) { return $X; })"
-message: "Use `.flat()` instead of `.flatMap` with an identity callback"
+message:
+  what: "`flatMap` maps each `$X` to itself"
+  why: "A callback that returns its argument unchanged makes `flatMap` do exactly what `flat()` does, but hides that behind a function the reader has to inspect"
+  after_fix: "`.flat()` replaces the call with the same flattening of arrays; check any object with its own `flat` method, whose result could differ"
 fix: "$XS.flat()"
 ```
 

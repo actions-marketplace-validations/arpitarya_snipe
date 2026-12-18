@@ -17,7 +17,10 @@ A literal that approximates π, τ or e to at least two decimals (`3.14`, `6.28`
 match:
   kind: float
   regex: '^3\.14\d*$'
-message: "Use `math.pi`"
+message:
+  what: "`$$MATCH` approximates pi by hand"
+  why: "A typed-in value carries only a few digits and does not say what it is, so results differ from `math.pi` in the later digits and readers must guess the intent"
+  after_fix: "`math.pi` is exact to double precision, so results can change in the last digits; `math` must be imported, and the code needs it as a name in scope"
 fix: "math.pi"
 ```
 

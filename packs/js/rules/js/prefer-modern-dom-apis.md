@@ -17,7 +17,10 @@ since: 0.5.0
 
 match:
   pattern: $P.replaceChild($N, $O)
-message: "Use `$O.replaceWith($N)`"
+message:
+  what: "`$P.replaceChild($N, $O)` replaces a node through a reference to its parent"
+  why: "The call needs the parent in hand and throws if `$O` is not a child of `$P`, and its argument order (new node first, old second) is easy to swap"
+  after_fix: "`$O.replaceWith($N)` does the same without naming the parent; it returns nothing where `replaceChild` returned the old node, and it works on whatever parent `$O` has, so code that uses the return value or relies on the throw needs review"
 fix: "$O.replaceWith($N)"
 ```
 

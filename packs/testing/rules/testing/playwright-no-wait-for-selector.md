@@ -109,7 +109,10 @@ match:
   any:
     - all: [{ pattern: "$P.waitForSelector($S)" }, { pattern: $W0 }]
     - all: [{ pattern: "$P.waitForSelector($S, $O)" }, { pattern: $W1 }]
-message: "Use a locator instead of `waitForSelector`"
+message:
+  what: "`waitForSelector($S)` returns an element handle"
+  why: "`waitForSelector` returns a handle that goes stale when the page re-renders, while a locator re-finds the element each time, so the handle causes flaky failures"
+  after_fix: "It becomes `$P.locator($S).waitFor()`; a locator is strict, so it fails if the selector matches more than one element where `waitForSelector` took the first"
 fix:
   - replace: { target: $W0, with: '$P.locator($S).waitFor()' }
   - replace: { target: $W1, with: '$P.locator($S).waitFor($O)' }

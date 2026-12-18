@@ -28,7 +28,10 @@ match:
   matches: defaulted
   inside: { kind: formal_parameters }
   precedes: { stopBy: end, matches: plain }
-message: "A parameter with a default comes before one without; move it after"
+message:
+  what: "The parameter `$$MATCH` has a default but is followed by one without"
+  why: "A default before a required parameter only applies when the caller passes `undefined` explicitly, so in practice it is never used"
+  after_fix: "You move the defaulted parameters to the end and update every call site; after that the defaults apply when an argument is left out, and callers using the old order must be changed"
 ```
 
 ## How to fix

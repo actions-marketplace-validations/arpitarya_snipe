@@ -31,7 +31,10 @@ match:
       field: value
       pattern: $V
       kind: 'false'
-message: 'This cookie is sent over plain HTTP; set `secure: true`'
+message:
+  what: "`$$MATCH` is set in this cookie's options"
+  why: "A cookie without `Secure` is sent over unencrypted connections, where anyone on the network can read or steal it"
+  after_fix: "Sets `secure: true`, so the browser sends the cookie only over HTTPS; a site served over plain HTTP in development stops receiving it"
 fix:
 - replace:
     target: $V

@@ -32,7 +32,10 @@ match:
 constraints:
   L: { kind: string, regex: '[a-z]' }
   M: { kind: string, regex: '[A-Z]' }
-message: "This comparison is always false (or always true): the string's case can never match"
+message:
+  what: "`$$MATCH` compares a case-converted string with a literal in the other case"
+  why: "`toUpperCase()` returns no lowercase letters (and `toLowerCase()` no uppercase ones), so the `===` can never be true (a `!==` is always true) and the branch it guards never changes"
+  after_fix: "Write the literal in the case the conversion produces (`'ADMIN'` after `toUpperCase()`); you confirm the intended case, and the branch can then run"
 ```
 
 ## How to fix

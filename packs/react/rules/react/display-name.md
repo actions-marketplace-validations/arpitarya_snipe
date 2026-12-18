@@ -46,7 +46,10 @@ constraints:
       - kind: arrow_function
       - kind: function_expression
         not: { has: { field: name, pattern: $NAME } }
-message: "This component has no name, so React DevTools and error messages show it as `Anonymous`"
+message:
+  what: "This component passed to `memo` or `forwardRef` has no name (line $$LINE)"
+  why: "An anonymous component shows up as `Anonymous` in React DevTools and in error messages, which makes both harder to read"
+  after_fix: "For a component held by a top-level `const`, adds `Name.displayName = \"Name\";`, which changes only what DevTools and error messages show; anywhere else you name the function by hand"
 fix:
   - insert-after: { target: $STMT, text: "$NAME.displayName = \"$NAME\";", line: true }
 ```

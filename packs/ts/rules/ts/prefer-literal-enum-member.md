@@ -17,10 +17,15 @@ An enum member's value is a literal (a string, a number or a negative number), n
 ```snipe
 match:
   kind: enum_assignment
+  all:
+    - has: { field: name, pattern: $N }
   has:
     field: value
     not: { any: [{kind: string}, {kind: number}, {kind: template_string, not: { has: { kind: template_substitution } }}, {kind: unary_expression, regex: '^[-+]\s*\d'}] }
-message: "Use a literal value for this enum member"
+message:
+  what: "Enum member `$N` is set by a computed expression"
+  why: "Computed members make an enum's values depend on evaluation order and other code, so they can change without the enum being touched"
+  after_fix: "Write the value of `$N` as a literal; you choose it, and the enum's values then no longer depend on other code"
 ```
 
 ## How to fix

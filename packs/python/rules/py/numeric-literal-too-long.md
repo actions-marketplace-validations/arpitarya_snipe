@@ -17,7 +17,10 @@ A number with more than 10 characters in a stub is written `...`.
 match:
   any: [{kind: integer}, {kind: float}]
   regex: '^.{11,}$'
-message: "Write `...`"
+message:
+  what: "The number `$$MATCH` in a stub is longer than 10 characters"
+  why: "A long value is an implementation detail rather than part of the interface, and in a stub it only adds noise a type checker never uses"
+  after_fix: "The number becomes `...`; layout only, since a stub's values are never run"
 fix: "..."
 ```
 

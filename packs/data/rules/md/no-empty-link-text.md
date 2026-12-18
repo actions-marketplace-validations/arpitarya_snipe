@@ -20,7 +20,10 @@ match:
   any:
     - not: { has: { kind: link_text } }
     - has: { kind: link_text, regex: '^\s*$' }
-message: "Give this link text that says where it goes"
+message:
+  what: "`$$MATCH` is a link with an empty label"
+  why: "A link with no text gives a screen reader nothing to announce and a reader nothing to click, so it is invisible or meaningless to anyone not reading the URL"
+  after_fix: "You write a label that says where the link goes, such as `[the release notes](...)`; the link then has something to read and click"
 ```
 
 ## How to fix

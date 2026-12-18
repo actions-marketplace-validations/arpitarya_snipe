@@ -18,9 +18,12 @@ An imported name in lowercase keeps a lowercase alias: `from os import path as P
 match:
   kind: aliased_import
   all:
-    - has: {field: name, regex: '^[a-z0-9_.]*[a-z][a-z0-9_.]*$', not: {regex: '[A-Z]'}}
+    - has: {field: name, pattern: $N, regex: '^[a-z0-9_.]*[a-z][a-z0-9_.]*$', not: {regex: '[A-Z]'}}
     - has: {field: alias, pattern: $A, regex: '[A-Z]'}
-message: "`$A` is a lowercase name's alias; write it in lowercase"
+message:
+  what: "`$N` is imported under the capitalised alias `$A`"
+  why: "A capitalised alias makes a function or module read as a class or a constant, so a reader expects a different kind of object than the one imported"
+  after_fix: "You drop the alias or write it in lowercase and update each use of `$A` in this file; the imported object itself is the same"
 ```
 
 ## How to fix

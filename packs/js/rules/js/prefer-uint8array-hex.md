@@ -21,7 +21,10 @@ match:
 constraints:
   Z: { regex: '^["'']0["'']$' }
   E: { regex: '^(""|'''')$' }
-message: "Use `$B.toHex()`"
+message:
+  what: "The bytes `$B` are turned into hex by mapping each byte through `toString(16).padStart`"
+  why: "A string is built for each byte and then joined, which is long to read and allocates more than a built-in that does the whole conversion"
+  after_fix: "`$B.toHex()` gives the same lowercase hex; it works only when `$B` is a `Uint8Array`, so confirm that and the runtime support before accepting"
 fix: "$B.toHex()"
 ```
 

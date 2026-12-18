@@ -29,7 +29,10 @@ match:
         stopBy: neighbor
         kind: expression_statement
         inside: { stopBy: neighbor, kind: for_statement, field: condition }
-message: "An assignment in a condition is usually a mistyped comparison"
+message:
+  what: "`$L = $R` is an assignment used as a condition"
+  why: "`if ($L = $R)` assigns `$R` to `$L` and then tests the result, which is almost always a mistyped `===` that silently overwrites `$L`"
+  after_fix: "Either `$L === $R` tests as intended, or `($L = $R)` in a second pair of parentheses states that the assignment is deliberate; the first changes behaviour, the second does not"
 fix:
   choices:
     - label: compare

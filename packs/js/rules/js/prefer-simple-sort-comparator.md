@@ -42,7 +42,10 @@ match:
             - pattern: $F2
 constraints:
   SORT: { regex: '^(sort|toSorted)$' }
-message: "Compare with a subtraction"
+message:
+  what: "`$ARR.$SORT` uses a comparator that returns `1` or `-1` after comparing two values"
+  why: "The three-way form makes the reader trace which way it sorts, and a version that never returns `0` for equal items is an inconsistent comparator, so equal items may reorder unpredictably"
+  after_fix: "A subtraction comparator `a - b` (or `b - a` for descending) replaces it; this sorts numbers only, so for strings use `a.localeCompare(b)`, and check that the values are numbers before accepting"
 fix:
   - replace: { target: $F1, with: "($X1, $Y1) => $X1 - $Y1" }
   - replace: { target: $F2, with: "($X2, $Y2) => $Y2 - $X2" }

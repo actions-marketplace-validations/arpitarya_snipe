@@ -17,7 +17,10 @@ match:
   kind: keyword_argument
   regex: '^scope\s*=\s*["'']function["'']$'
   inside: {kind: argument_list, inside: {kind: call, has: {field: function, regex: '^pytest\.fixture$'}}}
-message: "`function` is the default scope"
+message:
+  what: "`$$MATCH` repeats the default fixture scope"
+  why: "`function` is the scope a fixture has when none is given, so the argument changes nothing and only adds noise to the decorator"
+  after_fix: "The argument is removed; the fixture keeps function scope, so behaviour is unchanged"
 fix: [remove]
 ```
 

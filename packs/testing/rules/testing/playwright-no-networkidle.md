@@ -108,7 +108,10 @@ utils:
 match:
   kind: string
   regex: '^["'']networkidle["'']$'
-message: "Wait for what the test needs instead of `networkidle`"
+message:
+  what: "`$$MATCH` waits for the network to go idle"
+  why: "Network-idle is a guess: pages that poll never reach it and lazy-loading pages reach it early, so the test hangs or goes on before the content is there"
+  after_fix: "Replace the wait with a web-first assertion on what the test needs (`await expect(page.getByRole(\"table\")).toBeVisible()`); you choose what to wait for, and the test then waits exactly as long as that takes"
 ```
 
 ## How to fix

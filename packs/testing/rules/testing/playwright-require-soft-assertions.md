@@ -107,8 +107,11 @@ utils:
 match:
   kind: identifier
   regex: '^expect$'
-  inside: { kind: call_expression, field: function, inside: { kind: member_expression, field: object, inside: { kind: call_expression, field: function } } }
-message: "Use `expect.soft`"
+  inside: { kind: call_expression, pattern: $E, field: function, inside: { kind: member_expression, field: object, inside: { kind: call_expression, field: function } } }
+message:
+  what: "`$E` aborts the test at its first failed check"
+  why: "A plain `expect` throws on the first failure, so in a long end-to-end test the later checks never run and their failures stay hidden until the next run"
+  after_fix: "It becomes `expect.soft(...)`; the test now keeps going and reports every failed check at the end, but steps after a failure run against a page that may already be in a bad state"
 fix: expect.soft
 ```
 

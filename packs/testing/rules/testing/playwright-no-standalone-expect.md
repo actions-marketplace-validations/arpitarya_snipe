@@ -117,7 +117,10 @@ match:
         - kind: function_declaration
         - kind: method_definition
         - { any: [{ kind: arrow_function }, { kind: function_expression }], not: { inside: { kind: arguments, inside: { matches: describe-call } } } }
-message: "`expect` runs outside any test"
+message:
+  what: "`$$MATCH` runs outside any test or hook"
+  why: "An `expect` at the top level or directly in a `describe` callback runs while the file is collected, so its failure is reported as a broken file, or not at all, instead of as a failing test"
+  after_fix: "Move the assertion into a `test(\"...\", ...)` or a hook, which needs a title you choose; it then runs and reports as a test"
 ```
 
 ## How to fix

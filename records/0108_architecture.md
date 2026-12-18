@@ -253,6 +253,8 @@ The decider asked for the architecture to be designed and its gaps filled. The f
 
 - **Built 2026-12-16.** `Diagnostic` in `snipe-core` carries `what`, `why` and `after_fix` ([L12](0014_LAW-12-every-message-explains-itself.md)), with `message` their joined line; the engine's own failures take three parts; `snipe-engine` gained the `similar` dependency to diff a file against the formatter's output per hunk ([L13](0015_LAW-13-flag-the-smallest-span.md)). (W-200 closed, W-202 built, 2026-12-16)
 
+- **Built 2026-12-18.** The engine's and the fixer's test rules carry the three parts of [L12](0014_LAW-12-every-message-explains-itself.md); no behaviour changed. (W-201, 2026-12-18)
+
 ### Alternatives considered
 
 - **One crate, one big module tree:** rejected. Layering can't be checked, and incremental compiles are slower.

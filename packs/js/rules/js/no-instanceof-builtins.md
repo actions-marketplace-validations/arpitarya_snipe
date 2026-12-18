@@ -17,7 +17,10 @@ since: 0.5.0
 
 match:
   pattern: $X instanceof Array
-message: "`instanceof Array` fails for arrays from another realm; use `Array.isArray($X)`"
+message:
+  what: "`$X instanceof Array` is used to check for an array"
+  why: "`instanceof Array` is false for an array that comes from an iframe or another realm, because that realm has its own `Array`, so such arrays are wrongly rejected"
+  after_fix: "`Array.isArray($X)` replaces it and accepts arrays from any realm; code that relied on the old check rejecting a foreign-realm array now sees it pass"
 fix: "Array.isArray($X)"
 ```
 

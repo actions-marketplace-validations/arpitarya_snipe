@@ -42,7 +42,10 @@ match:
       not: { regex: '^aria-[a-z]+=(["''])(ascending|descending|none|other)["'']$' }
     - regex: '^aria-(level|posinset|setsize|colcount|colindex|colspan|rowcount|rowindex|rowspan)=["'']'
       not: { regex: '^aria-[a-z]+=(["''])-?[0-9]+["'']$' }
-message: "`$$MATCH` is not a value this ARIA attribute takes"
+message:
+  what: "`$$MATCH` is not a value this ARIA attribute accepts"
+  why: "Assistive technology ignores an invalid ARIA value or reads it as the default, so the state (pressed, hidden, current, ...) is announced wrongly or not at all"
+  after_fix: "For the true/false attributes you choose `\"true\"` or `\"false\"`; other attributes get no edit, so you pick a token or number the attribute allows, and the announced state follows it"
 fix:
   choices:
     - label: "true"

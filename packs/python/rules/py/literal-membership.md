@@ -19,7 +19,10 @@ match:
   pattern: "[$A, $$$R]"
   not: {has: {any: [{kind: list}, {kind: dictionary}, {kind: set}, {kind: list_splat}]}}
   inside: {kind: comparison_operator, regex: '\sin\s+\[', has: {field: operators, regex: 'in'}}
-message: "Test membership in a set literal"
+message:
+  what: "Membership is tested against a list literal that starts with `$A`"
+  why: "A set answers `in` by hashing in constant time and says that order does not matter, while a list is scanned item by item and suggests an order that is not used"
+  after_fix: "A set literal replaces the list with the same items; the result is the same, but a set needs hashable items, so an unhashable item raises `TypeError`"
 fix: "{$A, $$$R}"
 ```
 

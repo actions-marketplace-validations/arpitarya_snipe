@@ -21,7 +21,10 @@ match:
     kind: function_definition
     stopBy: {kind: function_definition}
     has: {field: name, regex: '^__init__$'}
-message: "`__init__` cannot be a generator"
+message:
+  what: "`$$MATCH` makes `__init__` a generator"
+  why: "A function with `yield` returns a generator, but `__init__` must return `None`, so creating the object raises `TypeError`"
+  after_fix: "You move the generator into its own method; `__init__` then returns `None` and the object can be created, and callers iterate the new method instead"
 ```
 
 ## How to fix

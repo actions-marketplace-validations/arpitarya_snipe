@@ -15,7 +15,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: "axios.all($X)"
-message: "Use `Promise.all`"
+message:
+  what: "`axios.all(...)` is axios's deprecated alias of `Promise.all` (line $$LINE)"
+  why: "The alias is deprecated, so it can be dropped from axios in a later version and stop working, and it adds nothing over the built-in"
+  after_fix: "`Promise.all(...)` takes the same array of requests and resolves to the same array of results; only the spelling changes"
 fix: "Promise.all($X)"
 ```
 

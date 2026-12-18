@@ -85,7 +85,7 @@ fn project_with(name: &str, first_party: bool) -> PathBuf {
         "@acme/security-js",
         "acme/no-url-to-inner-html",
         ("javascript", "JavaScript", "js"),
-        "match:\n  pattern: $EL.innerHTML = $V\nwhere:\n  $V: { from_source: [location.hash, location.search] }\nmessage: \"`$V` comes from the URL and is written as HTML\"",
+        "match:\n  pattern: $EL.innerHTML = $V\nwhere:\n  $V: { from_source: [location.hash, location.search] }\nmessage:\n  what: \"`$V` comes from the URL and is written as HTML\"\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"",
         "function show() {\n  const h = location.hash;\n  document.body.innerHTML = h;\n}",
         "function show() {\n  document.body.textContent = location.hash;\n}",
     );
@@ -94,7 +94,7 @@ fn project_with(name: &str, first_party: bool) -> PathBuf {
         "acme-security-py",
         "acme-py/no-request-mark-safe",
         ("python", "Python", "py"),
-        "match:\n  pattern: mark_safe($V)\nwhere:\n  $V: { from_source: [request.GET, request.POST] }\nmessage: \"`$V` comes from the request and is marked safe\"",
+        "match:\n  pattern: mark_safe($V)\nwhere:\n  $V: { from_source: [request.GET, request.POST] }\nmessage:\n  what: \"`$V` comes from the request and is marked safe\"\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"",
         "def view(request):\n    name = request.GET[\"n\"]\n    return mark_safe(name)",
         "def view(request):\n    return escape(request.GET[\"n\"])",
     );

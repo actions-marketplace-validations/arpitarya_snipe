@@ -44,7 +44,10 @@ where:
   $N: {not: {in: ignorelist}}
 transform:
   T: { replace: { source: $N, replace: '^(.*)$', by: '${1}_' } }
-message: "`$N` hides the builtin of that name"
+message:
+  what: "The name `$N` shadows the Python builtin `$N`"
+  why: "The builtin is hidden for the rest of the scope, so a later `$N(...)` calls the variable and fails or does something else"
+  after_fix: "A local `$N` is renamed with a trailing underscore along with its uses in this file; a public module-level name stays for you to rename, since importers use it, and the builtin then works again"
 fix:
   - rename-symbol-local: {target: $N, to: $T}
 ```

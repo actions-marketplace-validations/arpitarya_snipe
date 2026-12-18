@@ -37,7 +37,10 @@ match:
 constraints:
   A: { matches: operand }
   B: { matches: operand }
-message: "Combine the two guards"
+message:
+  what: "`if ($A)` and `if ($B)` are two guards in a row that exit in the same way"
+  why: "Two checks with identical bodies make the reader compare them to see that they are one rule split in two, and a later edit may change one exit and not the other"
+  after_fix: "One `if ($A || $B)` replaces both and the second guard is removed; `||` checks the conditions in the same order, so the function or loop is left in exactly the same cases"
 fix:
   - replace: { target: $RET, with: "if ($A || $B) return;" }
   - replace: { target: $CONT, with: "if ($A || $B) continue;" }

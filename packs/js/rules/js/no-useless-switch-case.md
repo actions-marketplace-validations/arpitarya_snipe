@@ -19,7 +19,10 @@ match:
   kind: switch_case
   not: { has: { field: body, regex: "." } }
   precedes: { kind: switch_default }
-message: "This case falls through to `default`; it adds nothing"
+message:
+  what: "The empty `$$MATCH` falls straight through to `default`"
+  why: "An empty case right before `default` runs what `default` runs, so it only suggests that this value is handled differently"
+  after_fix: "The case is removed, and the value still reaches `default`; if the case was there to document an expected value, keep it as a comment"
 fix:
   - remove
 ```

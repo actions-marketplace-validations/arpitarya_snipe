@@ -20,7 +20,10 @@ match:
   has: { field: function, kind: identifier, regex: '^(Object|Array|ArrayBuffer|BigInt64Array|BigUint64Array|DataView|Date|Error|AggregateError|EvalError|RangeError|ReferenceError|SyntaxError|TypeError|URIError|Float32Array|Float64Array|Function|Int8Array|Int16Array|Int32Array|Map|WeakMap|Set|WeakSet|Promise|RegExp|Uint8Array|Uint16Array|Uint32Array|Uint8ClampedArray|SharedArrayBuffer|Proxy|WeakRef|FinalizationRegistry)$', pattern: $C }
 where:
   $C: builtin
-message: "Call `$C` with `new`"
+message:
+  what: "The built-in `$C` is called without `new`"
+  why: "Some built-in constructors work without `new` and some throw; `Date()` without `new` even returns a string, not an object, so the result is not what a reader expects"
+  after_fix: "`new $C(…)` replaces the bare call, so you get an instance; for `Date` this changes the value from a string to an object, so check any code that used the string"
 fix:
   - insert-before: "new "
 ```

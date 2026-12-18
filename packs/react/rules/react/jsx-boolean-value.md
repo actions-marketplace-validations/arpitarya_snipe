@@ -18,7 +18,10 @@ match:
   all:
     - has: { nthChild: 1, pattern: $P }
     - has: { kind: jsx_expression, regex: '^\{\s*true\s*\}$' }
-message: "Write `$P`, not `$P={true}`"
+message:
+  what: "`$P={true}` can be written as `$P`"
+  why: "`disabled` and `disabled={true}` mean the same, so the longer spelling only adds noise to read"
+  after_fix: "Writes the bare `$P`; the prop is still `true`, so nothing changes"
 fix: "$P"
 ```
 

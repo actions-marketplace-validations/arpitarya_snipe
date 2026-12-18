@@ -18,7 +18,10 @@ match:
   pattern: $O.values
   not: { inside: { kind: call, field: function } }
   inside: { kind: module, stopBy: end, has: { any: [{kind: import_statement}, {kind: import_from_statement}], regex: '^(import|from)\s+pandas\b' } }
-message: "Use `.to_numpy()` instead of `.values`"
+message:
+  what: "`$O.values` reads the data with `.values`, whose type changes with the data"
+  why: "`.values` returns a NumPy array for some data and an extension array for other data, so the code gets a different type depending on the column's dtype"
+  after_fix: "`.to_numpy()` always returns a NumPy array, which is the same object for plain numeric data; if the receiver is a dict, whose `.values` is right, the change would break it, so confirm the receiver"
 fix: "$O.to_numpy()"
 ```
 

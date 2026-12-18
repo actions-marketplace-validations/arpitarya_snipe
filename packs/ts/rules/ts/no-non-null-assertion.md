@@ -23,7 +23,10 @@ match:
         - pattern: $W
         - inside: { kind: member_expression, stopBy: neighbor }
     - kind: non_null_expression
-message: "Handle the null instead of asserting it away"
+message:
+  what: "`$E!` asserts away a possible null or undefined"
+  why: "The `!` silences the compiler's null check instead of handling the null, so a missing value fails at run time with a TypeError away from this line"
+  after_fix: "Where `!` is followed by `.`, it becomes `$E?`, so a null gives `undefined` instead of a crash; confirm that is the handling wanted, or check for null yourself"
 fix:
   - replace: { target: $W, with: "$E?" }
 ```

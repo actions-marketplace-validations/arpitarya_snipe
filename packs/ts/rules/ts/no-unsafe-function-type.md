@@ -20,7 +20,10 @@ match:
   regex: ^Function$
 where:
   $$MATCH: builtin
-message: "`Function` accepts any function and calls it unchecked; write the signature"
+message:
+  what: "`$$MATCH` is used as a type"
+  why: "`Function` accepts any function and its calls are unchecked, like `any` for functions, so wrong arguments or a wrong result type pass"
+  after_fix: "Write the function's real signature, such as `(event: Event) => void`; you know it, and calls are then checked against it"
 ```
 
 ## How to fix

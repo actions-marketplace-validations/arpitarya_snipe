@@ -19,7 +19,10 @@ since: 0.5.0
 graph:
   import:
     default_member: named
-message: "`$LOCAL` also has a named export `$NAME`; import it as `{ $NAME }` from `$SOURCE`"
+message:
+  what: "`$LOCAL` reads `$NAME` off the default export, which the module also exports by name"
+  why: "The default object and the named export are two bindings that usually hold one value; reading through the default keeps the whole object alive and hides the dependency from tree-shaking"
+  after_fix: "You add `{ $NAME }` to the import from `$SOURCE` and replace each `$LOCAL.$NAME` with `$NAME`; bundlers can then drop what is unused, and the value is the same if the two are one binding"
 ```
 
 ## How to fix

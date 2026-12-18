@@ -23,7 +23,10 @@ constraints:
       - { kind: string, regex: '^["''](0|[1-9][0-9]*)["'']$' }
 where:
   $FN: builtin
-message: "Write a BigInt literal"
+message:
+  what: "`BigInt($A)` converts a constant at run time"
+  why: "The value is known when the code is written, so the call does at run time what a literal like `10n` states directly, and the reader cannot see at a glance that it is a constant"
+  after_fix: "The BigInt literal replaces the call and has the same value; only the spelling changes"
 fix:
   - edit-text: { pattern: '^BigInt\(\s*["'']?([0-9a-fA-FxXoObB_]+)["'']?\s*\)$', replace: '${1}n' }
 ```

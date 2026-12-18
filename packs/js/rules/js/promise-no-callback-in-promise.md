@@ -27,7 +27,10 @@ match:
       inside:
         kind: call_expression
         has: { field: function, kind: member_expression, has: { field: property, regex: '^(then|catch)$' } }
-message: "Do not call a callback inside a promise callback; return the promise instead"
+message:
+  what: "`$$MATCH` calls a node-style callback from inside a `.then()` or `.catch()` callback"
+  why: "The call runs inside the promise's error handling: if the callback throws, the throw becomes a rejection that the callback's caller never sees, and an error later in the chain can make the callback run a second time"
+  after_fix: "Moving the call out of the chain (or returning the promise to the caller) means a throw from it is no longer swallowed and it runs exactly once; you restructure the function so the caller gets the result either way"
 ```
 
 ## How to fix

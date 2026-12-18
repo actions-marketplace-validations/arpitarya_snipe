@@ -20,7 +20,10 @@ match:
   all:
     - has: { kind: property_identifier, regex: '^id$' }
     - has: { any: [{ kind: string }, { kind: jsx_expression, has: { kind: string } }] }
-message: "Use an id from `useId()` instead of a fixed string"
+message:
+  what: "`$$MATCH` is a fixed `id` string"
+  why: "A component can be rendered twice on one page, and the second copy then repeats the id, so labels, anchors and ARIA references point at the wrong element"
+  after_fix: "You take the id from `useId()` and use the same value in the elements that point at it; each copy of the component then has its own id and the references stay correct"
 ```
 
 ## How to fix

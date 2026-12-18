@@ -21,7 +21,10 @@ match:
     - { kind: for_in_statement, regex: ^for\s+await }
   not:
     inside: { stopBy: end, any: [{kind: function_declaration}, {kind: function_expression}, {kind: arrow_function}, {kind: method_definition}, {kind: generator_function_declaration}, {kind: generator_function}] }
-message: "Move this `await` into an async function"
+message:
+  what: "An `await` sits at the top level of the module (line $$LINE)"
+  why: "Top-level await makes every importer wait for this module to settle, and a module graph that uses it cannot be loaded with `require()`"
+  after_fix: "The `await` moves into an async function that importers call, so the module finishes loading at once; what importers see at load time changes, so check who relies on the awaited value"
 ```
 
 ## How to fix

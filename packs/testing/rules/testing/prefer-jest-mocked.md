@@ -108,7 +108,10 @@ match:
   all:
     - has: { nthChild: 1, pattern: $X }
     - has: { nthChild: 2, regex: '^jest\.(Mock|MockedFunction|MockedClass|MockedObject|Mocked)\b' }
-message: "Use `jest.mocked()`"
+message:
+  what: "`$X` is cast to a jest mock type with `as`"
+  why: "An `as` assertion throws away the function's own parameter and return types, so a wrong argument to the mock is no longer caught, while `jest.mocked` keeps them"
+  after_fix: "It becomes `jest.mocked($X)`; the value is the same and the mock keeps its real types, so a wrong use may now show as a type error"
 fix: 'jest.mocked($X)'
 ```
 

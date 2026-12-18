@@ -113,7 +113,10 @@ match:
     - { has: { pattern: 'describe($T, $$$A)' }, follows: { stopBy: end, has: { pattern: 'describe($T, $$$B)' } } }
 constraints:
   T: { any: [{ kind: string }, { kind: template_string }] }
-message: "Another test or block here has the title $T"
+message:
+  what: "This test or block has the title $T, the same as another in its block"
+  why: "Reports, filters and snapshot names key on the title, so a duplicate makes the two indistinguishable and a title filter runs both"
+  after_fix: "A new title that says what this one checks makes each reportable and selectable on its own; snapshot keys follow the title, so any snapshot stored for the renamed test needs updating"
 ```
 
 ## How to fix

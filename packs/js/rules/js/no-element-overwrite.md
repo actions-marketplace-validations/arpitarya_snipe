@@ -20,9 +20,12 @@ match:
     - pattern: "$A[$I] = $X;"
       follows: { pattern: "$A[$I] = $Y;" }
       not: { has: { stopBy: end, kind: subscript_expression, not: { inside: { kind: assignment_expression, field: left } } } }
-    - pattern: "$M.set($K, $X);"
-      follows: { pattern: "$M.set($K, $Y);" }
-message: "This overwrites the value written on the line before"
+    - pattern: "$A.set($I, $X);"
+      follows: { pattern: "$A.set($I, $Y);" }
+message:
+  what: "The value of `$A` at `$I` is written and then written again in the very next statement"
+  why: "The first write is lost before anything reads it, so one of the two writes is a slip, usually a wrong index or key, and the data kept is not what was intended"
+  after_fix: "You fix the index or key of one write, or delete the unwanted one; the array or map then holds both values, or only the one meant"
 ```
 
 ## How to fix

@@ -27,7 +27,10 @@ match:
     - all:
         - has: {regex: '^(in|not\s+in)$'}
         - has: {regex: '^(<|<=|>|>=|==|!=)$'}
-message: "This chain mixes comparison kinds; Python chains them all with `and`"
+message:
+  what: "`$$MATCH` chains operators of different kinds"
+  why: "Python chains every comparison operator the same way, joining the pairs with `and`, so a mixed chain such as `a is None != b is None` rarely means what it reads as"
+  after_fix: "You decide what the chain should test and write two comparisons joined by `and`, or parenthesise one side; the result is then the test you meant, which may differ from today's"
 ```
 
 ## How to fix

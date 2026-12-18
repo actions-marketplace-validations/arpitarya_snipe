@@ -39,7 +39,10 @@ match:
         - { kind: property_identifier, regex: '^(?i:componentwillmount)$', pattern: $T13 }
         - { kind: property_identifier, regex: '^(?i:componentwillreceiveprops)$', pattern: $T14 }
         - { kind: property_identifier, regex: '^(?i:componentwillupdate)$', pattern: $T15 }
-message: "`$$MATCH` is miscased; React reads the camel-cased name"
+message:
+  what: "`$$MATCH` is a miscased React static or lifecycle name"
+  why: "React silently ignores a miscased name, so the validation or the lifecycle code never runs and nothing reports it"
+  after_fix: "The name is rewritten with React's spelling, so React starts calling it; confirm the member was meant to be that lifecycle or static, since code that never ran will now run"
 fix:
   - replace: {target: $T0, with: 'propTypes'}
   - replace: {target: $T1, with: 'contextTypes'}

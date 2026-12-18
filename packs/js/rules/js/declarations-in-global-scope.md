@@ -19,7 +19,10 @@ A script (a file with no `import` or `export`) does not declare `var` variables 
 match:
   any: [{kind: variable_declaration}, {kind: function_declaration}]
   inside: { kind: program, not: { has: { any: [{kind: import_statement}, {kind: export_statement}] } } }
-message: "This declaration becomes a global; wrap the script in a module or a function"
+message:
+  what: "A top-level `var` or function declaration in a script with no `import` or `export` (line $$LINE)"
+  why: "In a classic script these become properties of the global object, shared with every other script on the page, so names can collide and overwrite each other"
+  after_fix: "You wrap the script in a module or a function, or make it a module with `import`/`export`; the names stop being global, so any other script that read them through the global object must be updated"
 ```
 
 ## How to fix

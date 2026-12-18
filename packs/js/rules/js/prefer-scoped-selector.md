@@ -21,7 +21,10 @@ match:
   - has: { field: arguments, has: { nthChild: 1, kind: string, regex: '^["'']\s*[^\s:,>+~][^,]*?(\s|>|\+|~)\s*[^\s,]', not: { any: [{ regex: '^["'']\s*:scope' }, { regex: ',' }] }, pattern: $SEL } }
 constraints:
   E: { not: { regex: '(^|\.)(document|shadowRoot|ownerDocument|fragment|content)$' } }
-message: "Begin this selector with `:scope`"
+message:
+  what: "The selector `$SEL` on `$E` has a combinator but no `:scope`"
+  why: "Only the last part is limited to `$E`'s subtree, so an earlier part such as `.outer` can match an ancestor outside it, and the result changes when the page around the element changes"
+  after_fix: "Starting with `:scope` limits every part to inside `$E`, which is usually the intent; elements that were found only through an outer ancestor will no longer match"
 fix:
   - edit-text: { target: $SEL, pattern: '^(["''])\s*', replace: '$1:scope ' }
 ```

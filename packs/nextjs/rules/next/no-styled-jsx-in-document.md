@@ -23,7 +23,10 @@ match:
     - {kind: jsx_self_closing_element}
   - has: {field: name, regex: ^style$}
   - has: {kind: jsx_attribute, regex: ^jsx\b}
-message: Do not use `<style jsx>` in `_document`
+message:
+  what: "`$$MATCH` is used in `pages/_document`"
+  why: "The document renders only on the server, so styled-jsx styles written there are never applied"
+  after_fix: "You move the styles to a global CSS file imported in `_app`; the styles then reach the browser, and they become global rather than scoped to a component"
 ```
 
 ## How to fix

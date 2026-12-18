@@ -43,7 +43,10 @@ match:
               - {kind: import_from_statement, has: {stopBy: end, kind: identifier, pattern: $N}}
               - {kind: if_statement, has: {stopBy: end, kind: assignment, has: {field: left, kind: identifier, pattern: $N}}}
               - {kind: try_statement, has: {stopBy: end, any: [{kind: assignment, has: {field: left, kind: identifier, pattern: $N}}, {kind: import_statement, has: {stopBy: end, kind: identifier, pattern: $N}}, {kind: import_from_statement, has: {stopBy: end, kind: identifier, pattern: $N}}]}}
-message: "`$N` is declared `global` but the module never defines it"
+message:
+  what: "`$N` is declared `global` but the module never defines it"
+  why: "Code that reads `$N` before the function runs gets a `NameError`, and a reader of the module cannot see that it has the variable at all"
+  after_fix: "You give `$N` a starting value at module level, next to the module's other state; it then exists before any function runs, and you choose that value"
 ```
 
 ## How to fix

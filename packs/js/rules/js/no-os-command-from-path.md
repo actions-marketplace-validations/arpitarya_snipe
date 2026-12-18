@@ -27,7 +27,11 @@ match:
         nthChild: 1
         kind: string
         regex: ^.[a-zA-Z]
-message: The command is looked up on `PATH`, which an attacker may control; use its absolute path
+        pattern: $CMD
+message:
+  what: "`$CMD` is started by bare name, so it is looked up on `PATH`"
+  why: "Whoever controls `PATH` (an environment variable or a writable directory on it) decides which program runs, so a planted binary runs with this process's privileges"
+  after_fix: "Pass the absolute path of the program, or resolve it once from trusted configuration; the path differs between machines, so you choose it, and the same program then always runs"
 ```
 
 ## How to fix

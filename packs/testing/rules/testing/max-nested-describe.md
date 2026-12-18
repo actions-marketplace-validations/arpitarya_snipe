@@ -108,8 +108,12 @@ utils:
 match:
   kind: call_expression
   matches: describe-call
+  has: { field: arguments, has: { nthChild: 1, pattern: $TITLE } }
   inside: { stopBy: end, all: [{ matches: describe-call, inside: { stopBy: end, all: [{ matches: describe-call, inside: { stopBy: end, all: [{ matches: describe-call, inside: { stopBy: end, all: [{ matches: describe-call, inside: { stopBy: end, all: [{ matches: describe-call }] } }] } }] } }] } }] }
-message: "`describe` is nested more than five deep"
+message:
+  what: "The `describe` $TITLE is nested more than five levels deep"
+  why: "Deep nesting spreads one test's setup across many hooks and turns its full title into a long chain, so a reader must walk every level to see what runs before a test"
+  after_fix: "Merging levels that add no setup, or moving a deep group to its own file, flattens the tree; the tests still run, but their reported titles and hook order change"
 ```
 
 ## How to fix

@@ -108,7 +108,10 @@ utils:
 match:
   kind: export_statement
   inside: { kind: program, has: { stopBy: end, matches: test-call } }
-message: "A test file should not export; move this to a helper module"
+message:
+  what: "This test file exports code, so it is no longer only a test file (line $$LINE)"
+  why: "Importing a test file from another module runs its tests again in that importer, so one suite runs twice or in the wrong context"
+  after_fix: "Move the exported code to a helper module (`test-utils.ts`) and import it in every test file that uses it; the exports keep working from their new home, and every importer's path changes"
 ```
 
 ## How to fix

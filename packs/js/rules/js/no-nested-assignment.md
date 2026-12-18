@@ -35,7 +35,10 @@ match:
       inside:
         kind: arrow_function
         field: body
-message: Assign on its own line, then use the variable
+message:
+  what: "`$$MATCH` assigns a value inside a larger expression"
+  why: "An `=` buried in a condition or argument reads like the comparison `==`, so a reader misjudges the value of the expression, and a mistyped `=` for `===` passes unnoticed"
+  after_fix: "Move the assignment to its own statement and use the variable afterwards; you choose where it goes relative to the rest of the expression, and the computed value is the same"
 ```
 
 ## How to fix

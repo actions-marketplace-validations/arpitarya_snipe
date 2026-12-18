@@ -22,7 +22,10 @@ match:
     kind: program
     stopBy: end
     has: { pattern: "import * as $NS from $SRC" }
-message: "`$NS[…]` keeps every export of the module; import the names you use"
+message:
+  what: "`$NS[…]` reads the namespace import `$NS` with a computed key"
+  why: "A computed key could name any export, so the bundler has to keep every export of the module and tree shaking cannot drop the unused ones"
+  after_fix: "You import the names you need and choose between them with a `switch` or an object; the code reads the same values, and the bundle can drop the rest"
 ```
 
 ## How to fix

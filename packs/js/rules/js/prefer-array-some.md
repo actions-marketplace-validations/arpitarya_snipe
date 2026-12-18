@@ -15,7 +15,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: "$A.filter($F).length > 0"
-message: "Use `.some()`"
+message:
+  what: "`$A.filter(...).length > 0` filters the whole array only to ask whether anything matched"
+  why: "`filter` tests every element and allocates a result array that is only measured, while `some` stops at the first match and returns the boolean"
+  after_fix: "`$A.some(...)` with the same callback gives the same true or false answer and stops at the first match"
 fix: "$A.some($F)"
 ```
 

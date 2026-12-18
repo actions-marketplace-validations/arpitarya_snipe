@@ -38,7 +38,10 @@ match:
         - has: { field: arguments, pattern: $A3 }
 constraints:
   B: { matches: simple }
-message: "Keep to the view's bytes: pass `byteOffset` and `byteLength`"
+message:
+  what: "`$B.buffer` is used whole, though it can be larger than the bytes of `$B`"
+  why: "A pooled `Buffer` shares one backing `ArrayBuffer` with others, so a view or copy of `.buffer` also sees bytes that belong to other buffers; it works with fresh buffers in tests and leaks or garbles data with pooled ones"
+  after_fix: "`byteOffset` and `byteLength` are passed so the view covers only the bytes of `$B`; the result differs for pooled or offset buffers and is the same for a buffer that owns its whole store, and the edit assumes `$B` is a `Buffer` or typed array"
 fix:
   - replace: { target: $A1, with: "($B.buffer, $B.byteOffset, $B.byteLength)" }
   - replace: { target: $A2, with: "($B.buffer, $B.byteOffset, $B.byteLength / $T.BYTES_PER_ELEMENT)" }

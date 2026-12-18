@@ -15,7 +15,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: "$S.substr($A)"
-message: "Use `.slice()`"
+message:
+  what: "`$S.substr($A)` uses the deprecated `substr`"
+  why: "`substr` is deprecated and kept only for old code, and it is easy to mix up with `substring`, which swaps and clamps its arguments differently"
+  after_fix: "`$S.slice($A)` returns the same text for a single argument"
 fix: "$S.slice($A)"
 ```
 

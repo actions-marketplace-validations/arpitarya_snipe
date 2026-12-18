@@ -33,7 +33,10 @@ match:
       - not:
           has: {field: type_arguments, regex: .}
       - has: {field: arguments, pattern: $ARGS}
-message: 'Put the type arguments on the constructor: `new $C$A()`'
+message:
+  what: "`$N` repeats `$C` in its annotation and again on the constructor"
+  why: "The type name is written twice, so the two can drift apart, and the variable's type could simply be inferred from the constructor"
+  after_fix: "The annotation goes and `new $C$A` carries the type arguments; the inferred type is the same, so behaviour does not change"
 fix: $N = new $C$A$ARGS
 ```
 

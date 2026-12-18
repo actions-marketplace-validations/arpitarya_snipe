@@ -110,8 +110,11 @@ match:
   regex: '(\n[^\n]*){50,}'
   inside:
     kind: arguments
-    inside: { matches: matcher-call, has: { field: function, has: { field: property, regex: '^(toMatchInlineSnapshot|toThrowErrorMatchingInlineSnapshot)$' } } }
-message: "This inline snapshot is over 50 lines; assert on the part that matters"
+    inside: { matches: matcher-call, has: { field: function, has: { field: property, regex: '^(toMatchInlineSnapshot|toThrowErrorMatchingInlineSnapshot)$', pattern: $MATCHER } } }
+message:
+  what: "This `$MATCHER` inline snapshot is over 50 lines long"
+  why: "Nobody reviews a 200-line snapshot, so it gets updated with `-u` whatever changed and stops testing anything"
+  after_fix: "Assert on the few fields the test is about (`toMatchObject`, `toHaveProperty`) or snapshot a smaller piece; the test then fails only when those fields change, and you choose which they are"
 ```
 
 ## How to fix

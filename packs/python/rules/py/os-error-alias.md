@@ -18,7 +18,10 @@ match:
   regex: '^(IOError|EnvironmentError|WindowsError|socket\.error|select\.error|mmap\.error)$'
   not: {inside: {kind: attribute}}
   inside: {stopBy: end, any: [{kind: except_clause}, {kind: raise_statement}]}
-message: "Write `OSError`"
+message:
+  what: "`$$MATCH` is an old name for `OSError`"
+  why: "Since Python 3.3 these names are all the same class as `OSError`, so keeping several spellings suggests different errors where there is only one"
+  after_fix: "`OSError` replaces it with identical behaviour; the same exceptions are caught or raised"
 fix: "OSError"
 ```
 

@@ -51,7 +51,10 @@ match:
                       - {kind: unary_operator}
                       - {kind: lambda}
                       - {kind: binary_operator, not: {has: {field: operator, regex: '^\|$'}}}
-message: "Annotate `$N` as a `TypeAlias`"
+message:
+  what: "`$N` in a stub is a type alias without an annotation"
+  why: "Without the annotation a type checker reads the name as a variable that holds a value, not as a type, so using it in a signature is an error or means something else"
+  after_fix: "`$N` becomes `$N: TypeAlias` and `TypeAlias` is imported from `typing` where the file lacks it; the name is then a type alias and the file's meaning to a type checker is the one intended (`TypeAlias` needs Python 3.10)"
 fix:
   - replace: { target: $N, with: "$N: TypeAlias" }
   - ensure-import: { module: typing, name: TypeAlias }

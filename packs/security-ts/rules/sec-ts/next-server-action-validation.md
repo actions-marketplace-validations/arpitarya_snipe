@@ -50,6 +50,7 @@ An exported function in a `"use server"` file that takes arguments calls a valid
 match:
   all:
     - kind: function_declaration
+    - has: { field: name, pattern: $N }
     - regex: '^async function'
     - has:
         field: parameters
@@ -64,7 +65,10 @@ match:
           regex: '^["'']use server["'']'
 where:
   $$MATCH: { not: { function_calls: validators } }
-message: "This server action uses its arguments without calling a validator (add yours to `validators`)"
+message:
+  what: "Server action `$N` uses its arguments without calling a validator"
+  why: "A server action is a public endpoint anyone can post to, so unvalidated input of any shape or size reaches the database or other sinks (CWE-20)"
+  after_fix: "Parse the arguments with a schema at the top of `$N` and use only the parsed value, and check the session; you write the schema, and malformed input is refused (add your validator to `validators` if you have one)"
 ```
 
 ## How to fix

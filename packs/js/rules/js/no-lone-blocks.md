@@ -24,7 +24,10 @@ match:
   not:
     has:
       any: [{kind: lexical_declaration}, {kind: class_declaration}, {kind: function_declaration}]
-message: "This block is not needed"
+message:
+  what: "A bare `{ … }` block sits on its own and scopes nothing (line $$LINE)"
+  why: "A bare block does nothing in modern JavaScript except scope a `let`, `const`, `class` or function, so otherwise it hides a missing `if` or loop header"
+  after_fix: "The braces are removed and the statements stay in place; layout only, since the block declared nothing to scope"
 fix: "$$$S"
 ```
 

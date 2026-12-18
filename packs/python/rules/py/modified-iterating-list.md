@@ -25,7 +25,10 @@ match:
           stopBy: {any: [{kind: function_definition}, {kind: lambda}]}
           kind: call
           any: [{pattern: '$L.append($$$A)'}, {pattern: '$L.remove($$$A)'}, {pattern: '$L.insert($$$A)'}, {pattern: '$L.extend($$$A)'}, {pattern: '$L.pop($$$A)'}]
-message: "`$L` changes while it is iterated"
+message:
+  what: "`$L` is changed inside the `for` loop that iterates over it"
+  why: "The loop's position moves while the list shifts under it, so items are skipped or visited twice, and with `append` the loop may never end"
+  after_fix: "You build a new list or iterate over a copy such as `$L[:]`; the loop then sees each original item exactly once"
 ```
 
 ## How to fix

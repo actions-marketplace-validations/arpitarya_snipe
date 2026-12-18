@@ -82,7 +82,10 @@ match:
     - pattern: $.getJSON($U, $$$REST)
 where:
   $U: { from_source: { tables: [sources/express, sources/koa, sources/nextjs] } }
-message: "`$U` comes from the request and chooses which address the server calls"
+message:
+  what: "`$U` comes from the request and chooses which address the server calls"
+  why: "The server makes the request from inside your network, so a visitor who picks the URL reaches internal services, cloud metadata (`169.254.169.254`) and local files (server-side request forgery)"
+  after_fix: "You check the URL's protocol and host against an allow-list of hosts the feature needs and refuse private addresses; requests to other hosts then fail"
 ```
 
 ## How to fix

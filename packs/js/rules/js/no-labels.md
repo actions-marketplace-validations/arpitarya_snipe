@@ -17,7 +17,11 @@ Statements are not labelled, and `break`/`continue` take no label.
 ```snipe
 match:
   kind: labeled_statement
-message: "Unexpected label; move the loop into a function and `return` instead"
+  has: { field: label, pattern: $L }
+message:
+  what: "The statement is labelled `$L`"
+  why: "Labels are rare enough that readers misread them, and a labelled `break` or `continue` is mostly a `goto` in disguise that hides where control goes"
+  after_fix: "You move the nested loops into a function and `return` from it, which means restructuring them; control flow then reads top to bottom without a jump"
 ```
 
 ## How to fix

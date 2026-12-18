@@ -32,7 +32,10 @@ match:
       all:
         - has: { stopBy: neighbor, kind: jsx_attribute, regex: ^dangerouslySetInnerHTML, pattern: $D }
         - has: { stopBy: neighbor, kind: jsx_attribute, regex: ^children\b, pattern: $CH }
-message: "An element can't have both `dangerouslySetInnerHTML` and children"
+message:
+  what: "`$D` is set on an element that also has children"
+  why: "React throws an error when an element has both injected HTML and children, since it cannot know which content should win, so the component fails when it renders"
+  after_fix: "The element keeps either its children or its injected HTML and the other is dropped; you pick which to keep, and the dropped content no longer appears"
 fix:
   choices:
     - label: remove the children

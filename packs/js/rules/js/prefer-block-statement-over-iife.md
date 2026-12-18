@@ -26,7 +26,10 @@ match:
             - kind: variable_declaration
             - kind: function_declaration
             - kind: generator_function_declaration
-message: "Use a block statement"
+message:
+  what: "This arrow function is called at once only to scope its `let` and `const` declarations (line $$LINE)"
+  why: "A function plus an immediate call is an indirect way to get block scope, so the reader has to look for a reason it is a function, such as a return value or `await`, and finds none"
+  after_fix: "A plain `{ ... }` block with the same statements scopes `let` and `const` the same way and runs them in the same order"
 fix: "{\n  $$$B\n}"
 ```
 

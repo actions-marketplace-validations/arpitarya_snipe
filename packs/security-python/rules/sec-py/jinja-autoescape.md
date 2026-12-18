@@ -19,7 +19,7 @@ match:
   any:
     - kind: call
       all:
-        - { has: { field: function, regex: '^(jinja2\.)?Environment$' } }
+        - { has: { field: function, regex: '^(jinja2\.)?Environment$', pattern: $FN } }
         - has:
             field: arguments
             has:
@@ -30,18 +30,21 @@ match:
               pattern: $KW
     - all:
         - { kind: call }
-        - { has: { field: function, regex: '^(jinja2\.)?Environment$' } }
+        - { has: { field: function, regex: '^(jinja2\.)?Environment$', pattern: $FN } }
         - not:
             has:
               field: arguments
               has: { kind: keyword_argument, has: { field: name, regex: '^(autoescape)$' } }
-    - { pattern: 'render_template_string($T)' }
-    - { pattern: 'jinja2.Template($T)' }
-    - { pattern: '$E.from_string($T)' }
+    - all: [{ pattern: 'render_template_string($T)' }, { has: { field: function, pattern: $FN } }]
+    - all: [{ pattern: 'jinja2.Template($T)' }, { has: { field: function, pattern: $FN } }]
+    - all: [{ pattern: '$E.from_string($T)' }, { has: { field: function, pattern: $FN } }]
 constraints:
   T: { not: { kind: string, not: { has: { kind: interpolation } } } }
   E: { regex: '^(env|environment|jinja_env|jinja2\.Environment\(.*\))$' }
-message: 'Jinja2 is not escaping, or the template comes from the request'
+message:
+  what: "`$FN` runs without autoescape or builds a template from a non-literal"
+  why: "Without autoescape a value written into a page can carry a script (CWE-79), and a template built from a non-literal runs template code chosen by whoever controls the string (CWE-1336)"
+  after_fix: "Turning autoescape on escapes every value, so a template that writes HTML on purpose needs `|safe` or `Markup`; a non-literal template gets no edit and must be replaced by a template file"
 fix:
   - { replace: { target: $KW, with: 'autoescape=True' } }
 ```

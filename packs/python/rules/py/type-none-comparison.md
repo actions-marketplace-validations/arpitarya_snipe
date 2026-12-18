@@ -17,7 +17,10 @@ match:
   any:
     - pattern: type($X) is type(None)
     - pattern: type($X) == type(None)
-message: "Write `$X is None`"
+message:
+  what: "`type($X)` is compared with `type(None)`"
+  why: "`None` is the only instance of its type, so the comparison is a longer way of writing `$X is None`"
+  after_fix: "The test becomes `$X is None` and gives the same result; behaviour does not change"
 fix: "$X is None"
 ```
 

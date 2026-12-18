@@ -16,7 +16,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: 'os.chmod($P, $M)'
-message: "Use pathlib: `Path.chmod`"
+message:
+  what: "`os.chmod($P, $M)` takes `$P` as a plain string path"
+  why: "Mixing `os` string functions with `pathlib` objects makes path code harder to read, and the string form does not chain with other path operations"
+  after_fix: "`pathlib.Path($P).chmod($M)` sets the same mode; `pathlib` must be imported, and the result is no longer the string-style call"
 fix: 'pathlib.Path($P).chmod($M)'
 ```
 

@@ -31,7 +31,10 @@ match:
             - { pattern: $NE }
             - any: [{ pattern: "$X !== -0" }, { pattern: "-0 !== $X" }, { pattern: "$X != -0" }, { pattern: "-0 != $X" }]
         - { kind: binary_expression }
-message: "Comparing with -0 is the same as comparing with 0; use Object.is(x, -0) to test for -0"
+message:
+  what: "`$$MATCH` compares a value with `-0`"
+  why: "`==`, `===` and the ordering operators treat `-0` and `0` as equal, so the comparison does not tell the two apart and does not test what it appears to"
+  after_fix: "Comparing with `0` keeps what the code does now; `Object.is(x, -0)` instead tests for negative zero as the code seems to intend, so the result differs for a `0` input"
 fix:
   choices:
     - label: compare with 0

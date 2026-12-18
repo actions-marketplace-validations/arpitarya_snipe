@@ -31,7 +31,10 @@ where:
       - { imported-from: { module: "@tanstack/react-virtual", name: useVirtualizer } }
       - { imported-from: { module: "@tanstack/react-virtual", name: useWindowVirtualizer } }
       - { imported-from: { module: react-hook-form, name: useForm } }
-message: "This library API changes in place, which automatic memoisation can't follow"
+message:
+  what: "`$F` returns values that change in place"
+  why: "The React Compiler memoises by identity, but these APIs change their results without changing identity, so memoised output goes stale and the screen shows old data"
+  after_fix: "You add the `\"use no memo\"` directive to the component or use the library's memo-safe API (`useWatch` for React Hook Form); the component then reads current values"
 ```
 
 ## How to fix

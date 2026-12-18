@@ -30,7 +30,10 @@ match:
     - all:
         - kind: computed_property_name
         - has: { matches: bad }
-message: "This key is converted to a string; use a string key or a `Map`"
+message:
+  what: "`$$MATCH` uses an object, array or BigInt literal as a property key"
+  why: "A property key is a string or a symbol, so the literal is converted first, `\"[object Object]\"` for an object, and all such keys collide and silently overwrite each other"
+  after_fix: "You decide whether a string, a number or a `Map` entry is the key; the entries then stay separate, though the key text you pick changes where the values are stored"
 ```
 
 ## How to fix

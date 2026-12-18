@@ -33,7 +33,10 @@ constraints:
             regex: '^cy$'
           - kind: identifier
             regex: '^done$'
-message: "This test asserts nothing"
+message:
+  what: "The test passed to `$T` never calls an assertion"
+  why: "A test that asserts nothing passes whatever the code under test does, so it gives false confidence and will not catch a regression"
+  after_fix: "You must add the assertion the test is named for (or delete the test); once added, the test can start failing when the behaviour is wrong"
 ```
 
 ## How to fix

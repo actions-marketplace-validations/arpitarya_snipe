@@ -17,7 +17,10 @@ match:
   kind: decorator
   regex: '^@pytest\.mark\.asyncio(\(\))?$'
   inside: {kind: decorated_definition, has: {kind: decorator, regex: '^@pytest\.fixture\b'}}
-message: "This mark does nothing on a fixture"
+message:
+  what: "`$$MATCH` is placed on a fixture, where it does nothing"
+  why: "Marks apply to tests, so on a fixture the mark has no effect and wrongly suggests the fixture is handled differently"
+  after_fix: "The mark is removed; behaviour does not change, since it did nothing"
 fix: [remove]
 ```
 

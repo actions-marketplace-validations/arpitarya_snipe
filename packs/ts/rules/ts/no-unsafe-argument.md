@@ -22,7 +22,10 @@ match:
   inside: { kind: arguments, stopBy: neighbor }
 type:
   $A: [any, typed-target]
-message: "`$A` is typed `any` but passed to a parameter with a declared type"
+message:
+  what: "`$A` is typed `any` and passed to a typed parameter"
+  why: "The parameter's type is a promise the caller makes; an `any` argument breaks it unchecked, and the function receives whatever the value turns out to be"
+  after_fix: "Annotate, narrow or validate `$A` before passing it, or declare the parameter `unknown` if it takes anything; you choose, and the call is then checked"
 ```
 
 ## How to fix

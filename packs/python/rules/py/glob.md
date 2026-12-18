@@ -18,7 +18,10 @@ since: 0.5.0
 match:
   kind: call
   has: {field: function, regex: '^glob\.(glob|iglob)$'}
-message: "Use `Path(dir).glob(pattern)`"
+message:
+  what: "This `glob.glob` or `glob.iglob` call returns paths as plain strings (line $$LINE)"
+  why: "`pathlib` keeps paths as objects with their own operations, while `glob` leaves one more string API beside `os.path` calls"
+  after_fix: "You rewrite it with `Path(dir).glob(pattern)` and import `pathlib.Path`; the results become `Path` objects, so code that joins or compares them as strings needs updating"
 ```
 
 ## How to fix

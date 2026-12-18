@@ -24,7 +24,10 @@ constraints:
   C: { regex: ^(Math|JSON|Reflect|Atomics|Intl)$ }
 where:
   $C: builtin
-message: "`$C` is a namespace object, not a function"
+message:
+  what: "`$C` is a namespace object but is called here as a function"
+  why: "`Math`, `JSON`, `Reflect`, `Atomics` and `Intl` are plain objects, so calling or constructing one throws a TypeError at run time"
+  after_fix: "Call the method of `$C` that was meant (for example `Math.round(x)`); you choose it, and the line stops throwing and returns that method's result"
 ```
 
 ## How to fix

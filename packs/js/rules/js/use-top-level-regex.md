@@ -28,7 +28,10 @@ match:
           - kind: arrow_function
           - kind: method_definition
     - not: { has: { kind: regex_flags, regex: '[gy]' } }
-message: "Move this regular expression to a constant at the top of the module"
+message:
+  what: "The regular expression `$$MATCH` is written inside a function"
+  why: "A regular expression literal inside a function is compiled again on every call, while a constant at the top of the module is compiled once, so the call costs more than it needs to"
+  after_fix: "A named constant at the top of the module is compiled once and reused by every call, with the same matching; you pick the name and where it goes"
 ```
 
 ## How to fix

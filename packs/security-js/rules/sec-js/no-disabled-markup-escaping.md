@@ -18,7 +18,10 @@ An assignment of `false` to a property named `escapeMarkup` (`Handlebars.escapeM
 ```snipe
 match:
   pattern: $OBJ.escapeMarkup = false
-message: "HTML escaping is turned off here: every value this template prints is inserted as markup"
+message:
+  what: "`$OBJ.escapeMarkup = false` turns off HTML escaping in the template engine"
+  why: "With escaping off, every value a template prints is inserted as raw markup, so any untrusted byte in a value becomes cross-site scripting (XSS)"
+  after_fix: "You remove the assignment so escaping stays on, and sanitise the one value that must carry markup where it is built; templates that relied on raw output then show that markup as text"
 ```
 
 ## How to fix

@@ -16,7 +16,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: datetime.datetime.utcfromtimestamp($T)
-message: "Use `fromtimestamp($T, tz=datetime.timezone.utc)`"
+message:
+  what: "`datetime.datetime.utcfromtimestamp($T)` returns a naive datetime for `$T`"
+  why: "The result has no zone and most code then treats it as local time, so it is off by the machine's offset; the function is also deprecated"
+  after_fix: "`fromtimestamp($T, tz=datetime.timezone.utc)` returns the same instant as an aware UTC datetime; comparisons with naive datetimes now raise `TypeError` and need updating"
 fix: "datetime.datetime.fromtimestamp($T, tz=datetime.timezone.utc)"
 ```
 

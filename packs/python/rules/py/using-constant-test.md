@@ -25,7 +25,10 @@ match:
       has: {field: condition, matches: const}
     - kind: while_statement
       has: {field: condition, matches: const, not: {regex: '^1$'}}
-message: "The test is a constant"
+message:
+  what: "This `if`, `elif` or `while` tests a constant, such as a literal or a lambda (line $$LINE)"
+  why: "A constant is always true or always false, so the branch always or never runs; the test usually stands for a forgotten call or variable"
+  after_fix: "You replace the constant with the variable or call that was meant; the branch then depends on real data, so tests may exercise a path that never ran before"
 ```
 
 ## How to fix

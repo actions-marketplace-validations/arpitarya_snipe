@@ -22,7 +22,10 @@ match:
       regex: '^\+'
       has: { field: argument, not: { any: [{kind: number}, {kind: unary_expression}] }, pattern: $X }
   all: [{ has: { field: operator, pattern: $$OP } }]
-message: "Convert explicitly with `Boolean(…)` or `Number(…)`"
+message:
+  what: "`$OP$X` converts a value by an operator trick instead of a named call"
+  why: "`!!x` and `+x` hide which conversion is meant, and `+x` in particular is easy to misread as a sign or an addition"
+  after_fix: "`Boolean($X)` or `Number($X)` makes the conversion explicit; `+x` on a BigInt throws while `Number(x)` returns a number, so check what the value holds"
 fix: "$OP|map(!:Boolean, +:Number)($X)"
 ```
 

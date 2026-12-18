@@ -113,7 +113,10 @@ match:
     - { regex: '^require\.requireMock$', pattern: $D3 }
     - { regex: '^jest\.runTimersToTime$', pattern: $D4 }
     - { regex: '^jest\.genMockFromModule$', pattern: $D5 }
-message: "`$$MATCH` is deprecated; use its replacement"
+message:
+  what: "`$$MATCH` is a deprecated Jest function"
+  why: "Jest renamed it and later removed the old name, so a suite that still calls it throws a TypeError once Jest is upgraded"
+  after_fix: "The call is renamed to its current equivalent; it does the same thing, so behaviour is unchanged"
 fix:
   - replace: { target: $D0, with: jest.resetModules }
   - replace: { target: $D1, with: expect.extend }

@@ -39,7 +39,10 @@ match:
         selector: pair
 where:
   $V: { from_source: { tables: [sources/express, sources/koa, sources/nextjs] } }
-message: "`$V` comes from the request and is written into the system prompt"
+message:
+  what: "`$V` comes from the request and is written into the system prompt"
+  why: "The system prompt is the model's rulebook; a client who can edit it can rewrite the rules and make the model ignore its limits or leak data (prompt injection)"
+  after_fix: "You keep the system prompt constant and move the client's text into a user message where the model treats it as data; the split between instructions and data is your design decision"
 ```
 
 ## How to fix

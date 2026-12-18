@@ -24,7 +24,10 @@ match:
     kind: comparison_operator
     has: {nthChild: 1, regex: '^sys\.platform$'}
     regex: '^sys\.platform\s*(==|!=)'
-message: "`$S` is not a platform type checkers know"
+message:
+  what: "`$S` is not a platform name type checkers know"
+  why: "Type checkers know only `linux`, `win32`, `cygwin` and `darwin`; a misspelt or unknown name is never true for them, so this branch is dead for every checker"
+  after_fix: "You pick one of the four known names; the branch then applies on that platform, and which one is meant is your call"
 ```
 
 ## How to fix

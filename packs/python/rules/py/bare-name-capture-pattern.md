@@ -19,7 +19,10 @@ match:
   kind: case_clause
   has: {kind: case_pattern, all: [{has: {nthChild: 1, kind: dotted_name, regex: '^[A-Za-z_]\w*$', not: {regex: '^_$'}}}, {not: {has: {nthChild: 2}}}]}
   precedes: {kind: case_clause}
-message: "This case captures everything; the cases after it never match"
+message:
+  what: "This `case` is a bare name, which matches every value, yet other cases follow it (line $$LINE)"
+  why: "A bare name is a capture pattern that always matches, so the cases after it are unreachable and the constant meant here is never compared"
+  after_fix: "You write the constant as a dotted name (`Color.RED`) or move the capture to the last case; the later cases then run for the values they were written for"
 ```
 
 ## How to fix

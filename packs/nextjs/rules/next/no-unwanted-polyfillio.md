@@ -26,7 +26,10 @@ match:
       pattern: $S
       inside: {kind: jsx_element}
     - any: [{kind: jsx_opening_element}, {kind: jsx_self_closing_element}]
-message: Do not load scripts from polyfill.io
+message:
+  what: "`$$MATCH` loads a script from polyfill.io"
+  why: "Next.js already includes the polyfills browsers need, and the polyfill.io domain was taken over in 2024 and served malicious code"
+  after_fix: "The script is removed, so the page stops fetching code from that domain and loses the polyfills it served; confirm Next.js covers the features you used, and add a specific polyfill package only for one it does not"
 fix:
   - remove: $S
 ```

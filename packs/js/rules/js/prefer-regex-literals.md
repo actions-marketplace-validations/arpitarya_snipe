@@ -20,7 +20,10 @@ match:
     - pattern: new RegExp($S)
     - pattern: RegExp($S)
   has: { field: arguments, has: { nthChild: 1, kind: string, not: { regex: '\\\\' }, has: { kind: string_fragment, not: { regex: '/' }, pattern: $P } } }
-message: "Write the pattern as a literal: `/$P/`"
+message:
+  what: "The pattern `$S` is passed to `RegExp` as a string instead of written as a literal"
+  why: "A string pattern is only parsed when the line runs, so a typo in it shows up late as a thrown `SyntaxError`, and every backslash has to be doubled; a literal is checked when the file parses"
+  after_fix: "`/$P/` replaces the call; it is created once per run of the enclosing code, not per call, and with the `g` flag `lastIndex` is then shared, so check that nothing depends on a fresh regex each time"
 fix: "/$P/"
 ```
 

@@ -20,7 +20,10 @@ match:
   all: [{ pattern: $FIRST }]
 constraints:
   O: { kind: identifier }
-message: "Destructure `$O` once"
+message:
+  what: "`$O` is destructured in two `const` statements in a row"
+  why: "What is taken from `$O` is split over two statements, so the reader must read both to see it all, and each statement repeats the source"
+  after_fix: "One `const { … } = $O;` takes every name at once and the second statement is removed; the bindings and values are the same"
 fix:
   - replace: { target: $FIRST, with: "const { $$$A, $$$B } = $O;" }
   - remove: $SECOND

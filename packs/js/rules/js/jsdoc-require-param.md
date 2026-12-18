@@ -74,7 +74,10 @@ match:
         has:
           field: right
           all: *id001
-message: This function takes parameters; add a `@param` tag for each
+message:
+  what: "A function's JSDoc block has no `@param` tag although the function takes parameters (line $$LINE)"
+  why: "A comment that documents a function but not what it takes leaves the reader guessing at its inputs"
+  after_fix: "You add a `@param` line per parameter, in order, with its name and meaning; documentation only, no behaviour changes, and each description is yours to write"
 ```
 
 ## How to fix

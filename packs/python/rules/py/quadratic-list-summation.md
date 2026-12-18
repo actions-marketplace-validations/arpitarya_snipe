@@ -18,7 +18,10 @@ match:
   any:
     - pattern: sum($L, [])
     - pattern: sum($L, start=[])
-message: "`sum(..., [])` is quadratic; flatten with a comprehension"
+message:
+  what: "`sum` flattens `$L` by adding lists together one at a time"
+  why: "Each addition builds a new list and copies everything gathered so far, so flattening n lists takes quadratic time and slows sharply as the input grows"
+  after_fix: "A comprehension copies each item once, so it runs in linear time and gives the same flat list; it needs every item of `$L` to be iterable where `sum` only needed `+` to work on them"
 fix: "[item for sub in $L for item in sub]"
 ```
 

@@ -17,7 +17,10 @@ match:
   kind: attribute
   regex: '^io\.open$'
   inside: {kind: call, field: function}
-message: "Write `open`"
+message:
+  what: "`$$MATCH` is called where the builtin `open` does the same"
+  why: "In Python 3 `io.open` and the builtin `open` are the same function, so going through `io` adds an import and a second spelling for one thing"
+  after_fix: "`open` replaces it with the same behaviour; the `io` import may become unused"
 fix: "open"
 ```
 

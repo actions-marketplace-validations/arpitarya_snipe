@@ -26,7 +26,10 @@ match:
       - all: [{ pattern: "$C ? true : false" }, { pattern: $WRAP }]
       - all: [{ pattern: "$C ? false : true" }, { has: { field: condition, any: [{ kind: identifier }, { kind: member_expression }, { kind: call_expression }, { kind: parenthesized_expression }] } }, { pattern: $NOT }]
       - all: [{ pattern: "$C ? false : true" }, { pattern: $NOTP }]
-message: "Use the condition itself (or `!`) rather than a ternary of booleans"
+message:
+  what: "`$C` is chosen between `true` and `false` by a ternary"
+  why: "A ternary that returns the booleans themselves only restates its condition, so it adds a branch to read and hides that the condition already is the answer"
+  after_fix: "The condition itself, its `!`, or `Boolean(...)` replaces it; `Boolean(...)` appears where the condition is not already a boolean, and then a truthy or falsy value is turned into `true` or `false` as before"
 fix:
   - replace: { target: $SAME, with: "$C" }
   - replace: { target: $WRAP, with: "Boolean($C)" }

@@ -24,7 +24,10 @@ constraints:
   E: { regex: ^exports$ }
 where:
   $E: undeclared
-message: "Write `module.exports.$P`; one name for the exports object"
+message:
+  what: "`$E.$P` sets an export through the `exports` shortcut"
+  why: "`exports` and `module.exports` start as one object, but if `module.exports` is ever replaced, properties set on `exports` silently go nowhere"
+  after_fix: "`module.exports.$P` writes to the same object, since this file never reassigns `module.exports`; layout only, same behaviour"
 fix: "module.exports.$P"
 ```
 

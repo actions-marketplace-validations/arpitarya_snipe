@@ -21,7 +21,10 @@ match:
   not: {has: {any: [{kind: else_clause}, {kind: elif_clause}]}}
 constraints:
   D: {any: [{kind: identifier}, {kind: attribute}]}
-message: "Use `$D.pop($K, None)`"
+message:
+  what: "`if $K in $D: del $D[$K]` looks the key up twice"
+  why: "The test and the delete are two lookups and a branch for what `pop` does in one call"
+  after_fix: "`$D.pop($K, None)` replaces it and removes the key if present; it does nothing otherwise, as before"
 fix: "$D.pop($K, None)"
 ```
 

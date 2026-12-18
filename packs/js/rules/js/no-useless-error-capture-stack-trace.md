@@ -19,7 +19,10 @@ match:
   kind: expression_statement
   pattern: Error.captureStackTrace(this, $$$A);
   inside: { stopBy: end, kind: class_body, inside: { has: { kind: class_heritage, regex: 'Error\b' } } }
-message: "An `Error` subclass already records its stack; this call is not needed"
+message:
+  what: "`$$MATCH` captures a stack that this `Error` subclass already has"
+  why: "`super()` already captures the stack in a class that extends `Error`, so the call repeats it"
+  after_fix: "The call is removed; the stack is still captured, but the constructor frame that this call trimmed from the trace is now kept, so the top of the trace differs"
 fix:
   - remove
 ```

@@ -18,10 +18,13 @@ A class field or method is not named with a leading underscore to mark it privat
 
 match:
   any:
-    - { kind: field_definition, has: { field: property, regex: '^_[A-Za-z]' } }
-    - { kind: public_field_definition, has: { field: name, regex: '^_[A-Za-z]' }, not: { has: { kind: accessibility_modifier } } }
-    - { kind: method_definition, has: { field: name, regex: '^_[A-Za-z]' } }
-message: "Make it private with `#`, not a leading underscore"
+    - { kind: field_definition, has: { field: property, pattern: $N, regex: '^_[A-Za-z]' } }
+    - { kind: public_field_definition, has: { field: name, pattern: $N, regex: '^_[A-Za-z]' }, not: { has: { kind: accessibility_modifier } } }
+    - { kind: method_definition, has: { field: name, pattern: $N, regex: '^_[A-Za-z]' } }
+message:
+  what: "`$N` is marked private only by its leading underscore"
+  why: "A leading underscore is a convention nothing enforces, so any code outside the class can still read or change the member and your internals become part of the public surface"
+  after_fix: "You rename it to `#name` and update every use; the language then blocks outside access, so any external code that reads it will break and must go through a method"
 ```
 
 ## How to fix

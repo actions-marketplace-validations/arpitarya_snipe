@@ -29,7 +29,10 @@ match:
       - not:
           has: {kind: jsx_attribute, regex: '^(rel|crossOrigin)\b'}
     - any: [{kind: jsx_opening_element}, {kind: jsx_self_closing_element}]
-message: Add `rel="preconnect"` to the link to fonts.gstatic.com
+message:
+  what: "`$$MATCH` links to fonts.gstatic.com without `rel=\"preconnect\"`"
+  why: "Preconnecting opens the connection to the font host early, so the font file starts downloading sooner"
+  after_fix: "`rel=\"preconnect\" crossOrigin=\"\"` is added to the link so the connection opens early; check that this link was meant as a preconnect hint and not, say, a stylesheet"
 fix:
   - insert-after: { target: $HREF, text: ' rel="preconnect" crossOrigin=""' }
 ```

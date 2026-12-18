@@ -17,7 +17,10 @@ match:
   pattern: $L.sleep(0)
 constraints:
   L: {regex: '^(trio|anyio)$'}
-message: "Write `$L.lowlevel.checkpoint()`"
+message:
+  what: "`$L.sleep(0)` is a zero-length sleep used only to yield to the scheduler"
+  why: "A zero sleep hides its purpose behind a timer call; the checkpoint call says it yields to the scheduler, which is all it does"
+  after_fix: "`$L.lowlevel.checkpoint()` replaces it with the same scheduling behaviour"
 fix: "$L.lowlevel.checkpoint()"
 ```
 

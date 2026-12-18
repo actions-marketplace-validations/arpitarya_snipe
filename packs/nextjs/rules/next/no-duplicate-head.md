@@ -26,7 +26,10 @@ match:
       any:
         - { kind: jsx_self_closing_element, has: { field: name, regex: '^Head$' } }
         - { kind: jsx_element, has: { field: open_tag, has: { field: name, regex: '^Head$' } } }
-message: "Render `<Head>` once in `_document`"
+message:
+  what: "A second `<Head>` is rendered in `_document` (line $$LINE)"
+  why: "A second `<Head>` duplicates tags and Next.js warns about it at run time"
+  after_fix: "You merge the contents of the two `<Head>` elements into one by hand; afterwards each tag appears once and the warning goes away"
 ```
 
 ## How to fix

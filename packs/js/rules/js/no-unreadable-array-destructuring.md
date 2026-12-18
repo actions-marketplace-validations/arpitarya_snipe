@@ -30,7 +30,10 @@ match:
             not: { has: { kind: type_annotation } }
             has: { field: value, any: [{ kind: identifier }, { kind: member_expression }, { kind: subscript_expression }, { kind: call_expression }], pattern: $V }
     - regex: ''
-message: "Several skipped elements are hard to count; read the element by index"
+message:
+  what: "The array pattern `$$MATCH` skips two or more elements in a row"
+  why: "Counting the commas to find which element is read is error-prone, and a miscounted hole silently reads the wrong element"
+  after_fix: "A pattern with one name is rewritten as a read by index; an array reads the same element, but a `Set` or generator on the right cannot be indexed, so check what it holds first"
 fix:
   - replace: { target: $DECL, with: "$X = $V[$PAT|count(,)]" }
 ```

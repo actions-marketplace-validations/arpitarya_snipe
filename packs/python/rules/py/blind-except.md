@@ -36,7 +36,10 @@ match:
           - {kind: raise_statement, regex: '\sfrom\s+\w+\s*$'}
           - {kind: call, has: {field: function, kind: attribute, regex: '\.exception$'}}
           - {kind: keyword_argument, has: {field: name, regex: '^exc_info$'}, not: {has: {field: value, regex: '^(False|None|0)$'}}}
-message: "Catch the exceptions you expect, or re-raise or log this one"
+message:
+  what: "This `except Exception` or `BaseException` handler neither re-raises nor logs the traceback (line $$LINE)"
+  why: "A broad handler that does neither hides every error, including the bugs it was not written for, so failures vanish without a trace"
+  after_fix: "You catch the specific exceptions the block can raise, or keep the broad handler and log with `logger.exception(...)` or re-raise; behaviour changes for errors that were silently swallowed"
 ```
 
 ## How to fix

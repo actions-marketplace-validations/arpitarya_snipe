@@ -19,7 +19,10 @@ match:
   any:
     - pattern: render($R, $T, locals())
     - pattern: render($R, $T, context=locals())
-message: "Pass an explicit context dict instead of `locals()`"
+message:
+  what: "`render()` hands every local variable to the template `$T` through `locals()`"
+  why: "The template can read any variable in the view, including ones never meant for it, and a reader cannot tell which names the template needs, so a rename or removal breaks it without warning"
+  after_fix: "You write a dict of exactly the names the template uses; the page renders the same, and any variable the template read by accident now needs adding or shows up empty"
 ```
 
 ## How to fix

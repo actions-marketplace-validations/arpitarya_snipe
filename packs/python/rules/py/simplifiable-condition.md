@@ -17,7 +17,10 @@ In an `if` or `while` condition, `x and True` is written `x`.
 match:
   pattern: $X and True
   inside: {any: [{kind: if_statement}, {kind: elif_clause}, {kind: while_statement}]}
-message: "Write `$X`"
+message:
+  what: "`$X and True` in a condition"
+  why: "`and True` never changes whether the test passes, so it only adds noise and suggests a second condition was meant"
+  after_fix: "The condition becomes `$X`; only its truth value is used here, so the branch is taken exactly as before"
 fix: "$X"
 ```
 

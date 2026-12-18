@@ -19,7 +19,10 @@ match:
   kind: jsx_text
   regex: '^;[ \t]*\r?\n'
   follows: { any: [{kind: jsx_element}, {kind: jsx_self_closing_element}] }
-message: "This `;` is rendered as text; remove it"
+message:
+  what: "A lone `;` after a JSX element is rendered as text (line $$LINE)"
+  why: "Inside JSX a semicolon is not a statement end but literal text, so the stray `;` is drawn on the page next to the element, usually left over from a refactor"
+  after_fix: "You delete the semicolon and the page no longer shows it; if the `;` was meant as visible text, keep it instead"
 ```
 
 ## How to fix

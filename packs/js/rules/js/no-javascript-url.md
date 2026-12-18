@@ -19,7 +19,10 @@ A string does not start with `javascript:`.
 match:
   kind: string_fragment
   regex: '^\s*javascript:'
-message: "A `javascript:` URL is `eval` in disguise; attach a handler instead"
+message:
+  what: "The string `$$MATCH` is a `javascript:` URL"
+  why: "Following such a URL runs code, so it bypasses content-security policies that forbid inline script and is an injection risk if any part is attacker-influenced"
+  after_fix: "You remove the URL and attach the behaviour with `addEventListener`; the code now runs from a script the policy can allow, and you write that handler"
 ```
 
 ## How to fix

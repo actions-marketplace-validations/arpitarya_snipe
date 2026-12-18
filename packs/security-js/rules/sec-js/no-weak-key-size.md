@@ -26,7 +26,10 @@ match:
 constraints:
   N: { regex: '^([0-9]{1,3}|1[0-9]{3}|20[0-3][0-9]|204[0-7])$' }
   C: { regex: '(?i)^["'']\s*(secp(112|128|160|192)\w*|prime192v\d|P-192|P-160|sect\d{2,3}\w*|brainpool\w*160\w*)\s*["'']$' }
-message: "This key is too short or uses a weak curve"
+message:
+  what: "`$$MATCH` is a key size or curve that is too weak"
+  why: "A 1024-bit RSA key can be factored with the resources of a large organisation, and curves below 224 bits are within reach of a determined attacker, so the key can be recovered"
+  after_fix: "A short RSA size becomes 2048 bits; keys already issued stay weak until replaced, and a larger key is slower to generate and use. A weak curve has no automatic fix"
 fix:
   - replace: { target: $N, with: "2048" }
 ```

@@ -24,7 +24,10 @@ match:
     - any:
         - has: { kind: string, pattern: $CSS }
         - regex: ''
-message: "`style` takes an object, not a string"
+message:
+  what: "`$$MATCH` gives `style` a string, number or boolean"
+  why: "React throws on a string `style`, since it expects a map of properties, so the component fails when it renders"
+  after_fix: "A CSS string becomes an object such as `{{ color: \"red\" }}`, with each value left a string where React would also take a number for a length; a value with quotes or `!important`, or a `style` that is not a plain string, you rewrite by hand"
 fix:
   - replace: { target: $CSS, with: "{$CSS|style-object}" }
 ```

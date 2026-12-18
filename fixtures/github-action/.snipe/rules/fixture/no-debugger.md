@@ -13,7 +13,10 @@ The GitHub Action fixture's rule (W-97): a `debugger` left in the code.
 ```snipe
 match:
   kind: debugger_statement
-message: "Remove the debugger statement"
+message:
+  what: "Remove the debugger statement"
+  why: "the fixture rule flags this spot as a problem"
+  after_fix: "fixing it removes the flagged spot"
 fix: [remove]
 ```
 

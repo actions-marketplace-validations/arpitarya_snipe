@@ -20,7 +20,10 @@ match:
     field: arguments
     not: {has: {any: [{kind: keyword_argument, has: {field: name, regex: '^(encoding|mode)$'}}, {kind: dictionary_splat}, {kind: list_splat}, {kind: string, nthChild: 2, regex: 'b'}]}}
     has: {nthChild: 1}
-message: "Name the encoding: `encoding=\"utf-8\"`"
+message:
+  what: "`$$MATCH` opens a file in text mode without an `encoding`"
+  why: "Without `encoding=` Python uses the machine's locale encoding, so the same file is read or written differently on another system and non-ASCII text can be garbled or raise `UnicodeDecodeError`"
+  after_fix: "`encoding=\"utf-8\"` is added to the call; reading now uses UTF-8 everywhere, which differs from the old behaviour on systems whose locale uses another encoding"
 fix: 'open($$$A, encoding="utf-8")'
 ```
 

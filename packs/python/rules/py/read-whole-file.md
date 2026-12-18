@@ -28,7 +28,10 @@ match:
     - any:
         - all: [{regex: '^with\s+open\([^\n]*["'']rb["'']'}, {pattern: $BYTES}]
         - all: [{not: {regex: '^with\s+open\([^\n]*["'']rb["'']'}}, {pattern: $TEXT}]
-message: "Read it with `Path(...).read_text()`"
+message:
+  what: "`with open($P)` only reads the whole file into `$V`"
+  why: "One `Path.read_text()` call opens, reads and closes the file and says so, where the block spends several lines and a file handle on a single action"
+  after_fix: "`$V = Path($P).read_text()` (or `read_bytes()`) opens, reads and closes the file with the same default encoding; `Path` is imported from `pathlib` where the file lacks it"
 fix:
   - replace: { target: $TEXT, with: "$V = Path($P).read_text()" }
   - replace: { target: $BYTES, with: "$V = Path($P).read_bytes()" }

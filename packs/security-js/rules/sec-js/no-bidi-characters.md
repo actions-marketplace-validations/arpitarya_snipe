@@ -26,7 +26,10 @@ match:
       regex: '[\u202A-\u202E\u2066-\u2069]'
     - kind: regex
       regex: '[\u202A-\u202E\u2066-\u2069]'
-message: "This code holds a hidden bidirectional control character, which can make it read differently from what it does"
+message:
+  what: "This code holds a hidden bidirectional control character (line $$LINE)"
+  why: "These characters reorder how an editor and a review tool show the code, so what a reviewer reads is not what the compiler runs (the Trojan Source attack, CVE-2021-42574)"
+  after_fix: "A comment holding one is removed whole, since its hidden text cannot be told from the rest; a string or regular expression with one needs you to delete it or write it as an escape"
 fix:
   - remove: $C
 ```

@@ -25,7 +25,10 @@ match:
         pattern: $CSRF
         kind: expression_statement
         regex: '^\w+\.use\((csrf|csurf|lusca\.csrf|csrfProtection)\b'
-message: "`methodOverride` runs before the CSRF check, so the check sees the wrong method"
+message:
+  what: "`methodOverride` is registered before the CSRF middleware `$CSRF`"
+  why: "The CSRF middleware decides by the request's method; a `POST` rewritten to `DELETE` after the check was never checked as one that changes state, so a forged request gets through"
+  after_fix: "The CSRF middleware is moved ahead of `methodOverride`; every route in the file then runs the two in the new order"
 fix:
   - insert-after: { target: $CSRF, text: "\n$$MATCH" }
   - remove

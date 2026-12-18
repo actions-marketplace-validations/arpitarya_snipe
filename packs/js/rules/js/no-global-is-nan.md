@@ -20,7 +20,10 @@ constraints:
   F: { kind: identifier, regex: '^isNaN$' }
 where:
   $F: builtin
-message: "Use `Number.isNaN` instead of the global `isNaN`"
+message:
+  what: "`$$MATCH` calls the global `isNaN`, which converts its argument first"
+  why: "The global coerces its argument to a number, so `isNaN('abc')` is `true`, and anything that is not a number reads as `NaN`"
+  after_fix: "`Number.isNaN` replaces it and is true only for `NaN` itself; a value like `'abc'` now gives `false`, so check calls that pass non-numbers"
 fix: "Number.isNaN($$$ARGS)"
 ```
 

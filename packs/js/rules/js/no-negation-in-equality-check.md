@@ -25,7 +25,11 @@ match:
       field: left
       kind: unary_expression
       regex: ^!
-message: '`!a === b` negates `a` first; you probably meant `a !== b`'
+      pattern: $N
+message:
+  what: "`$N` is negated before the equality check"
+  why: "`!` binds tighter than `===`, so the code compares a boolean with the right-hand value instead of checking that the two differ"
+  after_fix: "You choose what was meant, `a !== b` or `!(a === b)`; the check then compares the two values themselves and not a boolean"
 ```
 
 ## How to fix

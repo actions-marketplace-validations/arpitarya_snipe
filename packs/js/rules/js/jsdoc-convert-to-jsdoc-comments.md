@@ -37,7 +37,10 @@ match:
     - regex: '^(//|/\*([^*]|$))'
     - not: {regex: '^(///|(//|/\*)[ \t]*(@ts-|istanbul |c8 |v8 |eslint|prettier-))'}
     - precedes: {matches: fn}
-message: "Write this function's comment as a `/** … */` JSDoc block so editors and doc tools show it"
+message:
+  what: "A plain `//` or `/* */` comment sits directly above a function, method or function-valued `const` (line $$LINE)"
+  why: "Editors, TypeScript and documentation tools show only `/** */` blocks on hover and in generated docs, so a line comment above a function documents it for nobody but a reader of the source"
+  after_fix: "The comment becomes a `/** */` block with the same words, so tools can show it; the code is untouched, but confirm the comment was meant for API readers and not as a private note"
 fix:
   - edit-text: { pattern: '\A/\*([^*])', replace: '/**${1}' }
   - edit-text: { pattern: '\A//[ \t]*((?:[^*\n]|\*[^/\n])*\*?)[ \t]*\z', replace: '/** ${1} */' }

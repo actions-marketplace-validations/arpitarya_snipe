@@ -45,7 +45,10 @@ match:
       not:
         has:
           nthChild: 2
-message: This `if` holds only another `if`; join the conditions with `&&`
+message:
+  what: "`if ($A)` holds nothing but `if ($B)`, so the two conditions can be one"
+  why: "Two levels of nesting with no `else` and no other statement say the same as one condition, and the extra block makes the reader track one more indent for nothing"
+  after_fix: "The two are merged as `if (($A) && ($B))`; layout only, the body runs under exactly the same condition and the same short-circuit order"
 fix: if (($A) && ($B)) $BODY
 ```
 

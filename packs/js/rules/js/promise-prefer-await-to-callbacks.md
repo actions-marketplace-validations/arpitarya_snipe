@@ -23,7 +23,10 @@ match:
       regex: '^(callback|cb)\b'
       nthChild: { position: 1, reverse: true }
       inside: { kind: formal_parameters }
-message: "Return a promise and use `await` instead of a callback"
+message:
+  what: "`$$MATCH` is a `callback` or `cb`, where the function could return a promise"
+  why: "Callbacks spread error handling over every call site and do not compose with `try`/`catch`, so each caller has to repeat the same `err` check that `await` would give once"
+  after_fix: "An `async` function with no callback parameter returns its result and throws its errors, and each caller awaits it; every call site changes, so you make the switch yourself"
 ```
 
 ## How to fix

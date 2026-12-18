@@ -20,7 +20,10 @@ match:
   all:
   - regex: ^/\*\*[^*/]
   - regex: (?m)^[ \t]*(?:/\*\*|\*)[ \t]*@(?:throws|exception)(?:[ \t]+[^{\s]|[ \t]*(?:\*/|\r?\n[ \t]*\*(?:[ \t]*@|[ \t]*\r?\n|/)))
-message: Give the `@throws` tag a `{type}`
+message:
+  what: "A JSDoc `@throws` tag has no `{type}` for the error (line $$LINE)"
+  why: "The error type is what callers branch on in `catch`, and a description alone cannot be checked or searched for"
+  after_fix: "You write the error's type in braces right after `@throws`; documentation only, no behaviour changes. Which type the function really throws is yours to confirm"
 ```
 
 ## How to fix

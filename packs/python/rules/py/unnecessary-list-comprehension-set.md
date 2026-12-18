@@ -32,7 +32,10 @@ match:
               any:
               - {kind: if_clause}
               - {kind: for_in_clause, nthChild: 3}
-message: Write a set comprehension
+message:
+  what: "`set()` is given a list comprehension that yields `$E`"
+  why: "The list is built in full and then thrown away once `set` has read it; a set comprehension builds the set directly"
+  after_fix: "It becomes `{$E ...}`, which builds the same set without the intermediate list"
 fix: '{$E $F}'
 ```
 

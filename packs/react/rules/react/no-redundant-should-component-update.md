@@ -18,7 +18,10 @@ match:
   kind: method_definition
   has: { field: name, regex: '^shouldComponentUpdate$' }
   inside: { kind: class_body, inside: { kind: class_declaration, has: { kind: class_heritage, regex: '\bPureComponent\b' } } }
-message: "A `PureComponent` already has `shouldComponentUpdate`"
+message:
+  what: "A `PureComponent` defines its own `shouldComponentUpdate` (line $$LINE)"
+  why: "`PureComponent` exists to provide `shouldComponentUpdate`; defining it again overrides that, and the base class misleads the reader about how updates are decided"
+  after_fix: "The method is removed and `PureComponent`'s shallow comparison decides; it may re-render where your custom check did not, so confirm the extra renders are fine, or extend `Component` instead to keep the custom check"
 fix:
   - remove
 ```

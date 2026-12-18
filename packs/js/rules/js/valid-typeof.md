@@ -29,7 +29,10 @@ constraints:
   S:
     kind: string
     not: { regex: "^[\"'](undefined|object|boolean|number|string|function|symbol|bigint)[\"']$" }
-message: "`typeof` never returns $S"
+message:
+  what: "`typeof $X` is compared with $S, which it never returns"
+  why: "`typeof` returns only `\"undefined\"`, `\"object\"`, `\"boolean\"`, `\"number\"`, `\"string\"`, `\"function\"`, `\"symbol\"` or `\"bigint\"`, so a misspelled name such as `\"strnig\"` makes the comparison always false"
+  after_fix: "The fix puts the nearest valid type name in place of $S, so the comparison can match again and the branch behind it can run; check it is the type that was meant"
 fix:
   - replace: { target: $S, with: "$S|nearest(undefined, object, boolean, number, string, function, symbol, bigint)" }
 ```

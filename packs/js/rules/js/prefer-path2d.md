@@ -34,7 +34,10 @@ match:
     stopBy: end
     kind: expression_statement
     has: { kind: call_expression, pattern: "$C.$M($$$)", has: { field: function, has: { field: property, regex: '^(moveTo|lineTo|arc|arcTo|rect|bezierCurveTo|quadraticCurveTo|ellipse)$' } } }
-message: "Build this path once with `Path2D`"
+message:
+  what: "`$C` rebuilds its path and draws it again on every frame or loop pass"
+  why: "The same `moveTo`, `arc` and `lineTo` calls run on each pass when the shape does not change, which spends time on work that could be done once"
+  after_fix: "You build one `Path2D` outside the loop or frame callback and draw it with `$C.stroke(path)` or `$C.fill(path)`; you decide which parts of the path really stay constant, and the drawing is the same"
 ```
 
 ## How to fix

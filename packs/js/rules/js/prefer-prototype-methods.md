@@ -15,7 +15,10 @@ A method borrowed from a literal (`[].slice`, `{}.hasOwnProperty`) is taken from
 ```snipe
 match:
   pattern: "[].$M.call($$$A)"
-message: "Borrow the method from `Array.prototype`"
+message:
+  what: "`[].$M` creates an empty array just to borrow `$M` from its prototype"
+  why: "The array literal is allocated each time only to reach the method, and a reader has to realise it is borrowed from `Array.prototype`"
+  after_fix: "`Array.prototype.$M.call(…)` borrows the same method without the throwaway array; the result is the same"
 fix: "Array.prototype.$M.call($$$A)"
 ```
 

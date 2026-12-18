@@ -27,7 +27,10 @@ utils:
 match:
   matches: docstring
   regex: '^[rRuU]?(?:"""|'''''')[ \t]*\n?[ \t]*[^\s"''][^\n]*?[ \t]*\n[ \t]*(?:"""|'''''')$'
-message: "Put the one-line docstring on one line"
+message:
+  what: "A docstring with one line of text is spread over several lines (line $$LINE)"
+  why: "Putting the quotes on their own lines adds nothing a reader needs and makes the docstring three lines long"
+  after_fix: "The docstring becomes one line with its quotes; `inspect.getdoc` reads the same, but `__doc__` loses its surrounding newlines"
 fix:
   - edit-text: {pattern: '^([rRuU]?(?:"""|''''''))\s*([^\n]*?)\s*((?:"""|''''''))$', replace: '$1$2$3'}
 ```

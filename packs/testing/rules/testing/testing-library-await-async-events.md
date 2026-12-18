@@ -106,14 +106,17 @@ utils:
 match:
   kind: call_expression
   all:
-    - has: { field: function, regex: '^userEvent\.(click|dblClick|tripleClick|hover|unhover|tab|type|clear|selectOptions|deselectOptions|upload|paste|keyboard|pointer|copy|cut)$' }
+    - has: { field: function, pattern: $UE, regex: '^userEvent\.(click|dblClick|tripleClick|hover|unhover|tab|type|clear|selectOptions|deselectOptions|upload|paste|keyboard|pointer|copy|cut)$' }
     - any:
       - inside: { kind: expression_statement }
       - inside: { kind: variable_declarator, field: value }
     - any:
       - { pattern: $AW, inside: { stopBy: end, any: [{ kind: arrow_function }, { kind: function_expression }, { kind: function_declaration }], regex: '^async' } }
       - not: { inside: { stopBy: end, any: [{ kind: arrow_function }, { kind: function_expression }, { kind: function_declaration }], regex: '^async' } }
-message: "Await this user-event call"
+message:
+  what: "`$UE` returns a promise (user-event 14) and is not awaited"
+  why: "Without `await` the next line, often an assertion, runs before the event has been dispatched, so it checks the old state and the test passes or fails for the wrong reason"
+  after_fix: "`await` is added inside an `async` function, so the event completes before the next line; outside an `async` function you make the function `async` by hand. The result is the same events, in order"
 fix:
   - insert-before: { target: $AW, text: 'await ' }
 ```

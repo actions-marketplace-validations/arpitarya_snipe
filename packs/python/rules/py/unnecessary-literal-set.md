@@ -17,7 +17,10 @@ match:
   any:
     - pattern: set([$A, $$$B])
     - pattern: set(($A, $$$B))
-message: "Write a set literal"
+message:
+  what: "`$$MATCH` builds a throwaway list or tuple to make a set"
+  why: "The list or tuple is built just so `set` can read it and copy its items; a set literal builds the set directly"
+  after_fix: "It becomes a set literal with the same items, `{$A, ...}`; the set is the same"
 fix: "{$A, $$$B}"
 ```
 

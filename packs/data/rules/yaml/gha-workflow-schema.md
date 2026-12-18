@@ -18,7 +18,10 @@ A GitHub Actions workflow matches SchemaStore's schema for workflows: every key 
 ```snipe
 target: $
 assert: { schema: schemas/github-workflow }
-message: "$ERROR"
+message:
+  what: "The workflow does not match its schema: $ERROR"
+  why: "GitHub rejects a malformed workflow only when it is pushed, and a misspelt key such as `runs_on` or `timeout-minute` fails the whole file, so the mistake shows up as a red run instead of in review"
+  after_fix: "You correct the key or the value to what GitHub reads; the workflow then runs, and no longer fails on push for a typo"
 ```
 
 ## How to fix

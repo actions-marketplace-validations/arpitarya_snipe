@@ -40,7 +40,10 @@ match:
           - has:
               field: alias
               pattern: $X
-message: Write the default import as `import $X from $S`
+message:
+  what: "The default import `$X` from `$S` is written `{ default as $X }`"
+  why: "The plain default import says the same and is what every reader expects, so the braces and `default as` only add noise"
+  after_fix: "It becomes `import $X from $S;`; the same binding is imported, layout only"
 fix: import $X from $S;
 ```
 

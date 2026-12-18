@@ -22,7 +22,10 @@ match:
     - all:
         - { kind: import_from_statement }
         - { has: { field: module_name, regex: '^Crypto(\..*)?$' } }
-message: '`Crypto` is the unmaintained `pycrypto`; use `cryptography` or `pycryptodomex`'
+message:
+  what: "`$$MATCH` imports from the unmaintained `pycrypto`"
+  why: "`pycrypto` has had no release since 2013 and carries known flaws, including a weak random generator and a buffer overflow (CWE-1104)"
+  after_fix: "Switch to `cryptography` or `pycryptodomex`, whose package name is `Cryptodome`; the import path changes and a few call signatures differ, so the code needs a check"
 ```
 
 ## How to fix

@@ -26,7 +26,10 @@ match:
     - all:
         - pattern: "expect($C && $D).toBeTruthy();"
         - pattern: $W2
-message: "Assert each condition on its own"
+message:
+  what: "`$$MATCH` combines two conditions in one assertion"
+  why: "When `a && b` is false the failure message cannot say which part was false, so you have to rerun or debug to find out"
+  after_fix: "The statement becomes two assertions, one per condition; the test still fails in the same cases, but it stops at the first false condition and reports it by itself, so the failure message changes"
 fix:
   - replace: { target: $W1, with: "$FN($A);\n$FN($B);" }
   - replace: { target: $W2, with: "expect($C).toBeTruthy();\nexpect($D).toBeTruthy();" }

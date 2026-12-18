@@ -19,7 +19,10 @@ A capture group in a regular-expression literal is named (`(?<year>…)`) or non
 match:
   kind: regex
   has: { kind: regex_pattern, regex: '(^|[^\\])\([^?]' }
-message: "Name the capture group: `(?<name>…)`, or make it `(?:…)`"
+message:
+  what: "`$$MATCH` has a capture group that is read by position"
+  why: "An unnamed group is found by index, so adding or removing a group earlier in the pattern shifts every later index and code reading `match[2]` silently reads the wrong part"
+  after_fix: "Name each group `(?<name>...)` and read it as `match.groups.name`, or make it `(?:...)` if its value is never read; the names are your choice, and code that reads by index has to switch to them"
 ```
 
 ## How to fix

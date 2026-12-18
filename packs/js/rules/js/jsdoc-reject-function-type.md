@@ -20,7 +20,10 @@ match:
   all:
     - regex: '^/\*\*[^*/]'
     - regex: '@[A-Za-z]+[ \t]*\{[^}\n]*\bFunction\b[^}\n]*\}'
-message: "Write the function's signature, such as `(err: Error) => void`, instead of `Function`"
+message:
+  what: "A JSDoc type is the bare `Function` (line $$LINE)"
+  why: "`Function` accepts any callable and returns `any`, so neither the arguments passed nor the result used are checked"
+  after_fix: "You write the signature the code calls it with, such as `(err: Error) => void`, or name a `@callback`; callers are then checked against it, so a mismatched callback will be reported"
 ```
 
 ## How to fix

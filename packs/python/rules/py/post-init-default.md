@@ -23,7 +23,10 @@ match:
       kind: function_definition
       has: {field: name, regex: '^__post_init__$'}
       inside: {kind: block, inside: {kind: class_definition, inside: {kind: decorated_definition, has: {kind: decorator, regex: '^@(dataclasses\.)?dataclass\b'}}}}
-message: "This default is never used; set it on the `InitVar` field"
+message:
+  what: "`__post_init__` parameter `$$MATCH` has a default value"
+  why: "`__post_init__` is called with every `InitVar`, so the default is never used and the code suggests a fallback that does not exist"
+  after_fix: "Remove the default here and give the matching `InitVar` field the default (`x: InitVar[int] = 1`); the default then applies to the dataclass constructor, where it takes effect"
 ```
 
 ## How to fix

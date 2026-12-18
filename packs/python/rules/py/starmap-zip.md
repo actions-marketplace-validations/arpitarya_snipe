@@ -20,7 +20,10 @@ match:
     - pattern: starmap($F, zip($$$A))
 constraints:
   A: {not: {kind: keyword_argument}}
-message: "Use `map($F, ...)` with the iterables directly"
+message:
+  what: "`starmap($F, zip(...))` zips iterables only to unpack them into `$F`"
+  why: "`map` takes several iterables directly, so the `zip` builds a tuple per item and `starmap` unpacks it again for no gain"
+  after_fix: "`map($F, ...)` takes the iterables as separate arguments and stops at the shortest, as `zip` did; a `zip(strict=True)` is not equivalent, and `map` returns an iterator as `starmap` did"
 fix: "map($F, $$$A)"
 ```
 

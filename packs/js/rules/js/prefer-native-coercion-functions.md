@@ -41,7 +41,10 @@ match:
 constraints:
   F:
     regex: ^(String|Number|BigInt|Boolean|Symbol)$
-message: Pass `$F` itself
+message:
+  what: "`($X) => $F($X)` is a wrapper that only forwards its argument to `$F`"
+  why: "The arrow adds a function layer that does nothing except pass its one argument to `$F`"
+  after_fix: "Passing `$F` itself converts the same way; callers such as `map` also pass an index and the array, which these conversion functions ignore, so only a caller that does something unusual with extra arguments could tell the difference"
 fix: $F
 ```
 

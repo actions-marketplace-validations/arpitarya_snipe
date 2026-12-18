@@ -108,10 +108,13 @@ utils:
 match:
   kind: expression_statement
   any:
-    - { has: { pattern: 'beforeAll($$$A)' }, follows: { stopBy: end, has: { regex: '^(beforeEach|afterEach|afterAll)\(' } } }
-    - { has: { pattern: 'beforeEach($$$A)' }, follows: { stopBy: end, has: { regex: '^(afterEach|afterAll)\(' } } }
-    - { has: { pattern: 'afterEach($$$A)' }, follows: { stopBy: end, has: { regex: '^(afterAll)\(' } } }
-message: "Hooks run in the order beforeAll, beforeEach, afterEach, afterAll; declare them in that order"
+    - { has: { pattern: 'beforeAll($$$A)', has: { field: function, pattern: $H } }, follows: { stopBy: end, has: { regex: '^(beforeEach|afterEach|afterAll)\(' } } }
+    - { has: { pattern: 'beforeEach($$$A)', has: { field: function, pattern: $H } }, follows: { stopBy: end, has: { regex: '^(afterEach|afterAll)\(' } } }
+    - { has: { pattern: 'afterEach($$$A)', has: { field: function, pattern: $H } }, follows: { stopBy: end, has: { regex: '^(afterAll)\(' } } }
+message:
+  what: "`$H` is declared after a hook that runs later than it"
+  why: "Hooks run in the order `beforeAll`, `beforeEach`, `afterEach`, `afterAll` wherever they are written, so a hook declared out of order makes the file read in a different order than it runs"
+  after_fix: "Move the hook so the block declares them in run order; behaviour does not change, only the order you read them in, and where you place it is yours to choose"
 ```
 
 ## How to fix

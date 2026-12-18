@@ -107,8 +107,11 @@ utils:
       - inside: { kind: statement_block, inside: { matches: describe-fn } }
 match:
   kind: call_expression
-  has: { field: function, kind: member_expression, has: { field: property, regex: '^\$\$?eval$' } }
-message: "Use a locator instead of `$eval`"
+  has: { field: function, kind: member_expression, has: { field: property, regex: '^\$\$?eval$', pattern: $EVAL } }
+message:
+  what: "`$EVAL` runs a function once against whatever matches at that instant"
+  why: "These page-level evaluation calls do not wait, so on a page still rendering the selector may match nothing or the wrong element and the test fails or checks the wrong thing; a locator waits and retries"
+  after_fix: "Replace the call with `page.locator(sel).evaluate(fn)` or, better, a web-first assertion on the locator; the check then waits and retries instead of running once, and you decide what the assertion should say"
 ```
 
 ## How to fix

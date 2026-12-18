@@ -18,7 +18,10 @@ match:
   pattern: zip($X, $X[1:])
 constraints:
   X: {any: [{kind: identifier}, {kind: attribute}]}
-message: "Use `itertools.pairwise($X)`"
+message:
+  what: "`zip($X, $X[1:])` builds successive pairs of `$X`"
+  why: "`itertools.pairwise` says what is meant, while the slice `$X[1:]` copies the whole sequence just to offset it by one"
+  after_fix: "`itertools.pairwise($X)` replaces it; it takes any iterable and yields lazily, so review any use that indexed or took the length of the result"
 fix: "itertools.pairwise($X)"
 ```
 

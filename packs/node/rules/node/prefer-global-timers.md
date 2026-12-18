@@ -55,7 +55,10 @@ match:
     - pattern: var clearImmediate = require($M).clearImmediate
 constraints:
   M: { regex: '^.(node:)?timers.$' }
-message: "`timer functions` is a global; drop this import"
+message:
+  what: "The timer functions are imported from `$M` although they are globals"
+  why: "The globals are the same functions as the module's exports, so the import is one more line that says nothing and invites the two to be confused"
+  after_fix: "The import is removed and the global timer functions are used, the same ones in Node; code bundled for the browser may have been getting a polyfill package that the globals are not"
 fix:
   - remove
 ```

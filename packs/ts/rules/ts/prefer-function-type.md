@@ -32,7 +32,10 @@ match:
             has: {pattern: $R, regex: .}
       not:
         has: {nthChild: 2, regex: '[\s\S]'}
-message: Write `$N` as a function type
+message:
+  what: "Interface `$N` holds only one call signature"
+  why: "`type F = (x: T) => R` is the plainer way to name a function type, and an interface with one call signature makes readers look for members it does not have"
+  after_fix: "It becomes `type $N = $P => $R;`, the same function type; only the declaration style changes"
 fix: type $N = $P => $R;
 ```
 

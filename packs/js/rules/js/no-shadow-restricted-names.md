@@ -20,7 +20,10 @@ match:
   regex: ^(undefined|NaN|Infinity|arguments|eval|globalThis)$
 where:
   $$MATCH: declaration
-message: "`$$MATCH` is a restricted name; don't declare it"
+message:
+  what: "`$$MATCH` is declared as a variable, parameter or function name"
+  why: "Declaring `undefined`, `NaN`, `Infinity`, `arguments`, `eval` or `globalThis` changes what the name means in that scope, so code relying on the global misbehaves, and in strict mode some of these are a SyntaxError"
+  after_fix: "The declaration and every reference are renamed to a fresh name starting with `_` that the file does not use; behaviour is the same, but an exported name or a shorthand property carries no edit"
 fix:
   - rename-symbol: { target: $$MATCH, to: "$FRESH(_$$MATCH)", scope: binding }
 ```

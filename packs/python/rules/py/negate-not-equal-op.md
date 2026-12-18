@@ -17,7 +17,10 @@ since: 0.5.0
 match:
   kind: not_operator
   pattern: not $A != $B
-message: "Write `$A == $B`"
+message:
+  what: "`not $A != $B` negates an inequality test"
+  why: "`==` says the same thing directly, so the reader has to apply the `not` to the comparison in their head"
+  after_fix: "`$A == $B` replaces it; for ordinary values the result is identical, but a class that defines `__eq__` differently from `not __ne__` may now behave differently"
 fix: "$A == $B"
 ```
 

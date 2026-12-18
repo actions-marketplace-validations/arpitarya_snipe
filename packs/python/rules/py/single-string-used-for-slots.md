@@ -24,7 +24,10 @@ match:
       inside:
         kind: block
         inside: {kind: class_definition}
-message: Write `__slots__ = ($S,)`
+message:
+  what: "`__slots__` is the bare string `$S`"
+  why: "A string is easy to mistake for a sequence of names; extending it with a second name inside the same string makes one invalid slot name instead of two slots"
+  after_fix: "The string becomes the one-item tuple `($S,)`, which names the same single slot and can be extended safely"
 fix:
 - replace: {target: $S, with: '($S,)'}
 ```

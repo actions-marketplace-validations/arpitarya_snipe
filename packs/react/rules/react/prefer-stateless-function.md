@@ -26,7 +26,10 @@ match:
       - not: { has: { kind: method_definition, has: { field: name, not: { regex: '^render$' } } } }
       - not: { has: { any: [{ kind: field_definition }, { kind: public_field_definition }], not: { regex: '^static\s' } } }
       - not: { has: { stopBy: end, kind: this, not: { inside: { kind: member_expression, regex: '^this\.(props|context)\b' } } } }
-message: "This class only renders; write it as a function"
+message:
+  what: "This class has only `render` and reads nothing but `this.props` and `this.context` (line $$LINE)"
+  why: "A function component is shorter and has no instance to reason about, so the class adds syntax and a `this` for nothing"
+  after_fix: "You rewrite it as `function Name(props) { return …; }` with `this.props` replaced by `props`; it renders the same, and the component loses its instance"
 ```
 
 ## How to fix

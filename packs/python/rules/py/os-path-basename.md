@@ -16,7 +16,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: 'os.path.basename($P)'
-message: "Use pathlib: `Path.name`"
+message:
+  what: "`os.path.basename($P)` takes the last part of `$P` as a string"
+  why: "String slicing with `os.path` does not compose with other path operations, and mixing it with `pathlib` makes path code harder to read"
+  after_fix: "`pathlib.Path($P).name` gives the final component; a path ending in a slash yields the last directory name instead of an empty string, and `pathlib` must be imported"
 fix: 'pathlib.Path($P).name'
 ```
 

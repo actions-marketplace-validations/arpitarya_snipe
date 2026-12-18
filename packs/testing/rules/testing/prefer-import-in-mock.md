@@ -108,7 +108,10 @@ match:
   nthChild: 1
   pattern: $P
   inside: { kind: arguments, inside: { kind: call_expression, has: { field: function, regex: '^vi\.(mock|doMock)$' } } }
-message: "Pass `import(…)` to `vi.mock`"
+message:
+  what: "`vi.mock` is given the module as the string $P"
+  why: "With `import()` the editor follows the path, a rename updates it and the factory is typed against the module, while a string path is invisible to all three"
+  after_fix: "The string becomes `import($P)`; the same module is mocked, and the factory is now checked against its real exports"
 fix: 'import($P)'
 ```
 

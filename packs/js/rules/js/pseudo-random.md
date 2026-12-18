@@ -18,7 +18,10 @@ since: 0.5.0
 
 match:
   pattern: Math.random()
-message: "`Math.random()` is predictable; use `crypto.getRandomValues()` or `crypto.randomUUID()` for anything secret"
+message:
+  what: "This `Math.random()` call is a predictable number source and may be feeding a token, id or key (line $$LINE)"
+  why: "Its output can be reconstructed from earlier values, so a token, id or key made from it can be guessed by an attacker"
+  after_fix: "`crypto.getRandomValues()` or `crypto.randomUUID()` give values that cannot be predicted, so the secret is safe to hand out; you decide whether this value is secret at all, and if not it can stay as it is"
 ```
 
 ## How to fix

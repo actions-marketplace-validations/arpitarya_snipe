@@ -18,7 +18,10 @@ match:
 constraints:
   M: {regex: '^["''](r|rt|tr)["'']$'}
   P: {not: {any: [{kind: keyword_argument}, {kind: list_splat}]}}
-message: "`$M` is the default mode"
+message:
+  what: "`$M` is the default mode of `open($P, ...)`"
+  why: "`r` means text read, which `open` does when no mode is given, so the argument repeats the default and adds noise"
+  after_fix: "The mode argument is removed; `open($P)` opens the file the same way"
 fix: "open($P)"
 ```
 

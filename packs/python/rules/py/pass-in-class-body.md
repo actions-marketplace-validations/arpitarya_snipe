@@ -17,7 +17,10 @@ A stub class body that has other statements has no `pass`.
 match:
   kind: pass_statement
   inside: {kind: block, has: {nthChild: 2}, inside: {kind: class_definition}}
-message: "Remove the `pass`"
+message:
+  what: "`$$MATCH` sits in a stub class body that has other members"
+  why: "`pass` is only needed in an otherwise empty body, and stubs use `...` for that, so here it is noise"
+  after_fix: "The `pass` is deleted; the class keeps its other members, so nothing changes in what it declares"
 fix: [remove]
 ```
 

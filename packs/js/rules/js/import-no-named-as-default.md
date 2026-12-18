@@ -19,7 +19,10 @@ since: 0.5.0
 graph:
   import:
     default_name: named
-message: "`$NAME` is a named export of `$SOURCE`; the default import takes that name"
+message:
+  what: "The default import takes the name `$NAME`, which is also a named export of `$SOURCE`"
+  why: "`import helper from` reads like the named `helper` but is the module's default, a different value, so the code runs and does the wrong thing"
+  after_fix: "If you meant the named export, write `{ $NAME }`; if you meant the default, give it a name that is not one of the module's named exports; either way the binding then holds the value you intended"
 ```
 
 ## How to fix

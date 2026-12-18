@@ -37,7 +37,10 @@ match:
           stopBy: { not: { any: [{ regex: '^[;,]$' }, { kind: comment }] } }
           matches: member
           has: { field: name, pattern: $N }
-message: "The overloads of `$N` are not next to each other"
+message:
+  what: "The overloads of `$N` are split up by another member"
+  why: "Overloads read as one declaration; a signature separated from the others is easy to miss, so a change to the function can leave one overload out of date"
+  after_fix: "This signature moves up below the previous overload of `$N`, in the same order; a comment above it stays where it was, and behaviour is unchanged"
 fix:
   - move: { after: $PREV }
 ```

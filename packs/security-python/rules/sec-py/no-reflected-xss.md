@@ -29,7 +29,10 @@ match:
               - { kind: binary_operator, has: { field: operator, regex: '^(%|\+)$' } }
               - { kind: call, has: { field: function, regex: '\.format$' } }
 where: { $V: { from_source: { tables: [sources/django, sources/flask, sources/fastapi] } } }
-message: '`$V` comes from the request and is written into the page without escaping'
+message:
+  what: "`$V` comes from the request and is written into the response without escaping"
+  why: "The page then contains whatever the client sent, including a script that runs in the visitor's browser (CWE-79)"
+  after_fix: "Escape the value or render a template with autoescape on; you choose which, and `<` and `&` in the value then appear as text, not as markup"
 ```
 
 ## How to fix

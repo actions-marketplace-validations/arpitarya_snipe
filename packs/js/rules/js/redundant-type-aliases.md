@@ -19,7 +19,10 @@ match:
   kind: type_alias_declaration
   has: { field: value, kind: predefined_type }
   not: { has: { field: type_parameters, kind: type_parameters } }
-message: "This alias only renames a built-in type"
+message:
+  what: "`$$MATCH` only renames a built-in type"
+  why: "The alias makes a reader look it up to find a plain built-in type, and it checks nothing that the built-in type would not check"
+  after_fix: "Using the built-in type directly where the alias is used, then deleting the alias, leaves the same checking with one less name to look up; every use is replaced by hand, or you turn the alias into a real type such as a branded type or a union"
 ```
 
 ## How to fix

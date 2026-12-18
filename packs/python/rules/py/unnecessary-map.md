@@ -18,7 +18,10 @@ match:
   pattern: "map(lambda $X: $E, $Y)"
 constraints:
   X: {regex: '^\w+$'}
-message: "Write `($E for $X in $Y)`"
+message:
+  what: "`map(lambda $X: ...)` over `$Y` calls a function for each item"
+  why: "The lambda adds a function call per item that a generator expression avoids, and the `map` form reads less directly"
+  after_fix: "It becomes `($E for $X in $Y)`, a generator that is lazy like `map`; check a lambda that captured a loop variable, since it now reads the variable when the item is produced"
 fix: "($E for $X in $Y)"
 ```
 

@@ -19,7 +19,10 @@ match:
     - { pattern: String($X), has: { field: arguments, has: { any: [{kind: string}, {kind: template_string}] } } }
     - { pattern: Number($X), has: { field: arguments, has: { kind: number } } }
     - { pattern: Boolean($X), has: { field: arguments, has: { any: [{kind: "true"}, {kind: "false"}] } } }
-message: "`$X` already has that type"
+message:
+  what: "`$$MATCH` converts a literal to the type it already has"
+  why: "The literal already is a string, number or boolean, so the conversion changes nothing and suggests a type change that does not happen"
+  after_fix: "The literal `$X` is used directly; the value is exactly the same"
 fix: "$X"
 ```
 

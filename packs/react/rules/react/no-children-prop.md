@@ -35,7 +35,10 @@ match:
           pattern: '<$N $$$A children={$C} />'
     - pattern: 'createElement($T, { children: $C, $$$REST })'
     - pattern: 'React.createElement($T, { children: $C, $$$REST })'
-message: "Pass children between the tags, not as the `children` prop"
+message:
+  what: "Children are passed through a `children` prop, not between the tags (line $$LINE)"
+  why: "The prop works, but it hides the element's content where readers look for none, so the content is easy to miss and may be overridden by real children written in the body"
+  after_fix: "The value moves between the opening and closing tags (or into the third argument of `createElement`), with the same rendered output; only a self-closing element ending in `children={...}` is rewritten for you, the other forms you move yourself"
 fix:
   - replace: {target: $EL, with: '<$N $$$A>{$C}</$N>'}
 ```

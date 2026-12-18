@@ -33,7 +33,10 @@ constraints:
   C: { matches: not-ternary-operand }
   A: { matches: not-ternary-operand }
   B: { matches: not-ternary-operand }
-message: "Write this if-else as a ternary"
+message:
+  what: "An `if`/`else` on `$C` only returns or assigns a value in each branch"
+  why: "Both branches repeat the same `return` or assignment target and differ only in the value, so the reader has to compare the branches to see the one difference"
+  after_fix: "One `return` or one assignment with `$C ? … : …` replaces the statement; the value is the same and only the shape changes"
 fix:
   - replace: { target: $RET, with: "return $C ? $A : $B;" }
   - replace: { target: $SET, with: "$X = $C ? $A : $B;" }

@@ -19,7 +19,10 @@ match:
   pattern: "$T.each([])"
 constraints:
   T: { regex: '^(it|test|describe)$' }
-message: "This table has no cases, so the test never runs"
+message:
+  what: "`$T.each([])` is given an empty table"
+  why: "With no cases there is nothing to run, so the test or suite is silently skipped and passes without checking anything"
+  after_fix: "You write the cases into the table, or delete the test; the test then runs once for each case, or no longer pretends to exist"
 ```
 
 ## How to fix

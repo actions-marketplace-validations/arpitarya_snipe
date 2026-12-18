@@ -19,28 +19,32 @@ match:
   - any:
     - {kind: jsx_opening_element}
     - {kind: jsx_self_closing_element}
-  - has: {field: name, regex: '^[a-z]'}
+  - has: {field: name, regex: '^[a-z]', pattern: $EL}
   - not:
       has: {field: name, regex: ^input$}
   - not:
       has: {kind: jsx_expression}
   - any:
-    - has: {kind: jsx_attribute, regex: '^role=["''](checkbox|switch|radio|menuitemcheckbox|menuitemradio)["'']'}
+    - has: {kind: jsx_attribute, regex: '^role=["''](checkbox|switch|radio|menuitemcheckbox|menuitemradio)["'']', pattern: $RL}
       not:
         has: {kind: jsx_attribute, regex: ^aria-checked\b}
-    - has: {kind: jsx_attribute, regex: '^role=["''](slider|scrollbar|meter)["'']'}
+    - has: {kind: jsx_attribute, regex: '^role=["''](slider|scrollbar|meter)["'']', pattern: $RL}
       not:
         has: {kind: jsx_attribute, regex: ^aria-valuenow\b}
-    - has: {kind: jsx_attribute, regex: '^role=["'']combobox["'']'}
+    - has: {kind: jsx_attribute, regex: '^role=["'']combobox["'']', pattern: $RL}
       not:
         has: {kind: jsx_attribute, regex: ^aria-expanded\b}
     - all:
       - has: {kind: jsx_attribute, regex: '^role=["'']heading["'']', pattern: $ROLE}
+      - has: {kind: jsx_attribute, regex: '^role=["'']heading["'']', pattern: $RL}
       - not:
           has: {field: name, regex: '^h[1-6]$'}
       - not:
           has: {kind: jsx_attribute, regex: ^aria-level\b}
-message: This role requires ARIA state the element does not carry
+message:
+  what: "`<$EL>` has `$RL` but lacks the ARIA state that role requires"
+  why: "Without `aria-checked` a custom checkbox is announced with no state, and without `aria-valuenow` a slider with no value, so the user cannot tell what it is set to"
+  after_fix: "For `role=\"heading\"` adds `aria-level=\"2\"`, ARIA's default level; for the other roles you add the missing attribute (`aria-checked`, `aria-valuenow` or `aria-expanded`) and keep it in step with the element's state"
 fix:
   - insert-after: {target: $ROLE, text: ' aria-level="2"'}
 auto_when:

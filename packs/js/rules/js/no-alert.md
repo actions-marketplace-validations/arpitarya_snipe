@@ -22,7 +22,10 @@ match:
     - pattern: globalThis.$F($$$A)
 constraints:
   F: { regex: '^(alert|confirm|prompt)$' }
-message: "Do not call `$F`; use the app's own dialog"
+message:
+  what: "`$F` opens a blocking browser dialog"
+  why: "Browser dialogs freeze the page until dismissed, cannot be styled, and are usually debugging left behind, and they do not exist in server-side or test environments"
+  after_fix: "You replace the call with the app's own dialog component or a log line, or remove it; the page stops blocking, and code that read the result of `$F` needs an asynchronous replacement"
 ```
 
 ## How to fix

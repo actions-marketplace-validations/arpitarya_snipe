@@ -18,10 +18,14 @@ A component (an element whose name is capitalised or dotted) is not passed `clas
 match:
   kind: jsx_attribute
   regex: '^(className|style)\b'
+  has: { kind: property_identifier, pattern: $A }
   inside:
     any: [{ kind: jsx_opening_element }, { kind: jsx_self_closing_element }]
-    has: { field: name, any: [{ regex: '^[A-Z]' }, { kind: member_expression }] }
-message: "Don't pass `className` or `style` to a component; give it a prop that says what varies"
+    has: { field: name, pattern: $C, any: [{ regex: '^[A-Z]' }, { kind: member_expression }] }
+message:
+  what: "`$A` is passed to the `<$C>` component"
+  why: "A component that accepts arbitrary classes and styles has no stable look: every caller can restyle its insides, and a change to its markup breaks them"
+  after_fix: "You move the styling into the component and give it a prop that names what varies, such as `variant=\"primary\"`; callers can then no longer restyle its insides"
 ```
 
 ## How to fix

@@ -21,7 +21,10 @@ match:
     - pattern: { context: "class A { $N() { return super.$N(); } }", selector: method_definition }
     - pattern: { context: "class A { $N($P) { return super.$N($P); } }", selector: method_definition }
     - pattern: { context: "class A { $N($P, $Q) { return super.$N($P, $Q); } }", selector: method_definition }
-message: "`$N` only calls `super.$N`; remove it"
+message:
+  what: "The method `$N` only returns `super.$N` with the same arguments"
+  why: "The override adds a call and lines and does nothing, since the class inherits the parent's method with the same behaviour"
+  after_fix: "The method is removed and the class inherits `$N`; behaviour is unchanged, but an override that someone is about to fill in is lost, so this is left for `snipe fix`"
 fix:
   - remove
 ```

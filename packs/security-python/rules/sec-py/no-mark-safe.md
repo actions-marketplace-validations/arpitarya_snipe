@@ -25,7 +25,10 @@ match:
     - has:
         field: arguments
         has: { nthChild: 1, not: { kind: string, not: { has: { kind: interpolation } } }, pattern: $X }
-message: '`$X` is marked safe, so it is not escaped; escape the parts with `format_html` or `escape`'
+message:
+  what: "`$X` is marked safe, so it is not escaped"
+  why: "`mark_safe` and `Markup` switch HTML escaping off for that value, so any part of it that came from a user is written as a script (CWE-79)"
+  after_fix: "Build the HTML with `format_html` or `escape` so each part is escaped and only your literal is trusted; you choose the form, and the output changes for values that contain `<` or `&`"
 ```
 
 ## How to fix

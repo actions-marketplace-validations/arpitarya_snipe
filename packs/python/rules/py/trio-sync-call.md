@@ -17,12 +17,15 @@ A call to one of trio's async functions (`trio.sleep`, `trio.open_file`, …) in
 match:
   kind: call
   all:
-  - has: {field: function, regex: ^trio\.(sleep|sleep_until|sleep_forever|open_file|open_tcp_stream|open_tcp_listeners|open_ssl_over_tcp_stream|serve_tcp|run_process|aclose_forcefully|wait_readable|wait_writable)$}
+  - has: {field: function, pattern: $F, regex: ^trio\.(sleep|sleep_until|sleep_forever|open_file|open_tcp_stream|open_tcp_listeners|open_ssl_over_tcp_stream|serve_tcp|run_process|aclose_forcefully|wait_readable|wait_writable)$}
   - inside: {kind: expression_statement}
   - not:
       inside: {kind: await}
   - inside: {kind: function_definition, stopBy: end, regex: ^async\s}
-message: Await this call
+message:
+  what: "`$F(...)` is called without `await` in an `async def`"
+  why: "Without `await` the coroutine is created and dropped, so nothing runs: the sleep does not wait, the file is not opened, and Python warns that it was never awaited"
+  after_fix: "`await` is added, so the call now runs where before it only built a coroutine; the function then waits for it, which changes timing"
 fix: await $$MATCH
 ```
 

@@ -16,7 +16,10 @@ since: 0.5.0
 match:
   kind: comment
   regex: '^(//|/\*)\s*tslint:(enable|disable)'
-message: "Remove this TSLint directive; TSLint no longer runs"
+message:
+  what: "This comment is a TSLint directive (line $$LINE)"
+  why: "TSLint is retired and no longer runs, so the directive does nothing and suggests a rule is being controlled when it is not"
+  after_fix: "The comment is removed; no tool reads it, so behaviour is the same"
 fix:
   - remove
 ```

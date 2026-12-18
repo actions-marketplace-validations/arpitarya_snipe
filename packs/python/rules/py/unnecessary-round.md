@@ -17,7 +17,10 @@ match:
   pattern: round($X)
 constraints:
   X: {any: [{kind: integer}, {regex: '^len\('}]}
-message: "`$X` is already an int"
+message:
+  what: "`round($X)` rounds a value that is already an int"
+  why: "`$X` is an integer literal or a `len()` result, so `round()` with no digits returns it unchanged and only adds a call and a misleading hint that it could be fractional"
+  after_fix: "`$X` is used directly; the value and its type are the same, so behaviour does not change"
 fix: "$X"
 ```
 

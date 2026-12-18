@@ -20,7 +20,10 @@ match:
   all:
   - regex: ^/\*\*[^*/]
   - regex: (?m)^[ \t]*(?:/\*\*|\*)[ \t]*@next\b[ \t]*(?:\{(?:[^{}\n]|\{(?:[^{}\n]|\{[^{}\n]*\})*\})*\}[ \t]*)?[ \t]*(?:\*/|\r?\n[ \t]*\*(?:[ \t]*@|[ \t]*\r?\n|/))
-message: Describe what `next()` sends in after the `@next` type
+message:
+  what: "A JSDoc `@next` tag has a type but no description (line $$LINE)"
+  why: "The type alone rarely says what the value sent in with `next()` means to the generator, so callers cannot tell what to pass"
+  after_fix: "You write what the caller sends in and how the generator uses it after the type; documentation only, and the wording is yours to decide"
 ```
 
 ## How to fix

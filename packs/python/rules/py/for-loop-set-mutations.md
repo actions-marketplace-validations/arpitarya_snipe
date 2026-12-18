@@ -34,7 +34,10 @@ match:
         - all: [{pattern: $ADD1}, {has: {field: body, all: [{has: {nthChild: 1, kind: expression_statement, has: {kind: call, pattern: $S.add($X)}}}, {not: {has: {nthChild: 2}}}]}}]
         - all: [{pattern: $ADDN}, {has: {field: body, all: [{has: {nthChild: 1, kind: expression_statement, has: {kind: call, pattern: $S.add($E)}}}, {not: {has: {nthChild: 2}}}, {not: {has: {kind: expression_statement, has: {kind: call, pattern: $S.add($X)}}}}]}}]
         - all: [{pattern: $DEL1}, {has: {field: body, all: [{has: {nthChild: 1, kind: expression_statement, has: {kind: call, pattern: $S.discard($X)}}}, {not: {has: {nthChild: 2}}}]}}]
-message: "Update the set in one call"
+message:
+  what: "This loop only adds to or discards from the set `$S`, one item at a time"
+  why: "The loop spells out in four lines what one `update` or `difference_update` call says, and leaves the loop variable bound after it"
+  after_fix: "One `$S.update(...)` or `$S.difference_update(...)` call replaces the loop with the same final set; the loop variable is no longer bound after it"
 fix:
   - replace: {target: $ADD1, with: "$S.update($Y)"}
   - replace: {target: $ADDN, with: "$S.update($E for $X in $Y)"}

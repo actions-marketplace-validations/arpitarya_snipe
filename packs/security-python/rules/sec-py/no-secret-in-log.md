@@ -20,6 +20,7 @@ match:
     - has:
         field: function
         regex: '^((logger|logging|log|self\.logger|self\.log|app\.logger)\.(debug|info|warning|warn|error|exception|critical|log)|print)$'
+        pattern: $FN
     - has:
         field: arguments
         has:
@@ -30,7 +31,10 @@ match:
             - { kind: subscript, pattern: $S }
             - { kind: string, has: { kind: interpolation }, pattern: $S }
             - { kind: keyword_argument }
-message: 'A secret may be written to the log; log that it was set, not its value'
+message:
+  what: "`$FN` writes a value named like a secret to the log"
+  why: "Logs are kept longer and read by more people than the secret was meant for, so a password or token in one is exposed to all of them (CWE-532)"
+  after_fix: "The argument is replaced with `\"[REDACTED]\"`, so the log loses the value; a keyword argument such as `password=...` gets no edit and must be removed by hand"
 fix:
   - replace: { target: $S, with: '"[REDACTED]"' }
 ```

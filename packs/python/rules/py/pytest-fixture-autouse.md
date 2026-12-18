@@ -27,7 +27,10 @@ match:
       inside: {kind: decorator}
 where:
   $C: {imported-from: [pytest, pytest_asyncio]}
-message: "Request this fixture where it is needed instead of `autouse=True`"
+message:
+  what: "`$C` makes the fixture run for every test in its scope, needed or not"
+  why: "An autouse fixture runs work, and can change state, that no test asked for, and the test's signature does not show it, so setup is hidden from the reader"
+  after_fix: "Without `autouse=True` the fixture runs only for tests that name it, so tests that relied on it silently must now request it as a parameter or with `usefixtures`; you decide which tests those are"
 ```
 
 ## How to fix

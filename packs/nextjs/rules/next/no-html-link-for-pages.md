@@ -27,7 +27,10 @@ match:
   - has: {kind: jsx_attribute, regex: '^href=["'']/(?:[^/]|$)'}
   - not:
       has: {kind: jsx_attribute, regex: ^(target|download)\b}
-message: Use `<Link>` from `next/link` for links inside the app
+message:
+  what: "`$$MATCH` is a plain anchor to a page of this app"
+  why: "A plain anchor reloads the whole app on every click, while `<Link>` navigates on the client and prefetches the page"
+  after_fix: "`<Link>` from `next/link` replaces the `<a>`, and the import is added if missing; clicks now navigate on the client and prefetch instead of reloading"
 fix:
   - replace: { target: $OPEN, with: Link }
   - replace: { target: $CLOSE, with: Link }

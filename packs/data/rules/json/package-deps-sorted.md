@@ -15,7 +15,10 @@ The `dependencies`, `devDependencies`, `peerDependencies`, `optionalDependencies
 ```snipe
 target: [dependencies, devDependencies, peerDependencies, optionalDependencies, bundleDependencies, bundledDependencies]
 assert: { sorted: true }
-message: "Sort `$PATH` by package name"
+message:
+  what: "`$PATH` is not in name order"
+  why: "npm writes these lists sorted, so a hand-added entry out of order becomes an unrelated diff the next time npm touches the file, and a sorted list is quicker to scan"
+  after_fix: "The entries are sorted by package name; the packages and versions stay the same, so only the order changes"
 fix: [sort-keys]
 ```
 

@@ -19,7 +19,10 @@ match:
   has: { field: value, kind: this }
   all:
     - has: { field: name, kind: identifier, pattern: $A, not: { regex: '^that$' } }
-message: "Name the alias of `this` `that`"
+message:
+  what: "The alias `$A` of `this` is not named `that`"
+  why: "When every alias of `this` has the same name, a reader can find every place the outer `this` was captured; `self`, `me` and `_this` spread that across names"
+  after_fix: "`$A` is renamed to `that` at its declaration and every use in this file; if another `that` is already in scope the two would clash, so check for one"
 fix:
   - rename-symbol-local: { target: $A, to: that }
 ```

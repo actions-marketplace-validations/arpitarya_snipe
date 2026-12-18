@@ -22,7 +22,10 @@ match:
     - pattern: globalThis.$F($$$A)
 constraints:
   F: { regex: '^eval$' }
-message: "Do not use `eval`"
+message:
+  what: "`$$MATCH` runs a string as code"
+  why: "`eval` runs a string with the caller's scope and privileges, so any attacker-influenced string becomes code execution, and it is slow and cannot be analysed ahead of time"
+  after_fix: "You replace it with `JSON.parse` for data, or a direct call to the function the string named; the right choice depends on what the string held, and the code then no longer executes text"
 ```
 
 ## How to fix

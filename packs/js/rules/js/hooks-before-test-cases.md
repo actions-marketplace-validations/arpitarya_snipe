@@ -19,14 +19,17 @@ match:
   kind: expression_statement
   has:
     kind: call_expression
-    has: { field: function, regex: '^(beforeEach|beforeAll|afterEach|afterAll|before|after)$' }
+    has: { field: function, regex: '^(beforeEach|beforeAll|afterEach|afterAll|before|after)$', pattern: $HOOK }
   follows:
     stopBy: end
     kind: expression_statement
     has:
       kind: call_expression
       has: { field: function, regex: '^(it|test|specify)(\.(only|skip|concurrent|todo))?$' }
-message: "Move this hook above the tests"
+message:
+  what: "The `$HOOK` hook is written after a test of its block"
+  why: "A hook runs around every test of its block whatever its position, so one written below a test misleads the reader about what that test sees"
+  after_fix: "You move the hook above the block's first test; it runs exactly as before, but check that the order it now suggests is the one you mean"
 ```
 
 ## How to fix

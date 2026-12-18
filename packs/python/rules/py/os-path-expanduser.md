@@ -16,7 +16,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: 'os.path.expanduser($P)'
-message: "Use pathlib: `Path.expanduser`"
+message:
+  what: "`os.path.expanduser($P)` expands `~` in `$P` as a string"
+  why: "Path work split between `os.path` and `pathlib` is harder to read, and the string result does not chain with other path operations"
+  after_fix: "`pathlib.Path($P).expanduser()` returns a `Path`, not a string, so code that expects a `str` needs `str(...)`; `pathlib` must be imported"
 fix: 'pathlib.Path($P).expanduser()'
 ```
 

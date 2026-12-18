@@ -29,7 +29,10 @@ match:
             any:
             - {kind: if_clause}
             - {kind: for_in_clause, nthChild: 3}
-message: Write a list comprehension
+message:
+  what: "`list()` wraps a generator that yields `$E`"
+  why: "A generator object is created and then consumed by the call; a list comprehension builds the list directly"
+  after_fix: "It becomes `[$E ...]`, which builds the same list without the generator and call"
 fix: '[$E $F]'
 ```
 

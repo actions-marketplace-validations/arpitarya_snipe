@@ -18,7 +18,10 @@ match:
   kind: expression_statement
   has: {kind: call, nthChild: 1, has: {field: function, regex: '^(breakpoint|(pdb|ipdb|pudb|pdbr|celery\.contrib\.rdb|debugpy|ptvsd)\.(set_trace|post_mortem|breakpoint|wait_for_client)|rdb\.set_trace)$'}}
   not: {inside: {kind: block, not: {has: {nthChild: 2}}}}
-message: "Remove the debugger call"
+message:
+  what: "`$$MATCH` is a debugger call"
+  why: "Left in, it stops the program waiting for a debugger, which hangs a server or a job that has no terminal attached"
+  after_fix: "The call is removed and the program runs through; check it was not meant to stay, because the stop is gone for good"
 fix: [remove]
 ```
 

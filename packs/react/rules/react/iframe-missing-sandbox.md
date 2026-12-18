@@ -48,7 +48,10 @@ match:
                   any:
                     - { kind: string, pattern: $S, matches: scripts-and-origin }
                     - { kind: jsx_expression, has: { kind: string, pattern: $S, matches: scripts-and-origin } }
-message: "Give this `<iframe>` a valid, narrow `sandbox`"
+message:
+  what: "This `<iframe>` has no `sandbox`, or one that is invalid or too open (line $$LINE)"
+  why: "An unsandboxed frame runs its scripts with the full rights the browser gives its origin, and a misspelt `sandbox` word is ignored, so the frame is more open than intended"
+  after_fix: "Adds `sandbox=\"\"` when missing, drops an unknown word, or drops `allow-same-origin` when it sits beside `allow-scripts`; an empty `sandbox` blocks scripts, forms and same-origin access, so a page that needs them must add them back by name"
 fix:
   - insert-after: { target: $N, text: ' sandbox=""' }
   - edit-text: { target: $U, pattern: '(["''\s])(allow-downloads-without-user-activation|allow-downloads|allow-forms|allow-modals|allow-orientation-lock|allow-pointer-lock|allow-popups-to-escape-sandbox|allow-popups|allow-presentation|allow-same-origin|allow-scripts|allow-storage-access-by-user-activation|allow-top-navigation-by-user-activation|allow-top-navigation-to-custom-protocols|allow-top-navigation)(["''\s])', replace: '$1«$2»$3' }

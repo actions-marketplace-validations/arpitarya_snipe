@@ -52,7 +52,10 @@ match:
     - kind: call_expression
       has: { field: function, kind: member_expression, regex: '\.(push|pop|shift|unshift|splice|sort|reverse|fill|copyWithin)$', has: { field: object, kind: identifier, pattern: $R } }
   matches: owned-name
-message: "`$R` belongs to React; don't mutate it"
+message:
+  what: "`$R` is a prop or state value, and this code mutates it"
+  why: "React compares by reference, so a mutated value looks unchanged, the screen does not update, and memoised values go stale"
+  after_fix: "You build a new value (`[...items, item]`, `{ ...user, name }`) and pass it to the state setter, or call a callback from the parent for a prop; React then sees a new reference and re-renders"
 ```
 
 ## How to fix

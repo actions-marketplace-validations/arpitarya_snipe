@@ -18,7 +18,10 @@ match:
   kind: decorator
   regex: '^@functools\.singledispatch$'
   inside: {kind: decorated_definition, inside: {kind: block, inside: {kind: class_definition}}}
-message: "On a method, use `singledispatchmethod`"
+message:
+  what: "`$$MATCH` decorates a method, where it dispatches on `self`"
+  why: "`singledispatch` dispatches on the first argument, which for a method is always `self`, so every call picks the same implementation and the other registered types are never used"
+  after_fix: "The decorator becomes `@functools.singledispatchmethod`, which dispatches on the first argument after `self`; this is what was meant, but the `register` calls on the method should be checked"
 fix: "@functools.singledispatchmethod"
 ```
 

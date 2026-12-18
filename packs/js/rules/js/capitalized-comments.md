@@ -25,7 +25,10 @@ transform:
     replace: { source: $C, replace: '^(//[ \t]*|/\*+[ \t]*)(?s:.*)$', by: '$1' }
   REST:
     replace: { source: $C, replace: '^(?://[ \t]*|/\*+[ \t]*)', by: '' }
-message: "Start the comment with a capital letter"
+message:
+  what: "This comment starts with a lower-case letter (line $$LINE)"
+  why: "A comment is a sentence and the capital marks where it starts, so a lower-case start makes a file's comments read inconsistently; this is a matter of taste"
+  after_fix: "The first letter becomes upper case; layout only, code behaviour is unchanged"
 fix: "$PRE$REST|upper-first"
 ```
 

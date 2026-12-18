@@ -23,7 +23,10 @@ match:
     - inside: {kind: lambda_parameters}
     - inside: {any: [{kind: default_parameter}], inside: {kind: lambda_parameters}}
   inside: {kind: lambda, stopBy: end, has: {field: body, all: [{not: {has: {stopBy: end, kind: identifier, pattern: $P}}}, {not: {pattern: $P}}]}}
-message: "`$P` is never used"
+message:
+  what: "`$P` is a lambda parameter that the lambda body never reads"
+  why: "An unused lambda parameter usually means the body uses the wrong name, so the lambda computes something other than what was meant"
+  after_fix: "You use `$P` in the body, rename it with a leading `_`, or remove it if the caller allows; the right choice depends on what the caller passes in"
 ```
 
 ## How to fix

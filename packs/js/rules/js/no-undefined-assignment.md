@@ -18,7 +18,10 @@ A variable is not assigned `undefined`; an absent value is `null`, and `undefine
 match:
   pattern: "$X = undefined"
   kind: assignment_expression
-message: "Assign `null` for an absent value"
+message:
+  what: "`$X` is assigned `undefined`"
+  why: "Keeping `undefined` for 'never set' lets a reader tell a forgotten value from one cleared on purpose, and assigning it blurs that line"
+  after_fix: "Assign `null` for an absent value; `null` and `undefined` differ for `??`, default parameters and JSON, so check that the code reading `$X` treats `null` as absent"
 ```
 
 ## How to fix

@@ -30,7 +30,10 @@ match:
       field: value
       pattern: $V
       regex: ^false$
-message: This EBS volume is not encrypted at rest
+message:
+  what: "`$$MATCH` creates this EBS volume without encryption"
+  why: "An unencrypted volume, and every snapshot taken from it, exposes its data to anyone who obtains the disk or snapshot"
+  after_fix: "The value becomes `true`; an existing volume cannot be encrypted in place, so CloudFormation replaces it, and the data must be copied across"
 fix:
 - replace:
     target: $V

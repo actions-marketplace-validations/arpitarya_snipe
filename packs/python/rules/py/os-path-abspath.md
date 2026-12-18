@@ -16,7 +16,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: 'os.path.abspath($P)'
-message: "Use pathlib: `Path.resolve`"
+message:
+  what: "`os.path.abspath($P)` makes `$P` absolute as a string"
+  why: "Handling a path as a string with `os.path` calls does not chain with other path operations, and mixing it with `pathlib` makes path code harder to read"
+  after_fix: "`pathlib.Path($P).resolve()` returns a `Path`, not a string, and also resolves symlinks where `abspath` does not; review code that expects a `str` or the unresolved path, and import `pathlib`"
 fix: 'pathlib.Path($P).resolve()'
 ```
 

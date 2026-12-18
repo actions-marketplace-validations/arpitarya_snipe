@@ -18,7 +18,10 @@ match:
   not: { has: { kind: statement_identifier } }
   nthChild: { position: 1, reverse: true }
   inside: { kind: statement_block, inside: { any: [{kind: for_statement}, {kind: for_in_statement}, {kind: while_statement}, {kind: do_statement}], field: body } }
-message: "The loop continues here anyway; remove `continue`"
+message:
+  what: "A `continue` is the last statement of a loop body (line $$LINE)"
+  why: "The loop continues there anyway, so the statement does nothing and suggests that something after it is being skipped"
+  after_fix: "The `continue` is removed; the loop runs the same"
 fix:
   - remove
 ```

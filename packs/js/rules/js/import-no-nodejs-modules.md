@@ -32,7 +32,10 @@ match:
     kind: string_fragment
     pattern: $P
     regex: '^(node:[a-z_/]+|(assert|async_hooks|buffer|child_process|cluster|console|constants|crypto|dgram|diagnostics_channel|dns|domain|events|fs|http|http2|https|inspector|module|net|os|path|perf_hooks|process|punycode|querystring|readline|repl|stream|string_decoder|sys|timers|tls|trace_events|tty|url|util|v8|vm|wasi|worker_threads|zlib)(/[a-z_/]+)?)$'
-message: "`$P` is a Node.js built-in module; use a browser API or a package instead"
+message:
+  what: "`$P` is a Node.js built-in module"
+  why: "A built-in module does not exist in the browser, so the bundle fails to build or ships a polyfill nobody asked for"
+  after_fix: "You replace it with a platform API or a browser-ready package, or move the code into a Node-only module; the replacement may behave differently from the built-in"
 ```
 
 ## How to fix

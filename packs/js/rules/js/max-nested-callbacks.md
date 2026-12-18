@@ -49,7 +49,10 @@ match:
                     stopBy: end
                     matches: cb
                     inside: { stopBy: end, matches: cb }
-message: "Callbacks are nested more than ten deep"
+message:
+  what: "This callback is nested inside more than ten other callbacks (line $$LINE)"
+  why: "Past that depth the code is a pyramid no reader can hold in mind, and an error in one layer is hard to trace to its caller"
+  after_fix: "You flatten the chain with `async`/`await` or named functions defined at the top level; the order of calls can stay the same, but how errors propagate may change and needs checking"
 ```
 
 ## How to fix

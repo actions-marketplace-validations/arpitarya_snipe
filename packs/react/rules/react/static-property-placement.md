@@ -19,7 +19,10 @@ match:
   any: [{ kind: field_definition }, { kind: public_field_definition }]
   regex: '^static\s+(propTypes|defaultProps|contextTypes|childContextTypes|contextType|displayName)\b'
   inside: { kind: class_body, inside: { kind: class_declaration, has: { kind: class_heritage, regex: '\b(Pure)?Component\b' } } }
-message: "Assign this after the class instead of declaring it `static`"
+message:
+  what: "A static property is declared inside the class body (line $$LINE)"
+  why: "The project keeps these in one place after the class, so a `static` field in the body mixes them with behaviour and is easy to miss"
+  after_fix: "You delete the static field and assign it after the class, such as `Card.propTypes = {…}`; the component gets the same property, now outside the body"
 ```
 
 ## How to fix

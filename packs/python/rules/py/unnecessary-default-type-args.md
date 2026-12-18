@@ -23,7 +23,10 @@ match:
       regex: ^\[[^\[\],]+,\s*None\s*,\s*None\s*\]$
       has: {kind: type, nthChild: 1, pattern: $Y}
   - has: {kind: identifier, pattern: $G}
-message: Write `$G[$Y]`
+message:
+  what: "`$G[$Y, None, None]` spells out the default send and return types"
+  why: "`None` is the default for the send and return types, so repeating it adds noise that a reader must check against the defaults"
+  after_fix: "It becomes `$G[$Y]`, the same type; omitting the defaults needs Python 3.13 at run time, so check your minimum version first"
 fix: $G[$Y]
 ```
 

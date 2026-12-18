@@ -18,7 +18,10 @@ match:
   pattern: "$A.$M()"
 constraints:
   M: { regex: '^(sort|toSorted)$' }
-message: "Pass a compare function to `$M`"
+message:
+  what: "`$A.$M()` sorts without a compare function, so elements are compared as strings"
+  why: "The default order compares code units as text, so `[10, 9, 1].sort()` gives `[1, 10, 9]`; it is right only for plain strings and is a common source of wrong numeric sorts"
+  after_fix: "The numbers choice sorts ascending by value and the text choice by locale; both change the order of the result from the default string order, and you pick the one that matches the data"
 fix:
   choices:
     - label: numbers

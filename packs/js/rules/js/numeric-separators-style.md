@@ -17,7 +17,10 @@ A decimal integer literal of five or more digits groups them in threes with `_`.
 match:
   kind: number
   regex: '^[0-9]{5,}$'
-message: "Group the digits with `_` (`1_000_000`)"
+message:
+  what: "`$$MATCH` is a long number with no digit grouping"
+  why: "Five or more unbroken digits force the reader to count places to tell a thousand from a million, and a miscounted digit changes the value without anyone noticing"
+  after_fix: "The digits are grouped in threes with `_`; the number's value is exactly the same"
 fix: "$$MATCH|number(group-digits)"
 ```
 

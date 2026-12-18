@@ -24,7 +24,10 @@ match:
       - has: { field: name, regex: ^a$ }
       - has: { stopBy: neighbor, kind: jsx_attribute, regex: ^href= }
       - not: { has: { stopBy: neighbor, kind: jsx_attribute, regex: ^rel= } }
-message: "A link with `target=\"_blank\"` gives the new page access to this one; add `rel=\"noreferrer\"`"
+message:
+  what: "`$$MATCH` opens a new tab from a link that has no `rel`"
+  why: "Without `rel=\"noreferrer\"`, older browsers give the opened page a handle on this one through `window.opener`, and the page's address leaks as the referrer"
+  after_fix: "` rel=\"noreferrer\"` is added after the attribute; the link opens the same tab as before, only without the handle and the referrer"
 fix:
   - insert-after: ' rel="noreferrer"'
 ```

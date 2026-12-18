@@ -33,7 +33,10 @@ match:
     - pattern: 'parseXmlString($X, { $$$P, noent: $V })'
 constraints:
   V: { regex: '^true$' }
-message: "Entity expansion is switched on for this XML parser"
+message:
+  what: "`noent: $V` makes the XML parser expand entities"
+  why: "Entity expansion lets a document read files from the server or fetch URLs (XXE), and expand into gigabytes (a billion-laughs denial of service)"
+  after_fix: "Entity expansion is turned off, so the parser no longer resolves external entities; a document that relies on its own entities stops parsing the same way"
 fix:
   - replace: { target: $V, with: "false" }
 ```

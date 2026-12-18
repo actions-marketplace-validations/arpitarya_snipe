@@ -18,7 +18,10 @@ match:
   kind: call
   pattern: datetime.date.fromtimestamp($T)
   has: {field: function, regex: '^datetime\.date\.fromtimestamp$'}
-message: "Use `datetime.fromtimestamp(ts, tz=...).date()`"
+message:
+  what: "`datetime.date.fromtimestamp($T)` converts `$T` in the machine's local time zone"
+  why: "It uses the local zone, so the same timestamp gives a different date depending on where the code runs"
+  after_fix: "`datetime.datetime.fromtimestamp($T, tz=datetime.timezone.utc).date()` gives the UTC date, which may differ from the old local one; check that UTC was meant"
 fix: 'datetime.datetime.fromtimestamp($T, tz=datetime.timezone.utc).date()'
 ```
 

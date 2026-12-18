@@ -19,7 +19,10 @@ match:
   kind: yield
   regex: '^yield\s+from\b'
   inside: {kind: function_definition, regex: '^async\s', stopBy: {any: [{kind: function_definition}, {kind: lambda}]}}
-message: "`yield from` is not allowed in `async def`"
+message:
+  what: "`$$MATCH` uses `yield from` in an `async def`"
+  why: "`yield from` is a syntax error in an async function, so the module cannot be imported"
+  after_fix: "You iterate the sub-generator (with `async for` if it is async) and yield each item; the function then compiles and yields the same items"
 ```
 
 ## How to fix

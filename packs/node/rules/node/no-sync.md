@@ -21,7 +21,10 @@ match:
     field: function
     kind: member_expression
     has: { field: property, regex: ^\w+Sync$, pattern: $M }
-message: "`$M` blocks the event loop; use the asynchronous version"
+message:
+  what: "`$M` is a synchronous call that blocks the event loop"
+  why: "A `*Sync` call blocks the event loop until the I/O finishes, so in a server every other request waits behind it"
+  after_fix: "The promise or callback form lets other work run during the I/O; the calling code has to become async and handle the result or the error differently"
 ```
 
 ## How to fix

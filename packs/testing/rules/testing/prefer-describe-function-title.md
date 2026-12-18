@@ -113,7 +113,10 @@ match:
         stopBy: end
         kind: program
         has: { kind: import_statement, has: { stopBy: end, kind: import_specifier, not: { has: { field: alias, kind: identifier } }, has: { field: name, pattern: $N } } }
-message: "Pass the function, not its name"
+message:
+  what: "The `describe` title \"$N\" is the name of the imported function `$N`, written as a string"
+  why: "Vitest takes the title from the function's own name when it is passed directly, so a rename of the function carries to the test and the editor can jump to it; a string does neither"
+  after_fix: "The string becomes the function `$N` itself; the title in the report stays the same, and a later rename of the function updates the test"
 fix: '$N'
 ```
 

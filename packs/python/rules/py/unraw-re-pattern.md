@@ -22,7 +22,10 @@ match:
   inside:
     kind: argument_list
     inside: {kind: call, has: {field: function, regex: '^re\.(compile|search|match|fullmatch|split|findall|finditer|sub|subn)$'}}
-message: "Write the pattern as a raw string"
+message:
+  what: "`$$MATCH` is a regex pattern in a plain string with a backslash in it"
+  why: "Python reads the escapes first, so `\\b` becomes a backspace and `\\d` is a deprecated escape; the regex then silently means something other than what is written"
+  after_fix: "An `r` prefix makes the regex engine see the backslashes as written; this changes the string only where Python had already processed an escape, so check that the pattern still means what you intended"
 fix: "r$$MATCH"
 ```
 

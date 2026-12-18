@@ -107,8 +107,11 @@ utils:
       - inside: { kind: statement_block, inside: { matches: describe-fn } }
 match:
   kind: call_expression
-  has: { field: function, regex: '^fireEvent\.(click|dblClick|change|input|keyDown|keyUp|keyPress|mouseOver|mouseOut|mouseEnter|mouseLeave|focus|blur|select|paste|copy|cut)$' }
-message: "Use `userEvent` instead of `fireEvent`"
+  has: { field: function, pattern: $FE, regex: '^fireEvent\.(click|dblClick|change|input|keyDown|keyUp|keyPress|mouseOver|mouseOut|mouseEnter|mouseLeave|focus|blur|select|paste|copy|cut)$' }
+message:
+  what: "`$FE` dispatches a single DOM event"
+  why: "`fireEvent` fires one event, while `userEvent` plays the whole interaction (focus, pointer, keyboard), so a test using `fireEvent` misses what happens between the events"
+  after_fix: "You replace it with the matching `userEvent` action, called on a `setup()` instance and awaited, so the test becomes `async`; the test then exercises the full interaction and may expose bugs it missed"
 ```
 
 ## How to fix

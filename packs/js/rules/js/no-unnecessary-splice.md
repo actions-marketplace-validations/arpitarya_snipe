@@ -37,7 +37,10 @@ match:
         - pattern: $W4
 constraints:
   A: { matches: simple }
-message: "Use the array method for this end"
+message:
+  what: "`$$MATCH` adds or removes one element at an end of the array"
+  why: "The arguments of `splice` make the reader work out which end and which direction it touches, while `shift`, `unshift`, `pop` and `push` say it by name"
+  after_fix: "The matching `shift`, `unshift`, `pop` or `push` call takes its place; it changes the array the same way, and only the statement form is matched so the return value is not used"
 fix:
   - replace: { target: $W1, with: "$A.shift();" }
   - replace: { target: $W2, with: "$A.unshift($$$X);" }

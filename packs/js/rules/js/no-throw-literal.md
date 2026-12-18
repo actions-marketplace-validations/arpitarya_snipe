@@ -32,7 +32,10 @@ match:
           - kind: 'true'
           - kind: 'false'
           - { kind: identifier, regex: '^undefined$' }
-message: "Throw an `Error`, not a literal"
+message:
+  what: "`$$MATCH` throws a literal instead of an `Error`"
+  why: "A thrown literal has no stack trace, and `catch` code that reads `err.message` or `err.stack` gets `undefined`"
+  after_fix: "Wraps the value in `new Error(...)` so it has a stack and a message; a `catch` that tests `typeof` or compares the value now sees an `Error` object, and you choose the error class"
 fix:
   - replace: { target: $S, with: "new Error($S)" }
   - replace: { target: $O, with: "new Error(String($O))" }

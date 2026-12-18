@@ -19,7 +19,10 @@ A `from .. import x` is reported when it has more dots than the file has package
 graph:
   python:
     imports: beyond_top
-message: "Attempted relative import beyond top-level package"
+message:
+  what: "The relative import `$SOURCE` has more dots than this file has package levels"
+  why: "Python raises `ImportError: attempted relative import beyond top-level package` (or `with no known parent package`) when the import runs, so the module fails when it loads"
+  after_fix: "An absolute import, or an `__init__.py` that makes the folder part of the package, lets the import resolve; which fits depends on how the code is run, and you decide"
 ```
 
 ## How to fix

@@ -22,7 +22,10 @@ match:
     stopBy: { any: [{ kind: function_declaration }, { kind: function_expression }, { kind: arrow_function }] }
     kind: arguments
     inside: { kind: call_expression, has: { field: function, regex: '^this\.setState$' } }
-message: "Don't read `this.state` inside `setState`; pass an updater function"
+message:
+  what: "`$$MATCH` is read inside the object given to `this.setState`"
+  why: "State updates are batched, so `this.state` can already be stale when the update runs; two quick increments of `count: this.state.count + 1` add one, not two"
+  after_fix: "An updater function `(state) => ({ … })` receives the latest state when React applies it, so rapid updates build on each other; the value you compute now follows the queued state, not the one seen at call time"
 ```
 
 ## How to fix

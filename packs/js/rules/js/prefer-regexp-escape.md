@@ -31,7 +31,10 @@ constraints:
       - regex: '\|'
       - regex: '\.'
   REP: { regex: '^["'']\\\\\$&["'']$' }
-message: "Use `RegExp.escape($S)`"
+message:
+  what: "`$S.$M` escapes regex special characters with a hand-written character class"
+  why: "A hand-written list of special characters is easy to get subtly wrong, such as a missing character or position, which leaves a hole that lets user input change the pattern"
+  after_fix: "`RegExp.escape($S)` escapes every special character correctly; the output is equivalent for normal input, but it needs a runtime that has `RegExp.escape`"
 fix: "RegExp.escape($S)"
 ```
 

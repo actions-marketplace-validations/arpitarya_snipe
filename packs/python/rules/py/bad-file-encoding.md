@@ -21,7 +21,10 @@ match:
   all:
     - not: {regex: '(?i)coding[:=]\s*(utf-?8|utf_8)\b'}
     - not: {follows: {stopBy: end, not: {kind: comment}}}
-message: "Write the file in UTF-8"
+message:
+  what: "The line `$$MATCH` declares a source encoding other than UTF-8"
+  why: "UTF-8 is Python's default, and a different encoding makes the file hard to read in every other editor, diff and tool"
+  after_fix: "You re-save the file as UTF-8 and delete the coding line; every byte outside ASCII is re-encoded, so check that non-ASCII text still reads right"
 ```
 
 ## How to fix

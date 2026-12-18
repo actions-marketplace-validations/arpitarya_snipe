@@ -30,7 +30,10 @@ match:
   - inside:
       kind: block
       inside: {kind: class_definition}
-message: This method only calls the parent's; remove it
+message:
+  what: "`$M` only calls `super().$M()` and does nothing else"
+  why: "Inheritance already runs the parent's `$M` when the subclass does not define it, so the override only adds a stack frame and a method to maintain"
+  after_fix: "The method is removed and the parent's `$M` is inherited unchanged; check that nothing relies on the override, such as a decorator, a docstring or a `__qualname__` lookup"
 fix: [remove]
 ```
 

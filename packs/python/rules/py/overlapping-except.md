@@ -21,7 +21,10 @@ match:
   all:
     - has: {kind: identifier, regex: '^(Exception|BaseException)$'}
     - has: {kind: identifier, regex: '(Error|Exception|Warning|Exit|Interrupt|Iteration)$', not: {regex: '^(Exception|BaseException)$'}}
-message: "`Exception` already covers the others in the tuple"
+message:
+  what: "The `except` tuple `$$MATCH` lists `Exception` beside an exception it already covers"
+  why: "`Exception` (or `BaseException`) catches every narrower name in the tuple, so those names are dead and the tuple reads as if they were handled separately"
+  after_fix: "Keep the exceptions the handler is really meant for and drop the ones another already covers; you decide whether the broad or the narrow name was meant, and the handler then catches exactly that"
 ```
 
 ## How to fix

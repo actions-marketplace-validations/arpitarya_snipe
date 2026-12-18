@@ -29,7 +29,10 @@ match:
             - kind: concatenated_string
           not: {regex: '^[rRuU]*[bBtT]'}
           has: {stopBy: end, kind: string_content, regex: '\s'}
-message: "Move this message into the exception class"
+message:
+  what: "This `raise` passes a multi-word message straight to the exception (line $$LINE)"
+  why: "The same text is retyped at each `raise` and drifts, and a handler can read only the message text, not the values behind it"
+  after_fix: "An exception class that takes the values and builds the message keeps one wording and lets a handler read the values; you design the class's arguments and change each `raise` site"
 ```
 
 ## How to fix

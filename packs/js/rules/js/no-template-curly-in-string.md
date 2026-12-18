@@ -22,7 +22,10 @@ match:
       has: { kind: string_fragment, regex: '^[^`\\]*$', pattern: $F }
       not: { has: { kind: escape_sequence } }
     - kind: string
-message: "This string holds `${…}`; did you mean a template literal?"
+message:
+  what: "`$$MATCH` is a plain string that holds `${...}`"
+  why: "Only a backtick template interpolates, so the placeholder text is printed as written instead of being replaced by its value"
+  after_fix: "Changes the quotes to backticks so `${...}` is interpolated; right only if interpolation was meant, otherwise the string now prints a value where literal text was wanted; a string with a backtick or an escape carries no edit"
 fix:
   - replace: { target: $M, with: "`$F`" }
 ```

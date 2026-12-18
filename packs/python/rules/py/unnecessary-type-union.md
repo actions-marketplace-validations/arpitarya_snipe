@@ -41,7 +41,10 @@ match:
           not:
             has: {kind: type, nthChild: 2}
           has: {kind: type, pattern: $B}
-message: Write `type[$A | $B]`
+message:
+  what: "`type[$A] | type[$B]` is a union of two `type[...]` annotations"
+  why: "Two `type[...]` wrappers say what one says more directly; `type[$A | $B]` reads as the single thing it is, a class that is either `$A` or `$B`"
+  after_fix: "The annotation text becomes `type[$A | $B]`, which type checkers treat as the same type; only the spelling changes"
 fix: type[$A | $B]
 ```
 

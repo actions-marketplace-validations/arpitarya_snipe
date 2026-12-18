@@ -17,7 +17,10 @@ A `for` loop with no initialiser and no update is written as `while`.
 match:
   kind: for_statement
   pattern: "for (; $C; ) $B"
-message: "A `for` with only a condition is a `while`"
+message:
+  what: "A `for` loop with only the condition `$C` and no initialiser or update"
+  why: "The two empty semicolons carry no information, so the loop looks like a full `for` and the reader has to notice that it is a plain condition loop"
+  after_fix: "`while ($C)` replaces the head; the loop behaves the same"
 fix: "while ($C) $B"
 ```
 

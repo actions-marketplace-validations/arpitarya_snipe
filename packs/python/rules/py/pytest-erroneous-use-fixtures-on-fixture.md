@@ -17,7 +17,10 @@ match:
   kind: decorator
   regex: '^@pytest\.mark\.usefixtures\b'
   inside: {kind: decorated_definition, has: {kind: decorator, regex: '^@pytest\.fixture\b'}}
-message: "This mark does nothing on a fixture"
+message:
+  what: "`$$MATCH` is placed on a fixture, where it is ignored"
+  why: "`usefixtures` has no effect on a fixture function, so the fixtures it names are not set up for it, and the fixture runs without what its author thought it requested"
+  after_fix: "The decorator is removed and behaviour does not change, since it did nothing; if the fixture needs the other fixture, add it as a parameter"
 fix: [remove]
 ```
 

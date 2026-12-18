@@ -92,7 +92,10 @@ match:
         has:
           field: right
           all: *id002
-message: This function can reject; add a `@rejects` tag saying when
+message:
+  what: "A JSDoc block on a function that rejects its promise has no `@rejects` tag (line $$LINE)"
+  why: "Callers of a promise-returning function need to know which failures to `catch`; without the tag an error they should handle looks like it cannot happen"
+  after_fix: "You add `@rejects {ErrorType} When …` saying when the promise rejects; documentation only, no behaviour changes, and when and why it rejects is yours to describe"
 ```
 
 ## How to fix

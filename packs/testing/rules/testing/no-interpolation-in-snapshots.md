@@ -111,7 +111,10 @@ match:
     stopBy: end
     kind: arguments
     inside: { matches: matcher-call, has: { field: function, has: { field: property, regex: '^(toMatchInlineSnapshot|toThrowErrorMatchingInlineSnapshot)$' } } }
-message: "Inline snapshots cannot hold interpolation"
+message:
+  what: "`$$MATCH` interpolates a value into an inline snapshot"
+  why: "Jest rewrites inline snapshots in place on `-u` and cannot write an interpolation back, so the stored value can drift from what the test meant"
+  after_fix: "Write the literal value, or replace the dynamic part with a property matcher such as `{ id: expect.any(String) }`; the snapshot then holds fixed text that `-u` can rewrite safely"
 ```
 
 ## How to fix

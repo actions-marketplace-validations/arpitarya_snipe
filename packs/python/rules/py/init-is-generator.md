@@ -21,7 +21,10 @@ match:
     kind: function_definition
     stopBy: {any: [{kind: function_definition}, {kind: lambda}]}
     has: {field: name, regex: '^__init__$'}
-message: "`__init__` cannot yield"
+message:
+  what: "`__init__` contains a `yield` (line $$LINE)"
+  why: "A function with `yield` returns a generator instead of initialising the object, so calling the class raises `TypeError` because `__init__` must return `None`"
+  after_fix: "Move the generator into a method of its own and call it from `__init__` or from the caller; the class can then be created, and what the `yield` produced is reached through that method"
 ```
 
 ## How to fix

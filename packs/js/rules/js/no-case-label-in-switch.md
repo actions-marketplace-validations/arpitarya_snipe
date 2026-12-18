@@ -18,8 +18,12 @@ No labelled statement sits directly in a `case` body.
 
 match:
   kind: labeled_statement
+  has: { kind: statement_identifier, pattern: $LABEL }
   inside: { any: [{kind: switch_case}, {kind: switch_default}] }
-message: "A label in a `case` looks like another `case`; remove it"
+message:
+  what: "`$LABEL:` is a label in a `case` body, and it reads like another `case`"
+  why: "A label such as `other:` is easily taken for a mistyped `case other:`, so a reader or a later edit may believe it is a branch of the switch when it is not"
+  after_fix: "You either delete the label or turn it into the `case` that was meant; the result is either plain statements or a real branch"
 ```
 
 ## How to fix

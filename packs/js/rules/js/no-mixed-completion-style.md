@@ -25,8 +25,11 @@ match:
     kind: arguments
     inside:
       kind: call_expression
-      has: { field: function, regex: '^(it|test|beforeEach|afterEach|beforeAll|afterAll|before|after)(\.(only|skip))?$' }
-message: "Use `async` or `done`, not both"
+      has: { field: function, pattern: $T, regex: '^(it|test|beforeEach|afterEach|beforeAll|afterAll|before|after)(\.(only|skip))?$' }
+message:
+  what: "The `$T` callback is `async` and also takes a `done` parameter"
+  why: "The test tells the runner it finished in two ways, so Jest and Mocha reject the mix or hang, and the test fails or times out for a reason unrelated to the code under test"
+  after_fix: "You keep one signal, either `async` with `await` or `done` called when the work ends, and drop the other; the test then completes in exactly one way"
 ```
 
 ## How to fix

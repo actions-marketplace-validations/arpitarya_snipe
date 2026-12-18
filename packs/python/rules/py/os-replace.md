@@ -16,7 +16,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: 'os.replace($P, $Q)'
-message: "Use pathlib: `Path.replace`"
+message:
+  what: "`os.replace($P, $Q)` moves `$P` over `$Q` through the `os` string API"
+  why: "Path work split between `os` and `pathlib` is harder to read, and the string form does not chain with other path operations"
+  after_fix: "`pathlib.Path($P).replace($Q)` overwrites `$Q` the same way but returns the new `Path` instead of `None` (Python 3.8+); `pathlib` must be imported"
 fix: 'pathlib.Path($P).replace($Q)'
 ```
 

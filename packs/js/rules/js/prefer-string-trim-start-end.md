@@ -15,7 +15,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: "$S.trimLeft()"
-message: "Use `.trimStart()`"
+message:
+  what: "`$S.trimLeft()` uses the legacy alias for `trimStart`"
+  why: "`trimLeft` is a non-standard alias kept for old code, and its name does not match `padStart` or `trimEnd`, so a reader has to remember it means the same thing"
+  after_fix: "`$S.trimStart()` does the same trim; behaviour is unchanged"
 fix: "$S.trimStart()"
 ```
 

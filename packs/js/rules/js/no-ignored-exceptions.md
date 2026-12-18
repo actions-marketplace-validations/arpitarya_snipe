@@ -19,7 +19,10 @@ A `catch` block is not empty (a comment inside counts as handling).
 match:
   kind: catch_clause
   has: { field: body, regex: '^\{\s*\}$' }
-message: "This error is swallowed; handle it, or say in a comment why it is safe to ignore"
+message:
+  what: "`$$MATCH` swallows the error with an empty block"
+  why: "An empty `catch` hides the failure, so the program carries on in a bad state and someone later spends hours looking for the cause"
+  after_fix: "You handle the error by logging it, recovering or rethrowing, or add a comment saying why it is safe to ignore; failures then show up instead of vanishing"
 ```
 
 ## How to fix

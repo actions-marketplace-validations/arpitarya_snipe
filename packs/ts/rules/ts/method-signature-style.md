@@ -25,7 +25,10 @@ match:
       has: {field: type_parameters, regex: .}
   - not: {regex: ^(get|set)\s}
   - not: {regex: '\?\s*\('}
-message: Write `$N` as a property with a function type
+message:
+  what: "`$N` is written as a method signature"
+  why: "Under `strictFunctionTypes` property signatures are checked strictly, while method signatures are not, so an unsafe argument type can pass unnoticed"
+  after_fix: "It becomes `$N: $P => $R`; callers are unchanged, but assignments to it are now checked strictly and may start to fail"
 fix: '$N: $P => $R'
 ```
 

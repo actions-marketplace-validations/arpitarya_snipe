@@ -108,7 +108,10 @@ match:
   regex: '^[A-Z]([^A-Z]|$)'
   pattern: $T
   inside: { kind: string, nthChild: 1, inside: { kind: arguments, inside: { any: [{ matches: test-call }, { matches: describe-call }] } } }
-message: "Start the title in lower case"
+message:
+  what: "The title starts with the capital `$T`"
+  why: "Titles read as a sentence after the block name in reports (`cart › adds an item`), and mixed capitalisation makes them harder to scan and to match with `--grep`"
+  after_fix: "The first letter is lower-cased; only the title text changes, so the test runs the same, but anything that matches the old title by name needs updating"
 fix: '$T|lower-first'
 ```
 

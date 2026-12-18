@@ -46,7 +46,10 @@ match:
 constraints:
   M: { regex: '^(map|filter|find|findIndex|findLast|findLastIndex|every|some|reduce|reduceRight|flatMap|sort|toSorted)$' }
   CB: { matches: no-value-return }
-message: "This callback returns nothing; `$M` uses what it returns"
+message:
+  what: "This callback passed to `$M` has a block body but never returns a value"
+  why: "Without a `return` the callback gives `undefined` each time, so `map` fills the array with `undefined`, `filter` keeps nothing and `find` or `some` never match"
+  after_fix: "Returning the value `$M` expects from every branch makes the result meaningful; if no result is wanted, switch to `forEach` or a loop, which changes what the call evaluates to"
 ```
 
 ## How to fix

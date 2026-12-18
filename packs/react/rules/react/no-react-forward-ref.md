@@ -22,7 +22,10 @@ constraints:
   FN: { regex: '^(forwardRef|React\.forwardRef)$' }
 where:
   $FN: { imported-from: react }
-message: "Take `ref` as a prop instead of calling `forwardRef`"
+message:
+  what: "`$FN` wraps a component only to receive a `ref`"
+  why: "`forwardRef` is deprecated in React 19, where a plain function component takes `ref` as a prop and shows it in the props type"
+  after_fix: "You move `ref` into the component's props and drop the wrapper; callers keep passing `ref`, but the component's parameters and its type change, so update them together"
 ```
 
 ## How to fix

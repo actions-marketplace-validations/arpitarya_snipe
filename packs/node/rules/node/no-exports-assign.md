@@ -26,7 +26,10 @@ match:
           has: { field: left, regex: '^module\.exports$' }
 where:
   $E: undeclared
-message: "Assigning to `exports` exports nothing; assign to `module.exports`"
+message:
+  what: "`$E` is assigned to directly, which only rebinds a local variable"
+  why: "Assigning to `exports` rebinds the module's local variable and leaves `module.exports` untouched, so nothing is exported"
+  after_fix: "`module.exports` is assigned instead, so the module now exports this value, which it did not before; check that no `exports.x` use elsewhere in the file relied on the old object"
 fix:
   - replace: { target: $E, with: "module.exports" }
 ```

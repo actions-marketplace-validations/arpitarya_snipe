@@ -23,12 +23,16 @@ match:
     has:
       field: property
       regex: ^on(click|change|input|submit|load|error|keydown|keyup|keypress|mousedown|mouseup|mousemove|mouseover|mouseout|focus|blur|scroll|resize|message|close|open)$
+      pattern: $P
   all:
   - has:
       field: right
       not:
         kind: 'null'
-message: Use `addEventListener` rather than assigning an `on…` property
+message:
+  what: "`$P` is assigned as the element's only event handler"
+  why: "An `on…` property holds one handler, so assigning it overwrites whatever handler other code set earlier, which then silently stops firing"
+  after_fix: "`addEventListener` adds the handler next to any others instead of replacing them; check that nothing relied on the old handler being replaced, and keep the handler function so `removeEventListener` can remove it later"
 ```
 
 ## How to fix

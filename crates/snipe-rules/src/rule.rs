@@ -370,7 +370,7 @@ pub enum Message {
 /// The migration switch (W-200 decision 1): a plain-string `message:` is
 /// accepted only while this is `true`. W-201 removes it and the `Plain`
 /// form with it.
-pub const PLAIN_MESSAGES_ALLOWED: bool = true;
+pub const PLAIN_MESSAGES_ALLOWED: bool = false;
 
 impl Message {
     /// The templates to fill, in order `what`, `why`, `after_fix`; `None`
@@ -1481,7 +1481,10 @@ Use `let` or `const` instead of `var`.
 ```snipe
 match:
   kind: variable_declaration
-message: "Use let instead of var"
+message:
+  what: "Use let instead of var"
+  why: "`var` is function-scoped and hoisted, so it leaks out of blocks"
+  after_fix: "`let` keeps the name inside its block"
 fix:
   - replace: "let"
 ```
@@ -1526,7 +1529,7 @@ let a: number = 1;
         assert_eq!(r.why, "var is function-scoped and hoisted.");
         assert!(matches!(r.block.kind, BlockKind::Match { .. }));
         assert_eq!(r.examples[1].donts[0].code, "var a: number = 1;\n");
-        assert_eq!(r.examples[1].donts[0].line, 41);
+        assert_eq!(r.examples[1].donts[0].line, 44);
     }
 
     fn errors(text: &str) -> Vec<String> {
@@ -1598,22 +1601,22 @@ let a: number = 1;
 
     #[test]
     fn yaml_is_1_2_so_n_and_on_stay_strings() {
-        let r = parse_rule(Path::new("acme/no-var.md"), &GOOD.replace("message: \"Use let instead of var\"", "message: n"), Some("acme/no-var")).unwrap();
-        assert_eq!(r.block.message, Some(Message::Plain("n".into())));
-        let e = errors(&GOOD.replace("message: \"Use let instead of var\"", "message: [1]"));
+        let r = parse_rule(Path::new("acme/no-var.md"), &GOOD.replace("what: \"Use let instead of var\"", "what: n"), Some("acme/no-var")).unwrap();
+        assert_eq!(r.block.message.as_ref().and_then(|m| m.parts()).map(|p| p[0]), Some("n"));
+        let e = errors(&GOOD.replace("message:\n  what: \"Use let instead of var\"\n  why: \"`var` is function-scoped and hoisted, so it leaks out of blocks\"\n  after_fix: \"`let` keeps the name inside its block\"", "message: [1]"));
         assert_eq!(e, vec!["`message:` must be a mapping of `what`, `why` and `after_fix`".to_string()], "one error, not a second about a missing block");
     }
 
     #[test]
     fn a_type_clause_goes_with_match_and_typescript_only() {
-        let typed = GOOD.replace("message: \"Use let", "type:\n  $$MATCH: any\nmessage: \"Use let");
+        let typed = GOOD.replace("message:\n", "type:\n  $$MATCH: any\nmessage:\n");
         let e = errors(&typed);
         assert!(e.iter().any(|m| m.contains("names only `typescript` and `tsx`")), "{e:?}");
         let ts_only = typed.replace("languages: [javascript, typescript]", "languages: [typescript]");
         let ts_only = ts_only.replace("### JavaScript\n\n#### Don't\n\n```js\nvar a = 1;\n```\n\n#### Do\n\n```js\nlet a = 1;\n```\n\n", "");
         let r = parse_rule(Path::new("acme/no-var.md"), &ts_only, Some("acme/no-var")).unwrap();
         assert!(matches!(&r.block.kind, BlockKind::Match { types: Some(_), .. }));
-        let native = "native: x\ntype:\n  $$MATCH: any\nmessage: m";
+        let native = "native: x\ntype:\n  $$MATCH: any\nmessage:\n  what: m\n  why: y\n  after_fix: a";
         assert_eq!(parse_block(native).unwrap_err(), "`type:` only goes with `match:`");
     }
 

@@ -28,7 +28,10 @@ match:
             - kind: template_string
               not: { has: { kind: template_substitution } }
           regex: '^.\s*[A-Za-z]+(\s+[A-Za-z]+){7,}\s*.$'
-message: "Revoke this seed phrase and load it from a secret store"
+message:
+  what: "A wallet seed phrase is written as a string in this call to `fromPhrase`, `fromMnemonic` or `mnemonicToAccount` (line $$LINE)"
+  why: "A seed phrase gives full control of every key derived from it, and anyone who can read the repository or its history owns the wallet; it stays compromised even if the line is later deleted"
+  after_fix: "Moving the funds to a new wallet and reading the new phrase from the environment or a secret manager at run time makes the new wallet safe; deleting the line alone does not, and this is yours to do"
 ```
 
 ## How to fix

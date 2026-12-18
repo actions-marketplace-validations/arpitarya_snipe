@@ -29,7 +29,10 @@ match:
     - kind: jsx_element
       has: { field: open_tag, matches: control, not: { any: [{ matches: labelled }, { has: { kind: jsx_expression } }] } }
       not: { has: { any: [{kind: jsx_element}, {kind: jsx_self_closing_element}, {kind: jsx_expression}, {kind: jsx_text, regex: '\S'}] } }
-message: "This control has no label; put text inside it or add an `aria-label`"
+message:
+  what: "This `<button>` or interactive-role element has no text, `aria-label`, `aria-labelledby` or `title` (line $$LINE)"
+  why: "A control with no accessible name is announced as just \"button\" (or its role), so a screen-reader user cannot tell what it does"
+  after_fix: "You put text inside it or add an `aria-label`; the control then has a name that is announced"
 ```
 
 ## How to fix

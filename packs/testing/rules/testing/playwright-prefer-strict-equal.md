@@ -108,7 +108,10 @@ match:
   kind: call_expression
   matches: matcher-call
   has: { field: function, has: { field: property, regex: '^toEqual$', pattern: $M } }
-message: "Use `toStrictEqual`"
+message:
+  what: "`$M` is used for deep equality"
+  why: "`toEqual` ignores `undefined` properties and object types, so `{ a: undefined }` equals `{}` and a class instance equals a plain object, which hides real differences"
+  after_fix: "It becomes `toStrictEqual`; the assertion is stricter, so a test that only passed because of those leniencies will now fail and show the difference"
 fix:
   - replace: { target: $M, with: toStrictEqual }
 ```

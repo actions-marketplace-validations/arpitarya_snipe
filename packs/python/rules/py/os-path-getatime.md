@@ -16,7 +16,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: 'os.path.getatime($P)'
-message: "Use pathlib: `Path.stat().st_atime`"
+message:
+  what: "`os.path.getatime($P)` reads the access time of `$P` through `os.path`"
+  why: "Path work split between `os.path` and `pathlib` is harder to read, and the `os.path` helpers hide that all of them read the same `stat` result"
+  after_fix: "`pathlib.Path($P).stat().st_atime` returns the same timestamp; `pathlib` must be imported"
 fix: 'pathlib.Path($P).stat().st_atime'
 ```
 

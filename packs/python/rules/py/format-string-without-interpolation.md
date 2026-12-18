@@ -21,7 +21,10 @@ constraints:
     all:
     - not: {regex: '[{}]'}
     - not: {regex: '^[rRbBuU]*[fF]'}
-message: This string has no fields; drop `.format()`
+message:
+  what: "`$S.format()` is called on a string that has no `{}` fields"
+  why: "The call returns the string unchanged, so it costs a call and suggests that fields are filled in when none are"
+  after_fix: "The call is dropped and `$S` stays; the string is the same, so behaviour does not change"
 fix: $S
 ```
 

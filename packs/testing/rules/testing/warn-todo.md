@@ -108,8 +108,11 @@ utils:
       - inside: { kind: statement_block, inside: { matches: describe-fn } }
 match:
   kind: call_expression
-  has: { field: function, regex: '^(it|test|describe)\.todo$' }
-message: "A test is still a todo"
+  has: { field: function, pattern: $FN, regex: '^(it|test|describe)\.todo$' }
+message:
+  what: "`$FN` is a placeholder for a test nobody wrote"
+  why: "A todo is a test that was never written; reporting it keeps the missing coverage visible instead of forgotten"
+  after_fix: "You write the missing test in place of the todo; the suite then covers that case and no longer lists it as pending"
 ```
 
 ## How to fix

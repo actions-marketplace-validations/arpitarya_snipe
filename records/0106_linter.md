@@ -179,6 +179,8 @@ The decider asked for an SR for the linter itself, covering JavaScript, TypeScri
 
 - **Built 2026-12-16.** An adapter finding is mapped onto the three parts of [L12](0014_LAW-12-every-message-explains-itself.md): the tool's message is `what`, the manifest's rule summary is `why` (a mapping with none is refused), the mapped rung gives `after_fix`; the four manifests (oxlint, Ruff, stylelint, html-validate) carry the summaries. (W-200, closed 2026-12-16)
 
+- **Built 2026-12-18.** `$$LINE` joins the interpolation built-ins of `snipe-match`: the line the match starts on, never the matched text ([L12](0014_LAW-12-every-message-explains-itself.md)); the match tests' rules carry three parts. (W-201, 2026-12-18)
+
 ### Alternatives considered
 
 - **Embed Biome's analyzer for JS/CSS lint rules:** rejected. Its rule engine isn't a stable library and its rules aren't in snipe's Markdown format. Biome stays in snipe for formatting only ([SR-FORMATTER](0105_formatter.md)).

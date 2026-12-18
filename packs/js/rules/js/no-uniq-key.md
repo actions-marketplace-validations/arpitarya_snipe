@@ -22,7 +22,10 @@ match:
     stopBy: end
     kind: call_expression
     has: { field: function, regex: '^(Math\.random|Date\.now|crypto\.randomUUID|uuid(v[1-7])?|v[1-7]|nanoid|_?\.?uniqueId)$' }
-message: "A key made on each render changes every time; use a stable id"
+message:
+  what: "`$$MATCH` creates a new key on every render"
+  why: "React uses keys to tell elements apart across renders, so a key that changes each time makes React destroy and rebuild the element, losing its state and costing a remount"
+  after_fix: "Use an id the item already has (a database id, a slug) or one assigned once when the item is created; you know the data, and the element then keeps its state between renders"
 ```
 
 ## How to fix

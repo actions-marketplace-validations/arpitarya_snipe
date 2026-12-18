@@ -18,7 +18,10 @@ A class has no empty `static { }` block.
 match:
   kind: class_static_block
   regex: ^static\s*\{\s*\}$
-message: "Empty static block"
+message:
+  what: "A class has an empty `static { }` block (line $$LINE)"
+  why: "An empty static block runs nothing when the class is defined, so it is leftover or unfinished code that a reader has to stop and read"
+  after_fix: "The block is deleted; nothing ran in it, so the class behaves the same"
 fix: [remove]
 ```
 

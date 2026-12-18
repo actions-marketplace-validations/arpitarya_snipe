@@ -40,7 +40,10 @@ match:
           not:
             has: {kind: type, nthChild: 2}
           has: {kind: type, pattern: $B}
-message: Write `Literal[$A, $B]`
+message:
+  what: "`Literal[$A] | Literal[$B]` joins two Literals with `|`"
+  why: "One `Literal` can list every value, so two joined with `|` say the same thing in a longer form that is harder to extend"
+  after_fix: "It becomes `Literal[$A, $B]`, which is the same type for checkers"
 fix: Literal[$A, $B]
 ```
 

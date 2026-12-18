@@ -17,8 +17,11 @@ An object made with `new` is used, not thrown away.
 ```snipe
 match:
   kind: expression_statement
-  has: { kind: new_expression }
-message: "Do not use `new` for side effects; assign the object or call a function"
+  has: { kind: new_expression, pattern: "new $C($$$A)" }
+message:
+  what: "`new $C(...)` is created and its object thrown away"
+  why: "A constructor called only for its side effects is a function in disguise: the work hides in a constructor, and the unused object suggests a forgotten assignment"
+  after_fix: "Assign the object if it is needed, or turn the constructor's work into a function; you decide which, and the side effect still runs once"
 ```
 
 ## How to fix

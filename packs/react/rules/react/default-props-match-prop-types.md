@@ -34,7 +34,10 @@ match:
             all:
               - has: { field: left, pattern: $C.propTypes }
               - has: { field: right, has: { kind: pair, has: { field: key, pattern: $K } } }
-message: "`$K` has a default but is not in `$C.propTypes`"
+message:
+  what: "`$K` has a default but is not declared in `$C.propTypes`"
+  why: "A default for an undeclared prop is a leftover or a typo: it is never validated and is usually never read"
+  after_fix: "You declare the prop in `propTypes` or delete the default; either way the defaults and the declared props agree, and a typo gets noticed"
 ```
 
 ## How to fix

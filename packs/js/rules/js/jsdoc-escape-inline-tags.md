@@ -19,7 +19,10 @@ match:
   all:
     - regex: '^/\*\*[^*/]'
     - regex: '(^/\*\*|\n[ \t]*\*?)[ \t]*[^@\s*`][^\n`]*[ \t]@[A-Za-z]'
-message: "TypeScript reads `@word` after a space as a new tag; wrap it in backticks or write `\\@`"
+message:
+  what: "A JSDoc description line has a bare `@word` after a space, such as `@types/node` (line $$LINE)"
+  why: "TypeScript reads an `@` after whitespace as the start of a new tag, so the rest of the sentence is cut from the description and filed under a tag that does not exist"
+  after_fix: "The `@word` is wrapped in backticks, so it shows as literal code and the sentence stays whole; if you meant a real tag, decline the fix and put the tag at the start of its own line"
 fix:
   - edit-text: { pattern: '(?m)^((?:/\*\*|[ \t]*\*?)[ \t]*[^@\s*`/][^\n`]*?[ \t])(@[A-Za-z][\w/.@-]*[\w/])', replace: '${1}`${2}`' }
 ```

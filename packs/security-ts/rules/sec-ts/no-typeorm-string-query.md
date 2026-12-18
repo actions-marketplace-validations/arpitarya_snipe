@@ -35,7 +35,10 @@ constraints:
         regex: '\$\{'
       - kind: binary_expression
         regex: '^\s*["''`].*\+|\+\s*["''`]'
-message: "A TypeORM query is built from a value here; send the value as a parameter"
+message:
+  what: "The TypeORM query text `$SQL` is built from a value"
+  why: "A value spliced into the string changes the statement: SQL injection (CWE-89); `:name` placeholders with a parameters object are sent apart from it"
+  after_fix: "Write the condition with named parameters and pass the values separately; you split the text and the values by hand, and a column or table name must come from an allow-list"
 ```
 
 ## How to fix

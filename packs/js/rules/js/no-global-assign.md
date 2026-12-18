@@ -20,7 +20,10 @@ match:
   kind: identifier
 where:
   $$MATCH: [write, builtin]
-message: "`$$MATCH` is a built-in global; don't assign to it"
+message:
+  what: "`$$MATCH` is a built-in global and is assigned to"
+  why: "Built-in globals are read-only or shared by every module, so the assignment either fails silently or changes behaviour for code that never expected it"
+  after_fix: "A local variable with its own name takes the value and the built-in is left alone; you choose the name and rename later uses"
 ```
 
 ## How to fix

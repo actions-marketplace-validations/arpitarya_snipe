@@ -20,7 +20,10 @@ constraints:
   C: { regex: ^(Symbol|BigInt)$ }
 where:
   $C: builtin
-message: "`$C` is not a constructor; call it without `new`"
+message:
+  what: "`new $C(...)` treats `$C` as a constructor, which it is not"
+  why: "`Symbol` and `BigInt` are plain functions that return primitives, so calling them with `new` throws a TypeError at run time"
+  after_fix: "`$C(...)` without `new` returns the primitive; the line throws today, so this turns an error into a working value"
 fix: "$C($$$ARGS)"
 ```
 

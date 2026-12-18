@@ -20,7 +20,10 @@ match:
   all:
     - has: { field: name, kind: identifier, pattern: $NAME }
     - has: { field: body, pattern: $BODY }
-message: "Write `namespace` for a TypeScript namespace; `module` is for declaring external modules"
+message:
+  what: "`module $NAME` uses the old spelling of a namespace"
+  why: "`module Foo {}` is the old spelling and is easy to confuse with an external module declaration such as `declare module \"x\"`"
+  after_fix: "It becomes `namespace $NAME`, the same declaration; only the keyword changes"
 fix: "namespace $NAME $BODY"
 ```
 

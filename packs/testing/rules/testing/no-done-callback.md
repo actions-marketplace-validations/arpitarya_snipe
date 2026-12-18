@@ -110,15 +110,18 @@ match:
   all:
     - not: { regex: '^async' }
     - any:
-      - has: { field: parameters, has: { nthChild: 1 } }
-      - has: { field: parameter, kind: identifier }
+      - has: { field: parameters, has: { nthChild: 1, pattern: $DONE } }
+      - has: { field: parameter, kind: identifier, pattern: $DONE }
   inside:
     kind: arguments
     inside:
       any:
         - { matches: test-call, not: { has: { field: function, regex: '\.each' } } }
         - matches: hook-call
-message: "Use `async`/`await` instead of a `done` callback"
+message:
+  what: "The callback takes `$DONE` to signal completion"
+  why: "If `$DONE` is never called the test times out, and an exception thrown before it is called is reported as a timeout instead of as the real error"
+  after_fix: "Make the callback `async` and `await` the work (wrap a callback API in a `Promise`); the test then ends when the promise settles and a thrown error is reported as itself"
 ```
 
 ## How to fix

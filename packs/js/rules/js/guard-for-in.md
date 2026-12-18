@@ -31,7 +31,10 @@ match:
     - { pattern: "for (let $K in $O) $B", all: [{ pattern: $LET }] }
     - { pattern: "for (var $K in $O) $B", all: [{ pattern: $VAR }] }
     - { pattern: "for ($K in $O) $B", all: [{ pattern: $BARE }] }
-message: Filter a `for…in` loop with an `if`, or loop over `Object.keys`
+message:
+  what: "This `for…in` over `$O` is not filtered"
+  why: "`for…in` also visits enumerable properties inherited through the prototype chain, so `$K` can take keys the object does not own and the body handles values it did not expect"
+  after_fix: "Loops over `Object.keys($O)` by default, or guards with `Object.hasOwn`; both skip inherited keys, so a loop that relied on visiting them no longer does"
 fix:
   choices:
     - label: loop over the own keys

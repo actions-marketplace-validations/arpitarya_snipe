@@ -110,7 +110,10 @@ match:
     - all: [{ pattern: '$O.mockImplementationOnce(() => $V)' }, { pattern: $W1 }]
 constraints:
   V: { any: [{ kind: number }, { kind: string }, { kind: 'true' }, { kind: 'false' }, { kind: 'null' }, { kind: undefined }] }
-message: "Use `mockReturnValue` for a mock that returns a constant"
+message:
+  what: "`$O` is mocked with a function whose only job is to return the constant `$V`"
+  why: "A function wrapper around a literal adds noise and hides that the mock always returns the same value; the shorthand states it directly"
+  after_fix: "`mockReturnValue($V)` (or the `Once` form) replaces the wrapper; the mock returns the same value on every call, so behaviour does not change"
 fix:
   - replace: { target: $W0, with: '$O.mockReturnValue($V)' }
   - replace: { target: $W1, with: '$O.mockReturnValueOnce($V)' }

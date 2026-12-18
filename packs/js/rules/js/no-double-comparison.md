@@ -23,7 +23,10 @@ match:
     - pattern: $X === $Y || $X > $Y
     - pattern: $X === $Y || $X < $Y
   has: { kind: binary_expression, has: { field: operator, regex: '^[<>]$', pattern: $$OP } }
-message: "These two comparisons are one: use `>=` or `<=`"
+message:
+  what: "`$$MATCH` tests the same two operands twice and can be one `>=` or `<=`"
+  why: "A strict comparison joined by `||` to an equality test of the same operands says what a single operator says, and the reader has to check that both halves really use the same operands"
+  after_fix: "One `>=` or `<=` replaces the pair; the result is the same for operands of one type, but it can differ when their types differ (`\"1\" >= 1` is true while the pair is false), so confirm that"
 fix: "$X $OP= $Y"
 ```
 

@@ -21,7 +21,10 @@ match:
   all:
     - has: { kind: call_expression, has: { field: arguments, pattern: $INTO } }
     - precedes: { all: [{ pattern: $A.push($$$Y); }, { pattern: $NEXT }, { has: { kind: call_expression, has: { field: arguments, pattern: $FROM } } }] }
-message: "Push both values in one call: `$A.push(a, b)`"
+message:
+  what: "`$A.push(…)` is called twice in a row on the same array"
+  why: "Two statements do what one call can, so a reader sees two pushes where one with several items says it more simply"
+  after_fix: "The second call's items move into the first `$A.push(…)` and the second statement goes; the receiver is evaluated once, so a getter or an effect in the arguments may run in a different order"
 fix:
   - merge-into: { target: $FROM, into: $INTO }
   - remove: $NEXT

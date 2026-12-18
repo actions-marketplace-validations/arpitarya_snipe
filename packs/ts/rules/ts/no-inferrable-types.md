@@ -36,7 +36,10 @@ match:
           any:
           - {kind: 'true'}
           - {kind: 'false'}
-message: The annotation repeats what the value says; remove it
+message:
+  what: "`$N` is annotated with a type its value `$V` already shows"
+  why: "The annotation repeats what TypeScript infers from the literal, so it is noise that must be kept in step with the value"
+  after_fix: "The annotation is removed, leaving `$N = $V`; the inferred type is the same, so behaviour does not change"
 fix: $N = $V
 ```
 

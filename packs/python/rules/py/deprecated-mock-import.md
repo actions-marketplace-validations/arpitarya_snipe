@@ -17,7 +17,10 @@ since: 0.5.0
 match:
   kind: import_statement
   regex: '^import\s+mock$'
-message: "Use `from unittest import mock`"
+message:
+  what: "`$$MATCH` imports the separate backport of `unittest.mock`"
+  why: "`mock` has been in the standard library since Python 3.3, so the third-party package is an extra dependency that can drift from the standard one"
+  after_fix: "`from unittest import mock` uses the standard module, so the dependency can go; its version may differ from the installed backport's, so tests that rely on newer backport features need a look"
 fix: "from unittest import mock"
 ```
 

@@ -18,8 +18,11 @@ since: 0.5.0
 
 match:
   kind: call_expression
-  has: { field: function, regex: '\.bypassSecurityTrust(Html|Style|Script|Url|ResourceUrl)$' }
-message: "This disables Angular's sanitiser for the value; make sure it can never come from a user"
+  has: { field: function, regex: '\.bypassSecurityTrust(Html|Style|Script|Url|ResourceUrl)$', pattern: $FN }
+message:
+  what: "`$FN` marks a value as trusted and switches off Angular's sanitiser for it"
+  why: "A value marked trusted is inserted without sanitising, so if any part of it comes from a user it becomes cross-site scripting"
+  after_fix: "You sanitise the value with `DomSanitizer.sanitize`, or show that it is a constant no user can influence; sanitising may strip markup or styles the page relied on, so check how it renders"
 ```
 
 ## How to fix

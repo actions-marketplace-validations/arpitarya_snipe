@@ -19,7 +19,10 @@ match:
   kind: call
   has: {field: function, regex: '^(threading\.)?(Lock|RLock|Semaphore|BoundedSemaphore|Condition)$'}
   inside: {kind: with_item}
-message: "This lock is new each time; it protects nothing"
+message:
+  what: "`with $$MATCH` creates a new lock that nothing else can hold"
+  why: "Each pass builds a fresh lock and takes it at once, so no other thread contends for it and the block is not protected at all"
+  after_fix: "You create the lock once, at module or instance level, and use that shared lock in `with`; the block then really excludes other threads, which can change timing and expose waits that were hidden"
 ```
 
 ## How to fix

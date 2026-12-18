@@ -44,7 +44,10 @@ match:
       all:
         - pattern: $M2
         - has: { field: object, pattern: $O2 }
-message: "Use `Object.getPrototypeOf` or `Object.setPrototypeOf` instead of `__proto__`"
+message:
+  what: "`$$MATCH` uses the legacy `__proto__` accessor"
+  why: "`__proto__` is a legacy accessor inherited from `Object.prototype`, so it is missing on null-prototype objects, can be shadowed by an own property, and is a route for prototype pollution when the key is attacker-controlled"
+  after_fix: "`Object.getPrototypeOf` or `Object.setPrototypeOf` does the same through the standard API; the result differs for null-prototype objects and objects with an own `__proto__` key, so confirm neither applies"
 fix:
   - replace: { target: $ASG, with: "Object.setPrototypeOf($O1, $P)" }
   - replace: { target: $M2, with: "Object.getPrototypeOf($O2)" }

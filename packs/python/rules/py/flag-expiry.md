@@ -49,7 +49,10 @@ Dates are judged on the as-of date, never the clock, and no flag service is ever
 ```snipe
 graph:
   flags: reads
-message: "A feature flag read here is unregistered, expiring, expired or decided"
+message:
+  what: "A feature flag read here is unregistered, near expiry, expired or already decided (line $$LINE)"
+  why: "A flag left in the code after its rollout is a branch nobody tests, and each one makes the next change slower; a flag with an owner and a date gets removed"
+  after_fix: "Registering the flag gives it an owner and a date; for a decided flag `snipe fix --unsafe` keeps the chosen branch and deletes the other, so the code the losing branch ran is gone"
 fix:
   do: [keep-branch]
 ```

@@ -119,7 +119,10 @@ match:
               - has: { field: body, kind: statement_block, not: { has: { nthChild: 1 } } }
               - has: { field: body, kind: statement_block, all: [{ has: { kind: expression_statement } }, { not: { has: { any: [{ kind: lexical_declaration }, { kind: variable_declaration }, { kind: if_statement }, { kind: return_statement }, { kind: try_statement }, { kind: for_statement }, { kind: for_in_statement }] } } }, { not: { has: { kind: expression_statement, not: { has: { stopBy: end, kind: call_expression, has: { field: function, regex: '^(render|fireEvent|userEvent|screen)\b' } } } } } }] }
               - has: { field: body, kind: call_expression, has: { field: function, regex: '^(render|fireEvent|userEvent|screen)\b' } }
-message: "This `act` is not needed"
+message:
+  what: "This `act(...)` wraps only calls that Testing Library already runs in `act`, or nothing (line $$LINE)"
+  why: "The extra `act` adds noise and can hide the warning that points at a real, missing `act` elsewhere"
+  after_fix: "You unwrap the callback and move its statements out; an `async` callback changes shape. Testing Library's own `act` still covers the calls, so behaviour stays the same"
 ```
 
 ## How to fix

@@ -18,7 +18,10 @@ since: 0.5.0
 
 match:
   pattern: $A.splice($$$X)
-message: "`.splice()` mutates `$A`; use `.toSpliced()` for a changed copy, or `.slice()` to read a part"
+message:
+  what: "`$A.splice(...)` changes `$A` in place and returns the removed items instead of the array"
+  why: "`.splice()` both mutates the array and returns the part that was cut out, so it is easy to read the result as the changed array or to forget that `$A` has changed"
+  after_fix: "You choose: `.toSpliced(...)` gives the changed copy and leaves `$A` alone, while `.slice()` reads a part; the return value is then the array, not the removed items, so the code using it must change"
 ```
 
 ## How to fix

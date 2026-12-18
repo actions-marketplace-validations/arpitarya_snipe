@@ -18,7 +18,10 @@ match:
   pattern: threading.Thread($F)
 constraints:
   F: {not: {any: [{kind: keyword_argument}, {kind: list_splat}, {kind: dictionary_splat}, {kind: none}]}}
-message: "Pass the function as `target=$F`"
+message:
+  what: "`threading.Thread($F)` passes `$F` as the first positional argument, which is `group`"
+  why: "The first positional parameter of `Thread` is `group`, which must be `None`, so the call raises instead of starting `$F` in a thread"
+  after_fix: "`$F` becomes `target=$F`, which is what was meant; the thread then runs `$F` where the old call raised"
 fix: "threading.Thread(target=$F)"
 ```
 

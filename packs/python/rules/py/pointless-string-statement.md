@@ -29,7 +29,10 @@ match:
         has: {kind: assignment}
     - not:
         has: {kind: string}
-message: This string does nothing; use a comment
+message:
+  what: "A string literal stands alone as a statement and is not a docstring (line $$LINE)"
+  why: "It is evaluated and thrown away, so it does nothing; the reader may take it for documentation or a note that is not actually attached to anything"
+  after_fix: "The string is removed; if it carried a note, turn it into a comment instead, or the note is lost"
 fix: [remove]
 ```
 

@@ -30,7 +30,10 @@ match:
       field: value
       pattern: $V
       regex: ^true$
-message: This bucket is readable by anyone on the internet
+message:
+  what: "`$$MATCH` makes every object in this S3 bucket readable by anyone"
+  why: "A public-read bucket exposes all its objects to the whole internet, including any later uploaded by mistake"
+  after_fix: "The value becomes `false`; the bucket stops serving anonymous reads, so a static site or public download that relied on it will return access denied until another delivery path is set up"
 fix:
 - replace:
     target: $V

@@ -18,7 +18,10 @@ A Mocha test does not turn its timeout off with `this.timeout(0)`.
 
 match:
   pattern: this.timeout(0)
-message: "A test without a timeout can hang the suite forever; set a bound"
+message:
+  what: "`this.timeout(0)` turns this test's timeout off (line $$LINE)"
+  why: "A test with no timeout that hangs blocks CI until the whole job is killed, and nothing says which test was stuck"
+  after_fix: "You choose a finite bound that suits the test; afterwards a hung test fails with a timeout, which also means a slow test that used to pass may now fail"
 ```
 
 ## How to fix

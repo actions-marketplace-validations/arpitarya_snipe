@@ -21,7 +21,10 @@ match:
   has:
     kind: parenthesized_expression
     has: { kind: ternary_expression, has: { field: alternative, kind: object, regex: '^\{\s*\}$' }, pattern: "$C ? $O : {}" }
-message: "Write `...($C && $O)`; spreading `false` adds nothing"
+message:
+  what: "`...($C ? $O : {})` spreads an empty object in the false branch"
+  why: "Spreading `false`, `null` or `undefined` into an object adds nothing, so the `: {}` branch is noise and the two spellings of the same idea make code harder to scan"
+  after_fix: "It becomes `...($C && $O)`; the result is the same when `$C` is a boolean, but a truthy non-object `$C` (a number, a string) would now be spread, so confirm what `$C` can be"
 fix: "...($C && $O)"
 ```
 

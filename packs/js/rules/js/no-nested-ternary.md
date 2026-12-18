@@ -47,7 +47,10 @@ match:
           - kind: ternary_expression
           - kind: parenthesized_expression
             has: { kind: ternary_expression }
-message: "Do not nest conditional expressions"
+message:
+  what: "`$$MATCH` nests one conditional expression in another"
+  why: "In a chain like `a ? b : c ? d : e` the reader must work out which condition each branch belongs to, and a misplaced test returns the wrong value with no error"
+  after_fix: "Where the conditional is the whole value of a `return` or an arrow body it becomes an `if` chain with the same result; elsewhere nothing is rewritten and you restructure it by hand"
 fix:
   - replace: { target: $RET, with: "if ($A1) return $X1; if ($B1) return $Y1; return $Z1;" }
   - replace: { target: $T2, with: "{ if ($A2) return $X2; if ($B2) return $Y2; return $Z2; }" }

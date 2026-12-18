@@ -36,7 +36,10 @@ match:
             inside:
               kind: class_definition
               has: {field: superclasses, regex: ^\(\s*type\s*\)$}
-message: Name the first parameter `cls`
+message:
+  what: "The first parameter of this metaclass method is `$P`, not `cls`"
+  why: "An instance of a metaclass is a class, so `cls` tells readers the parameter holds a class, while `self` or another name suggests an ordinary object"
+  after_fix: "`$P` is renamed to `cls` in the signature and through the method body; only callers passing it by keyword would notice"
 fix:
 - rename-symbol-local: {target: $P, to: cls}
 ```

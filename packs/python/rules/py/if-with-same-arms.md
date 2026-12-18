@@ -27,7 +27,10 @@ match:
       all:
       - has: {field: consequence, pattern: $BODY}
       - has: {kind: elif_clause, nthChild: 3, pattern: $$MATCH}
-message: This branch does the same as the one before; merge the conditions with `or`
+message:
+  what: "This `elif` runs the same body as the branch before it (line $$LINE)"
+  why: "Two branches that do the same thing are one branch, and a later edit to one body and not the other makes them disagree"
+  after_fix: "You join the two conditions with `or` and delete the duplicate branch; the same code runs for the same cases, but the chain has to be restructured by hand"
 ```
 
 ## How to fix

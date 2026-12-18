@@ -18,7 +18,10 @@ since: 0.5.0
 match:
   kind: attribute
   regex: '^six\.PY3$'
-message: "`six.PY3` is false on Python 4; drop the Python 2 branch"
+message:
+  what: "`$$MATCH` is tested to pick a code branch"
+  why: "`six.PY3` is false on a future Python 4, which would take the Python 2 branch, and Python 2 itself is no longer supported"
+  after_fix: "You keep the Python 3 branch and delete the test and the Python 2 branch; the code then restructures to run the same path on every supported Python"
 ```
 
 ## How to fix

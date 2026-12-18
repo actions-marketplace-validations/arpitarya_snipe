@@ -22,7 +22,10 @@ match:
   inside: { stopBy: end, any: [{kind: for_statement}, {kind: for_in_statement}, {kind: while_statement}, {kind: do_statement}] }
 constraints:
   ONE: { not: { kind: spread_element } }
-message: "`concat` in a loop copies `$A` every time; push into it, or collect and flatten once"
+message:
+  what: "`$A = $A.concat(…)` rebuilds `$A` on each pass of a loop"
+  why: "Each `concat` copies the whole of `$A`, so a loop that grows it does work proportional to the square of its length"
+  after_fix: "`$A.push(…)` appends in place instead of copying; the contents are the same, but `push` mutates the array, so any other holder of the old array now sees the added items, and a non-array value is added as one item as before"
 fix:
   - replace: { target: $W, with: "$A.push(...$ONE)" }
 ```

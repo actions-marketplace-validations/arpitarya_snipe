@@ -21,7 +21,7 @@ utils:
     has: { kind: pair, has: { field: key, regex: '^["'']?(masterKey|kmsMasterKeyId)["'']?$' } }
 match:
   kind: new_expression
-  has: { field: constructor, regex: '(^|\.)(Topic|CfnTopic)$' }
+  has: { field: constructor, pattern: $C, regex: '(^|\.)(Topic|CfnTopic)$' }
   not:
     has:
       field: arguments
@@ -29,7 +29,10 @@ match:
         - has: { matches: keyed }
         - has: { kind: spread_element }
         - has: { kind: identifier, nthChild: 3 }
-message: "This topic stores messages without a KMS key"
+message:
+  what: "`new $C(...)` creates an SNS topic without a KMS key"
+  why: "Without a KMS key, messages at rest in the topic are not encrypted with a key the account controls"
+  after_fix: "You must pass `masterKey` (or `kmsMasterKeyId` to `CfnTopic`); publishers and subscribers then need permission to use that key, and the key has its own cost and policy"
 ```
 
 ## How to fix

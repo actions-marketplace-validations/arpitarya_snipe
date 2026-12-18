@@ -21,7 +21,10 @@ match:
         if $C:
             return True
   precedes: {kind: return_statement, regex: '^return\s+False$', pattern: $RET}
-message: "Write `return any($C for $X in $XS)`"
+message:
+  what: "This loop returns `True` when `$C` holds for any `$X` in `$XS`"
+  why: "`any` states what the loop computes, where the loop and the `return False` after it make the reader work it out"
+  after_fix: "`return any($C for $X in $XS)` replaces the loop and the `return False`; it returns the same result and still stops at the first match"
 fix:
   - remove: $RET
   - replace: "return any($C for $X in $XS)"

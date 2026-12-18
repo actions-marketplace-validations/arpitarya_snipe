@@ -27,7 +27,10 @@ match:
       pattern: $D.items()
       all:
       - {pattern: $IT}
-message: Iterate `$D.keys()`
+message:
+  what: "`$D.items()` is looped over only to use the key `$K`"
+  why: "`items()` builds a (key, value) pair on every step and the loop then throws the value away, which is wasted work and hides that only the keys are used"
+  after_fix: "The loop runs over `$D.keys()` with the single name `$K`; the same keys come out in the same order, so behaviour is unchanged"
 fix:
 - replace: {target: $LEFT, with: $K}
 - replace: {target: $IT, with: $D.keys()}

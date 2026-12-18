@@ -20,7 +20,10 @@ match:
   inside:
     kind: statement_block
     inside: { any: [{kind: function_declaration}, {kind: function_expression}, {kind: arrow_function}, {kind: method_definition}], field: body }
-message: "This `return` is the function's last statement and does nothing"
+message:
+  what: "A bare `return;` is the last statement of a function (line $$LINE)"
+  why: "The function returns there anyway, so the statement does nothing and suggests that code after it is being skipped"
+  after_fix: "The `return;` is removed; the function ends at the same point and returns `undefined` as before"
 fix:
   - remove
 ```

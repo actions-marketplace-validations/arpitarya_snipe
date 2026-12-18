@@ -16,7 +16,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: subprocess.run($C, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-message: "Write `capture_output=True`"
+message:
+  what: "`subprocess.run($C, ...)` sets `stdout` and `stderr` to `PIPE` by hand"
+  why: "Two keywords spell out what `capture_output=True` already says, so the call is longer and the intent is less clear"
+  after_fix: "`capture_output=True` replaces the two keywords and both streams are still piped; only code that relied on the `PIPE` constants being passed explicitly needs a look"
 fix: "subprocess.run($C, capture_output=True)"
 ```
 

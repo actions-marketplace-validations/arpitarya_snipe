@@ -20,7 +20,10 @@ match:
   all:
     - regex: '^/\*\*[^*/]'
     - regex: '(^/\*\*|\n)[ \t]*(\*[ \t]*)?@(abstract|async|generator|global|hideconstructor|ignore|inheritdoc|inheritDoc|inner|instance|internal|overload|override|package|private|protected|public|readonly|static)[ \t]+[^\s*]'
-message: "This flag tag takes no text; move the text into the block's description"
+message:
+  what: "A JSDoc flag tag such as `@private` or `@readonly` has text after it on its line (line $$LINE)"
+  why: "Documentation tools treat these tags as flags and discard whatever follows, so the text the author wrote there never reaches a reader"
+  after_fix: "You move the text into the block's description and leave the tag alone on its line; the tag keeps its meaning and the text is now shown. How the sentence reads there is yours to write"
 ```
 
 ## How to fix

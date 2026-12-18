@@ -17,7 +17,10 @@ match:
   pattern: $D.get($K, None)
 constraints:
   K: {not: {any: [{kind: keyword_argument}, {kind: list_splat}]}}
-message: "`None` is the default; write `$D.get($K)`"
+message:
+  what: "`$D.get($K, None)` passes the default that `get` already uses"
+  why: "`get` returns `None` for a missing key without being told, so the extra argument only adds noise"
+  after_fix: "`$D.get($K)` returns the same value for every key; only the spelling changes"
 fix: "$D.get($K)"
 ```
 

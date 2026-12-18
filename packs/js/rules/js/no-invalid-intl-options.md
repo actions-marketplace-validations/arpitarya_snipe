@@ -29,7 +29,10 @@ match:
   pattern: $K
 constraints:
   K: { not: { regex: '^(localeMatcher|style|currency|currencyDisplay|currencySign|unit|unitDisplay|minimumIntegerDigits|minimumFractionDigits|maximumFractionDigits|minimumSignificantDigits|maximumSignificantDigits|roundingPriority|roundingIncrement|roundingMode|trailingZeroDisplay|notation|compactDisplay|useGrouping|signDisplay|numberingSystem|calendar|hour12|hourCycle|timeZone|weekday|era|year|month|day|dayPeriod|hour|minute|second|fractionalSecondDigits|timeZoneName|formatMatcher|dateStyle|timeStyle)$' } }
-message: "`$K` is not an option of this Intl formatter"
+message:
+  what: "`$K` is not an option of `Intl.NumberFormat` or `Intl.DateTimeFormat`"
+  why: "The formatter ignores an option name it does not know, so a misspelling such as `maximumFractionDigit` silently does nothing and the output is not formatted as intended"
+  after_fix: "The key is replaced by the nearest valid option name; check it is the one you meant, since the formatter will now apply that option and change the output"
 fix: "$K|nearest(localeMatcher, style, currency, currencyDisplay, currencySign, unit, unitDisplay, minimumIntegerDigits, minimumFractionDigits, maximumFractionDigits, minimumSignificantDigits, maximumSignificantDigits, roundingPriority, roundingIncrement, roundingMode, trailingZeroDisplay, notation, compactDisplay, useGrouping, signDisplay, numberingSystem, calendar, hour12, hourCycle, timeZone, weekday, era, year, month, day, dayPeriod, hour, minute, second, fractionalSecondDigits, timeZoneName, formatMatcher, dateStyle, timeStyle)"
 ```
 

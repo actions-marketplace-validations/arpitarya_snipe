@@ -19,10 +19,13 @@ match:
   inside:
     kind: argument_list
     has: {kind: string, nthChild: 1, has: {kind: string_content, regex: '%s'}, not: {has: {kind: string_content, regex: '%[^s%]'}}}
-    inside: {kind: call, has: {field: function, regex: '^(logging|logger|log|LOGGER|LOG|_logger|_log|self\.logger|self\.log)\.(debug|info|warning|warn|error|exception|critical)$'}}
+    inside: {kind: call, has: {field: function, pattern: $LOG, regex: '^(logging|logger|log|LOGGER|LOG|_logger|_log|self\.logger|self\.log)\.(debug|info|warning|warn|error|exception|critical)$'}}
 constraints:
   X: {not: {any: [{kind: keyword_argument}, {kind: list_splat}]}}
-message: "`%s` converts lazily; pass `$X` without `str()`"
+message:
+  what: "`str($X)` is passed to `$LOG` for a `%s` placeholder"
+  why: "`%s` already converts the argument, and logging does it only when the record is emitted, so the explicit `str()` does the work even when the level drops the message"
+  after_fix: "`$X` is passed as it is and `%s` converts it lazily; the text is the same, unless the format uses another conversion for this argument"
 fix: "$X"
 ```
 

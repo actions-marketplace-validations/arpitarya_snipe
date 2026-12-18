@@ -20,7 +20,10 @@ match:
   inside: {any: [{kind: if_statement}, {kind: elif_clause}, {kind: while_statement}]}
 constraints:
   X: {any: [{kind: identifier}, {kind: attribute}]}
-message: "Write `not $X`"
+message:
+  what: "`$X == 0` compares `$X` with zero in a condition"
+  why: "Zero is already falsy, so a plain truth test says the same thing in fewer words and the explicit comparison adds noise"
+  after_fix: "`not $X` replaces it; it is also true for `None`, an empty string or an empty container, so check that `$X` can only be a number here"
 fix: "not $X"
 ```
 

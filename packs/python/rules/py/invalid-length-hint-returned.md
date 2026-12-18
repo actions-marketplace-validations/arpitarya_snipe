@@ -17,12 +17,15 @@ since: 0.5.0
 ```snipe
 match:
   kind: return_statement
-  has: {nthChild: 1, any: [{kind: string, not: {has: {kind: interpolation}}}, {kind: float}, {kind: none}, {kind: list}, {kind: tuple}, {kind: dictionary}, {kind: unary_operator, regex: '^-'}]}
+  has: {nthChild: 1, pattern: $R, any: [{kind: string, not: {has: {kind: interpolation}}}, {kind: float}, {kind: none}, {kind: list}, {kind: tuple}, {kind: dictionary}, {kind: unary_operator, regex: '^-'}]}
   inside:
     kind: function_definition
     stopBy: {any: [{kind: function_definition}, {kind: lambda}]}
     has: {field: name, regex: '^__length_hint__$'}
-message: "`__length_hint__` must return a non-negative int"
+message:
+  what: "`__length_hint__` is made to return `$R`, which is not a non-negative int"
+  why: "`operator.length_hint()` and containers that presize from it raise `TypeError` on a non-int and `ValueError` on a negative number, so the size estimate crashes the caller"
+  after_fix: "Return a non-negative int, or `NotImplemented` if no estimate is possible; the number is yours to decide, and callers then get a usable size hint"
 ```
 
 ## How to fix

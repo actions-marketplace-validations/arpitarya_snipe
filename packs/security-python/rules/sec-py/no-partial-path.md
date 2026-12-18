@@ -26,14 +26,17 @@ match:
     - any:
         - has:
             field: arguments
-            has: { nthChild: 1, kind: string, regex: '^[rb]?[''\"][^/''\"\s]+(\s[^''\"]*)?[''\"]$' }
+            has: { nthChild: 1, kind: string, regex: '^[rb]?[''\"][^/''\"\s]+(\s[^''\"]*)?[''\"]$', pattern: $PROG }
         - has:
             field: arguments
             has:
               nthChild: 1
               kind: list
-              has: { nthChild: 1, kind: string, regex: '^[rb]?[''\"][^/''\"\s]+(\s[^''\"]*)?[''\"]$' }
-message: 'This starts a program found through `PATH`; use its full path'
+              has: { nthChild: 1, kind: string, regex: '^[rb]?[''\"][^/''\"\s]+(\s[^''\"]*)?[''\"]$', pattern: $PROG }
+message:
+  what: "`$PROG` is started by bare name, so `PATH` decides which program runs"
+  why: "The system searches `PATH` for the name, so a program of the same name in an earlier folder runs instead and gets the privileges of this process (CWE-426)"
+  after_fix: "Use the full path, resolved once with `shutil.which` or read from configuration; the same program runs every time, and start-up fails if it is not installed"
 ```
 
 ## How to fix

@@ -18,7 +18,10 @@ A JSX element is not one HTML has made obsolete: `<center>`, `<font>`, `<marquee
 match:
   any: [{ kind: jsx_opening_element }, { kind: jsx_self_closing_element }]
   has: { field: name, kind: identifier, regex: '^(acronym|applet|basefont|bgsound|big|blink|center|dir|font|frame|frameset|isindex|keygen|listing|marquee|menuitem|multicol|nextid|nobr|noembed|noframes|plaintext|rb|rtc|spacer|strike|tt|xmp)$' }
-message: "This element is obsolete in HTML; use CSS or a current element"
+message:
+  what: "This JSX element is an obsolete HTML tag (line $$LINE)"
+  why: "Obsolete elements have no defined meaning and current browsers render them differently or not at all, so the page looks different from one browser to the next"
+  after_fix: "You replace the tag with CSS, a semantic element or nothing, whichever matches what you meant; the content then renders the same in every browser"
 ```
 
 ## How to fix

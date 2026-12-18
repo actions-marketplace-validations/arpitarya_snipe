@@ -19,7 +19,10 @@ match:
   kind: identifier
 where:
   $$MATCH: [write, { binding: import }]
-message: "`$$MATCH` is an import; imports are read-only"
+message:
+  what: "`$$MATCH` is an imported binding and is assigned a new value"
+  why: "Imported bindings are read-only, so the assignment throws a TypeError when it runs"
+  after_fix: "A local variable copied from the import takes the new value and the import stays untouched; the assignment no longer throws, and only the local copy changes"
 ```
 
 ## How to fix

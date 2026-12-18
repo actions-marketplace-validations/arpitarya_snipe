@@ -19,10 +19,13 @@ match:
   any:
     - all:
         - { kind: call }
-        - { has: { field: function, regex: '^(CORSMiddleware|.*\.add_middleware)$' } }
+        - { has: { field: function, regex: '^(CORSMiddleware|.*\.add_middleware)$', pattern: $FN } }
         - { has: { field: arguments, regex: 'allow_origins\s*=\s*\[\s*[''"]\*[''"]\s*\]' } }
         - { has: { field: arguments, regex: 'allow_credentials\s*=\s*True' } }
-message: 'Every origin is allowed with credentials; list the trusted origins'
+message:
+  what: "`$FN` allows every origin together with credentials"
+  why: "Any website can then make authenticated requests as the logged-in user from their browser and read the answers (CWE-942)"
+  after_fix: "Listing the trusted origins limits cross-site calls to those sites; you choose the origins, and a front end on an unlisted origin will be refused"
 ```
 
 ## How to fix

@@ -22,7 +22,10 @@ match:
     regex: '^((abc\.)?(abstractclassmethod|abstractstaticmethod|abstractproperty)|(asyncio\.)?coroutine|(importlib\.util\.)?module_for_loader|(typing\.)?no_type_check_decorator)$'
 where:
   $D: {imported-from: [abc, asyncio, importlib.util, typing]}
-message: "`$D` is deprecated"
+message:
+  what: "`@$D` is a decorator the standard library has deprecated"
+  why: "A deprecated decorator warns today and is removed in a later Python (`asyncio.coroutine` is already gone in 3.11), so the code breaks on upgrade"
+  after_fix: "You replace it with its current form: `@classmethod`, `@staticmethod` or `@property` over `@abstractmethod`, `async def` for `coroutine`, or `exec_module` for a loader; each is a different construct, so check the result"
 ```
 
 ## How to fix

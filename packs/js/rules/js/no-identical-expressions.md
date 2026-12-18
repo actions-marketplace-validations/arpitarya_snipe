@@ -43,7 +43,10 @@ match:
       has:
         field: left
         kind: number
-message: Both sides of this operator are the same; one was probably meant to be different
+message:
+  what: "Both operands of this operator are `$A`"
+  why: "The result is constant (`a - a` is 0, `a === a` is true except for NaN), so one operand is almost certainly a typo for something else"
+  after_fix: "You change the operand that was meant to differ, or replace the expression with its constant result; the condition then depends on real inputs"
 ```
 
 ## How to fix

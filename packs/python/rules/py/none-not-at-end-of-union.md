@@ -21,7 +21,10 @@ match:
     - has: {field: left, stopBy: end, kind: none}
     - not: {inside: {kind: binary_operator, has: {field: operator, regex: '^\|$'}}}
   inside: {kind: type, stopBy: end}
-message: "Put `None` last in the union"
+message:
+  what: "`None` is not the last member of the union `$$MATCH`"
+  why: "With `None` in one fixed place, optional types read the same everywhere; scattered positions make unions harder to scan and to compare"
+  after_fix: "`None` moves to the end; the union is the same type, but the order is what `typing.get_args` returns at run time, which code may read, and a `None` nested inside a member is moved by hand"
 fix:
   - edit-text: { pattern: '\ANone[ \t]*\|[ \t]*([^\n]*)\z', replace: '${1} | None' }
   - edit-text: { pattern: '\A([^\n]*?)[ \t]*\|[ \t]*None[ \t]*\|([^\n]*)\z', replace: '${1} |${2} | None' }

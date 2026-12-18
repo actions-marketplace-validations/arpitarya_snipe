@@ -19,7 +19,10 @@ match:
 constraints:
   T: { regex: '^(setTimeout|setInterval)$' }
   F: { not: { kind: spread_element } }
-message: "Pass the delay to `$T` explicitly"
+message:
+  what: "`$T` is called without a delay"
+  why: "A missing delay defaults to 0, which reads as a forgotten argument and hides whether running on the next tick was intended"
+  after_fix: "Adds an explicit `0` delay; the timing is the same because 0 is already the default"
 fix: "$T($F, 0)"
 ```
 

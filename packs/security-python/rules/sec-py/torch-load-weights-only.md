@@ -19,6 +19,7 @@ match:
   any:
     - all:
         - { pattern: 'torch.load($$$A)' }
+        - { has: { field: function, pattern: $FN } }
         - not:
             has:
               field: arguments
@@ -27,7 +28,7 @@ match:
                 all: [{ has: { field: name, regex: '^weights_only$' } }]
     - kind: call
       all:
-        - { has: { field: function, regex: '^torch\.load$' } }
+        - { has: { field: function, regex: '^torch\.load$', pattern: $FN } }
         - has:
             field: arguments
             has:
@@ -35,7 +36,10 @@ match:
               all:
                 - { has: { field: name, regex: '^weights_only$' } }
                 - { has: { field: value, kind: 'false' } }
-message: '`torch.load` unpickles the file; pass `weights_only=True`'
+message:
+  what: "`$FN` unpickles the file it loads"
+  why: "Without `weights_only=True` the checkpoint is unpickled, so a model file from anywhere else runs code on load (CWE-502)"
+  after_fix: "Adds `weights_only=True`, so only tensors load; a checkpoint that holds other objects fails and needs converting to `safetensors` in a trusted environment"
 fix: 'torch.load($$$A, weights_only=True)'
 ```
 

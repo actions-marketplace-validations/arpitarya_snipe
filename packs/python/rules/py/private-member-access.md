@@ -31,7 +31,10 @@ match:
           - {kind: call, regex: '^super\('}
 where:
   $A: {not: {in: ignore_names}}
-message: "`$A` is private to its class"
+message:
+  what: "`$A` is a private member of another object"
+  why: "A leading underscore marks a member as the class's own; code outside it that relies on one breaks when the class changes"
+  after_fix: "Use the object's public interface, or give its class a public method or property for what the code needs; you choose what to expose, and the caller then no longer depends on internals"
 ```
 
 ## How to fix

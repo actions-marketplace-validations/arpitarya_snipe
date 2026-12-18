@@ -44,7 +44,10 @@ match:
               inside: { kind: arguments, inside: { matches: test_call } }
               pattern: $CB
         - pattern: $S2
-message: "Await this assertion, or the test ends before it settles"
+message:
+  what: "An async assertion (`resolves`, `rejects`, `assert.rejects`) is a bare statement in a test (line $$LINE)"
+  why: "These assertions return a promise; unawaited, the test ends before the promise settles, so a failing assertion is never reported and the test passes whatever happens"
+  after_fix: "Awaiting the assertion makes the test wait for it, and a non-`async` callback becomes `async`; a test that was passing only because the assertion was ignored may now fail, which is the bug showing"
 fix:
   - insert-before: { target: $S1, text: "await " }
   - insert-before: { target: $S2, text: "await " }

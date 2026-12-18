@@ -24,7 +24,10 @@ match:
     inside: {kind: block, inside: {kind: class_definition, has: {field: name, pattern: $C}}}
 constraints:
   S: {regex: '^(self|cls)$'}
-message: "Write `super()`"
+message:
+  what: "`super($C, ...)` repeats the class `$C` that Python already knows"
+  why: "The arguments restate the enclosing class and the first parameter, and they go stale if the class is renamed, raising a TypeError or reaching the wrong parent"
+  after_fix: "The call becomes `super()`, which resolves to the same parent inside a method of `$C`; behaviour does not change"
 fix: "super()"
 ```
 

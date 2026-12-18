@@ -47,7 +47,10 @@ match:
         - any: [{ pattern: "$Y === false" }, { pattern: "$Y == false" }, { pattern: "$Y !== true" }, { pattern: "$Y != true" }]
         - has: { field: left, matches: bool-op }
         - pattern: $NEGB
-message: "Drop the comparison with a boolean"
+message:
+  what: "`$$MATCH` compares a value that is already a boolean with `true` or `false`"
+  why: "The left side is already `true` or `false`, so the comparison repeats it; it also reads as if the value might be something else, which hides what the check depends on"
+  after_fix: "The comparison is removed, or becomes a `!` for `=== false`; the condition has the same result, layout and spelling only"
 fix:
   - replace: { target: $KEEP, with: "$X" }
   - replace: { target: $NEGC, with: "!$C" }

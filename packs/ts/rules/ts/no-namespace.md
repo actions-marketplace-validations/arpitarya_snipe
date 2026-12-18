@@ -19,11 +19,15 @@ Code is organised with ES modules, not `namespace` or `module` blocks; `declare 
 match:
   any:
     - kind: internal_module
+      has: { field: name, pattern: $N }
     - kind: module
-      has: { field: name, kind: identifier }
+      has: { field: name, kind: identifier, pattern: $N }
   not:
     inside: { kind: ambient_declaration, stopBy: end }
-message: "Use ES modules instead of a namespace"
+message:
+  what: "`$N` is a TypeScript `namespace` or `module` block"
+  why: "Namespaces predate ES modules and do not work as well with modern bundlers and tooling, which cannot always erase or tree-shake them"
+  after_fix: "Move the members of `$N` to a module of their own, export them and import them where the namespace was used; every importer changes"
 ```
 
 ## How to fix

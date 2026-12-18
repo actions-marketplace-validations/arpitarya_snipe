@@ -20,7 +20,10 @@ match:
   regex: '^[A-Za-z$_]$'
 where:
   $$MATCH: declaration
-message: "Give `$$MATCH` a name that says what it holds"
+message:
+  what: "`$$MATCH` is a one-letter name"
+  why: "One letter says nothing about what the value holds, so a reader must trace its uses to find out, and it is hard to search for"
+  after_fix: "You pick a longer name and rename every use; behaviour is unchanged"
 ```
 
 ## How to fix

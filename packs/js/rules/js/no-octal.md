@@ -18,7 +18,10 @@ Number literals don't start with `0` followed by a digit.
 match:
   kind: number
   regex: ^0[0-9]
-message: "`$$MATCH` is a legacy octal literal; write 0o… for octal or drop the leading 0"
+message:
+  what: "`$$MATCH` is a legacy octal literal that reads as decimal"
+  why: "`071` is octal (57) in sloppy code and a SyntaxError in strict code, so the same digits mean a different number, or fail, depending on the mode"
+  after_fix: "Write `0o` plus the digits if octal was meant (the value stays the same), or drop the leading zero if decimal was meant (the value changes, `071` becomes 71); you decide which"
 ```
 
 ## How to fix

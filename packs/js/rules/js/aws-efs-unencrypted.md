@@ -30,7 +30,10 @@ match:
       field: value
       pattern: $V
       regex: ^false$
-message: This file system is not encrypted at rest
+message:
+  what: "`$$MATCH` creates this EFS file system without encryption"
+  why: "Unencrypted storage exposes the files to anyone who gets the underlying disks or backups"
+  after_fix: "The value becomes `true`; encryption cannot be switched on for an existing file system, so a new one is created and the data must be migrated"
 fix:
 - replace:
     target: $V

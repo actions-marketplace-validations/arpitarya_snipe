@@ -108,7 +108,10 @@ match:
   any:
     - all: [{ pattern: "expect($F.mock.calls).toHaveLength($N)" }, { pattern: $W0 }]
     - all: [{ pattern: "expect($F.mock.calls).not.toHaveLength($N)" }, { pattern: $W1 }]
-message: "Use `toHaveBeenCalledTimes` to count calls"
+message:
+  what: "The call count of `$F` is read through `$F.mock.calls` instead of a call-count matcher"
+  why: "Counting `mock.calls` by hand states no intent and, on failure, shows only two numbers instead of the calls the mock actually received"
+  after_fix: "`expect($F).toHaveBeenCalledTimes($N)` makes the same assertion and lists the calls on failure; the test passes or fails as before"
 fix:
   - replace: { target: $W0, with: 'expect($F).toHaveBeenCalledTimes($N)' }
   - replace: { target: $W1, with: 'expect($F).not.toHaveBeenCalledTimes($N)' }

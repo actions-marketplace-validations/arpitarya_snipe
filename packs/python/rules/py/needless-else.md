@@ -15,9 +15,12 @@ An `else:` whose body is only `pass` or `...` is removed.
 ```snipe
 match:
   kind: else_clause
-  has: {field: body, regex: '^(pass|\.\.\.)$'}
+  has: {field: body, pattern: $B, regex: '^(pass|\.\.\.)$'}
   not: {inside: {kind: try_statement}}
-message: "This `else` does nothing; remove it"
+message:
+  what: "This `else` branch holds only `$B`"
+  why: "An `else` that does nothing makes the reader look for a missing branch and adds a line with no effect"
+  after_fix: "The empty `else` is removed; the program runs the same"
 fix: [remove]
 ```
 

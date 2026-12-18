@@ -18,8 +18,14 @@ match:
   kind: comment
   all:
     - regex: '^/\*\*[^*/]'
+    - pattern: $BLOCK
     - regex: '(^/\*\*|\n)[ \t]*(\*[ \t]*)?@(param|arg|argument|property|prop)[ \t]*\{[^{}\n]*=\}'
-message: "`{Type=}` is Closure syntax for an optional value; write `{Type} [name]`"
+transform:
+  TAG: { replace: { source: $BLOCK, replace: '(?s)^.*?(@(?:param|arg|argument|property|prop)[ \t]*\{[^{}\n]*=\}[ \t]*[A-Za-z_$][\w$.]*).*$', by: '$1' } }
+message:
+  what: "`$TAG` uses Closure's `{Type=}` form for an optional value"
+  why: "`{Type=}` is Google Closure syntax; JSDoc and TypeScript tooling read the bracketed name, so the trailing `=` is ignored or misread and the parameter looks required"
+  after_fix: "Rewrites it as `{Type} [name]`; tools now read the parameter as optional, so check that is what the `=` meant"
 fix:
   - edit-text: { pattern: '(@(?:param|arg|argument|property|prop)[ \t]*\{[^{}\n]*)=\}([ \t]+)([A-Za-z_$][\w$.]*)', replace: '${1}}${2}[${3}]' }
 ```

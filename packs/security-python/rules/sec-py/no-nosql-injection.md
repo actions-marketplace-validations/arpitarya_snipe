@@ -28,7 +28,10 @@ match:
         - { has: { field: key, regex: '^[''"]\$where[''"]$' } }
         - { has: { field: value, pattern: $Q } }
 where: { $Q: { from_source: { tables: [sources/django, sources/flask, sources/fastapi] } } }
-message: '`$Q` comes from the request and is used as a MongoDB query'
+message:
+  what: "`$Q` comes from the request and is used as a MongoDB query"
+  why: "A JSON body such as `{\"$ne\": null}` or `{\"$gt\": \"\"}` in a query field matches every document, and `$where` runs JavaScript on the database (CWE-943)"
+  after_fix: "Build the filter from named fields and `str()` each value, or validate the body against a schema; you decide which fields a client may filter on, and operator objects will no longer pass through"
 ```
 
 ## How to fix

@@ -109,9 +109,12 @@ match:
   kind: expression_statement
   all:
     - inside: { kind: statement_block, inside: { matches: test-fn } }
-    - has: { stopBy: end, matches: expect-call }
+    - has: { stopBy: end, matches: expect-call, pattern: $EXPECT }
     - nthChild: { position: 6, ofRule: { kind: expression_statement, has: { stopBy: end, matches: expect-call } } }
-message: "This test has more than five assertions; split it"
+message:
+  what: "The sixth assertion, on `$EXPECT`, takes this test past the limit of five"
+  why: "A test that asserts many things stops at the first failing one and hides the rest, so one run shows only part of what is broken and the test name no longer says what failed"
+  after_fix: "Decide which assertions belong together and move the others into their own tests; each then reports its own failure, at the cost of repeating any shared setup"
 ```
 
 ## How to fix

@@ -16,7 +16,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: 'os.path.getsize($P)'
-message: "Use pathlib: `Path.stat().st_size`"
+message:
+  what: "`os.path.getsize($P)` reads the size of `$P` through `os.path`"
+  why: "Path work split between `os.path` and `pathlib` is harder to read, and the `os.path` helpers hide that they all read the same `stat` result"
+  after_fix: "`pathlib.Path($P).stat().st_size` returns the same byte count; `pathlib` must be imported"
 fix: 'pathlib.Path($P).stat().st_size'
 ```
 

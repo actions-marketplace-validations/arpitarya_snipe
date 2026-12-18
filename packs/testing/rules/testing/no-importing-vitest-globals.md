@@ -106,13 +106,16 @@ utils:
 match:
   kind: import_statement
   all:
-    - has: { field: source, regex: '^["'']vitest["'']$' }
+    - has: { field: source, regex: '^["'']vitest["'']$', pattern: $SRC }
     - has:
         kind: import_clause
         has:
           kind: named_imports
           not: { has: { kind: import_specifier, not: { regex: '^(describe|it|test|expect|vi|beforeAll|beforeEach|afterAll|afterEach|suite|assert|expectTypeOf|assertType)$' } } }
-message: "Vitest's globals need no import"
+message:
+  what: "The import from $SRC names only globals that Vitest already provides"
+  why: "With `globals: true` these names exist in every test file, so the import is dead weight and makes the file inconsistent with those that rely on the globals"
+  after_fix: "The import is removed; with `globals: true` the names resolve to the same functions, so behaviour is unchanged (the rule is opt-in for projects that enabled globals)"
 fix: [remove]
 ```
 

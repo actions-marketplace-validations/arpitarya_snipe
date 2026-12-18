@@ -18,7 +18,10 @@ A `pyproject.toml` matches SchemaStore's schema for it: `[build-system]` and `[p
 ```snipe
 target: $
 assert: { schema: schemas/pyproject }
-message: "$ERROR"
+message:
+  what: "`pyproject.toml` does not match its schema: $ERROR"
+  why: "Build backends reject or ignore a `[project]` key of the wrong shape, such as `authors` as a string or `dependencies` as a table, and the error appears only when someone builds the package"
+  after_fix: "You rewrite the value in the form the schema names, or move a tool's setting under `[tool.<name>]`; the package then builds with the metadata you wrote"
 ```
 
 ## How to fix

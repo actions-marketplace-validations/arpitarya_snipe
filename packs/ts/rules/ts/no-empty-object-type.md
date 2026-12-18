@@ -28,7 +28,10 @@ match:
     - kind: object_type
       regex: '^\{\s*\}$'
       pattern: $O
-message: "`{}` means any non-null value, not an empty object; say what you mean"
+message:
+  what: "`$$MATCH` is an empty object type"
+  why: "`{}` accepts every value except `null` and `undefined`, which is almost never what an empty-looking type was meant to say, so strings and numbers pass as well"
+  after_fix: "Each choice swaps in `object`, `unknown`, `Record<string, never>` or `NonNullable<unknown>`; they accept different values, so pick the one you meant and check the callers"
 fix:
   choices:
     - label: object

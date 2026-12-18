@@ -18,7 +18,10 @@ match:
   kind: jsx_attribute
   regex: '^autoFocus\b'
   not: { regex: '^autoFocus=\{\s*false\s*\}$' }
-message: "Remove `autoFocus`; focus moved on load disorients keyboard and screen-reader users"
+message:
+  what: "`$$MATCH` moves focus on page load"
+  why: "Moving focus on load skips content for screen-reader users and scrolls the page from under everyone else"
+  after_fix: "Removes `autoFocus`, so the element no longer takes focus on load; check the user still lands somewhere sensible, or focus a dialog's first field from its open handler"
 fix: [remove]
 ```
 

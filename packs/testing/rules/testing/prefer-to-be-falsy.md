@@ -109,7 +109,10 @@ match:
   any:
     - all: [{ pattern: "expect($X).toBe(false)" }, { pattern: $W0 }]
     - all: [{ pattern: "expect($X).not.toBe(false)" }, { pattern: $W1 }]
-message: "Use `toBeFalsy()`"
+message:
+  what: "`$X` is compared to the exact boolean with `toBe(false)` where the opt-in style wants falsiness"
+  why: "`toBe(false)` fails for `0`, `\"\"`, `null` and `undefined`, so a test that only cares whether the value is falsy breaks on a harmless change of return type"
+  after_fix: "`toBeFalsy()` replaces it and also passes for `0`, `\"\"`, `null` and `undefined`, so the assertion gets looser; do not apply it where the value must be exactly `false`"
 fix:
   - replace: { target: $W0, with: 'expect($X).toBeFalsy()' }
   - replace: { target: $W1, with: 'expect($X).not.toBeFalsy()' }

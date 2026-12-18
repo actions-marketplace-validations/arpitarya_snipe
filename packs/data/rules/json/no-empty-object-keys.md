@@ -18,7 +18,10 @@ An object does not have a key that is the empty string (`"": …`). Behaviour of
 match:
   kind: pair
   has: { field: key, kind: string, regex: '^""$' }
-message: "This object has an empty key"
+message:
+  what: "An object has a key that is the empty string (line $$LINE)"
+  why: "An empty key is almost always a missing name, and some parsers and mappers drop it or turn it into `undefined`"
+  after_fix: "You give the value its real key name; afterwards parsers and mappers read it back under that name instead of dropping it"
 ```
 
 ## How to fix

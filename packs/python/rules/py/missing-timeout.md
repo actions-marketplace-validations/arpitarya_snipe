@@ -17,11 +17,14 @@ A `requests.get`, `post`, `put`, `patch`, `delete`, `head`, `options` or `reques
 ```snipe
 match:
   kind: call
-  has: {field: function, regex: '^requests\.(get|post|put|patch|delete|head|options|request)$'}
+  has: {field: function, pattern: $F, regex: '^requests\.(get|post|put|patch|delete|head|options|request)$'}
   all:
     - not: {has: {field: arguments, has: {kind: keyword_argument, has: {field: name, regex: '^timeout$'}}}}
     - not: {has: {field: arguments, has: {kind: dictionary_splat}}}
-message: "Pass `timeout=`"
+message:
+  what: "`$F(...)` has no `timeout=`"
+  why: "Without a timeout `requests` waits forever on a server that does not answer, so one stalled connection can hang the whole program"
+  after_fix: "You choose how many seconds the call may take and pass `timeout=`; a slow server then raises a timeout error instead of blocking, so callers may need to handle it"
 ```
 
 ## How to fix

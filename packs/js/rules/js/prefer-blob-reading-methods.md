@@ -18,8 +18,11 @@ since: 0.5.0
 
 match:
   kind: call_expression
-  has: { field: function, kind: member_expression, has: { field: property, regex: '^(readAsText|readAsArrayBuffer)$' } }
-message: "Use `await blob.text()` or `await blob.arrayBuffer()`"
+  has: { field: function, kind: member_expression, has: { field: property, regex: '^(readAsText|readAsArrayBuffer)$', pattern: $M } }
+message:
+  what: "`$M` reads a `Blob` through the event-based `FileReader`"
+  why: "`FileReader` delivers its result later through `load` and `error` handlers, so the reading code is split from the code that uses the result and a failure needs its own handler"
+  after_fix: "`await blob.text()` or `await blob.arrayBuffer()` returns the content directly and rejects on failure; the handlers fold into the code after the `await`, the caller must be async, and `text()` always decodes as UTF-8 where `readAsText` accepted an encoding"
 ```
 
 ## How to fix

@@ -19,7 +19,7 @@ match:
   any:
     - all:
         - { kind: assignment }
-        - { has: { field: left, regex: 'config\[\s*[''"]SECRET_KEY[''"]\s*\]$' } }
+        - { has: { field: left, regex: 'config\[\s*[''"]SECRET_KEY[''"]\s*\]$', pattern: $NAME } }
         - has:
             field: right
             kind: string
@@ -30,6 +30,7 @@ match:
         - has:
             field: left
             regex: 'config\[\s*[''"](WTF_CSRF_ENABLED|WTF_CSRF_CHECK_DEFAULT|SESSION_COOKIE_SECURE|SESSION_COOKIE_HTTPONLY)[''"]\s*\]$'
+            pattern: $NAME
         - { has: { field: right, kind: 'false', pattern: $B } }
     - kind: call
       all:
@@ -40,23 +41,26 @@ match:
                 has:
                   kind: keyword_argument
                   all:
-                    - { has: { field: name, regex: '^SECRET_KEY$' } }
+                    - { has: { field: name, regex: '^SECRET_KEY$', pattern: $NAME } }
                     - { has: { field: value, kind: string, not: { has: { kind: interpolation } } } }
             - has:
                 field: arguments
                 has:
                   kind: keyword_argument
                   all:
-                    - { has: { field: name, regex: '^WTF_CSRF_ENABLED$' } }
+                    - { has: { field: name, regex: '^WTF_CSRF_ENABLED$', pattern: $NAME } }
                     - { has: { field: value, kind: 'false', pattern: $B } }
             - has:
                 field: arguments
                 has:
                   kind: keyword_argument
                   all:
-                    - { has: { field: name, regex: '^SESSION_COOKIE_SECURE$' } }
+                    - { has: { field: name, regex: '^SESSION_COOKIE_SECURE$', pattern: $NAME } }
                     - { has: { field: value, kind: 'false', pattern: $B } }
-message: 'This Flask setting is unsafe outside development'
+message:
+  what: "`$NAME` is a literal key or a protection switched off"
+  why: "A literal `SECRET_KEY` is in the repository and lets anyone forge sessions, turning off CSRF protection lets other sites submit forms as the user, and a cookie without `Secure` travels over plain HTTP"
+  after_fix: "A switched-off flag is set to `True`, which can break local HTTP testing or forms without a token; a literal `SECRET_KEY` gets no edit because the value comes from the deployment, and the committed one must be rotated"
 fix:
   - replace: { target: $B, with: 'True' }
 ```

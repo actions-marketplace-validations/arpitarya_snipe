@@ -15,7 +15,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: isinstance($X, type(None))
-message: "Write `$X is None`"
+message:
+  what: "`isinstance($X, type(None))` is a long way to test `$X` for `None`"
+  why: "`None` is the only instance of its type, so the identity test says the same thing without building `type(None)` and calling `isinstance`, and it reads as the idiom it is"
+  after_fix: "`$X is None` replaces the call; the result is identical, so behaviour is unchanged"
 fix: "$X is None"
 ```
 

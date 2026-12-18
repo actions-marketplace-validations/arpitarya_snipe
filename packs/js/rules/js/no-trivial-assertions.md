@@ -38,7 +38,10 @@ match:
         - any:
             - has: { field: function, regex: '^assert(\.ok)?$' }
             - has: { field: arguments, has: { nthChild: 2, matches: lit } }
-message: "This assertion compares constants and can't fail"
+message:
+  what: "`$$MATCH` asserts on a literal, so it cannot fail"
+  why: "The assertion checks a constant against a constant (or a literal's truthiness), so it passes whatever the code under test does and gives a false sense of coverage"
+  after_fix: "Assert on a value the code under test produced (`expect(result).toBe(2)`); you choose what to check, and the test can then fail"
 ```
 
 ## How to fix

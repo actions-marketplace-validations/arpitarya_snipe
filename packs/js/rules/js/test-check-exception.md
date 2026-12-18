@@ -21,7 +21,10 @@ match:
     - pattern: "expect($F).toThrowError()"
     - pattern: "expect($F).to.throw()"
     - pattern: "assert.throws($F)"
-message: "Say which error is expected"
+message:
+  what: "This `toThrow`, `to.throw` or `assert.throws` check does not say which error is expected (line $$LINE)"
+  why: "A bare check passes for any error, including a `TypeError` caused by a typo in the test itself, so the test can pass while testing nothing"
+  after_fix: "Naming the error class or a message pattern (`toThrow(RangeError)`) makes the test fail for the wrong error; you choose the error the code is meant to throw"
 ```
 
 ## How to fix

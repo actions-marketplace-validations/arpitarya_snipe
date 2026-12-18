@@ -107,7 +107,10 @@ match:
   kind: string
   regex: '^["''](@testing-library/dom|dom-testing-library)["'']$'
   inside: { kind: import_statement, field: source }
-message: "Import from `@testing-library/react`"
+message:
+  what: "`$$MATCH` imports the DOM package directly"
+  why: "The framework package wraps each query and event in `act()`; importing the DOM package skips that and gives `act` warnings and stale renders"
+  after_fix: "The import now comes from `@testing-library/react`, which re-exports the same functions with `act()` wrapping; renders stay up to date and the warnings go away"
 fix: '"@testing-library/react"'
 ```
 

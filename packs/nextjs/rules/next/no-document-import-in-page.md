@@ -19,7 +19,10 @@ since: 0.5.0
 match:
   kind: import_statement
   regex: 'from\s*["'']next/document["'']'
-message: "Import `next/document` only in `pages/_document`"
+message:
+  what: "`next/document` is imported outside `pages/_document` (line $$LINE)"
+  why: "The components of `next/document` only work while the document renders, so imported anywhere else they break the page"
+  after_fix: "You use `next/head` in a page, or move this code into `pages/_document`; which replacement fits depends on what was imported"
 ```
 
 ## How to fix

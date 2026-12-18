@@ -17,7 +17,10 @@ match:
   pattern: range(0, $N)
 constraints:
   N: {not: {any: [{kind: keyword_argument}, {kind: list_splat}]}}
-message: "Drop the `0` start"
+message:
+  what: "`range(0, $N)` spells out the default start"
+  why: "0 is the default start of `range`, so writing it adds an argument a reader must check against the default"
+  after_fix: "It becomes `range($N)`, which yields the same numbers"
 fix: "range($N)"
 ```
 

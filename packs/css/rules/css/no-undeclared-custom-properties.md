@@ -22,7 +22,10 @@ A `var(--name)` without a fallback names a custom property that a stylesheet loa
 graph:
   sheets:
     properties: undeclared
-message: "`$PROPERTY` is not declared by any stylesheet that loads with `$FILE`"
+message:
+  what: "`$PROPERTY` is read by `var()` in `$FILE` but declared by no stylesheet that loads with it"
+  why: "An undeclared custom property makes the declaration invalid at computed-value time, so the property falls back to its inherited or initial value and the page loses its style without any error"
+  after_fix: "Declaring the property in `:root` or in the rule that needs it, or giving `var()` a fallback, restores the style; the value is yours to choose, and it changes how the page looks"
 ```
 
 ## How to fix

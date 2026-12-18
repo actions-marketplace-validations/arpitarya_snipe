@@ -19,7 +19,10 @@ match:
   kind: unary_expression
   regex: '^delete\b'
   has: { kind: subscript_expression, has: { field: index, not: { any: [{kind: string}, {kind: number}] } } }
-message: "Do not `delete` a computed key; use a `Map`"
+message:
+  what: "`$$MATCH` deletes a property by a computed key"
+  why: "Deleting dynamic keys turns an object into a slow dictionary and defeats typing, so the shape of the object stops being known"
+  after_fix: "Use a `Map` and its `delete`, or build a new object without the key; this changes the data structure, so every reader of it changes too"
 ```
 
 ## How to fix

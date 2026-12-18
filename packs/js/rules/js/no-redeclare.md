@@ -39,7 +39,10 @@ match:
     - kind: identifier
 where:
   $$MATCH: [declaration, redeclared]
-message: "`$$MATCH` is already declared in this scope"
+message:
+  what: "`$$MATCH` is declared a second time in this scope"
+  why: "A second `var` or `function` with the same name silently merges with the first, so one overwrites the other and one of the two is usually a mistake"
+  after_fix: "A repeated `var $$MATCH = e;` becomes the assignment `$$MATCH = e;` and a bare `var $$MATCH;` is dropped; the variable holds the same value, and only the duplicate declaration goes"
 fix:
   - replace: { target: $DECL1, with: "$D1;" }
   - remove: $DECL2

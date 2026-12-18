@@ -18,7 +18,10 @@ match:
   kind: binary_expression
   any: [{ pattern: "$A && $A" }, { pattern: "$A || $A" }, { pattern: "$A ?? $A" }]
   not: { has: { kind: call_expression, stopBy: end } }
-message: "Both operands are `$A`; one is enough"
+message:
+  what: "Both operands of the logical operator are `$A`"
+  why: "`$A && $A`, `$A || $A` and `$A ?? $A` give the same value as `$A` alone, so the repeat is redundant at best and often a typo for another operand"
+  after_fix: "The expression is reduced to a single `$A`; same value and same result, since an operand that calls a function is never reduced"
 fix: "$A"
 ```
 

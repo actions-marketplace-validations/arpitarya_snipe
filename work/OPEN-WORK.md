@@ -36,7 +36,7 @@ here. Read that record before changing anything below it.
 
 ### build (4)
 
-🟢 **W-201** `agent` Every rule's message (1,952 in packs, plus natives) rewritten for L12; then the migration switch goes. Filed by Arpit (Cowork). [detail](open/W-201-three-part-messages-every-rule.md)
+🟢 **W-201** `agent` The 1,952 pattern, graph and target rules are in three parts and the migration switch is off (2026-12-18). Left: the 1,023 `native:` rules, whose text is built in Rust; a design is in the item file. Filed by Arpit (Cowork). [detail](open/W-201-three-part-messages-every-rule.md)
 
 🔴 **W-202** `arpit` L13 is built except the range audit: 205 rules flag a whole statement where one line differs, and a rule cannot name the part to flag. Left: your ruling on `at:`. Filed by Arpit (Cowork). [detail](open/W-202-flag-the-smallest-span.md)
 

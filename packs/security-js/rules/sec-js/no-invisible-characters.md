@@ -26,7 +26,10 @@ match:
       regex: '[\u3164\uFFA0]'
     - kind: identifier
       regex: '[\u3164\uFFA0]'
-message: "This code holds an invisible filler character, which a reviewer cannot see"
+message:
+  what: "This code holds an invisible Hangul filler character (line $$LINE)"
+  why: "The character renders as empty space, so a reviewer sees nothing where a token lives; `admin` and `admㅤin` look alike while being two names, and the one reviewed is not the one used"
+  after_fix: "A comment holding one is removed whole, since its hidden text cannot be told from the rest; a string or name with one needs you to delete it or write it as a visible escape"
 fix:
   - remove: $C
 ```

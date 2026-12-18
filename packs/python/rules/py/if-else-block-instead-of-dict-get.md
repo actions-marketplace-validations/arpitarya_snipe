@@ -21,7 +21,10 @@ match:
         $V = $D[$K]
     else:
         $V = $E
-message: "Write `$V = $D.get($K, $E)`"
+message:
+  what: "This `if $K in $D` sets `$V` from `$D[$K]` or from a default"
+  why: "The two branches spell out what `get` does in one lookup, and the test and the read are two separate dictionary lookups"
+  after_fix: "`$V = $D.get($K, $E)` replaces the block; `get` evaluates the default `$E` even when the key is present, so a default with a side effect or a cost now always runs"
 fix: "$V = $D.get($K, $E)"
 ```
 

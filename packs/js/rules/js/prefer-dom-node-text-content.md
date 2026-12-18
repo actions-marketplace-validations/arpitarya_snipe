@@ -16,7 +16,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: "$E.innerText"
-message: "Use `.textContent`"
+message:
+  what: "`$E.innerText` reads text through CSS-aware layout"
+  why: "`innerText` depends on CSS, so it skips hidden elements, and it forces a layout reflow on every read, which is slower and can return different text from what the DOM holds"
+  after_fix: "`$E.textContent` returns the raw DOM text, including hidden text and without CSS whitespace rules, so the string may differ from what the user sees; check any code that relies on the rendered text"
 fix: "$E.textContent"
 ```
 

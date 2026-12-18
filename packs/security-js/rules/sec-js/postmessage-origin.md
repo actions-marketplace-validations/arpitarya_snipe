@@ -16,8 +16,8 @@ since: 0.3.0
 ```snipe
 match:
   any:
-    - pattern: $W.postMessage($M, $STAR)
-    - pattern: $W.postMessage($M, $STAR2, $$$REST)
+    - pattern: $T.postMessage($M, $STAR)
+    - pattern: $T.postMessage($M, $STAR2, $$$REST)
     - pattern: $T.addEventListener("message", $FN)
     - pattern: $T.addEventListener("message", $FN, $$$REST)
     - pattern: $T.onmessage = $FN
@@ -30,7 +30,10 @@ constraints:
       - kind: function_expression
     not:
       regex: 'origin|source'
-message: "This message exchange does not name or check the other window's origin"
+message:
+  what: "The message exchange on `$T` does not name or check the other window's origin"
+  why: "With `\"*\"` any page that holds the window receives the message, and a listener that skips the origin check accepts messages from any page that can open or frame this one (cross-origin message spoofing)"
+  after_fix: "`postMessage` is given this page's own origin and a listener is wrapped in a same-origin check, so other origins are ignored; a cross-origin partner needs its origin typed in by you"
 fix:
   - replace: {target: $STAR, with: "window.location.origin"}
   - replace: {target: $STAR2, with: "window.location.origin"}

@@ -19,7 +19,10 @@ A comment that disables linting names the rules it disables.
 match:
   kind: comment
   regex: '^(//|/\*)\s*(eslint-disable|eslint-disable-line|eslint-disable-next-line|snipe-ignore|snipe-ignore-next-line)\s*(\*/)?$'
-message: "Name the rules this comment turns off"
+message:
+  what: "`$$MATCH` turns off linting without naming any rule"
+  why: "A blanket disable hides every finding on the line, including ones nobody meant to accept"
+  after_fix: "You list the rule ids after the directive, separated by commas; only those rules stay silenced and any other finding on that line is reported again. Which rules were meant is yours to say"
 ```
 
 ## How to fix

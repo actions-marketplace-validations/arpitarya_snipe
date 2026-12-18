@@ -18,13 +18,17 @@ match:
   kind: pair
   has:
     field: key
+    pattern: $K
     regex: ^["']?(noSniff|xContentTypeOptions)["']?$
   all:
   - has:
       field: value
       pattern: $V
       regex: ^false$
-message: Browsers may sniff and run uploaded files as script; keep `nosniff`
+message:
+  what: "`$K` is set to `false`, which turns off `nosniff`"
+  why: "Without the `X-Content-Type-Options: nosniff` header a browser may treat a user-supplied file as script or HTML and run it"
+  after_fix: "The `$K: false` entry is removed so helmet's default `nosniff` applies; the header is now sent, so anything that relied on a browser sniffing types may stop working"
 fix:
 - remove
 ```

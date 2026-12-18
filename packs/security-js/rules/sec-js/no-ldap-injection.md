@@ -21,7 +21,10 @@ match:
   inside:
     stopBy: end
     pattern: $C.search($$$ARGS)
-message: "An LDAP filter is built from a value here; a value in it can add clauses"
+message:
+  what: "`$$MATCH` builds an LDAP filter from a value"
+  why: "A value in a filter can add clauses: `*)(uid=*))(|(uid=*` matches every entry or bypasses a login (LDAP injection)"
+  after_fix: "You build the filter with the library's filter classes or escape each value per RFC 4515; which one to use is the project's choice, and the filter then matches the value literally"
 ```
 
 ## How to fix

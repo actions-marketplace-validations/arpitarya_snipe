@@ -22,7 +22,10 @@ match:
     - pattern: new $E("")
 constraints:
   E: { regex: '^(Error|TypeError|RangeError|SyntaxError|ReferenceError|EvalError|URIError|AggregateError)$' }
-message: "Give the `$E` a message"
+message:
+  what: "`new $E` is created without a message"
+  why: "An error with no message shows only its class name in logs and stack traces, so whoever reads it cannot tell what failed or why"
+  after_fix: "You write the message; the error then says what went wrong and what the caller can do, and throwing and catching behave exactly as before"
 ```
 
 ## How to fix

@@ -110,7 +110,10 @@ match:
     - has: { field: key, regex: '^force$' }
     - has: { field: value, kind: 'true' }
     - inside: { kind: object, inside: { kind: arguments, inside: { kind: call_expression, has: { field: function, kind: member_expression, has: { field: property, regex: '^(click|dblclick|fill|type|press|pressSequentially|check|uncheck|setChecked|hover|focus|tap|selectOption|setInputFiles|dragTo|clear|blur|selectText|scrollIntoViewIfNeeded|dispatchEvent)$' } } } } }
-message: "Do not force the action"
+message:
+  what: "`$$MATCH` skips Playwright's actionability checks"
+  why: "`force` skips the checks that the element is visible, enabled and not covered, so the test acts on something a user could not and passes where the real page is broken"
+  after_fix: "The option is removed, so the action waits until the element is actionable; where `force` was hiding a covered or hidden element, the action may now time out, which shows the real problem"
 fix: [remove]
 ```
 

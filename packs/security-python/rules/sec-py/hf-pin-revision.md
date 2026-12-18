@@ -22,13 +22,17 @@ match:
     - has:
         field: function
         regex: '^((.*\.)?(from_pretrained|hf_hub_download|snapshot_download)|(datasets\.)?load_dataset)$'
+        pattern: $FN
     - not:
         has:
           field: arguments
           has:
             kind: keyword_argument
             all: [{ has: { field: name, regex: '^revision$' } }]
-message: 'This download follows `main`; pin `revision=` to a commit hash'
+message:
+  what: "`$FN` downloads without a pinned `revision=`"
+  why: "Without a revision the code runs whatever the repository's `main` branch holds today, so a change there, or a hijacked repository, reaches production unreviewed (CWE-494)"
+  after_fix: "Pass the commit hash you reviewed as `revision=`; the same files are fetched every time, and an upgrade becomes one deliberate change you pick the hash for"
 ```
 
 ## How to fix

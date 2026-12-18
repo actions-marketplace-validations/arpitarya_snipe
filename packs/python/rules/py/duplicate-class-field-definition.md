@@ -19,7 +19,10 @@ match:
   has: {kind: assignment, has: {field: left, kind: identifier, pattern: $N}}
   precedes: {stopBy: end, kind: expression_statement, has: {kind: assignment, has: {field: left, kind: identifier, pattern: $N}}}
   inside: {kind: block, inside: {kind: class_definition}}
-message: "`$N` is assigned again below; this value is never used"
+message:
+  what: "`$N` is assigned again later in the class body"
+  why: "The later assignment wins, so this earlier value is dead; it is usually a copy-paste slip where another name was meant"
+  after_fix: "The earlier assignment is removed and the class keeps the later value; check nothing between the two reads `$N`, because it saw this value"
 fix: [remove]
 ```
 

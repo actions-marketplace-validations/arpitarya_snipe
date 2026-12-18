@@ -17,7 +17,10 @@ The top-level value of a JSON file is an object or an array, not a string, a num
 ```snipe
 target: $
 assert: { type: [object, array] }
-message: "The top-level value should be an object or an array, not `$VALUE`"
+message:
+  what: "The top-level value `$VALUE` is a literal, not an object or array"
+  why: "RFC 4627 allowed only an object or an array at the top, so a parser written for it, and many tools that read config files, reject any other top-level value"
+  after_fix: "You wrap the value under a key you choose, or in an array; the file then parses in strict tools, and whatever reads it must look under that key"
 ```
 
 ## How to fix

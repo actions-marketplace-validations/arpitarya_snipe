@@ -29,7 +29,10 @@ match:
           - has:
               any: [{ kind: function_expression }, { kind: arrow_function }]
               not: { has: { stopBy: end, regex: '\.session\.regenerate$' } }
-message: "Regenerate the session once the user is logged in"
+message:
+  what: "This route logs a user in with `passport.authenticate` but never calls `req.session.regenerate` (line $$LINE)"
+  why: "The session id stays the same across login, so an attacker who planted that id before the login is logged in as the user too (session fixation)"
+  after_fix: "Calling `req.session.regenerate(...)` in the handler issues a new id once the user is authenticated, so a planted id becomes useless; you decide what session data to carry over into the new session"
 ```
 
 ## How to fix

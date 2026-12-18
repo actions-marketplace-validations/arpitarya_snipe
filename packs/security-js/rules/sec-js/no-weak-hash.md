@@ -30,7 +30,10 @@ match:
 constraints:
   A: { regex: '(?i)^["''`]\s*(md[245]|sha-?1|ripemd-?160?|rmd160|whirlpool)\s*["''`]$' }
   A2: { regex: '(?i)^["''`]\s*(md[245]|sha-?1|ripemd-?160?|rmd160|whirlpool)\s*["''`]$' }
-message: "`$A` is a broken hash; two inputs can be made to share it"
+message:
+  what: "A broken hash (MD5, SHA-1 or similar) is used here (line $$LINE)"
+  why: "MD5 and SHA-1 collide: two inputs with one hash can be made, so a signature, a certificate fingerprint or a password hash built on them can be forged"
+  after_fix: "The algorithm becomes SHA-256; digests are longer and differ, so check that no stored or protocol-fixed digest depends on the old length or value"
 fix:
   - replace: {target: $A, with: '"sha256"'}
   - replace: {target: $A2, with: '"SHA-256"'}

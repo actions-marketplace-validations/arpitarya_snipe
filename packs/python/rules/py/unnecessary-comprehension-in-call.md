@@ -33,7 +33,10 @@ match:
               any:
               - {kind: if_clause}
               - {kind: for_in_clause, nthChild: 3}
-message: Pass a generator to `$FN`
+message:
+  what: "`$FN` is given a list comprehension that is built in full first"
+  why: "The list is built entirely and consumed once; a generator lets `any` and `all` stop at the first decisive item and saves the memory for the list"
+  after_fix: "The brackets go and `$FN` receives a generator; the result is the same, but items after the first decisive one are no longer evaluated, so side effects in them stop running"
 fix: $FN($E $F)
 ```
 

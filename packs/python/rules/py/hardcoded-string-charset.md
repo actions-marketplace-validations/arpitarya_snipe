@@ -28,7 +28,10 @@ match:
     - all: [{regex: '^[uU]?(''!"#\$%&\\''\(\)\*\+,-\./:;<=>\?@\[\\\\\]\^_`\{\|\}~''|"!\\"#\$%&''\(\)\*\+,-\./:;<=>\?@\[\\\\\]\^_`\{\|\}~")$'}, {pattern: $PUNCTUATION}]
     - all: [{regex: '^[uU]?(''0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ!"#\$%&\\''\(\)\*\+,-\./:;<=>\?@\[\\\\\]\^_`\{\|\}~ \\t\\n\\r\\x0b\\x0c''|"0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ!\\"#\$%&''\(\)\*\+,-\./:;<=>\?@\[\\\\\]\^_`\{\|\}~ \\t\\n\\r\\x0b\\x0c"|''0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ!"#\$%&\\''\(\)\*\+,-\./:;<=>\?@\[\\\\\]\^_`\{\|\}~ \\t\\n\\r\\v\\f''|"0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ!\\"#\$%&''\(\)\*\+,-\./:;<=>\?@\[\\\\\]\^_`\{\|\}~ \\t\\n\\r\\v\\f")$'}, {pattern: $PRINTABLE}]
     - all: [{regex: '^[uU]?('' \\t\\n\\r\\x0b\\x0c''|" \\t\\n\\r\\x0b\\x0c"|'' \\t\\n\\r\\v\\f''|" \\t\\n\\r\\v\\f")$'}, {pattern: $WHITESPACE}]
-message: "Use the `string` module's constant"
+message:
+  what: "This literal spells out the characters of a `string` module constant (line $$LINE)"
+  why: "A hand-typed list of characters can drop or mistype one, while the constant has a name that says which characters are meant"
+  after_fix: "The literal becomes the `string` constant with the same characters, and `import string` is added if missing; the value is the same"
 fix:
   - replace: { target: $ASCII_LETTERS, with: "string.ascii_letters" }
   - replace: { target: $ASCII_LOWERCASE, with: "string.ascii_lowercase" }

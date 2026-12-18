@@ -106,9 +106,12 @@ utils:
       - inside: { kind: statement_block, inside: { matches: describe-fn } }
 match:
   kind: expression_statement
-  has: { kind: call_expression, has: { field: function, regex: '^vi\.(mock|unmock|hoisted)$' } }
+  has: { kind: call_expression, has: { field: function, regex: '^vi\.(mock|unmock|hoisted)$', pattern: $FN } }
   inside: { stopBy: end, any: [{ kind: arrow_function }, { kind: function_expression }, { kind: function_declaration }, { kind: statement_block }] }
-message: "`vi.mock` is hoisted; call it at the top level"
+message:
+  what: "`$FN` is called inside a function or block"
+  why: "Vitest hoists `vi.mock`, `vi.unmock` and `vi.hoisted` to the top of the file whatever their position, so written inside a test the call looks scoped to it but runs before the imports and every test"
+  after_fix: "The call moves to just after the imports; it already ran first, so run-time behaviour is unchanged, but a call placed beside code it depends on may need that code moved with it"
 fix:
   - move-to: after-imports
 ```

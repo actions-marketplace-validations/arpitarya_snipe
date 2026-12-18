@@ -19,7 +19,10 @@ match:
   pattern: Variable.get($$$A)
   not: { inside: { kind: function_definition, stopBy: end } }
   inside: { kind: module, stopBy: end, has: { any: [{kind: import_statement}, {kind: import_from_statement}], regex: '^(import|from)\s+airflow\b' } }
-message: "Read the Variable inside the task, or use a `{{ var.value… }}` template"
+message:
+  what: "`Variable.get` is called at the top level of the DAG file, outside any task function (line $$LINE)"
+  why: "The scheduler re-parses the file every few seconds and each parse runs this call, so it queries the metadata database over and over and slows the scheduler, even when no task runs"
+  after_fix: "Moving the read into the task function, or into a `{{ var.value.name }}` template, makes it run once per task run instead of on every parse; the value is then read later, at run time, not at parse time"
 ```
 
 ## How to fix

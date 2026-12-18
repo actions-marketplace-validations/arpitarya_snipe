@@ -29,7 +29,10 @@ match:
     - inside: { kind: arrow_function, field: parameter }
 where:
   $$MATCH: unused
-message: "`$$MATCH` is never used; use it, or rename it `_$$MATCH`"
+message:
+  what: "The last parameter `$$MATCH` of this function is never used"
+  why: "An unused parameter suggests a forgotten use, or a signature that promises more than the function does"
+  after_fix: "The parameter is renamed `_$$MATCH` to mark it unused; the function behaves the same, but if the parameter is removed instead callers that pass it may need to change"
 fix: "_$$MATCH"
 ```
 

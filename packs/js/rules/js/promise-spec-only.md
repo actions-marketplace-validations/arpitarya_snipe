@@ -22,7 +22,10 @@ match:
     - kind: member_expression
 constraints:
   M: { not: { regex: '^(resolve|reject|all|allSettled|race|any|withResolvers|try|prototype)$' } }
-message: "`Promise.$M` is not a standard method"
+message:
+  what: "`Promise.$M` is a method that the language does not define"
+  why: "A method such as `Promise.map` or `Promise.delay` exists only because a promise library patched the global, so the call throws a `TypeError` when that library is not loaded first or is swapped out"
+  after_fix: "For `Promise.map` and `Promise.delay` the fix writes the standard `Promise.all(...)` or a `setTimeout` promise, which no longer depends on a library; library methods differ in concurrency and callback arguments, so check the rewrite, and for any other method import the library explicitly"
 fix:
   - replace: { target: $CMAP, with: "Promise.all($XS.map($FN))" }
   - replace: { target: $CDELAY, with: "new Promise((resolve) => setTimeout(resolve, $MS))" }

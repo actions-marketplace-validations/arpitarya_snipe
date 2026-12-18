@@ -17,7 +17,10 @@ A number literal does not end in `.` or `.0`.
 match:
   kind: number
   regex: '^[0-9_]+\.0*$'
-message: "The fraction is zero; write the integer"
+message:
+  what: "`$$MATCH` is written with a zero fraction"
+  why: "A zero fraction looks like a precise decimal but is the same integer, which misleads a reader about the value's type"
+  after_fix: "The trailing `.` or `.0` is dropped; the number has the same value"
 fix: "$$MATCH|number(strip-zero-fraction)"
 ```
 

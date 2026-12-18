@@ -20,7 +20,10 @@ match:
   kind: comparison_operator
   has: {nthChild: 1, regex: '^sys\.version_info'}
   not: {regex: '^sys\.version_info\s*(<|>=)\s*[^=<>]'}
-message: "Compare `sys.version_info` with `<` or `>=`"
+message:
+  what: "`$$MATCH` compares `sys.version_info` with an operator other than `<` or `>=`"
+  why: "With `<` and `>=` the two branches split the versions cleanly, while `<=`, `>`, `==` and `!=` leave the boundary version on the wrong side or out of both"
+  after_fix: "You rewrite it as `>= (x, y)` or `< (x, y)` with the boundary version on the side it belongs to; the branches may need swapping, and the stub then covers each version once"
 ```
 
 ## How to fix

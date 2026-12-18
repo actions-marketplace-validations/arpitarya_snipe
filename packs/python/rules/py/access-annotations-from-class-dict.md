@@ -18,7 +18,10 @@ match:
   any:
     - pattern: $C.__dict__["__annotations__"]
     - pattern: $C.__dict__.get("__annotations__")
-message: "Use `inspect.get_annotations($C)`"
+message:
+  what: "`$C`'s annotations are read straight from its `__dict__`"
+  why: "From Python 3.14 annotations are evaluated lazily and are no longer stored in the class `__dict__`, so this lookup raises `KeyError` or returns nothing"
+  after_fix: "`inspect.get_annotations($C)` returns the annotations on every version, evaluating lazy ones; a class with none now gives an empty dict instead of a `KeyError`"
 fix: "inspect.get_annotations($C)"
 ```
 

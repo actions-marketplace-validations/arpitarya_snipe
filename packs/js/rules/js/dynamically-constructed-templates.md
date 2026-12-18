@@ -18,7 +18,7 @@ since: 0.5.0
 match:
   kind: call_expression
   all:
-    - has: { field: function, regex: '^(pug|pugModule)\.(compile|render|compileClient)$' }
+    - has: { field: function, regex: '^(pug|pugModule)\.(compile|render|compileClient)$', pattern: $F }
     - has:
         field: arguments
         has:
@@ -28,7 +28,10 @@ match:
               - kind: string
               - kind: template_string
                 not: { has: { kind: template_substitution } }
-message: "This template is built at run time; make sure input can't reach it"
+message:
+  what: "`$F` compiles a Pug template that is built at run time, not a literal"
+  why: "Pug runs its first argument as template code, so any input that reaches the string can run JavaScript on the server (template injection)"
+  after_fix: "Templates loaded with `pug.compileFile` and data passed as locals keep input out of the template source; you decide which strings were safe, and the rendered output stays the same"
 ```
 
 ## How to fix

@@ -20,7 +20,10 @@ match:
   all:
     - has: {field: body, all: [{has: {nthChild: 1, kind: expression_statement, has: {kind: augmented_assignment, pattern: '$S += $E'}}}, {not: {has: {nthChild: 2}}}]}
     - follows: {kind: expression_statement, has: {kind: assignment, pattern: '$S = ""'}}
-message: "Build the string with `str.join`"
+message:
+  what: "`$S` is built by `+=` in a loop after being set to `\"\"`"
+  why: "Each `+=` copies the string built so far, so the work grows with the square of the output; `join` builds it once"
+  after_fix: "You replace the accumulator and the loop with `$S = \"\".join(...)`, choosing the expression that yields each piece; the string is the same, built in one pass"
 ```
 
 ## How to fix

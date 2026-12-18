@@ -28,7 +28,10 @@ match:
         pattern: $T
       not:
         has: {nthChild: 2, regex: '[\s\S]'}
-message: Write the array type with `[]`
+message:
+  what: "`$$MATCH` spells a simple array type with the generic form"
+  why: "The same array type is written two ways in one codebase, and `T[]` is the form TypeScript itself prints in errors and hovers, so readers have to translate"
+  after_fix: "It becomes `$T[]`; the type is identical, only the spelling changes"
 fix: $T[]
 ```
 

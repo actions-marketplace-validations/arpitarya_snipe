@@ -18,8 +18,12 @@ An assignment's value is not a one-item tuple made by a trailing comma, `x = 1,`
 match:
   kind: expression_list
   not: {has: {nthChild: 2}}
+  has: {nthChild: 1, pattern: $V}
   inside: {kind: assignment, field: right}
-message: "A trailing comma makes this a tuple"
+message:
+  what: "`$V,` makes a one-element tuple of `$V`"
+  why: "The comma is easy to miss, so the assigned name holds a tuple where the reader expects a plain value, and later arithmetic or comparison on it fails"
+  after_fix: "You remove the comma, or write `($V,)` if a tuple is meant; the name then holds the plain value or an explicit tuple"
 ```
 
 ## How to fix

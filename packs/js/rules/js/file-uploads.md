@@ -24,7 +24,10 @@ match:
         - has: { kind: object, has: { kind: pair, has: { field: key, regex: '^["'']?limits["'']?$' } } }
         - has: { kind: identifier }
         - has: { kind: object, has: { kind: spread_element } }
-message: "Set `limits` on this upload handler"
+message:
+  what: "`multer(...)` is set up without a `limits` option (line $$LINE)"
+  why: "With no size limit a client can upload files until memory or disk runs out, which is a cheap way to take the service down"
+  after_fix: "You choose `limits` (`fileSize`, `files`, `fields`) for what the endpoint needs; uploads over them are rejected with an error, so clients may need to handle that"
 ```
 
 ## How to fix

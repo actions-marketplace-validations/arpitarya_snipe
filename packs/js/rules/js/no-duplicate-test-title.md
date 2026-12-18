@@ -22,7 +22,10 @@ match:
 constraints:
   T: { regex: '^(it|test|specify)$' }
   S: { any: [{ kind: string }, { kind: template_string }] }
-message: "Another test in this block has the title $S"
+message:
+  what: "Another test in this block has the title $S"
+  why: "A failure report names a test by its title, so with two tests alike nobody can tell which one failed, and a filter by title runs both"
+  after_fix: "You give each test a title that says what it alone checks; the tests run as before, but a failure now points to one of them"
 ```
 
 ## How to fix

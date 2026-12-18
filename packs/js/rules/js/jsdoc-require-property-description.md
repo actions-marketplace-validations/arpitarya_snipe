@@ -20,7 +20,10 @@ match:
   all:
   - regex: ^/\*\*[^*/]
   - regex: (?m)^[ \t]*(?:/\*\*|\*)[ \t]*@(?:property|prop)\b[ \t]*(?:\{(?:[^{}\n]|\{(?:[^{}\n]|\{[^{}\n]*\})*\})*\}[ \t]*)?(?:\[[^\]\n]*\]|[\w$.]+(?:\[\])?(?:\.[\w$]+)*)[ \t]*(?:\*/|\r?\n[ \t]*\*(?:[ \t]*@|[ \t]*\r?\n|/))
-message: Describe this property after its name
+message:
+  what: "A JSDoc `@property` tag names a property but gives no description (line $$LINE)"
+  why: "A name and a type alone rarely say what a property holds or which values are valid, so readers must hunt for it in the code that fills the object"
+  after_fix: "You write what the property holds after its name; documentation only, and the wording is yours to decide"
 ```
 
 ## How to fix

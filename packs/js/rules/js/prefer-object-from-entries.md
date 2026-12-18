@@ -17,7 +17,10 @@ match:
   any:
     - pattern: "$P.reduce(($O, [$K, $V]) => ({ ...$O, [$K]: $V }), {})"
     - pattern: "_.fromPairs($P)"
-message: "Use `Object.fromEntries($P)`"
+message:
+  what: "An object is built from the pairs in `$P` by hand rather than with `Object.fromEntries`"
+  why: "Spreading the accumulator in each `reduce` step copies the whole object once per pair, which is quadratic in the number of pairs, and `_.fromPairs` adds a library call for a built-in"
+  after_fix: "`Object.fromEntries($P)` builds the same object in one pass; the result is unchanged and only the cost drops"
 fix: "Object.fromEntries($P)"
 ```
 

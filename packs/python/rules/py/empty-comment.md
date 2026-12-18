@@ -18,7 +18,10 @@ A comment with no text after `#` is removed.
 match:
   kind: comment
   regex: '^#\s*$'
-message: "Remove the empty comment"
+message:
+  what: "This comment has no text after the `#` (line $$LINE)"
+  why: "A bare `#` says nothing, and in a stub it is often a note someone started and never wrote"
+  after_fix: "The empty comment line is deleted; code is untouched, layout only"
 fix: [remove]
 ```
 

@@ -111,10 +111,14 @@ match:
     - inside: { stopBy: end, matches: test-fn }
     - has:
         nthChild: 1
+        pattern: $L
         any:
           - { kind: call_expression, has: { field: function, kind: member_expression, has: { field: property, regex: '^(locator|getByRole|getByText|getByLabel|getByPlaceholder|getByAltText|getByTitle|getByTestId|frameLocator|first|last|nth|filter|and|or)$' } } }
           - { kind: await_expression, has: { kind: call_expression, has: { field: function, kind: member_expression, has: { field: property, regex: '^(locator|getByRole|getByText|getByLabel|getByPlaceholder|getByAltText|getByTitle|getByTestId|frameLocator|first|last|nth|filter|and|or)$' } } } }
-message: "This locator is never used"
+message:
+  what: "`$L` creates a locator and drops it"
+  why: "Locators are lazy, so a bare one neither waits nor checks anything, yet it reads as if the test had asserted that the element exists"
+  after_fix: "Act on it (`.click()`), assert on it (`await expect(...).toBeVisible()`) or delete it; which one was intended is yours to decide, and the test then really touches the element"
 ```
 
 ## How to fix

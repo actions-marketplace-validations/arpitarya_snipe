@@ -17,7 +17,10 @@ match:
   pattern: list($L)
 constraints:
   L: {kind: list_comprehension}
-message: "The comprehension is already a list"
+message:
+  what: "`list()` wraps the comprehension `$L`, which is already a list"
+  why: "A list comprehension already builds a new list, so `list()` copies it a second time"
+  after_fix: "The outer `list()` is removed and the comprehension is kept; the result is the same list, built once"
 fix: "$L"
 ```
 

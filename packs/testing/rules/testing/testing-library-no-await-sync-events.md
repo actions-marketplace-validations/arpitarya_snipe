@@ -107,7 +107,10 @@ utils:
 match:
   kind: await_expression
   has: { pattern: $C, kind: call_expression, has: { field: function, regex: '^fireEvent(\.\w+)?$' } }
-message: "`fireEvent` is synchronous; do not await it"
+message:
+  what: "`$C` is synchronous but is awaited"
+  why: "Awaiting a synchronous `fireEvent` call suggests the event is asynchronous and hides where real waiting is needed"
+  after_fix: "The `await` is dropped; the next line then runs a microtask earlier, so a test that relied on that gap may behave differently and needs a look"
 fix: '$C'
 ```
 

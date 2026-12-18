@@ -24,7 +24,10 @@ match:
     - pattern: ($A, $B, $C) => $F($A, $B, $C)
 constraints:
   F: { any: [{kind: identifier}, {kind: member_expression}] }
-message: "This arrow only forwards to `$F`; pass `$F` itself"
+message:
+  what: "This arrow only forwards its parameters to `$F`"
+  why: "The wrapper is a closure allocated on every evaluation and one more layer to read through, and it does nothing that `$F` does not already do when called with the same arguments"
+  after_fix: "`$F` is passed in its place; the caller now hands it every argument it supplies (`map` also passes the index and array), and a method loses its receiver, so check both before accepting"
 fix: "$F"
 ```
 

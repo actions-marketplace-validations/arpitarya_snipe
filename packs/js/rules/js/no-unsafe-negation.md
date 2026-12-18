@@ -25,7 +25,10 @@ match:
         regex: ^!
         pattern: $NEG
         has: { field: argument, pattern: $A }
-message: "`!` applies to `$A`, not to the whole test; wrap the test in parentheses"
+message:
+  what: "`!$A` negates only the left operand of `in` or `instanceof`"
+  why: "`!a in b` means `(!a) in b`, which tests whether `true` or `false` is a key or an instance, which is never what was meant, so the check is wrong without any error"
+  after_fix: "The whole test is wrapped as `!($A ...)` so it negates the result of the `in` or `instanceof`; code that really meant `(!a) in b` would change"
 fix:
   - insert-before: "!("
   - replace: { target: $NEG, with: "$A" }

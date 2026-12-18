@@ -80,7 +80,10 @@ constraints:
     regex: '^["''`]http://'
     not:
       regex: '^["''`]http://(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\]|[\w.-]*\.(local|localhost|test|invalid))([:/"''`]|$)'
-message: "`$U` is fetched over plain HTTP; anyone on the path can read or change it"
+message:
+  what: "`$U` is requested over plain `http://`"
+  why: "A request over plain HTTP can be read and rewritten by anyone on the network path, including the credentials and tokens in it (man-in-the-middle)"
+  after_fix: "You change the URL to `https://` once the server answers there; if the host has no certificate it needs one first, and the request fails until then"
 ```
 
 ## How to fix

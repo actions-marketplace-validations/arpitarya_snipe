@@ -31,7 +31,10 @@ match:
       has:
         any: [{ kind: break_statement }, { kind: continue_statement }]
         stopBy: { any: [{ kind: for_statement }, { kind: while_statement }, { kind: function_definition }, { kind: class_definition }] }
-message: "A `try` at the top of a loop body costs a setup on every iteration before Python 3.11; move it outside the loop"
+message:
+  what: "A `try` with an `except` handler opens this loop body (line $$LINE)"
+  why: "On Python 3.10 and earlier, setting up the handler costs an instruction on every pass through the loop; from 3.11 the cost is zero"
+  after_fix: "You move the `try` outside the loop or validate the value before the body; then one failure ends the loop instead of skipping an iteration, so decide what a failure should do to the iterations after it"
 ```
 
 ## How to fix

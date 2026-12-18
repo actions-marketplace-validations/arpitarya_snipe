@@ -18,7 +18,10 @@ The result of `.reverse()` is not used as a value; `.toReversed()` returns a rev
 match:
   pattern: $A.reverse()
   not: { inside: { kind: expression_statement } }
-message: "`.reverse()` mutates `$A`; use `.toReversed()`"
+message:
+  what: "`$A.reverse()` is used as a value, but it reverses `$A` itself as a side effect"
+  why: "`.reverse()` reorders the array in place and returns that same array, so whoever reads the result also silently changes `$A` for every other holder of it"
+  after_fix: "`$A.toReversed()` returns a reversed copy and leaves `$A` as it was; code further on that relied on `$A` being reversed by this call will now see the original order"
 fix: "$A.toReversed()"
 ```
 

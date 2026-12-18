@@ -43,7 +43,10 @@ match:
             stopBy: neighbor
             kind: arguments
             inside: { stopBy: neighbor, kind: call_expression, has: { field: function, kind: member_expression, regex: '\.map$' } }
-message: "An element in a list needs a `key` so React can tell its items apart"
+message:
+  what: "This element in an array or `.map()` callback has no `key` (line $$LINE)"
+  why: "Without keys React cannot match list items between renders, so it loses their state and re-renders more than it must"
+  after_fix: "You give it a `key` that is a stable identity of the item, such as its id, and avoid the array index if items can be reordered or removed; React then keeps each item's state across renders"
 ```
 
 ## How to fix

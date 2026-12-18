@@ -22,7 +22,10 @@ match:
     all:
       - has: { nthChild: 1, any: [{ kind: string }, { kind: template_string }, { kind: number }], pattern: $BODY }
       - has: { nthChild: 2, kind: object, has: { kind: pair, all: [{ has: { field: key, regex: '^["'']?status["'']?$' } }, { has: { field: value, kind: number, regex: '^(204|205|304)$' } }] } }
-message: "A response with this status has no body; it throws"
+message:
+  what: "A `Response` with status 204, 205 or 304 is given the body `$BODY`"
+  why: "The constructor throws a `TypeError` when the status forbids a body and the body is not `null` or `undefined`, even an empty string, so the call fails every time it runs"
+  after_fix: "The body is replaced by `undefined`, which the status allows; if the status was the mistake instead, change the status and keep the body"
 fix:
   - replace: { target: $BODY, with: undefined }
 ```

@@ -24,7 +24,10 @@ match:
         all:
           - has: { kind: property_identifier, regex: '^sandbox$' }
           - has: { kind: string, all: [{ regex: 'allow-scripts' }, { regex: 'allow-same-origin' }] }
-message: "A sandbox with `allow-scripts` and `allow-same-origin` can lift itself"
+message:
+  what: "This `<iframe>` sandbox allows both `allow-scripts` and `allow-same-origin` (line $$LINE)"
+  why: "A framed page with both permissions can remove its own `sandbox` attribute and run with its full origin, so the sandbox is decoration and gives no protection"
+  after_fix: "You drop one of the two tokens, whichever the framed page can live without; it then stays sandboxed, but may lose scripts or its origin, so test that it still works"
 ```
 
 ## How to fix

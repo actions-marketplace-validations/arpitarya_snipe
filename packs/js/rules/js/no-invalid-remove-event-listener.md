@@ -24,6 +24,7 @@ match:
       field: property
       regex: ^removeEventListener$
   all:
+  - has: { field: arguments, has: { nthChild: 1, pattern: $EV } }
   - has:
       field: arguments
       has:
@@ -33,7 +34,10 @@ match:
         - kind: function_expression
         - kind: call_expression
           regex: \.bind\(
-message: A new function here was never added, so nothing is removed
+message:
+  what: "`removeEventListener` for `$EV` is given a new function instead of the one that was added"
+  why: "An inline function or `.bind()` result is a new function every time, never the one that was added, so the call removes nothing and the listener stays active"
+  after_fix: "You keep the listener in a variable, add it and remove that same variable; the listener is then removed, and the variable must be reachable where it was added"
 ```
 
 ## How to fix

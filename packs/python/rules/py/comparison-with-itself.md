@@ -28,7 +28,10 @@ match:
     - pattern: $A is not $A
 constraints:
   A: {any: [{kind: identifier}, {kind: attribute}]}
-message: "`$A` is compared with itself"
+message:
+  what: "`$A` is compared with itself"
+  why: "A value compared with itself gives a fixed result (always equal, never less), except `x != x`, which is a hidden NaN test; either way it is probably a typo for another name"
+  after_fix: "You compare `$A` with the value that was meant, or write `math.isnan($A)` for a NaN test; the condition then depends on real data"
 ```
 
 ## How to fix

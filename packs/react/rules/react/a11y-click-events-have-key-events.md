@@ -32,7 +32,10 @@ match:
       has: {kind: jsx_attribute, regex: '^(onKeyDown|onKeyUp|onKeyPress)\b|^aria-hidden(=(["''])true|=\{\s*true|$)|^role=["''](presentation|none)'}
   - not:
       has: {kind: jsx_expression}
-message: Add a keyboard handler beside `onClick`, or use a `<button>`
+message:
+  what: "`<$N>` has an `onClick` but no key handler"
+  why: "Keyboard users cannot click; they can only Tab and press keys, so an action reachable only by click is out of their reach"
+  after_fix: "Either turns it into a `<button type=\"button\">`, which brings focus, Enter and Space but changes markup and default styling, or adds `tabIndex={0}` and an `onKeyDown` that runs the same handler on Enter or Space; you pick"
 fix:
   choices:
     - label: use a button

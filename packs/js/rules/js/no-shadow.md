@@ -19,7 +19,10 @@ match:
   kind: identifier
 where:
   $$MATCH: [declaration, shadowed]
-message: "`$$MATCH` shadows an outer declaration"
+message:
+  what: "`$$MATCH` shadows a declaration in an outer scope"
+  why: "Inside this scope the outer `$$MATCH` cannot be reached, and a reader may think it is the one being used, so an edit can touch the wrong variable"
+  after_fix: "Rename the inner declaration, or drop it and reuse the outer one if that was meant; you choose, and each name then refers to what it appears to"
 ```
 
 ## How to fix

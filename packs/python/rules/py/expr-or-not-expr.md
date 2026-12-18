@@ -19,7 +19,10 @@ match:
   inside: {any: [{kind: if_statement}, {kind: elif_clause}, {kind: while_statement}]}
 constraints:
   X: {kind: identifier}
-message: "`$X or not $X` is always True"
+message:
+  what: "`$X or not $X` can never be false"
+  why: "A value is always either truthy or falsy, so the condition is always true and the test decides nothing; a different operand was probably meant"
+  after_fix: "The condition becomes `True`, the value it always had; `$X` is a plain name with no side effect, so nothing is lost"
 fix: "True"
 ```
 

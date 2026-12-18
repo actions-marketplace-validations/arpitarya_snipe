@@ -34,7 +34,10 @@ match:
             not:
               has:
                 kind: string
-message: Read the file as text (`readFile(path, 'utf8')`) before `JSON.parse`
+message:
+  what: "`JSON.parse` is handed `$C`, which reads the file as a `Buffer`"
+  why: "Parsing a `Buffer` relies on its implicit `toString()`, which hides the encoding being assumed; if the file is not UTF-8 the parse fails or reads garbled text"
+  after_fix: "You pass the file's encoding, usually `'utf8'`, as `readFile`'s second argument; `JSON.parse` then gets a string and the assumed encoding is written down"
 ```
 
 ## How to fix

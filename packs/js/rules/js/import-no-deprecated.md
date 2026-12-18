@@ -19,7 +19,10 @@ An import of a name whose declaration carries a JSDoc `@deprecated` tag, and eac
 graph:
   import:
     deprecated: jsdoc
-message: "`$NAME` is deprecated"
+message:
+  what: "`$NAME` is imported though its declaration is marked `@deprecated`"
+  why: "A deprecated name is on its way out, and every import of it is a place that breaks when it goes"
+  after_fix: "You switch each use to the replacement the `@deprecated` note names; the code then no longer depends on a name that is going to be removed"
 ```
 
 ## How to fix

@@ -17,12 +17,15 @@ since: 0.5.0
 ```snipe
 match:
   kind: return_statement
-  has: {nthChild: 1, any: [{kind: string, not: {has: {kind: interpolation}}}, {kind: integer}, {kind: float}, {kind: none}, {kind: list}, {kind: tuple}, {kind: dictionary}]}
+  has: {nthChild: 1, pattern: $R, any: [{kind: string, not: {has: {kind: interpolation}}}, {kind: integer}, {kind: float}, {kind: none}, {kind: list}, {kind: tuple}, {kind: dictionary}]}
   inside:
     kind: function_definition
     stopBy: {any: [{kind: function_definition}, {kind: lambda}]}
     has: {field: name, regex: '^__bool__$'}
-message: "`__bool__` must return a bool"
+message:
+  what: "`__bool__` is made to return the literal `$R`, which is not a bool"
+  why: "Python calls `__bool__` whenever the object is tested for truth and raises `TypeError` if the value is not a bool, so `if obj:` or `not obj` fails at run time"
+  after_fix: "Make `__bool__` return a real bool; what it should compute is yours to decide, and the object then works in conditions"
 ```
 
 ## How to fix

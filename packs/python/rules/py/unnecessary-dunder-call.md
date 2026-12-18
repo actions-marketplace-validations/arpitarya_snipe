@@ -25,27 +25,30 @@ match:
     - not: {has: {field: arguments, has: {any: [{kind: keyword_argument}, {kind: list_splat}, {kind: dictionary_splat}]}}}
     - any:
         - all:
-            - has: {field: function, kind: attribute, has: {field: attribute, regex: '^(__len__|__str__|__repr__|__bool__|__bytes__|__complex__|__dir__|__float__|__hash__|__int__|__iter__|__next__|__reversed__|__abs__|__round__)$'}}
+            - has: {field: function, kind: attribute, has: {field: attribute, pattern: $M, regex: '^(__len__|__str__|__repr__|__bool__|__bytes__|__complex__|__dir__|__float__|__hash__|__int__|__iter__|__next__|__reversed__|__abs__|__round__)$'}}
             - pattern: $X.$B()
             - pattern: $CALL
         - all:
-            - has: {field: function, kind: attribute, has: {field: attribute, regex: '^(__add__|__sub__|__mul__|__truediv__|__floordiv__|__mod__|__matmul__|__and__|__xor__|__lshift__|__rshift__|__eq__|__ne__|__lt__|__le__|__gt__|__ge__)$'}}
+            - has: {field: function, kind: attribute, has: {field: attribute, pattern: $M, regex: '^(__add__|__sub__|__mul__|__truediv__|__floordiv__|__mod__|__matmul__|__and__|__xor__|__lshift__|__rshift__|__eq__|__ne__|__lt__|__le__|__gt__|__ge__)$'}}
             - pattern: $X.$O($A)
             - has: {field: function, has: {field: object, matches: simple}}
             - has: {field: arguments, has: {matches: simple}}
             - matches: safe-place
             - pattern: $OPCALL
         - all:
-            - has: {field: function, kind: attribute, has: {field: attribute, regex: '^__contains__$'}}
+            - has: {field: function, kind: attribute, has: {field: attribute, pattern: $M, regex: '^__contains__$'}}
             - pattern: $X.__contains__($A)
             - has: {field: function, has: {field: object, matches: simple}}
             - has: {field: arguments, has: {matches: simple}}
             - matches: safe-place
             - pattern: $INCALL
         - all:
-            - has: {field: function, kind: attribute, has: {field: attribute, any: [{regex: '^(__add__|__sub__|__mul__|__truediv__|__floordiv__|__mod__|__matmul__|__and__|__xor__|__lshift__|__rshift__|__eq__|__ne__|__lt__|__le__|__gt__|__ge__)$'}, {regex: '^__contains__$'}]}}
+            - has: {field: function, kind: attribute, has: {field: attribute, pattern: $M, any: [{regex: '^(__add__|__sub__|__mul__|__truediv__|__floordiv__|__mod__|__matmul__|__and__|__xor__|__lshift__|__rshift__|__eq__|__ne__|__lt__|__le__|__gt__|__ge__)$'}, {regex: '^__contains__$'}]}}
             - has: {field: arguments, has: {nthChild: 1}, not: {has: {nthChild: 2}}}
-message: "Use the builtin or operator instead of calling the dunder method"
+message:
+  what: "`$M` is called directly where a builtin or operator does the same"
+  why: "The builtin and operator follow the full protocol (reflected methods, `NotImplemented`, result checks) that a direct call skips, and readers expect them"
+  after_fix: "The call becomes the builtin or operator; the result is the same for ordinary classes, but a class that relies on the direct call skipping the reflected method or result check may behave differently"
 fix:
   - replace: { target: $CALL, with: "$B|map(__len__:len, __str__:str, __repr__:repr, __bool__:bool, __bytes__:bytes, __complex__:complex, __dir__:dir, __float__:float, __hash__:hash, __int__:int, __iter__:iter, __next__:next, __reversed__:reversed, __abs__:abs, __round__:round)($X)" }
   - replace: { target: $OPCALL, with: "$X $O|map(__add__:+, __sub__:-, __mul__:*, __truediv__:/, __floordiv__://, __mod__:%, __matmul__:@, __and__:&, __xor__:^, __lshift__:<<, __rshift__:>>, __eq__:==, __ne__:!=, __lt__:<, __le__:<=, __gt__:>, __ge__:>=) $A" }

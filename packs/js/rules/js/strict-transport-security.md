@@ -24,7 +24,10 @@ match:
       field: value
       pattern: $V
       regex: ^false$
-message: Without HSTS, a first visit over HTTP can be intercepted
+message:
+  what: "`$$MATCH` turns off the HSTS header in helmet"
+  why: "Without HSTS a first visit over plain HTTP can be intercepted and downgraded, since the browser has no instruction to refuse HTTP for this site"
+  after_fix: "Removing the option brings the default HSTS header back, so browsers refuse plain HTTP to this site for the header's lifetime; anything that still relies on HTTP access to the domain stops working"
 fix:
 - remove
 ```

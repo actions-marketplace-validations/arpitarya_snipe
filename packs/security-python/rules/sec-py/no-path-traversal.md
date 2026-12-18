@@ -23,7 +23,10 @@ match:
         regex: '^(open|(.*\.)?(send_file|send_from_directory|FileResponse|FileSystemStorage|read_text|read_bytes)|Path|pathlib\.Path|os\.path\.join)$'
     - { has: { field: arguments, has: { nthChild: 1, pattern: $P } } }
 where: { $P: { from_source: { tables: [sources/django, sources/flask, sources/fastapi] } } }
-message: '`$P` comes from the request and is used as a path'
+message:
+  what: "`$P` comes from the request and is used as a file path"
+  why: "`../../etc/passwd` in the value reads any file the process can, including keys and configuration (CWE-22)"
+  after_fix: "Look the file up by an id the program issued, or resolve the path and check it stays inside a base folder; you choose the base folder, and names that climb out of it are refused"
 ```
 
 ## How to fix

@@ -31,7 +31,10 @@ match:
         kind: string_fragment
         regex: ^[a-z][a-z0-9+.-]*$
         pattern: $P
-message: '`protocol` includes the colon: compare with `"$P:"`'
+message:
+  what: "`protocol` is compared with `\"$P\"`, which has no trailing colon"
+  why: "`URL#protocol` and `location.protocol` include the trailing colon, so the comparison with `\"$P\"` is never true and the branch it guards does not run as intended"
+  after_fix: "The scheme becomes `\"$P:\"`; the comparison goes from never true to sometimes true, so the guarded branch can now run"
 fix:
 - insert-after:
     target: $P

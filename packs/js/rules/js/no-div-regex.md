@@ -19,7 +19,10 @@ match:
   has: { kind: regex_pattern, regex: '^=', pattern: $P }
 transform:
   R: { substring: { source: $P, startChar: 1 } }
-message: "A regex starting with `=` reads like `/=`; escape it as `[=]`"
+message:
+  what: "The regex `/$P/` begins with `=`, so it reads like the `/=` operator"
+  why: "A literal that starts with `=` looks like the division-assignment operator `/=`, so a reader or a tool may take it for an operation instead of a pattern"
+  after_fix: "The leading `=` is written as `[=]`; it matches the same text, only the spelling changes"
 fix:
   - replace: { target: $P, with: "[=]$R" }
 ```

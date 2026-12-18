@@ -19,13 +19,16 @@ A module or class variable in a stub assigned a literal (a number, a string, byt
 match:
   kind: assignment
   all:
-    - has: {field: left, kind: identifier, not: {regex: '^__(all|match_args|slots)__$'}}
+    - has: {field: left, kind: identifier, pattern: $N, not: {regex: '^__(all|match_args|slots)__$'}}
     - has: {field: right, any: [{kind: integer}, {kind: float}, {kind: string}, {kind: 'true'}, {kind: 'false'}, {kind: unary_operator}]}
     - not: {has: {field: type, kind: type}}
     - any:
         - inside: {kind: expression_statement, inside: {kind: module}}
         - inside: {kind: expression_statement, inside: {kind: block, inside: {kind: class_definition}}}
-message: "Annotate the variable"
+message:
+  what: "`$N` is assigned a value in a stub but not annotated with a type"
+  why: "In a stub only an annotation declares a type; a bare assignment leaves checkers to guess it from the literal, which can be narrower or wider than what the library really promises"
+  after_fix: "Pick the type (`int`, `Final`, or a literal type) and write `$N: <type>` without the value; you decide what is promised, and checkers then use exactly that"
 ```
 
 ## How to fix

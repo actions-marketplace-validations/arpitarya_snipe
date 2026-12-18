@@ -17,7 +17,10 @@ match:
   kind: dictionary_splat
   has: {kind: dictionary, has: {kind: pair, pattern: $P}, not: {has: {any: [{kind: dictionary_splat}, {kind: pair, nthChild: 2}, {kind: comment}]}}}
   inside: {kind: dictionary}
-message: "Write the entries in place"
+message:
+  what: "`**{$P}` spreads a dict literal that holds a single entry"
+  why: "The inner literal's entry can be written directly in the outer dict, so the spread builds a throw-away dict and makes the line harder to read for no gain"
+  after_fix: "The entry `$P` is written in place without `**{}`; the resulting dict is the same, so behaviour does not change"
 fix: "$P"
 ```
 

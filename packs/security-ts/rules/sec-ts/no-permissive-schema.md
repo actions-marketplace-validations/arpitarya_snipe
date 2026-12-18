@@ -53,7 +53,10 @@ match:
             has:
               stopBy: end
               regex: 'class-validator'
-message: "This schema lets values or keys through that the code never named"
+message:
+  what: "This request schema accepts values or keys the code never named (line $$LINE)"
+  why: "A schema that accepts any value or keeps unknown keys lets a client send fields the code never meant to read, which then reach a model or a query (CWE-915, CWE-20)"
+  after_fix: "Where `.passthrough()` is used it becomes `.strict()`, so a client that sends extra keys gets an error instead of having them kept; `z.any()` and class-validator's `validate` need a hand edit"
 fix:
   - replace: "$S.strict()"
 ```

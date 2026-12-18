@@ -19,7 +19,10 @@ match:
   has: {kind: assignment, pattern: '$X = $X[::-1]'}
 constraints:
   X: {kind: identifier}
-message: "Write `$X.reverse()`"
+message:
+  what: "`$X = $X[::-1]` builds a reversed copy of `$X` just to assign it back"
+  why: "The slice allocates a whole new list and rebinds the name, when `reverse()` flips the list in place without a copy"
+  after_fix: "`$X.reverse()` reverses the list in place; any other name that refers to the same list now sees the reversed order too, where the old line left it untouched"
 fix: "$X.reverse()"
 ```
 

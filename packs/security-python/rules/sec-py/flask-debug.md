@@ -26,7 +26,10 @@ match:
           kind: keyword_argument
           all: [{ has: { field: name, regex: '^debug$' } }, { has: { field: value, kind: 'true' } }]
           pattern: $KW
-message: 'Flask runs with the debugger on; take `debug` from the environment'
+message:
+  what: "`$KW` starts Flask's interactive debugger"
+  why: "The debugger serves a console that runs code on the server, and every error page shows source and settings, so anyone who reaches it can run commands (CWE-489)"
+  after_fix: "Removes the keyword so the debugger is off; turn it on while developing with `flask --debug run`, and serve production with a WSGI server"
 fix:
   - { remove: $KW }
 ```

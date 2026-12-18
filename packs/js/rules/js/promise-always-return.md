@@ -36,7 +36,10 @@ match:
     inside:
       kind: call_expression
       has: { field: function, kind: member_expression, has: { field: property, regex: '^then$' } }
-message: "Return a value or throw from this `.then()` callback"
+message:
+  what: "This `.then()` callback has a block body with no `return` and no `throw`, so it hands `undefined` to the next step (line $$LINE)"
+  why: "The next link of the chain receives whatever the callback returns, so a callback that falls off its end passes `undefined` on; it is almost always a forgotten `return` before an inner promise, and the chain then runs ahead of work it should have waited for"
+  after_fix: "A `return` of the last expression passes that value (or the inner promise, which the chain then waits for) downstream; `return undefined;` keeps today's behaviour and only states it, so pick by what the next step should receive"
 fix:
   choices:
     - label: return the value

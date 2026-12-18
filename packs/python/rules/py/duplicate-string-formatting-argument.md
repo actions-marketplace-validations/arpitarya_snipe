@@ -28,7 +28,10 @@ match:
     - not: {has: {field: arguments, has: {any: [{kind: list_splat}, {kind: dictionary_splat}]}}}
 constraints:
   S: {kind: string}
-message: "`$N` is passed to `format` more than once; number the fields instead"
+message:
+  what: "`$N` is passed to `format` more than once"
+  why: "Passing a value twice hides that two fields show the same thing, and a later edit changes one copy and not the other"
+  after_fix: "Number the fields, such as `{0} {0} {1}`, and pass each value once; the output is the same but the format string changes with it"
 ```
 
 ## How to fix

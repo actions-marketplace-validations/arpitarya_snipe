@@ -18,7 +18,10 @@ match:
   kind: spread_element
   inside: { kind: object }
   has: { kind: parenthesized_expression, has: { pattern: "$X || {}" } }
-message: "Spreading `undefined` adds nothing; drop the fallback"
+message:
+  what: "`...($X || {})` falls back to an empty object inside an object spread"
+  why: "Spreading `undefined`, `null` or another falsy primitive into an object adds no properties, so the `|| {}` fallback does nothing"
+  after_fix: "`...$X` is spread directly; the resulting object is the same"
 fix: "...$X"
 ```
 

@@ -24,8 +24,14 @@ utils:
         - has: { field: source, kind: string }
 match:
   matches: named
+  pattern: $E
   follows: { stopBy: end, matches: named }
-message: "Gather the named exports in one `export { … }`"
+transform:
+  HEAD: { replace: { source: $E, replace: '(?s)^(export\s*\{[^}]*\}|[^{=;]*?)\s*(?:[{=;].*)?$', by: '$1' } }
+message:
+  what: "`$HEAD` is one of several named export statements"
+  why: "The module's interface is spread over many statements, so a reader must scan the whole file to see everything it exports"
+  after_fix: "You declare the values without `export` and list them in one `export { … }`; the module exports the same names, but declarations move or lose their `export` keyword"
 ```
 
 ## How to fix

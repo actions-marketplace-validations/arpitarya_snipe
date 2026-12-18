@@ -20,7 +20,10 @@ match:
   all:
   - regex: ^/\*\*[^*/]
   - regex: (?m)^[ \t]*(?:/\*\*|\*)[ \t]*@(?:property|prop)\b[ \t]*(?:\{(?:[^{}\n]|\{(?:[^{}\n]|\{[^{}\n]*\})*\})*\})?[ \t]*(?:\*/|\r?\n[ \t]*\*(?:[ \t]*@|[ \t]*\r?\n|/))
-message: Name the property this `@property` documents
+message:
+  what: "A JSDoc `@property` tag has a type but no property name (line $$LINE)"
+  why: "A `@property` with only a type adds no property to the documented type, so tools ignore it"
+  after_fix: "You write the property's name after the `@property` type; the type then gains that property in docs and checks. The name is yours to supply, since no code holds it"
 ```
 
 ## How to fix

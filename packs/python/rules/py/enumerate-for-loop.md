@@ -23,7 +23,10 @@ match:
     - not: {has: {stopBy: end, kind: continue_statement}}
 constraints:
   I: {kind: identifier}
-message: "Use `enumerate` instead of the counter `$I`"
+message:
+  what: "The counter `$I` is kept by hand beside this `for` loop"
+  why: "A hand-kept counter can drift from the item, and a later `continue` or an early exit that skips the `+= 1` makes every index after it wrong"
+  after_fix: "`enumerate` supplies the index with each item and the counter lines go; check the counter's start value and any use of `$I` after the loop"
 ```
 
 ## How to fix

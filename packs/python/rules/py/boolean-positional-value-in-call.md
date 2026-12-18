@@ -31,7 +31,10 @@ match:
             all:
               - has: {field: function, regex: '(^|\.)set([_A-Z]\w*)?$'}
               - not: {has: {field: arguments, has: {nthChild: 2, not: {kind: keyword_argument}}}}
-message: "Pass this flag by keyword"
+message:
+  what: "The call passes `$$MATCH` as a positional argument"
+  why: "A bare `True` or `False` at a call site does not say what it switches on, so readers must look up the function to know what the flag does"
+  after_fix: "You write the parameter's name (`render(page, preview=True)`) or make the flag keyword-only in the function you own; the call does the same but now reads clearly"
 ```
 
 ## How to fix

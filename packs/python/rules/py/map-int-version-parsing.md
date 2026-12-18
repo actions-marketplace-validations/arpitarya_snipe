@@ -19,7 +19,10 @@ match:
   pattern: map(int, $V.split("."))
 constraints:
   V: {regex: '(?i)version'}
-message: "Parse the version with `packaging.version.Version`"
+message:
+  what: "`map(int, $V.split(\".\"))` parses a version string by hand"
+  why: "A version like `1.2.0rc1` or `2.0.post1` has a part that is not an integer, so `int` raises ValueError on a real release string"
+  after_fix: "You pick the parser: `packaging.version.Version` handles pre- and post-releases and orders them correctly, or a tuple the library already exposes; the parsed value will not be a tuple of ints"
 ```
 
 ## How to fix

@@ -24,7 +24,12 @@ match:
       - has: { field: declaration, kind: internal_module }
       - has: { field: declaration, kind: ambient_declaration }
       - has: { field: declaration, kind: module }
-message: "Export at the end of the file, in one `export { … }` block"
+transform:
+  HEAD: { replace: { source: $DECL, replace: '(?s)^([^{=;]*?)\s*[{=;].*$', by: '$1' } }
+message:
+  what: "`$HEAD` is exported in the middle of the file, not in the closing `export { … }` block"
+  why: "The module's public API is scattered through the file, so a reader or an agent must scan every declaration to learn what it exports"
+  after_fix: "Removes `export` from the declaration and lists its name in one `export { … }` block at the end of the file; the module exports the same names, so this is layout only"
 fix:
   - strip-export-keyword: $DECL
   - collect-into-block:

@@ -19,7 +19,10 @@ A class with more ancestors than `[graph] max_ancestors` (default 7, Pylint's `m
 graph:
   python:
     classes: ancestors
-message: "Too many ancestors ($COUNT/$MAX)"
+message:
+  what: "The class `$NAME` has $COUNT ancestors, over the limit of $MAX"
+  why: "A class that inherits from a deep hierarchy is hard to read: where a method comes from, and what a change to any ancestor breaks, is spread over many files"
+  after_fix: "You flatten the hierarchy, by holding behaviour as an attribute or by merging layers that add little; the class then has fewer ancestors, and behaviour moves between classes, so callers and tests need a check"
 ```
 
 ## How to fix

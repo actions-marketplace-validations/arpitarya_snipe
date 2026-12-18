@@ -18,8 +18,13 @@ Class properties are declared in the class body, not as constructor parameter pr
 match:
   kind: required_parameter
   has: { kind: accessibility_modifier }
+  all:
+    - has: { field: pattern, pattern: $N }
   inside: { kind: formal_parameters, inside: { kind: method_definition, has: { field: name, regex: '^constructor$' } } }
-message: "Declare this property in the class body instead of the constructor's parameters"
+message:
+  what: "Constructor parameter `$N` also declares a class field"
+  why: "A parameter property hides a field declaration in the constructor's signature, and it is not plain JavaScript, so the class's fields cannot be read from its body"
+  after_fix: "Declare `$N` in the class body and assign it in the constructor, after any `super()` call; you decide where the field goes among the others"
 ```
 
 ## How to fix

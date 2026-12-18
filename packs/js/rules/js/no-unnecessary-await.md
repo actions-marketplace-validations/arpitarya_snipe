@@ -17,7 +17,10 @@ match:
   pattern: "await $X"
 constraints:
   X: { any: [{kind: number}, {kind: string}, {kind: array}, {kind: object}, {kind: arrow_function}, {kind: template_string}] }
-message: "This value is not a promise; drop the `await`"
+message:
+  what: "`await $X` waits on a literal value that is not a promise"
+  why: "Awaiting a non-promise only hands control back for one tick and then continues with the same value, which delays the code and suggests the value is asynchronous when it is not"
+  after_fix: "`$X` is used directly; the value is the same, and the code after it now runs one tick earlier"
 fix: "$X"
 ```
 

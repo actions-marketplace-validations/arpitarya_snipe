@@ -17,7 +17,10 @@ match:
   any: [{kind: import_statement}, {kind: import_from_statement}]
   pattern: $I
   follows: {stopBy: end, any: [{kind: import_statement}, {kind: import_from_statement}], pattern: $I}
-message: "This is already imported above"
+message:
+  what: "`$I` repeats an import that appears earlier in the same block"
+  why: "The second import does nothing, since the module is already bound, and a reader wonders what is meant to differ"
+  after_fix: "The repeat is removed; the name stays bound by the first import, so behaviour is unchanged"
 fix: [remove]
 ```
 

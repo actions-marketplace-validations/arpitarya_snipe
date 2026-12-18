@@ -27,7 +27,10 @@ match:
     - pattern: "$X !== false"
     - pattern: "$X || true"
     - pattern: "$X && false"
-message: "A boolean literal here is redundant; simplify the expression"
+message:
+  what: "`$$MATCH` uses a boolean literal as an operand"
+  why: "The literal adds nothing the operand does not already say (`x === true` is just `x` for a boolean), or fixes the result (`x || true` is always true); for a non-boolean operand the comparison and the bare value differ, hiding the intent"
+  after_fix: "Use the bare operand (or `!` for a comparison with `false`) or drop the dead operand; you decide, because for a non-boolean value the comparison and the bare value give different results"
 ```
 
 ## How to fix

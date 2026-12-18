@@ -23,7 +23,10 @@ match:
     - has:
         field: arguments
         has: {nthChild: 1, pattern: $A, not: {any: [{kind: keyword_argument}, {kind: comment}]}}
-message: "Pass fixture options by keyword"
+message:
+  what: "`$A` is passed to `pytest.fixture` positionally"
+  why: "pytest dropped positional arguments to `pytest.fixture`, so on pytest 8 the decorator fails at collection and the module's tests cannot run"
+  after_fix: "It is rewritten `scope=$A`, correct when the argument was the scope; the fixture then collects as before, and with more than one positional argument you check each by hand"
 fix:
   - replace: {target: $A, with: "scope=$A"}
 ```

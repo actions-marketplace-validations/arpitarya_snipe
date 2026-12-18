@@ -25,7 +25,10 @@ match:
           - pattern: "for await (const $X of $I) { $R.push($X); }"
           - pattern: "for await (const $X of $I) $R.push($X);"
   has: { kind: variable_declarator, has: { field: value, pattern: $INIT } }
-message: "Collect with `await Array.fromAsync($I)`"
+message:
+  what: "`$R` is filled by a `for await` loop that only pushes each item of `$I`"
+  why: "The loop does nothing except collect, but the reader has to read its body to see that; `Array.fromAsync` states the operation and drops the manual `push`"
+  after_fix: "`$R` is initialised with `await Array.fromAsync($I)` and the loop is removed; the array holds the same items in the same order"
 fix:
   - replace: { target: $INIT, with: "await Array.fromAsync($I)" }
   - remove: $LOOP

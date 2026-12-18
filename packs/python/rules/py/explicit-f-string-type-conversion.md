@@ -22,7 +22,10 @@ match:
     pattern: str($X)
 constraints:
   X: {not: {any: [{kind: string}, {kind: concatenated_string}, {kind: list_splat}, {kind: keyword_argument}]}}
-message: "Write `{$X!s}` instead of calling `str()` in the f-string"
+message:
+  what: "`str($X)` is called inside this f-string"
+  why: "The f-string already has `!s` to call `str` itself, so the explicit call is a nested call that makes the f-string read as two expressions"
+  after_fix: "`{$X!s}` replaces the call; the text it produces is the same, layout only"
 fix: "{$X!s}"
 ```
 

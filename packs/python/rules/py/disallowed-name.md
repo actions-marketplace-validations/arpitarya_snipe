@@ -24,7 +24,10 @@ match:
     - inside: {kind: class_definition, field: name}
     - inside: {kind: parameters}
     - inside: {kind: for_statement, field: left}
-message: "Give it a name that says what it holds"
+message:
+  what: "`$$MATCH` is a placeholder name"
+  why: "A placeholder like `foo` says nothing about what the value is, so a reader has to trace its uses to learn its purpose"
+  after_fix: "You rename it after what it holds or does, and update each use; behaviour does not change"
 ```
 
 ## How to fix

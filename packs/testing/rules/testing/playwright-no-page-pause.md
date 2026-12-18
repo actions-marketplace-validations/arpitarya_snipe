@@ -107,7 +107,10 @@ utils:
 match:
   kind: expression_statement
   has: { any: [{ kind: call_expression, regex: '^\w+\.pause\(\)$' }, { kind: await_expression, has: { kind: call_expression, regex: '^\w+\.pause\(\)$' } }] }
-message: "Remove `page.pause()`"
+message:
+  what: "`$$MATCH` stops the run for the debugger"
+  why: "It stops the run for the Playwright inspector; in CI no one is there to resume it, so the run hangs until the timeout"
+  after_fix: "The call is deleted, so the test runs straight through; that is safe unless you still use the pause to debug this test"
 fix: [remove]
 ```
 

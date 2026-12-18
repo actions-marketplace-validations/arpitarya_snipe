@@ -24,7 +24,10 @@ match:
   - has:
       field: value
       regex: ^.TLSv1(\.1)?.$|TLSv1(_1)?_method|SSLv[23]
-message: This TLS version is broken; require TLS 1.2 or later
+message:
+  what: "`$$MATCH` allows SSL 3, TLS 1.0 or TLS 1.1"
+  why: "These protocol versions have known attacks and modern clients have disabled them, so the connection can be downgraded and decrypted"
+  after_fix: "Requiring TLS 1.2 or later (or removing the property to take the secure default) closes those attacks; very old clients that only speak the old versions will no longer connect, so confirm nothing relies on them"
 ```
 
 ## How to fix

@@ -16,7 +16,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: 'os.path.dirname($P)'
-message: "Use pathlib: `Path.parent`"
+message:
+  what: "`os.path.dirname($P)` takes the parent of `$P` as a string"
+  why: "String slicing with `os.path` does not compose with other path operations, and mixing it with `pathlib` makes path code harder to read"
+  after_fix: "`str(pathlib.Path($P).parent)` gives the parent directory; an ordinary path builds the same string, a bare filename gives `.` rather than an empty string, and `pathlib` must be imported"
 fix: 'str(pathlib.Path($P).parent)'
 ```
 

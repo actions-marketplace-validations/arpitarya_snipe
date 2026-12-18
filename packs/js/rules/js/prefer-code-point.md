@@ -16,7 +16,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: "$S.charCodeAt($$$A)"
-message: "Use `.codePointAt()`"
+message:
+  what: "`$S.charCodeAt(...)` returns a UTF-16 code unit, not a whole character"
+  why: "For a character outside the Basic Multilingual Plane, such as an emoji, `charCodeAt` returns only half of its surrogate pair, so the number is wrong for that character"
+  after_fix: "`codePointAt` gives the same number for ordinary characters; for an astral character it returns the full code point instead of the first surrogate half, so code that expected the half needs review"
 fix: "$S.codePointAt($$$A)"
 ```
 

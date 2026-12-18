@@ -24,7 +24,10 @@ match:
       has: { field: index, regex: '^["''`]__iterator__["''`]$' }
       all:
         - has: { field: object, pattern: $O }
-message: "Use `Symbol.iterator` instead of `__iterator__`"
+message:
+  what: "`$O` uses the obsolete `__iterator__` property"
+  why: "`__iterator__` is a non-standard SpiderMonkey extension that no current engine honours, so iterating `$O` through it does not work"
+  after_fix: "`$O[Symbol.iterator]` replaces it, the standard iteration protocol; confirm the value really implements `[Symbol.iterator]()`, which now decides how it iterates"
 fix: "$O[Symbol.iterator]"
 ```
 

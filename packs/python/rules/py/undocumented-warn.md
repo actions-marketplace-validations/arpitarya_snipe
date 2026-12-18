@@ -16,7 +16,10 @@ since: 0.5.0
 match:
   kind: attribute
   regex: '^logging\.WARN$'
-message: "Write `logging.WARNING`"
+message:
+  what: "`$$MATCH` uses the undocumented alias of `logging.WARNING`"
+  why: "`logging.WARN` is not in the documented API, so it can be dropped without notice and tools and readers do not expect it"
+  after_fix: "The name becomes `logging.WARNING`, the same level value 30, so behaviour does not change"
 fix: "logging.WARNING"
 ```
 

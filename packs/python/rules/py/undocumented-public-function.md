@@ -18,12 +18,15 @@ A function at module level whose name does not start with `_` has a docstring. `
 ```snipe
 match:
   kind: function_definition
-  has: {field: name, regex: '^[^_]'}
+  has: {field: name, pattern: $N, regex: '^[^_]'}
   any: [{inside: {kind: module}}, {inside: {kind: decorated_definition, inside: {kind: module}}}]
   all:
     - not: {has: {field: body, has: {nthChild: 1, kind: expression_statement, has: {nthChild: 1, any: [{kind: string}, {kind: concatenated_string}]}}}}
     - not: {inside: {kind: decorated_definition, has: {kind: decorator, regex: '^@((typing\.)?(overload|override)|\w+\.(setter|deleter))$'}}}
-message: "Add a docstring"
+message:
+  what: "The public function `$N` has no docstring"
+  why: "`help()`, editors and generated docs show the docstring; without one, callers must read the body to learn what `$N` takes and returns"
+  after_fix: "Write a docstring as the first statement of `$N`: one line on what it does, then arguments and result if needed; the code is unchanged"
 ```
 
 ## How to fix

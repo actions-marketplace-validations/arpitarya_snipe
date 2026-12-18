@@ -23,7 +23,10 @@ match:
     - pattern: Object.defineProperties($C.prototype, $$$A)
 constraints:
   C: { regex: '^(Object|Array|String|Number|Boolean|Function|Symbol|BigInt|Date|RegExp|Error|Promise|Map|Set|WeakMap|WeakSet|ArrayBuffer|DataView|JSON|Math|Reflect|Proxy|Intl|(Int|Uint|Float)(8|16|32|64)(Clamped)?Array|BigInt64Array|BigUint64Array)$' }
-message: "Do not modify `$C.prototype`"
+message:
+  what: "`$C.prototype` is modified, which changes a built-in for every script"
+  why: "Every other script and library on the page sees the added or replaced member, and a later standard method of the same name will clash with or be shadowed by it"
+  after_fix: "A standalone function takes the value as an argument and touches no built-in; every call site `value.method()` must be rewritten to `method(value)`"
 ```
 
 ## How to fix

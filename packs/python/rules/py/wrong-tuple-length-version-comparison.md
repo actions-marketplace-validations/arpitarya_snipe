@@ -36,7 +36,10 @@ match:
                 any:
                   - not: {has: {nthChild: 2}}
                   - has: {nthChild: 3}
-message: "The slice and the tuple have different lengths; this is never equal"
+message:
+  what: "`$$MATCH` compares a version slice with a tuple of another length"
+  why: "A slice and a tuple of different lengths are never equal, so an `==` test is never true and a `!=` test is always true; the branch under it is dead or always taken on every version"
+  after_fix: "You make the slice and the tuple the same length, such as `sys.version_info[:2] == (3, 10)`; which of the two was wrong is your call, and the branch then follows the real version"
 ```
 
 ## How to fix

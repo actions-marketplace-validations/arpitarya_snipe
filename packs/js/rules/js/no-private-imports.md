@@ -22,7 +22,10 @@ Not judged: an import written in an `index` file (a folder's `index` is where it
 graph:
   import:
     visibility: restricted
-message: "`$NAME` is `$TAG` in `$FILE` and is not importable from here"
+message:
+  what: "`$NAME` is `$TAG` in `$FILE` and is imported from outside its allowed folder"
+  why: "The tag says the author may change or remove the name without notice, so code outside the folder that imports it breaks on a release the author called compatible"
+  after_fix: "Import the public name the module offers for the same thing (usually through its `index`), or widen or remove the tag if the name should be shared; you decide which, and the import then rests on a supported name"
 ```
 
 ## How to fix

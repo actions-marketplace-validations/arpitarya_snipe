@@ -109,13 +109,16 @@ match:
   kind: call_expression
   matches: matcher-call
   all:
-    - has: { field: function, has: { field: property, regex: '^(toMatchSnapshot|toMatchInlineSnapshot|toMatchFileSnapshot|toThrowErrorMatchingSnapshot|toThrowErrorMatchingInlineSnapshot)$' } }
+    - has: { field: function, has: { field: property, pattern: $M, regex: '^(toMatchSnapshot|toMatchInlineSnapshot|toMatchFileSnapshot|toThrowErrorMatchingSnapshot|toThrowErrorMatchingInlineSnapshot)$' } }
     - inside:
         stopBy: end
         any: [{ kind: arrow_function }, { kind: function_expression }]
         not: { has: { field: parameters, has: { stopBy: end, kind: shorthand_property_identifier_pattern, regex: '^expect$' } } }
         inside: { kind: arguments, inside: { kind: call_expression, has: { field: function, regex: '\.concurrent' } } }
-message: "Use the test context's `expect` for a snapshot in a concurrent test"
+message:
+  what: "`$M` in a concurrent test uses the global `expect`"
+  why: "Concurrent tests share the global `expect`, so a snapshot can be attributed to, and written into, another test's snapshot entry"
+  after_fix: "You take `expect` from the test context, `({ expect }) => ...`, which changes the callback's signature; the snapshot is then bound to this test"
 ```
 
 ## How to fix

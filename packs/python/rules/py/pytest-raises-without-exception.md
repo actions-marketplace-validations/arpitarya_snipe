@@ -20,7 +20,10 @@ match:
   all:
     - has: {field: function, regex: '^pytest\.raises$'}
     - has: {field: arguments, regex: '^\(\s*\)$'}
-message: "Name the exception `pytest.raises` expects"
+message:
+  what: "`$$MATCH` names no exception"
+  why: "`pytest.raises` needs the exception class to expect; called with none it fails with a `TypeError` and tests nothing"
+  after_fix: "Pass the exception class the code under test raises, such as `pytest.raises(ValueError)`; the test then checks for that exception, and which one is yours to decide"
 ```
 
 ## How to fix

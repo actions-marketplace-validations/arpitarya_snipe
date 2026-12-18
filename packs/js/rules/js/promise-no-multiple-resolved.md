@@ -31,7 +31,10 @@ match:
       inside:
         kind: new_expression
         has: { field: constructor, regex: '^Promise$' }
-message: "The promise is already settled by an earlier call in this block; this one is ignored"
+message:
+  what: "`$$MATCH` runs after an earlier `resolve` or `reject` in the same block, so it settles nothing"
+  why: "A promise settles only once and later calls are silently ignored, so this call does nothing; it usually means a missing `return` after the first call, and the code after it still runs"
+  after_fix: "Adding `return` to the earlier call stops the block there, so the later statements no longer run; deleting this call keeps the first outcome and drops the dead call. Pick the one that matches what the code meant"
 fix:
   choices:
     - label: return from the earlier call

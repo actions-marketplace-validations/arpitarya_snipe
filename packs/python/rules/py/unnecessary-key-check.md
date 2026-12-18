@@ -18,7 +18,10 @@ match:
 constraints:
   K: {any: [{kind: identifier}, {kind: string}, {kind: integer}]}
   D: {any: [{kind: identifier}, {kind: attribute}]}
-message: "Use `$D.get($K)`"
+message:
+  what: "`$K in $D and $D[$K]` looks `$K` up twice"
+  why: "The key is hashed and found once to test it and again to read it, and the intent is spread over two operands"
+  after_fix: "It becomes `$D.get($K)`, one lookup that gives the same value, or `None` when `$K` is missing"
 fix: "$D.get($K)"
 ```
 

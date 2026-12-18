@@ -21,7 +21,10 @@ match:
     - has:
         field: constraint
         has: { kind: predefined_type, regex: ^(any|unknown)$ }
-message: "Every type already extends `any` and `unknown`; drop the constraint"
+message:
+  what: "`$NAME` is constrained to `any` or `unknown`"
+  why: "Every type extends both, so the constraint says nothing and only suggests a restriction that does not exist"
+  after_fix: "It becomes `$NAME` alone, with the same meaning; in a `.tsx` arrow function a lone `<T>` parses as JSX and needs `<T,>`"
 fix: "$NAME"
 ```
 

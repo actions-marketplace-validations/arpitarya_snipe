@@ -26,7 +26,10 @@ match:
   - any:
     - has: {kind: jsx_attribute, regex: '^href=.*[?&;]display=', pattern: $SET}
     - has: {kind: jsx_attribute, regex: '^href=.*fonts\.googleapis\.com/css', not: {regex: '[?&;]display='}, pattern: $ADD}
-message: Add `&display=swap` (or `optional`) to the Google Fonts URL, or use `next/font`
+message:
+  what: "`$$MATCH` loads Google Fonts without `display=swap` or `display=optional`"
+  why: "Without `display=swap` or `optional`, text stays invisible while the font loads, or swaps in late with `block` or `auto`, which hurts first paint"
+  after_fix: "You pick `swap` or `optional` and it is set on the URL, replacing any other `display` value; `swap` shows fallback text at once and may shift layout when the font arrives, `optional` avoids the shift but may never show the font"
 fix:
   choices:
     - label: swap

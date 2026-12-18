@@ -15,7 +15,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: "$A.splice($I, $A.length)"
-message: "The count is the default; drop it"
+message:
+  what: "`$A.splice($I, $A.length)` passes the array's own length as the delete count"
+  why: "`splice` already removes everything from the start index to the end when the count is left out, so the length argument only repeats the default and invites a reader to look for a reason"
+  after_fix: "`$A.splice($I)` removes the same elements and returns the same array; behaviour is unchanged"
 fix: "$A.splice($I)"
 ```
 

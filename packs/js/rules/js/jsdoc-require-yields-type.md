@@ -20,7 +20,10 @@ match:
   all:
   - regex: ^/\*\*[^*/]
   - regex: (?m)^[ \t]*(?:/\*\*|\*)[ \t]*@yields?(?:[ \t]+[^{\s]|[ \t]*(?:\*/|\r?\n[ \t]*\*(?:[ \t]*@|[ \t]*\r?\n|/)))
-message: Give the `@yields` tag a `{type}`
+message:
+  what: "A JSDoc `@yields` tag has no `{type}` for the yielded values (line $$LINE)"
+  why: "Without the type, consumers of the generator cannot check what they receive, so a wrong use of the values is not caught"
+  after_fix: "You write the yielded values' type in braces right after `@yields`; tools can then check consumers against it, so some uses may be reported. The type is yours to name"
 ```
 
 ## How to fix

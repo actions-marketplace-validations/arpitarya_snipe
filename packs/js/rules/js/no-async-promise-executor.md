@@ -32,7 +32,10 @@ match:
     - pattern: new Promise(async ($$$P) => $$$B)
     - pattern: new Promise(async function ($$$P) { $$$B })
     - pattern: new Promise(async $P => $$$B)
-message: "An async Promise executor loses its errors; await inside a plain async function instead"
+message:
+  what: "The function passed to `new Promise(...)` is `async` (line $$LINE)"
+  why: "An error thrown inside an async executor becomes an unhandled rejection of the executor's own promise and never rejects the one being built, so the caller waits forever"
+  after_fix: "A plain executor sends a thrown error to the promise as a rejection; where the executor needs `await`, the `Promise` wrapper is not needed and an `async` function does the job instead"
 fix:
   - replace: { target: $W1, with: "new Promise(($$$P1) => $$$B1)" }
   - replace: { target: $W2, with: "new Promise(function ($$$P2) { $$$B2 })" }

@@ -19,8 +19,12 @@ match:
   kind: expression_list
   regex: ',\s*$'
   not: {has: {nthChild: 2}}
+  has: {nthChild: 1, pattern: $V}
   inside: {any: [{kind: assignment}, {kind: return_statement}]}
-message: "This trailing comma makes a one-element tuple"
+message:
+  what: "`$V,` makes a one-element tuple of `$V`"
+  why: "The trailing comma turns the value into a tuple where a single value is expected, so later code that uses it as a plain value fails or misbehaves, and the comma is easy to miss"
+  after_fix: "You remove the comma, or write `($V,)` if a tuple is meant; the value is then the plain item or an explicit tuple"
 ```
 
 ## How to fix

@@ -18,7 +18,10 @@ A value from the request is not the receiver of `.format`.
 match:
   any: [{ pattern: '$V.format($$$A)' }, { pattern: '$V.format_map($$$A)' }]
 where: { $V: { from_source: { tables: [sources/django, sources/flask, sources/fastapi] } } }
-message: '`$V` comes from the request and is used as a format string'
+message:
+  what: "`$V` comes from the request and is used as a format string"
+  why: "A field such as `{obj.__class__.__init__.__globals__[SECRET]}` reads attributes of the arguments, so the client can read secrets from the program (CWE-134)"
+  after_fix: "Make the template a literal and pass the request value as an argument, so the client's braces are plain text; for client-written templates `string.Template` has no attribute access"
 ```
 
 ## How to fix

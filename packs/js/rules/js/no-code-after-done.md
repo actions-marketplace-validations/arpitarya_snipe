@@ -23,7 +23,10 @@ match:
     stopBy: end
     any: [{ kind: arrow_function }, { kind: function_expression }]
     has: { field: parameters, has: { stopBy: end, kind: identifier, regex: '^done$' } }
-message: "Code after `done()` runs after the test has ended"
+message:
+  what: "A statement follows `done()` in a callback test (line $$LINE)"
+  why: "After `done()` the test is already over, so the code after it runs outside the test and any failure it causes is blamed on another test or lost"
+  after_fix: "You move the statements before `done()` or delete them, so everything runs inside the test and a failure is reported against it"
 ```
 
 ## How to fix

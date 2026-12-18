@@ -114,7 +114,10 @@ match:
       - pattern: 'expect($F).toHaveBeenCalledWith($$$A);'
       - precedes: { all: [{ pattern: 'expect($F).toHaveBeenCalledOnce();' }, { pattern: $T2 }] }
       - pattern: $T1
-message: "Use `toHaveBeenCalledExactlyOnceWith`"
+message:
+  what: "`expect($F)` is asserted with `toHaveBeenCalledOnce()` and `toHaveBeenCalledWith(...)` in two statements"
+  why: "The single matcher checks the count and the arguments at once and reads as the intent, while the pair can drift apart in an edit"
+  after_fix: "The two statements become one `toHaveBeenCalledExactlyOnceWith(...)` with the same arguments; it checks the same two things"
 fix:
   - replace: { target: $S1, with: 'expect($F).toHaveBeenCalledExactlyOnceWith($$$A);' }
   - remove: $S2

@@ -18,7 +18,7 @@ An LDAP search filter is not made with an f-string, `%`, `+` or `.format`.
 match:
   kind: call
   all:
-    - has: { field: function, regex: '\.(search|search_s|search_st|search_ext|search_ext_s)$' }
+    - has: { field: function, regex: '\.(search|search_s|search_st|search_ext|search_ext_s)$', pattern: $FN }
     - has:
         field: arguments
         has:
@@ -27,7 +27,10 @@ match:
             - { kind: string, has: { kind: interpolation } }
             - { kind: binary_operator, has: { field: operator, regex: '^(%|\+)$' } }
             - { kind: call, has: { field: function, regex: '\.format$' } }
-message: 'This LDAP filter is built from a string; escape the values'
+message:
+  what: "`$FN` is given an LDAP filter built from a string"
+  why: "A value with `*`, `)` or `(` in it changes which entries the filter matches, which can turn a login check into a match-all (CWE-90)"
+  after_fix: "Escape each value with `escape_filter_chars` or build the filter with `filter_format`; you pick the function from your LDAP library, and values with special characters then match literally"
 ```
 
 ## How to fix

@@ -19,7 +19,10 @@ match:
   all:
     - pattern: $C.mutation($F)
     - regex: '^publicProcedure\b'
-message: "This mutation is public; anyone can call it"
+message:
+  what: "`$C.mutation(…)` is a mutation on a public procedure"
+  why: "A mutation changes data, and a public one lets anyone who finds the route change it (CWE-862)"
+  after_fix: "Use `protectedProcedure`, or one with an auth middleware, so anonymous callers are refused; a mutation that must be public needs a stated reason and a rate limit"
 ```
 
 ## How to fix

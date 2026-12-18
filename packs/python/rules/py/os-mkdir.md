@@ -16,7 +16,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: 'os.mkdir($P)'
-message: "Use pathlib: `Path.mkdir`"
+message:
+  what: "`os.mkdir($P)` creates `$P` through the `os` string API"
+  why: "Path work split between `os` and `pathlib` is harder to read and the string result does not compose with other path calls"
+  after_fix: "`pathlib.Path($P).mkdir()` creates the same directory and raises on the same errors; `pathlib` must be imported"
 fix: 'pathlib.Path($P).mkdir()'
 ```
 

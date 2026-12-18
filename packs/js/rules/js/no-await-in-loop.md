@@ -27,7 +27,10 @@ match:
         stopBy: { any: [{kind: function_declaration}, {kind: function_expression}, {kind: arrow_function}, {kind: method_definition}, {kind: generator_function_declaration}, {kind: generator_function}] }
         any: [{kind: for_statement}, {kind: for_in_statement}, {kind: while_statement}, {kind: do_statement}]
         not: { regex: '^for\s+await' }
-message: "`await` in a loop runs each step one after another; use `Promise.all` if they are independent"
+message:
+  what: "`$$MATCH` waits inside a loop, so each iteration starts only after the last one ends"
+  why: "The iterations run one after another, so the total time is the sum of every wait where independent calls could overlap and take as long as the slowest"
+  after_fix: "`Promise.all` starts every iteration together and rejects as soon as one fails; results keep their order, but the work no longer runs in sequence, so only apply it where the iterations do not depend on each other"
 fix:
   - replace: { target: $LOOP, with: "await Promise.all($XS.map(($X) => $C));" }
 ```

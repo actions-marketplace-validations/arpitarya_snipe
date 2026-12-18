@@ -23,7 +23,10 @@ match:
     - pattern: "if ($C) { return false; } else { return true; }"
     - pattern: "if ($C) return true; else return false;"
     - pattern: "if ($C) return false; else return true;"
-message: "Return the condition itself"
+message:
+  what: "An `if`/`else` returns `true` and `false` only to hand back the result of `$C`"
+  why: "The condition `$C` is already a boolean, so the branches only repeat it, and a reader has to check that they are not inverted"
+  after_fix: "You write `return $C;` (or `return !($C);` for the reversed branches); if `$C` is not strictly a boolean, wrap it in `Boolean(…)` so the function still returns `true` or `false`"
 ```
 
 ## How to fix

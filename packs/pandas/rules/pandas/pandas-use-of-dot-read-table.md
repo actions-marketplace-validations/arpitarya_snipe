@@ -30,7 +30,10 @@ match:
                   - { nthChild: 2, not: { kind: keyword_argument } }
     - pattern: pd.read_table($$$A)
   inside: { kind: module, stopBy: end, has: { any: [{kind: import_statement}, {kind: import_from_statement}], regex: '^(import|from)\s+pandas\b' } }
-message: "Use `pd.read_csv(…, sep='\\t')` instead of `pd.read_table`"
+message:
+  what: "`pd.read_table` is `read_csv` with a hidden tab separator (line $$LINE)"
+  why: "`read_table` hides its tab separator in the function name, so a reader has to know the default to see how the file is split"
+  after_fix: "The call becomes `pd.read_csv(..., sep='\\t')` and reads the file exactly as before; where the call already passes a separator of its own, you merge the two by hand"
 auto_when:
   not:
     has:

@@ -23,7 +23,10 @@ match:
       - has: {kind: import_clause, regex: '^Head$', pattern: $CLAUSE}
       - has: {field: source, pattern: $SRC}
     - kind: import_statement
-message: "Import `Head` from `next/document` in `_document`"
+message:
+  what: "`Head` is imported from `$SRC` inside `_document`"
+  why: "`next/head` is for pages; in the document it does nothing useful and Next.js warns"
+  after_fix: "The import now comes from `next/document` as `{ Head }`; check that the `Head` in the document is the one `next/document` exports"
 fix:
   - replace: { target: $CLAUSE, with: "{ Head }" }
   - replace: { target: $SRC, with: '"next/document"' }

@@ -19,7 +19,10 @@ match:
   all:
     - regex: '^/\*\*[^*/]'
     - regex: '(^/\*\*|\n)[ \t]*(\*[ \t]*)?@(param|arg|argument|returns?)[ \t]*\{'
-message: "The signature already gives this type; drop the `{type}` from the JSDoc tag"
+message:
+  what: "A TypeScript JSDoc `@param` or `@returns` carries a `{type}` (line $$LINE)"
+  why: "The type in the comment duplicates the signature, and when one is changed the other is left saying something false"
+  after_fix: "The `{type}` is removed and the signature stays the only statement of the type; check the comment did not name a narrower type than the signature, because that detail is lost"
 fix:
   - edit-text: { pattern: '((?:\A/\*\*|\n)[ \t]*(?:\*[ \t]*)?@(?:param|arg|argument|returns?))[ \t]*\{[^{}\n]*\}', replace: '${1}' }
 ```

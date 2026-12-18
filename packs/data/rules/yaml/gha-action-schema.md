@@ -18,7 +18,10 @@ An `action.yml` matches SchemaStore's schema for action metadata: `name`, `descr
 ```snipe
 target: $
 assert: { schema: schemas/github-action }
-message: "$ERROR"
+message:
+  what: "`action.yml` does not match its schema: $ERROR"
+  why: "GitHub reads an action's metadata only when a workflow uses it, so a misspelt `steps:` or `using:` breaks every workflow that calls the action, not the action's own repository"
+  after_fix: "You add the missing key or correct the key or value; workflows that use the action then load its metadata and run it"
 ```
 
 ## How to fix

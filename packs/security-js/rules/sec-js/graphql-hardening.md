@@ -30,7 +30,10 @@ match:
     - pattern:
         context: '({ introspection: true })'
         selector: pair
-message: "This GraphQL server has no depth or cost limit, or leaves introspection on"
+message:
+  what: "`$$MATCH` has no depth or cost limit, or leaves introspection on"
+  why: "A query can nest or fan out without bound and exhaust the server (denial of service), and open introspection hands an attacker the whole schema to plan attacks from"
+  after_fix: "You choose the depth and cost limits that fit your schema and turn introspection off in production; clients that rely on introspection there stop working"
 ```
 
 ## How to fix

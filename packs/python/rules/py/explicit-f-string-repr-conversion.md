@@ -21,7 +21,10 @@ match:
     pattern: repr($X)
 constraints:
   X: {not: {any: [{kind: list_splat}, {kind: keyword_argument}]}}
-message: "Write `{$X!r}` instead of calling `repr()` in the f-string"
+message:
+  what: "`repr($X)` is called inside this f-string"
+  why: "The f-string already has `!r` to call `repr` itself, so the explicit call is a nested call the reader has to parse for no gain"
+  after_fix: "`{$X!r}` replaces the call; the text it produces is the same, layout only"
 fix: "{$X!r}"
 ```
 

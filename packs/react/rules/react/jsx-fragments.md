@@ -18,7 +18,10 @@ match:
   all:
     - has: { field: open_tag, regex: '^<(React\.)?Fragment\s*>$', pattern: $O }
     - has: { field: close_tag, pattern: $C }
-message: "Write this fragment as `<>…</>`"
+message:
+  what: "`$O` is the long form of a fragment that has no `key`"
+  why: "The long form adds a `React.` prefix or an import and a closing tag for no gain, since a fragment without a `key` behaves identically either way"
+  after_fix: "Rewrites the tags to `<>` and `</>`; it is the same fragment, so rendering does not change"
 fix:
   - replace: { target: $O, with: "<>" }
   - replace: { target: $C, with: "</>" }

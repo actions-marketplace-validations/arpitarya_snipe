@@ -20,7 +20,10 @@ match:
     if $X in $S:
         $S.remove($X)
   not: {has: {any: [{kind: else_clause}, {kind: elif_clause}]}}
-message: "Write `$S.discard($X)`"
+message:
+  what: "`if $X in $S:` guards `$S.remove($X)`"
+  why: "Both lines look `$X` up in the set, and the check exists only to avoid the KeyError that `remove` raises on a missing item; `discard` does that in one call"
+  after_fix: "`$S.discard($X)` does the check and the removal in one call with the same result on a set; if `$S` is another type it may have no `discard`"
 fix: "$S.discard($X)"
 ```
 

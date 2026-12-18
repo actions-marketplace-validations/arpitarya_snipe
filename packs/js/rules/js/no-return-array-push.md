@@ -18,8 +18,11 @@ A function does not return the result of `push` or `unshift`.
 
 match:
   kind: return_statement
-  has: { kind: call_expression, has: { field: function, kind: member_expression, has: { field: property, regex: '^(push|unshift)$' } } }
-message: "`push` returns the new length, not the array"
+  has: { kind: call_expression, has: { field: function, kind: member_expression, has: { field: property, regex: '^(push|unshift)$', pattern: $M } } }
+message:
+  what: "`return` hands back the result of `$M`, which is the array's new length"
+  why: "`push` and `unshift` return the new length, not the array, so a caller expecting the array to chain or reuse gets a number and fails later"
+  after_fix: "Call `$M` on its own line and return the array, or keep returning the length if that was meant; you decide, and callers then get what you chose"
 ```
 
 ## How to fix

@@ -29,7 +29,10 @@ match:
   matches: top-comp
   inside: { kind: program }
   follows: { stopBy: end, matches: top-comp }
-message: "Move this component to its own file"
+message:
+  what: "A second component is defined in a file that already defines one (line $$LINE)"
+  why: "One component per file keeps files small and makes each component findable by its file name, so extra components hide where they live"
+  after_fix: "You move the component to its own file and import it where it is used; behaviour is unchanged, but exports and imports across the project need updating"
 ```
 
 ## How to fix

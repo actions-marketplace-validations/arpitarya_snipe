@@ -21,7 +21,10 @@ match:
   all:
     - not: { has: { kind: statement_identifier } }
     - not: { precedes: { stopBy: end, regex: ".", not: { kind: comment } } }
-message: "This `break` ends the last clause anyway; remove it"
+message:
+  what: "This `break` ends the last clause of a `switch` (line $$LINE)"
+  why: "The `break` jumps to the point that control reaches anyway when the clause ends, so it does nothing and is noise in a construct that is already noisy"
+  after_fix: "The `break` is removed; control leaves the `switch` at the same place, so behaviour is unchanged"
 fix:
   - remove
 ```

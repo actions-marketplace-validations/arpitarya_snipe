@@ -32,7 +32,10 @@ match:
     kind: string_fragment
     pattern: $P
     regex: '^(\.{1,2}/)*(@[^/]+/)?[^@./][^/]*/[^/]+'
-message: "`$P` reaches inside another module; import it from that module's entry point"
+message:
+  what: "`$P` reaches inside another module's files"
+  why: "Reaching inside couples the importer to the module's internal layout, so the module cannot reorganise its files without breaking its callers"
+  after_fix: "You export the name from the module's entry point and import it from there; the importer no longer depends on the internal layout, but the module must now expose that name"
 ```
 
 ## How to fix

@@ -16,7 +16,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: $A if $A > $B else $B
-message: "Write `max($A, $B)`"
+message:
+  what: "`$A if $A > $B else $B` picks the larger of `$A` and `$B` by hand"
+  why: "The conditional spells out a comparison that `max` names, and repeats both operands"
+  after_fix: "`max($A, $B)` replaces it; on equal values `max` returns the first argument where the conditional may return the second, which matters only if they differ in identity or type"
 fix: "max($A, $B)"
 ```
 

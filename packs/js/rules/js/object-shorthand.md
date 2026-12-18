@@ -24,7 +24,10 @@ match:
       field: value
       kind: identifier
       pattern: $K
-message: Write the shorthand `$K`
+message:
+  what: "`$K: $K` repeats the same name as key and value"
+  why: "Writing the name twice adds noise and lets the two sides drift apart when only one is renamed, while the shorthand says the same with half the text"
+  after_fix: "`$K` alone is the same property with the same value; this is layout only"
 fix: $K
 ```
 

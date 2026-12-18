@@ -43,7 +43,10 @@ match:
           - has: { kind: expression_statement }
           - not: { has: { kind: expression_statement, not: { has: { kind: call_expression, has: { field: function, kind: identifier, regex: '^set[A-Z]' } } } } }
           - not: { has: { any: [{ kind: lexical_declaration }, { kind: variable_declaration }, { kind: if_statement }, { kind: return_statement }, { kind: for_statement }, { kind: for_in_statement }, { kind: while_statement }, { kind: try_statement }, { kind: switch_statement }, { kind: function_declaration }] } }
-message: "This effect only derives state; compute the value during render"
+message:
+  what: "This `useEffect` only copies values into state through `$S`"
+  why: "The component renders once with the stale value and again after the effect sets the new one, and the state and its source must be kept in step by hand, which drifts"
+  after_fix: "You compute the value in the component body (with `useMemo` if it is costly) and delete the state and the effect; the value is then correct on the first render, with one fewer render"
 ```
 
 ## How to fix

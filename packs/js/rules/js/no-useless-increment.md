@@ -18,7 +18,10 @@ since: 0.5.0
 
 match:
   any: [{ pattern: "$X = $X++" }, { pattern: "$X = $X--" }]
-message: "`$X = $X++` leaves `$X` unchanged; write `$X++`"
+message:
+  what: "`$X = $X++` assigns the old value of `$X` back to `$X`"
+  why: "The postfix operator returns the value from before the change, and that old value is then assigned back, so the variable never changes"
+  after_fix: "You decide whether the increment (`$X++`) or the assignment was meant; either way the variable then changes as intended, which it does not now"
 ```
 
 ## How to fix

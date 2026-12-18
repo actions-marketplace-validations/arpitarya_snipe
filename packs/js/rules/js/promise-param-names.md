@@ -38,7 +38,10 @@ match:
       not: { regex: '^_?reject\b' }
       inside: { kind: formal_parameters, inside: { matches: executor } }
       pattern: $REJ
-message: "Name the promise executor's parameters `resolve` and `reject`, in that order"
+message:
+  what: "`$$MATCH` is not the expected `resolve` or `reject` name for this promise executor's parameter"
+  why: "Readers expect the first parameter to be `resolve` and the second `reject`; other names, or the two swapped, make every call site a puzzle and can hide a `resolve` that should have been a `reject`"
+  after_fix: "The parameter is renamed to `resolve` or `reject` together with each use of it in the executor, so behaviour is unchanged; if a variable of that name already exists in the file, rename it by hand"
 fix:
   - rename-symbol: { target: $RES, to: resolve, scope: binding }
   - rename-symbol: { target: $REJ, to: reject, scope: binding }

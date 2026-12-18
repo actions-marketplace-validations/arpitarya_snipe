@@ -25,7 +25,10 @@ match:
 transform:
   U: { replace: { source: $N, replace: '^(_*).*$', by: '$1' } }
   R: { convert: { source: $N, toCase: pascalCase } }
-message: "Name the class in CapWords: `$U$R`"
+message:
+  what: "The class `$N` is not written in CapWords"
+  why: "PEP 8 names classes in CapWords, so a lowercase or underscore-separated class name reads like a function or variable at the call site and hides that `$N(...)` builds an object"
+  after_fix: "The class is renamed to `$U$R` together with its uses in this file; behaviour is unchanged, but a public class is imported elsewhere, so check other modules first"
 fix:
   - rename-symbol-local: {target: $N, to: $U$R}
 ```

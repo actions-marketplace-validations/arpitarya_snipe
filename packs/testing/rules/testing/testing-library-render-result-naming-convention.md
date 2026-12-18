@@ -110,7 +110,10 @@ match:
   all:
     - inside: { kind: variable_declarator, field: name, has: { field: value, kind: call_expression, has: { field: function, regex: '^(render|renderHook)$' } } }
     - inside: { stopBy: end, kind: program, has: { kind: import_statement, has: { field: source, regex: '@testing-library/' } } }
-message: "Name the render result `view`, or destructure it"
+message:
+  what: "The render result is named `$$MATCH`"
+  why: "A name like `wrapper` or `component` suggests it is the component itself, while `view` says it is the rendered output, so readers mistake what methods it has"
+  after_fix: "`$$MATCH` is renamed to `view` everywhere in the file; only the name changes, but you may prefer to destructure the result instead"
 fix:
   - rename-symbol-local: { target: $$MATCH, to: view }
 ```

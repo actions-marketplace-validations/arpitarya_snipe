@@ -26,8 +26,11 @@ match:
       has:
         field: function
         kind: member_expression
-        has: { field: property, regex: ^(get|post|put|patch|delete|all|use|options|head)$ }
-message: "Express won't catch this handler's rejections; wrap it so errors reach `next`"
+        has: { field: property, regex: ^(get|post|put|patch|delete|all|use|options|head)$, pattern: $M }
+message:
+  what: "This `async` handler is passed to `.$M(...)` on an Express app or router"
+  why: "Express 4 ignores the promise a handler returns, so a rejection never reaches the error middleware and the request hangs or the process logs an unhandled rejection"
+  after_fix: "You wrap the handler so a rejection is passed to `next` (with `.catch(next)` or the project's async wrapper); failed requests then get an error response instead of hanging"
 ```
 
 ## How to fix

@@ -17,8 +17,12 @@ A module is imported by the names used (`import { a, b } from "m"`), not as a na
 ```snipe
 match:
   kind: import_statement
+  all: [{ has: { field: source, pattern: $SRC } }]
   has: { stopBy: end, kind: namespace_import }
-message: "Import the names you use instead of the whole namespace"
+message:
+  what: "`import * as` brings in the whole of `$SRC`"
+  why: "A namespace import hides which names the file depends on and makes it harder for bundlers to drop the ones it does not use"
+  after_fix: "You list the names the file uses in braces and drop the namespace prefix at each use; the file then states its dependencies, and behaviour is unchanged"
 ```
 
 ## How to fix

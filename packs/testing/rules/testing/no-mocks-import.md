@@ -109,7 +109,10 @@ match:
   any:
     - { kind: string, regex: '(^["''`]|/)__mocks__(/|["''`]$)', inside: { kind: import_statement } }
     - { kind: string, regex: '(^["''`]|/)__mocks__(/|["''`]$)', inside: { kind: arguments, inside: { kind: call_expression, has: { field: function, regex: '^require$' } } } }
-message: "Import the real module and mock it with `jest.mock`"
+message:
+  what: "`$$MATCH` imports a mock file directly"
+  why: "Importing from `__mocks__` gives a second copy of the mock, separate from the one the mocked module returns, so state set on one is not seen by the code under test"
+  after_fix: "Import the real module and call `jest.mock(\"<path>\")` (or `vi.mock`) so the test gets the same mock the code under test uses; the import path and the mock setup both change"
 ```
 
 ## How to fix

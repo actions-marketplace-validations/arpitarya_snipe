@@ -15,7 +15,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: list([$$$A])
-message: "Drop the `list()` call"
+message:
+  what: "`$$MATCH` copies a list that was just built"
+  why: "The outer `list()` copies a list literal that was just built, which costs time and creates a second object for nothing"
+  after_fix: "The `list()` call is dropped and the literal `[...]` is kept; the list is the same"
 fix: "[$$$A]"
 ```
 

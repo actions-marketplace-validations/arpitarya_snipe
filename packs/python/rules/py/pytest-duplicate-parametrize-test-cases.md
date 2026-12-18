@@ -21,7 +21,10 @@ match:
     kind: list
     nthChild: 2
     inside: {kind: argument_list, inside: {kind: call, has: {field: function, regex: '^pytest\.mark\.parametrize$'}}}
-message: "This case is already in the list"
+message:
+  what: "The case `$C` is listed more than once in this `parametrize` list"
+  why: "A repeated case runs the same test twice, and often means a different case was meant and mistyped, so the intended case is never run"
+  after_fix: "This repeat is removed, so the case runs once and the suite has one fewer test id; if the repeat was a typo for another case, add that case back"
 fix: [remove]
 ```
 

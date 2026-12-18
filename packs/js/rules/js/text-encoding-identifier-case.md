@@ -19,7 +19,10 @@ match:
   kind: string_fragment
   regex: '^(UTF-8|utf-8|UTF8|Utf8|Utf-8)$'
   inside: { kind: string, inside: { kind: arguments } }
-message: "Write the encoding as `utf8`"
+message:
+  what: "The encoding name `$$MATCH` is not spelled `utf8`"
+  why: "Node accepts every spelling, but one spelling makes the encoding greppable and keeps the code consistent"
+  after_fix: "It is written `utf8`, which Node reads as the same encoding; an API outside Node, such as `TextDecoder` in an old engine, may expect the hyphenated name, so check where the string goes"
 fix: "utf8"
 ```
 

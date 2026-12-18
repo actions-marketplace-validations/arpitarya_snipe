@@ -19,7 +19,10 @@ match:
   kind: jsx_attribute
   regex: '^target=\{?["'']_blank["'']\}?$'
   inside: { any: [{kind: jsx_opening_element}, {kind: jsx_self_closing_element}], not: { has: { kind: jsx_attribute, regex: '^rel=.*noopener' } }, has: { kind: jsx_attribute, regex: '^href=\{?["''](https?:)?//' } }
-message: "Add `rel=\"noopener noreferrer\"`; the opened page can otherwise reach `window.opener`"
+message:
+  what: "`$$MATCH` opens an external link in a new tab without `rel=\"noopener\"`"
+  why: "Without `noopener` the new page can navigate the opener through `window.opener.location`, which a hostile page can use for phishing"
+  after_fix: "The link gains `rel=\"noopener noreferrer\"`, so the new page cannot reach the opener; `noreferrer` also stops the Referer header being sent, which an analytics setup may expect, so use `noopener` alone if it does"
 fix:
   - insert-after: ' rel="noopener noreferrer"'
 ```

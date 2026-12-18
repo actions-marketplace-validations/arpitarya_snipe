@@ -19,7 +19,10 @@ since: 0.2.0
 match:
   kind: call
   all: [{ has: { field: function, regex: '^(logging\.)?config\.listen$' } }]
-message: 'This opens a socket that accepts logging configuration, which can run code'
+message:
+  what: "`$$MATCH` opens a socket that accepts logging configuration"
+  why: "The configuration can name any callable to run, so anyone who can connect to the port runs code in the process (CWE-94)"
+  after_fix: "Remove the call and load the configuration from a file at start-up with `logging.config.dictConfig`; changing levels at run time then needs another route, such as a signal handler, that you choose"
 ```
 
 ## How to fix

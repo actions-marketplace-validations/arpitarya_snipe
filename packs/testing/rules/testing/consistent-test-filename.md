@@ -108,7 +108,10 @@ utils:
 match:
   kind: program
   has: { stopBy: end, matches: test-call }
-message: "Name this test file `*.test.*`"
+message:
+  what: "This file holds tests but its name does not follow `*.test.*` (line $$LINE)"
+  why: "With some tests in `*.spec.*` files and others in `*.test.*`, no single `include` pattern in the runner, the editor or CI finds them all, so a test can be left out of a run or a glob"
+  after_fix: "Rename the file to `<name>.test.<ext>` and update every import, config glob and script that names the old path; the tests then match the project's one pattern"
 ```
 
 ## How to fix

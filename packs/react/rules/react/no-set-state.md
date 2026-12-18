@@ -17,7 +17,10 @@ Components do not call `this.setState`; state lives in a store or a parent.
 ```snipe
 match:
   pattern: this.setState($$$A)
-message: "Keep state outside the component; don't call `this.setState`"
+message:
+  what: "`this.setState` keeps state inside the component (line $$LINE)"
+  why: "In a project whose state lives outside components (Redux, a state machine), a local `setState` is state that escaped, so it is invisible to the store and its tools"
+  after_fix: "You move the state to the store or a parent component and pass it in as props; the component then renders from props, and its updates go through the store"
 ```
 
 ## How to fix

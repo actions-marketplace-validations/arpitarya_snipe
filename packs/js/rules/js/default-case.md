@@ -26,7 +26,10 @@ match:
       has:
         field: body
         has: {kind: comment, regex: '(?i)no default'}
-message: Add a `default` clause
+message:
+  what: "The `switch ($D)` has no `default` clause"
+  why: "Without one, a value no case handles passes silently, so a new or unexpected `$D` does nothing and the bug surfaces far from here"
+  after_fix: "A `default` clause is added: a quiet `break` leaves the behaviour as it is, while the `throw` choice makes an unmatched `$D` an error, which can break callers that relied on the silence"
 fix:
   choices:
     - label: break

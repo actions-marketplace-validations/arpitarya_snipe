@@ -28,7 +28,10 @@ match:
         - has: { kind: object, has: { kind: pair, has: { field: key, regex: '^["'']?maxFileSize["'']?$' } } }
         - has: { kind: identifier }
         - has: { kind: object, has: { kind: spread_element } }
-message: "Set `maxFileSize` on this upload parser"
+message:
+  what: "`$$MATCH` creates an upload parser with no `maxFileSize`"
+  why: "Without a limit a client can upload a file as large as formidable's very high default allows, filling disk or memory"
+  after_fix: "You pass `{ maxFileSize: ... }` sized for what the endpoint accepts; uploads above that are rejected, so pick a number that your real users stay under"
 ```
 
 ## How to fix

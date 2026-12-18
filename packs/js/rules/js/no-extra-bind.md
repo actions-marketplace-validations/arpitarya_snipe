@@ -29,7 +29,10 @@ match:
           not: { has: { stopBy: { any: [{kind: function_expression}, {kind: function_declaration}, {kind: class}] }, any: [{kind: this}, {kind: identifier, regex: '^arguments$'}] } }
         pattern: $FN
   not: { has: { field: arguments, has: { any: [{kind: call_expression}, {kind: new_expression}, {kind: assignment_expression}, {kind: update_expression}] } } }
-message: "This function does not use `this`; `.bind()` is not needed"
+message:
+  what: "`.bind($T)` is called on a function that never reads `this`"
+  why: "The bound `this` is never used, so the call only allocates a second function on top of the first, and suggests the function depends on `this` when it does not"
+  after_fix: "The function is used as it is, without `.bind`; behaviour is the same because `this` was never read, and one allocation is saved"
 fix: "$FN"
 ```
 

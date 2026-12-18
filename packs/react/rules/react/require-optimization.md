@@ -19,7 +19,10 @@ match:
   kind: class_declaration
   has: { kind: class_heritage, regex: '\b(React\.)?Component$' }
   not: { has: { field: body, has: { kind: method_definition, has: { field: name, regex: '^shouldComponentUpdate$' } } } }
-message: "Extend `PureComponent` or define `shouldComponentUpdate`"
+message:
+  what: "This class component has no `shouldComponentUpdate` and extends `Component` (line $$LINE)"
+  why: "Without either, the component re-renders whenever its parent does, whether its props changed or not, which wastes work in large trees"
+  after_fix: "You extend `PureComponent` or write `shouldComponentUpdate`; the component then skips renders when nothing changed, but that changes when it renders, so confirm its props compare shallowly"
 ```
 
 ## How to fix

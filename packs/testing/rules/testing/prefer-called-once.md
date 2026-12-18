@@ -109,7 +109,10 @@ match:
   all:
     - has: { field: function, has: { field: property, regex: '^(toHaveBeenCalledTimes|toBeCalledTimes)$', pattern: $M } }
     - has: { field: arguments, regex: '^\(1\)$', pattern: $A }
-message: "Use `toHaveBeenCalledOnce()`"
+message:
+  what: "`$M$A` counts a single call with a number"
+  why: "`toHaveBeenCalledOnce()` says it in a word, while a count of 1 makes the reader parse a number to see that one call is meant"
+  after_fix: "It becomes `toHaveBeenCalledOnce()`; it passes and fails on exactly the same calls"
 fix:
   - replace: { target: $M, with: toHaveBeenCalledOnce }
   - replace: { target: $A, with: '()' }

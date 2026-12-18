@@ -19,7 +19,10 @@ match:
   inside: {any: [{kind: if_statement}, {kind: elif_clause}, {kind: while_statement}]}
 constraints:
   X: {kind: identifier}
-message: "`$X and not $X` is always False"
+message:
+  what: "`$X and not $X` can never be true"
+  why: "A value cannot be both truthy and falsy, so the condition is always false and its branch is dead; a different operand was probably meant"
+  after_fix: "The condition becomes `False`, the value it always had; `$X` is a plain name with no side effect, so nothing is lost"
 fix: "False"
 ```
 

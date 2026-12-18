@@ -19,7 +19,10 @@ match:
   all:
   - has: {field: name, pattern: $N}
   - has: {field: alias, pattern: $N}
-message: The alias renames nothing
+message:
+  what: "`$N` is imported `as $N`, an alias that equals the name"
+  why: "The alias renames nothing, so it only adds words to the line and looks as if a rename was meant"
+  after_fix: "The alias is dropped and `$N` is imported under the same name as before; behaviour does not change"
 fix: $N
 ```
 

@@ -17,9 +17,12 @@ since: 0.5.0
 ```snipe
 match:
   kind: return_statement
-  has: {any: [{kind: integer}, {kind: float}, {kind: string}, {kind: none}, {kind: list}, {kind: tuple}, {kind: dictionary}]}
+  has: {pattern: $R, any: [{kind: integer}, {kind: float}, {kind: string}, {kind: none}, {kind: list}, {kind: tuple}, {kind: dictionary}]}
   inside: {kind: function_definition, stopBy: {kind: function_definition}, has: {field: name, regex: '^__bool__$'}}
-message: "`__bool__` must return True or False"
+message:
+  what: "`__bool__` returns `$R`, which is not `True` or `False`"
+  why: "`bool(obj)` and every `if obj:` call `__bool__` and raise `TypeError` when the result is not a bool, so any truth test on this object crashes"
+  after_fix: "Return `True` or `False`, or wrap the value in `bool(...)`; which truth value the object should have is yours to decide, and truth tests then work"
 ```
 
 ## How to fix

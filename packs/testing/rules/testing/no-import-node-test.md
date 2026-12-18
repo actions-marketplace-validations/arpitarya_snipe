@@ -107,7 +107,10 @@ match:
   kind: string
   regex: '^["'']node:test["'']$'
   inside: { kind: import_statement, field: source }
-message: "Import from `vitest`, not `node:test`"
+message:
+  what: "`$$MATCH` loads Node's own test runner instead of Vitest"
+  why: "`test` and `describe` from `node:test` register with Node's runner, not Vitest's, so under Vitest these tests never run and the file can pass with nothing checked"
+  after_fix: "The import source becomes `\"vitest\"`, so Vitest registers and runs the tests; the test code is untouched, but tests that never ran before now do and may fail"
 fix: '"vitest"'
 ```
 

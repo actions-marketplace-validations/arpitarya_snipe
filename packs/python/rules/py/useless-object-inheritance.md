@@ -17,7 +17,10 @@ match:
   kind: argument_list
   regex: '^\(\s*object\s*\)$'
   inside: {kind: class_definition}
-message: "Every class already inherits from `object`"
+message:
+  what: "This class lists `object` as its only base: `$$MATCH`"
+  why: "Every Python 3 class already inherits from `object`, so naming it only carries over a Python 2 habit and adds noise to the class line"
+  after_fix: "The parentheses are removed and the class has the same base `object` implicitly; behaviour does not change"
 fix: ""
 ```
 

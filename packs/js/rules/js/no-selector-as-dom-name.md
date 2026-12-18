@@ -24,7 +24,10 @@ constraints:
   CL: { kind: string, regex: '^["'']\.[A-Za-z_-][^"''\s.#\[]*["'']$' }
   TOK: { kind: string, regex: '^["'']\.[A-Za-z_-][^"''\s.#\[]*["'']$' }
   M: { regex: '^(add|remove|toggle|contains|replace)$' }
-message: "Pass the name without `#` or `.`"
+message:
+  what: "`$$MATCH` passes selector syntax where a bare name is expected"
+  why: "`getElementById`, `getElementsByClassName` and `classList` take the name itself; with a `#` or `.` they look for an id or class containing that character and find nothing"
+  after_fix: "The leading `#` or `.` is removed from the string; the call then finds the id or class the code meant, so it now returns elements it missed before"
 fix:
   - edit-text: { target: $ID, pattern: '^(["''])#', replace: '${1}' }
   - edit-text: { target: $CL, pattern: '^(["''])\.', replace: '${1}' }

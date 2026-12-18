@@ -17,7 +17,10 @@ match:
   any:
     - pattern: { context: "type T = $A | $A", selector: union_type }
     - pattern: { context: "type T = $A & $A", selector: intersection_type }
-message: "`$A` appears twice"
+message:
+  what: "The type `$A` is written twice in a union or intersection"
+  why: "`$A | $A` and `$A & $A` mean just `$A`, so the repeat adds nothing and often hides a different type that was meant in its place"
+  after_fix: "The type is written once as `$A`; same type, only the repetition is gone"
 fix: "$A"
 ```
 

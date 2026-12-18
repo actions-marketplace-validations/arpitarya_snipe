@@ -19,7 +19,10 @@ Every class a stylesheet defines appears in the project's HTML, JSX, templates o
 graph:
   class:
     defined_in: css
-message: "`.$CLASS` is defined in `$FILE` but nothing in the project uses it"
+message:
+  what: "`.$CLASS` is defined in `$FILE` but nothing in the project uses it"
+  why: "A rule for a class no markup uses is dead CSS that every page downloads, and it makes the stylesheet harder to change safely because nobody can tell what it still styles"
+  after_fix: "Deleting the rule, or the class from its selector list, removes the unused styles; markup outside the repo or a class name built at run time would lose its style, so check before you accept the diff"
 fix:
   - else:
     do: [remove-rule]

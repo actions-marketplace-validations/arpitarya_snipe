@@ -18,7 +18,10 @@ match:
   pattern: $S.replaceAll($R, $X)
 constraints:
   R: { kind: regex, not: { has: { kind: regex_flags, regex: g } } }
-message: "`replaceAll()` throws on a regex without the `g` flag; add it"
+message:
+  what: "`replaceAll()` is given the regex `$R`, which has no `g` flag"
+  why: "`replaceAll()` throws a `TypeError` when its pattern is a regular expression without the `g` flag, so this line fails every time it runs"
+  after_fix: "Adding the `g` flag makes the call run and replace every match; the code that threw now succeeds, so check that replacing every match is what was wanted"
 fix:
   - insert-after: { target: $R, text: "g" }
 ```

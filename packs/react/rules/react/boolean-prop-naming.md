@@ -21,7 +21,10 @@ match:
     - has: { field: key, not: { regex: '^["'']?(is|has)[A-Z]' }, pattern: $K }
     - has: { field: value, regex: '^PropTypes\.bool(\.isRequired)?$' }
   inside: { kind: object, inside: { kind: assignment_expression, has: { field: left, regex: '\.propTypes$' } } }
-message: "Name the boolean prop `$K` `is…` or `has…`"
+message:
+  what: "Boolean prop `$K` does not start with `is` or `has`"
+  why: "The prefix tells the reader a prop is a flag without looking up its type, so a bare name like `open` could as easily be a handler or a state"
+  after_fix: "You rename the prop (`open` to `isOpen`) in `propTypes`, in the component and at every call site; a caller you miss silently stops passing it"
 ```
 
 ## How to fix

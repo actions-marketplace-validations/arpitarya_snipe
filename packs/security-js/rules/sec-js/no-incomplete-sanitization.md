@@ -22,7 +22,10 @@ match:
     - all:
         - pattern: $S2.replace($RE, "")
         - regex: '\.replace\(\s*/(\\\.\\\.(\\/|\\\\)|javascript:)[^/]*/[gimsuy]*\s*,\s*[\x22\x27]{2}\s*\)$'
-message: "This replacement misses later matches or can be rebuilt by the input"
+message:
+  what: "`$$MATCH` replaces only the first match, or strips a marker in one pass"
+  why: "`\"<<b>\".replace(\"<\", \"&lt;\")` leaves the second `<` unescaped, and stripping `../` once turns `....//` back into `../`, so the input still reaches the sink it was cleaned for (XSS or path traversal)"
+  after_fix: "`replaceAll` replaces every match instead of the first, which needs an ES2021 runtime; a one-pass strip still needs a better check, such as resolving the path"
 fix:
   - replace: "$S.replaceAll($P, $R)"
 ```

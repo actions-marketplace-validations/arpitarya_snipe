@@ -15,7 +15,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: "new Date().getTime()"
-message: "Use `Date.now()`"
+message:
+  what: "`new Date().getTime()` creates a `Date` only to read its timestamp (line $$LINE)"
+  why: "A `Date` object is allocated and thrown away just to get the millisecond timestamp that `Date.now()` returns directly"
+  after_fix: "`Date.now()` returns the same millisecond timestamp without the temporary object"
 fix: "Date.now()"
 ```
 

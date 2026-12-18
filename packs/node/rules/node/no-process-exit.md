@@ -17,7 +17,10 @@ libraries that call it take that choice away from the program.
 ```snipe
 match:
   pattern: process.exit($$$ARGS)
-message: "Don't end the process from here; throw, or set `process.exitCode`"
+message:
+  what: "`process.exit($$$ARGS)` ends the process on the spot"
+  why: "`process.exit()` stops the process at once, dropping pending writes and skipping cleanup, and a library that calls it takes that choice away from the program"
+  after_fix: "You choose between setting `process.exitCode` and throwing an error; afterwards code below the call now runs and open handles keep the process alive until they finish"
 fix:
   choices:
     - label: set exit code

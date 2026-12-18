@@ -33,7 +33,10 @@ match:
             field: arguments
             has:
               nthChild: 2
-message: '`console` already puts a space between arguments'
+message:
+  what: "The string `$$MATCH` starts or ends with a space next to another `console` argument"
+  why: "`console` already joins its arguments with one space, so the extra space at the edge of this string prints as a double space in the output"
+  after_fix: "The edge space is trimmed and the output has a single space; if the double space was deliberate, such as for alignment, the printed text changes"
 fix: "$$MATCH|trim"
 ```
 

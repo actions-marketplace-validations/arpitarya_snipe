@@ -24,7 +24,10 @@ match:
     - any:
         - all: [{has: {kind: identifier, regex: '^NoReturn$', pattern: $BARE}}, {not: {has: {nthChild: 2}}}]
         - all: [{has: {kind: attribute, regex: '^(typing|typing_extensions)\.NoReturn$', pattern: $QUAL}}, {not: {has: {nthChild: 2}}}]
-message: "Annotate the parameter `Never`"
+message:
+  what: "A stub parameter is annotated `$$MATCH`"
+  why: "`NoReturn` and `Never` are the same bottom type, but a parameter that \"does not return\" reads as nonsense where `Never` says what the type is"
+  after_fix: "The annotation becomes `Never`, imported from `typing` if missing; type checkers read the two the same, so nothing else changes"
 fix:
   - replace: { target: $BARE, with: "Never" }
   - edit-text: { target: $QUAL, pattern: 'NoReturn\z', replace: 'Never' }

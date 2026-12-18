@@ -26,7 +26,10 @@ match:
         - {kind: subscript}
   - not:
       inside: {kind: expression_statement, nthChild: 1}
-message: Write `...`
+message:
+  what: "A string or bytes literal over 50 characters in a stub (line $$LINE)"
+  why: "A long literal value is implementation detail, not interface, and it bloats the stub and can drift from the real value"
+  after_fix: "The literal becomes `...`; type checkers read the stub the same way, and the value stays in the implementation"
 fix: '...'
 ```
 

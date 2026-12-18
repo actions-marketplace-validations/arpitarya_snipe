@@ -112,7 +112,10 @@ match:
     any:
       - inside: { kind: pair, field: value, has: { field: key, regex: '^tag$' } }
       - inside: { kind: array, inside: { kind: pair, field: value, has: { field: key, regex: '^tag$' } } }
-message: "A tag starts with `@`"
+message:
+  what: "The tag `$T` does not start with `@`"
+  why: "Playwright refuses a tag without the `@`, and `--grep @smoke` would not find it, so the test is not selected by its tag"
+  after_fix: "An `@` is added at the front, so the tag reads `@$T`; the test is then accepted and selected by `--grep`"
 fix: '@$T'
 ```
 

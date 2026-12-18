@@ -17,7 +17,10 @@ match:
   kind: string
   regex: '(^|[^\\])(\\\\)*\\(x0[89a-dA-D]|u000[89a-dA-D]|u\{0*[89a-dA-D]\})'
   not: { inside: { kind: jsx_attribute } }
-message: "Use the short escape"
+message:
+  what: "The string `$$MATCH` writes a control character as a hex or Unicode escape"
+  why: "Escapes like `\\x0A` or `\\u000A` hide which character they are, since few readers recognise the code at a glance, where `\\n` is read instantly"
+  after_fix: "The escape becomes its short form (`\\n`, `\\t`, `\\r`, `\\b`, `\\f` or `\\v`); the string holds exactly the same characters"
 fix:
   - edit-text: { pattern: '((?:^|[^\\])(?:\\\\)*)\\(?:x0[aA]|u000[aA]|u\{0*[aA]\})', replace: '${1}\n' }
   - edit-text: { pattern: '((?:^|[^\\])(?:\\\\)*)\\(?:x0[aA]|u000[aA]|u\{0*[aA]\})', replace: '${1}\n' }

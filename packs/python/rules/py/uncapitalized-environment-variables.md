@@ -24,7 +24,10 @@ match:
     any:
       - inside: {kind: subscript, field: subscript, has: {field: value, regex: '^os\.environ$'}}
       - all: [{nthChild: 1}, {inside: {kind: argument_list, inside: {kind: call, has: {field: function, regex: '^(os\.environ\.get|os\.getenv)$'}}}}]
-message: "Write the environment variable name in capitals"
+message:
+  what: "The environment variable name `$C` has lowercase letters"
+  why: "Environment names are capitals by convention and are case-sensitive on Linux and macOS, so a lowercase name usually reads a variable that is not set and returns nothing or raises `KeyError`"
+  after_fix: "The name becomes `$C|upper`; on Linux and macOS that is a different variable, so check it is the one your environment actually sets"
 fix: "$C|upper"
 ```
 

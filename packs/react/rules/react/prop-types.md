@@ -41,7 +41,10 @@ match:
             all: [{ has: { kind: class_heritage, regex: '\b(React\.)?(Pure)?Component$' } }]
             not: { has: { field: body, has: { any: [{ kind: field_definition }, { kind: public_field_definition }], regex: '^static\s+propTypes\b' } } }
         - not: { inside: { stopBy: end, kind: program, has: { stopBy: end, kind: assignment_expression, has: { field: left, pattern: $C.propTypes } } } }
-message: "This prop is not declared in `propTypes`"
+message:
+  what: "The prop `$$MATCH` is read but not declared"
+  why: "Undeclared props are the component's interface written nowhere, so a typo in a caller passes silently and the component gets `undefined`"
+  after_fix: "You declare the prop in `propTypes` or in a TypeScript props type, with the type you choose; a wrong or missing prop then shows up as a warning or a compile error"
 ```
 
 ## How to fix

@@ -26,7 +26,10 @@ utils:
 match:
   matches: docstring
   regex: '^[rRuU]?(?:"""|'''''')[ \t]*\n[ \t]*\S[^\n]*\n'
-message: "Start the summary on the first line"
+message:
+  what: "A multi-line docstring's summary starts on the line after the opening quotes (line $$LINE)"
+  why: "A project keeps its docstring summaries in one place, and this one starts on the second line while the convention in use starts on the first"
+  after_fix: "The line break and indent after the opening quotes are removed; the docstring's text shifts by that, `inspect.getdoc` reads it the same, and behaviour is unchanged"
 fix:
   - edit-text: {pattern: '^([rRuU]?(?:"""|''''''))[ \t]*\n[ \t]*', replace: '$1'}
 ```

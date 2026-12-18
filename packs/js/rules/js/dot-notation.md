@@ -28,7 +28,10 @@ match:
         kind: string_fragment
         regex: ^[A-Za-z_$][A-Za-z0-9_$]*$
         pattern: $K
-message: Write `$O.$K`
+message:
+  what: "`$O[\"$K\"]` uses brackets for a name that is a valid identifier"
+  why: "`$O.$K` is shorter, and editors and tools can follow, rename and check a property written with dot notation but not one hidden in a string"
+  after_fix: "It becomes `$O.$K`; it reads the same property, so the result is unchanged"
 fix: $O.$K
 ```
 

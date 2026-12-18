@@ -20,7 +20,10 @@ match:
   inside:
     any: [{kind: list}, {kind: tuple}, {kind: set}]
     inside: {kind: assignment, field: right, has: {field: left, regex: '^__slots__$'}}
-message: "A `__slots__` item must be an attribute name"
+message:
+  what: "`$$MATCH` in `__slots__` is not a non-empty attribute-name string"
+  why: "Every item of `__slots__` must be a string naming an attribute, so Python raises `TypeError` when the class is created, which is usually at import time"
+  after_fix: "Replace the item with the attribute's name as a string; which attribute was meant is yours to decide, and the class then defines with that slot"
 ```
 
 ## How to fix

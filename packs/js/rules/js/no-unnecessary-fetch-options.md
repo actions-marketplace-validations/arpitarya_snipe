@@ -31,7 +31,10 @@ match:
         not: { has: { kind: spread_element } }
         has: { any: [{ kind: pair, not: { matches: get-method } }, { kind: shorthand_property_identifier }, { kind: method_definition }] }
         inside: { kind: arguments, inside: { kind: call_expression, has: { field: function, regex: '^fetch$' } } }
-message: "`GET` is the default method"
+message:
+  what: "`$$MATCH` sets `method: \"GET\"`, which `fetch` already uses"
+  why: "`GET` is the default method, so the option restates the default and, next to real options such as headers or a body, makes the reader check whether it matters"
+  after_fix: "The `method` option is removed, and an options object that held only it is dropped; the request is still a `GET`"
 fix:
   - replace: { target: $ONLY, with: "fetch($U)" }
   - remove: $PAIR

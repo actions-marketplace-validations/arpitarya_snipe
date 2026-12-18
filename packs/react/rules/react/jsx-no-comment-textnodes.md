@@ -17,7 +17,10 @@ Comments inside JSX are written as `{/* … */}`; `// …` and `/* … */` in JS
 match:
   kind: jsx_text
   regex: ^\s*(//|/\*)
-message: "This is rendered as text, not a comment; write `{/* … */}`"
+message:
+  what: "JSX text starts with `//` or `/*`, so it renders as text (line $$LINE)"
+  why: "In JSX `// note` is not a comment, it is text that ends up on the page"
+  after_fix: "Either wraps it as a JSX comment `{/* ... */}`, so it vanishes from the page, or keeps it as visible text in a string; you pick, since only you know whether it was a note or content"
 fix:
   choices:
     - label: comment

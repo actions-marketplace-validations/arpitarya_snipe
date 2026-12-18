@@ -28,7 +28,10 @@ match:
       has: {kind: jsx_attribute, regex: ^(tabIndex|disabled|aria-disabled)\b}
   - not:
       has: {kind: jsx_expression}
-message: This element has an interactive role but cannot be focused; add a `tabIndex`
+message:
+  what: "`<$N>` has an interactive role and a handler but no `tabIndex`"
+  why: "A `div` with `role=\"button\"` and an `onClick` cannot be reached with the Tab key unless it is focusable, so keyboard users cannot use it at all"
+  after_fix: "Adds `tabIndex={0}` (joins the tab order) or `tabIndex={-1}` (focused from code); you choose, and a native `<button>` or `<a href>` may fit better since it needs neither"
 fix:
   choices:
     - label: in the tab order

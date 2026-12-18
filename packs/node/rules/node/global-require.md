@@ -26,7 +26,10 @@ constraints:
   R: { regex: ^require$ }
 where:
   $R: undeclared
-message: "Move this `require()` to the top of the module"
+message:
+  what: "`$$MATCH` is called below the top level of the module"
+  why: "A `require()` inside a function or block hides the dependency from a reader of the file's head and runs synchronous file I/O the first time that code runs, often on a hot path"
+  after_fix: "The `const` moves to the top of the file and the module loads at startup instead of on first use; lazy loading or a way round a require cycle would be lost, so check it was not deliberate"
 fix:
   - move-to: { target: $DECL, position: after-imports }
 ```

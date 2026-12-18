@@ -61,7 +61,10 @@ match:
     - pattern: set($A1, $T, $K)
 where:
   $K: { from_source: { tables: [sources/express, sources/koa, sources/nextjs] } }
-message: "`$K` comes from the request and is used as a key or merged into an object; a key of `__proto__` pollutes every object"
+message:
+  what: "`$K` comes from the request and is used as a key or merged into an object"
+  why: "A key of `__proto__` or `constructor` writes onto `Object.prototype`, so every object in the process gains the attacker's property, which can flip privilege flags, crash the process or alter code paths"
+  after_fix: "A plain assignment becomes `Object.defineProperty`, which defines an own property and cannot reach the prototype; check that nothing relied on setters or a frozen object here. A merge needs a safe merge or a key check by hand"
 fix:
   - replace: {target: $ASSIGN, with: 'Object.defineProperty($O, $K, { value: $V, writable: true, enumerable: true, configurable: true })'}
 ```

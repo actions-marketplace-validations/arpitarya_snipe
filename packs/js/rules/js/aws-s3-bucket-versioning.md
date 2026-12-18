@@ -30,7 +30,10 @@ match:
       field: value
       pattern: $V
       regex: ^false$
-message: Versioning is off; a deleted or overwritten object cannot be recovered
+message:
+  what: "`$$MATCH` leaves this S3 bucket without versioning"
+  why: "Without versions, an accidental or malicious overwrite or delete is final and the old object cannot be recovered"
+  after_fix: "The value becomes `true`, so overwritten and deleted objects keep earlier versions; the bucket then stores those versions and costs more, which is the trade-off you accept"
 fix:
 - replace:
     target: $V

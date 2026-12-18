@@ -43,7 +43,10 @@ match:
 constraints:
   V: { regex: '^false$' }
   W: { regex: '^true$' }
-message: "This Electron setting removes a security boundary"
+message:
+  what: "`$$MATCH` removes an Electron security boundary"
+  why: "Each switch removes a wall between web content and the machine: with Node integration on or context isolation off, one XSS bug in a window becomes code execution on the user's computer"
+  after_fix: "The setting is flipped to the safe value; the window's preload and renderer code may have relied on the old one and then needs a context bridge. A setting set to `true` has no automatic fix"
 fix:
   - replace: { target: $V, with: "true" }
 ```

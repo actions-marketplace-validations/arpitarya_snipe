@@ -18,7 +18,10 @@ Both halves of the upstream rule, on (upstream's options both default to off). *
 graph:
   module:
     exports: [missing, unused]
-message: "`$NAME` is exported but no other module imports it"
+message:
+  what: "`$NAME` is exported but no other module imports it"
+  why: "An export nothing reads, or a module with no exports, keeps code that nothing uses and widens the module's public surface for no one"
+  after_fix: "If `$NAME` is still used in its own file the `export` keyword is removed; if it is used nowhere its declaration is deleted; accept only if nothing outside the project reads it"
 fix:
   - when: { local_references: ">0" }
     do: [strip-export-keyword]

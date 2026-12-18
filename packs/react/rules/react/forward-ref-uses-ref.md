@@ -16,14 +16,17 @@ The function passed to `forwardRef` takes a second parameter, the ref.
 ```snipe
 match:
   any: [{ kind: arrow_function }, { kind: function_expression }]
-  inside: { kind: arguments, inside: { kind: call_expression, has: { field: function, regex: '^(React\.)?forwardRef$' } } }
+  inside: { kind: arguments, inside: { kind: call_expression, has: { field: function, regex: '^(React\.)?forwardRef$', pattern: $FR } } }
   has:
     field: parameters
     kind: formal_parameters
     all:
       - has: { nthChild: 1, pattern: $P, not: { kind: rest_pattern } }
       - not: { has: { nthChild: 2 } }
-message: "This `forwardRef` callback never takes the ref"
+message:
+  what: "This `$FR` callback takes only the props, not the ref"
+  why: "`forwardRef` around a function that ignores the ref forwards nothing, so a parent's `ref` stays empty"
+  after_fix: "Adds a `ref` parameter after the props; you still have to attach it to an element, or drop `forwardRef` if no ref is needed"
 fix:
   - insert-after: { target: $P, text: ", ref" }
 ```

@@ -31,7 +31,10 @@ match:
       has:
         kind: statement_block
         pattern: $B
-message: The `if` returns, so the `else` is not needed
+message:
+  what: "This `else` follows an `if` block that ends in `return` (line $$LINE)"
+  why: "The code after the `if` already runs exactly when the condition is false, so the `else` only adds a level of nesting that makes the function harder to read"
+  after_fix: "The `else` wrapper is removed and its statements move up one level; the same code runs in the same cases, but a declaration there now shares the enclosing scope and could clash with one of the same name"
 fix:
   - unwrap-block: { target: $B, within: $E }
 ```

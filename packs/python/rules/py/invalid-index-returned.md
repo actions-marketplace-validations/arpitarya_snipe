@@ -17,12 +17,15 @@ since: 0.5.0
 ```snipe
 match:
   kind: return_statement
-  has: {nthChild: 1, any: [{kind: string, not: {has: {kind: interpolation}}}, {kind: float}, {kind: none}, {kind: list}, {kind: tuple}, {kind: dictionary}]}
+  has: {nthChild: 1, pattern: $R, any: [{kind: string, not: {has: {kind: interpolation}}}, {kind: float}, {kind: none}, {kind: list}, {kind: tuple}, {kind: dictionary}]}
   inside:
     kind: function_definition
     stopBy: {any: [{kind: function_definition}, {kind: lambda}]}
     has: {field: name, regex: '^__index__$'}
-message: "`__index__` must return an int"
+message:
+  what: "`__index__` is made to return the literal `$R`, which is not an `int`"
+  why: "Python calls `__index__` for indexing, slicing and `bin()`/`hex()`/`oct()` and raises `TypeError` when the value is not an int, so using the object there fails at run time"
+  after_fix: "Make `__index__` return an int; what integer it gives is yours to decide, and the object can then be used as an index"
 ```
 
 ## How to fix

@@ -20,7 +20,10 @@ match:
   kind: comment
   regex: '^#\s*type:'
   not: {regex: '^#\s*type:\s*ignore'}
-message: "Use an annotation instead of a type comment"
+message:
+  what: "`$$MATCH` is a `# type:` comment in a stub"
+  why: "Type comments are the Python 2 way to annotate; stubs are read by tools that support real annotations, so the comment is a second, weaker form that can drift from the code"
+  after_fix: "Move the type into an annotation such as `x: int` and delete the comment; which type belongs there is yours to decide, and tools then read it as a real annotation"
 ```
 
 ## How to fix

@@ -21,7 +21,10 @@ match:
     kind: function_definition
     stopBy: {any: [{kind: function_definition}, {kind: lambda}]}
     not: {regex: '^async\s'}
-message: "`await` needs an `async def`"
+message:
+  what: "`$$MATCH` sits in a function that is not `async def`"
+  why: "`await` outside an `async def` is a `SyntaxError`, so the module does not even import"
+  after_fix: "You make the function `async def` and await it at its callers; that changes how every caller invokes it, and the `await` is then valid"
 ```
 
 ## How to fix

@@ -318,7 +318,7 @@ fn explain_tree_and_rules_why() {
     assert!(out.starts_with("fixture/py-no-print"), "{out}");
     let (code, out, _) = snipe(&d, &["check", "--format", "agent"]);
     assert_eq!(code, 1);
-    assert!(out.starts_with("a.py:1:1 fixture/py-no-print print(1) in library code — fix: manual (value) — Change it by hand."), "{out}");
+    assert!(out.starts_with("a.py:1:1 fixture/py-no-print print(1) in library code — the fixture rule flags this spot as a problem. Fixing: fixing it removes the flagged spot. — fix: manual (value) — Change it by hand."), "{out}");
     let _ = fs::remove_dir_all(&d);
 }
 

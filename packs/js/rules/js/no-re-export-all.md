@@ -18,7 +18,11 @@ since: 0.5.1
 match:
   kind: export_statement
   regex: '^export\s+(type\s+)?\*\s*from\b'
-message: "List the names to re-export instead of `export *`"
+  has: { field: source, pattern: $SRC }
+message:
+  what: "`export *` re-exports everything from `$SRC`"
+  why: "A wildcard re-export makes bundlers and type checkers load all of the module and hides what this file really exports, so a name added upstream silently becomes part of its API"
+  after_fix: "List the names you mean to re-export (`export { a, b } from ...`); you choose them, and only those names remain visible to importers, so a name left out disappears from this file's exports"
 ```
 
 ## How to fix

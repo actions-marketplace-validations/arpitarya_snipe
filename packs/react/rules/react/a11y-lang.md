@@ -20,7 +20,10 @@ match:
   regex: '^lang=["'']'
   not: { regex: '^lang=(["''])[a-zA-Z]{2,3}(-[a-zA-Z0-9]{2,8})*["'']$' }
   inside: { any: [{kind: jsx_opening_element}, {kind: jsx_self_closing_element}], has: { field: name, regex: '^html$' } }
-message: "`$$MATCH` is not a valid language tag"
+message:
+  what: "`$$MATCH` is not a valid language tag"
+  why: "An invalid tag such as `lang=\"english\"` is ignored, so screen readers fall back to guessing the page's language and may read it in the wrong voice"
+  after_fix: "You set a BCP 47 tag such as `en`, `en-GB` or `pt-BR`; the screen reader then uses that language's pronunciation"
 ```
 
 ## How to fix

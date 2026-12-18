@@ -25,7 +25,10 @@ match:
       - has: { kind: optional_chain }
 constraints:
   E: { not: { kind: super } }
-message: "Read the markup with `getHTML()`"
+message:
+  what: "`$E.innerHTML` reads markup through a property"
+  why: "A property cannot take options, so it cannot include serializable shadow roots the way `getHTML()` can, and it reads like a plain field although it serializes the whole subtree"
+  after_fix: "`$E.getHTML()` with no options returns the same string in a browser that has the method; writes to `innerHTML` are not touched"
 fix: "$E.getHTML()"
 ```
 

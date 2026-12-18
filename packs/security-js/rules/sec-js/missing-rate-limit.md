@@ -33,7 +33,10 @@ constraints:
     any:
       - kind: arrow_function
       - kind: function_expression
-message: "This sign-in route has no rate limit"
+message:
+  what: "The sign-in route `$P` has no rate limit in this file"
+  why: "Without a limit an attacker can try passwords, one-time codes and reset tokens as fast as the server answers (brute force and credential stuffing)"
+  after_fix: "You add a limiter to the route and a lock-out or growing delay after repeated failures; the limits are yours to choose, and legitimate users who mistype are slowed at that point"
 ```
 
 ## How to fix

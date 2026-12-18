@@ -17,7 +17,10 @@ since: 0.5.0
 match:
   kind: attribute
   regex: '^datetime\.timezone\.utc$'
-message: "Write `datetime.UTC`"
+message:
+  what: "`$$MATCH` is spelled out where the `datetime.UTC` alias exists"
+  why: "`datetime.UTC` is the same object as `datetime.timezone.utc` and is shorter, so the long spelling only adds noise"
+  after_fix: "`datetime.UTC` is the same value, so behaviour is unchanged; it exists only from Python 3.11, so an older interpreter raises an AttributeError"
 fix: "datetime.UTC"
 ```
 

@@ -21,7 +21,10 @@ constraints:
   R: { regex: ^require$ }
 where:
   $R: undeclared
-message: "Require the module first, then construct it: `new (require($$$A))()`"
+message:
+  what: "`new require(...)` constructs `require` itself, not the module's export (line $$LINE)"
+  why: "`new require('x')` constructs the `require` function with `'x'` as its argument; it only appears to work and reads as constructing the module"
+  after_fix: "`new (require(...))()` loads the module and constructs what it exports, which is what was meant; this is a different call from the one that runs now"
 fix: "new (require($$$A))()"
 ```
 

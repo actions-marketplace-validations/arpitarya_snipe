@@ -20,7 +20,10 @@ match:
     - pattern: "Function.prototype.apply.call($F, $T, $ARGS)"
 constraints:
   T: { regex: '^(null|undefined)$' }
-message: "Call `Reflect.apply($F, $T, $ARGS)`"
+message:
+  what: "`$F` is called with an argument list through `apply($T, …)` and no real receiver"
+  why: "`$F.apply` is looked up on the function, so a function that defines its own `apply` property breaks the call, and the `null` receiver is noise the reader must skip"
+  after_fix: "`Reflect.apply($F, $T, …)` makes the same call with the same arguments and cannot be shadowed; behaviour is unchanged"
 fix: "Reflect.apply($F, $T, $ARGS)"
 ```
 

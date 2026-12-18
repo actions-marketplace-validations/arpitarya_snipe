@@ -40,7 +40,10 @@ match:
     all:
       - inside: { stopBy: neighbor, kind: while_statement }
       - has: { stopBy: neighbor, kind: "true" }
-message: "This condition is a constant, so the branch always or never runs"
+message:
+  what: "The condition `$$MATCH` is a constant, so the branch always runs or never runs"
+  why: "A condition that cannot change is usually leftover debugging or a typo, and one of its two paths is dead code that never executes"
+  after_fix: "You either remove the dead branch or write the condition that was meant; the code then runs the path that was always taken, or decides at run time"
 ```
 
 ## How to fix

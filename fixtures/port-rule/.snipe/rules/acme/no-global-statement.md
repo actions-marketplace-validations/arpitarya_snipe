@@ -22,7 +22,10 @@ on and delete this file.
 match:
   kind: global_statement
   inside: { kind: function_definition, stopBy: end }
-message: "`global` in a function rebinds module state: pass and return the value, or keep it on an object"
+message:
+  what: "`global` in a function rebinds module state: pass and return the value, or keep it on an object"
+  why: "a function that rebinds module state has an effect its signature does not show, and its callers share hidden state"
+  after_fix: "the value travels through parameters and return values"
 ```
 
 ## How to fix

@@ -21,7 +21,7 @@ match:
     field: right
     kind: call
     all:
-    - has: {field: function, regex: '^(typing\.)?TypedDict$'}
+    - has: {field: function, pattern: $F, regex: '^(typing\.)?TypedDict$'}
     - has:
         field: arguments
         has:
@@ -29,7 +29,10 @@ match:
           has:
             kind: pair
             has: {kind: string, nthChild: 1, regex: '^["''][A-Za-z_]\w*["'']$'}
-message: Write the TypedDict as a class
+message:
+  what: "`$F(...)` declares a typed dict with the call syntax"
+  why: "The class form reads as a type and supports docstrings and inheritance, which the call form cannot carry"
+  after_fix: "You write `class Name(TypedDict):` with one `key: type` line per entry, which type checkers read the same way; nothing changes at run time"
 ```
 
 ## How to fix

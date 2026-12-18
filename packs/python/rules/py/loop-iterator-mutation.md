@@ -38,7 +38,10 @@ constraints:
     any:
     - {kind: identifier}
     - {kind: attribute}
-message: '`$L` is changed while the loop iterates over it'
+message:
+  what: "`$L` is changed inside the `for` loop that iterates over it"
+  why: "Changing a list, set or dict while looping over it makes the iterator skip items or visit them twice, and a dict or set raises RuntimeError"
+  after_fix: "You choose a copy (`for x in list($L):`) or a new collection built from the loop; either way the loop then sees every original item exactly once"
 ```
 
 ## How to fix

@@ -19,7 +19,10 @@ A comment does not contain `NOSONAR`.
 match:
   kind: comment
   regex: '(?i)\bNOSONAR\b'
-message: "A NOSONAR comment silences every check on the line; fix the finding or suppress the one rule"
+message:
+  what: "`$$MATCH` silences SonarQube with a NOSONAR comment"
+  why: "A NOSONAR comment hides every finding on its line, including ones nobody has looked at, so a real bug on that line stays unreported"
+  after_fix: "Look at what the comment silenced and fix it, or suppress only the one rule you accept; you decide, and the other checks then report on that line again"
 ```
 
 ## How to fix

@@ -19,7 +19,10 @@ match:
     - pattern: int($S[2:], 16)
     - pattern: int($S[2:], 8)
     - pattern: int($S[2:], 2)
-message: "Write `int($S, 0)`"
+message:
+  what: "`$S` has its two-character prefix sliced off before `int` reads it in a fixed base"
+  why: "`int` with base 0 reads the `0x`, `0o` or `0b` prefix itself, so cutting it off by hand is extra code that also breaks on a string with no prefix"
+  after_fix: "`int($S, 0)` replaces the slice and the base; the value is the same for a prefixed string, but base 0 also accepts other prefixes and underscores, so inputs that failed before may now parse"
 fix: "int($S, 0)"
 ```
 

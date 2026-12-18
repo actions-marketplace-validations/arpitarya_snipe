@@ -20,7 +20,10 @@ match:
   has: {field: function, kind: identifier, regex: '^exec$', pattern: $F}
 where:
   $F: builtin
-message: "Do not run strings as code"
+message:
+  what: "`$F` runs a string as Python statements"
+  why: "`exec` runs any code it is given with the caller's scope and privileges, so input from outside becomes code injection"
+  after_fix: "You replace the generated code with ordinary functions and a dispatch table; the program then runs only code you wrote, and no string can add behaviour"
 ```
 
 ## How to fix

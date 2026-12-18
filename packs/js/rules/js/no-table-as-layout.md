@@ -24,7 +24,10 @@ match:
   - has:
       kind: jsx_attribute
       regex: ^role=\{?.(presentation|none).
-message: A table used for layout confuses assistive technology; lay out with CSS
+message:
+  what: "`$$MATCH` is a table used only for layout"
+  why: "A `<table>` is announced by screen readers as tabular data with rows and columns, so a layout table makes them read out cell positions that mean nothing"
+  after_fix: "Replace the table with elements laid out by CSS grid or flexbox; you write the CSS, and assistive technology then reads the content in order without table announcements"
 ```
 
 ## How to fix

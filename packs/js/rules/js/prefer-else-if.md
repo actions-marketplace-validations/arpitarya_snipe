@@ -29,7 +29,10 @@ constraints:
   X: { kind: identifier }
   A: { any: [{ kind: string }, { kind: number }] }
   B: { any: [{ kind: string }, { kind: number }] }
-message: "Join this test to the one before with `else if`"
+message:
+  what: "`if ($X === $B)` tests `$X` again straight after another `if` on `$X`"
+  why: "Two separate `if` statements make the reader work out whether both cases can run, and the second test still runs after the first branch has matched"
+  after_fix: "`else if` skips the second test once the first matched; that is the same only when the first branch leaves `$X` alone and the two literals differ, so check both before accepting"
 fix:
   - insert-before: { text: "else " }
 ```

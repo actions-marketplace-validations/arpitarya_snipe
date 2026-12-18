@@ -17,9 +17,12 @@ since: 0.5.0
 ```snipe
 match:
   kind: return_statement
-  has: {any: [{kind: float}, {kind: string}, {kind: none}, {kind: 'true'}, {kind: 'false'}, {kind: list}, {kind: tuple}, {kind: dictionary}, {kind: unary_operator, regex: '^-'}]}
+  has: {pattern: $R, any: [{kind: float}, {kind: string}, {kind: none}, {kind: 'true'}, {kind: 'false'}, {kind: list}, {kind: tuple}, {kind: dictionary}, {kind: unary_operator, regex: '^-'}]}
   inside: {kind: function_definition, stopBy: {kind: function_definition}, has: {field: name, regex: '^__len__$'}}
-message: "`__len__` must return a non-negative int"
+message:
+  what: "`__len__` returns `$R`, which is not a non-negative int"
+  why: "`len(obj)` raises `TypeError` for a non-int and `ValueError` for a negative number, and a truth test on the object falls back to `__len__`, so both crash"
+  after_fix: "Return the length as a non-negative int; how it is counted is yours to decide, and `len(obj)` then works"
 ```
 
 ## How to fix

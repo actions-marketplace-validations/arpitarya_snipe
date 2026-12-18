@@ -30,7 +30,10 @@ match:
       field: value
       pattern: $V
       regex: ^false$
-message: This database is not encrypted at rest
+message:
+  what: "`$$MATCH` creates this RDS database without storage encryption"
+  why: "Unencrypted database storage exposes the data through disks, backups and snapshots"
+  after_fix: "The value becomes `true`; an existing database cannot be encrypted in place, so CloudFormation replaces it and the data must be migrated"
 fix:
 - replace:
     target: $V

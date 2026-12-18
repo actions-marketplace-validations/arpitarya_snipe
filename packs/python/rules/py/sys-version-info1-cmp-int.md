@@ -19,7 +19,10 @@ match:
   pattern: sys.version_info[1] >= $N
 constraints:
   N: {kind: integer}
-message: "Compare `sys.version_info` with a tuple"
+message:
+  what: "`sys.version_info[1] >= $N` looks at the minor number only"
+  why: "The minor number resets with each major version, so the test is false on Python 4.0 even though that is newer than 3.$N"
+  after_fix: "The test becomes `sys.version_info >= (3, $N)`, which compares the whole version; it assumes major version 3, which is what a minor test meant"
 fix: 'sys.version_info >= (3, $N)'
 ```
 

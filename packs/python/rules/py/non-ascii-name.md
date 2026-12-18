@@ -24,7 +24,10 @@ match:
     - inside: {kind: class_definition, field: name}
     - inside: {kind: parameters}
     - inside: {kind: for_statement, field: left}
-message: "Spell the name in ASCII"
+message:
+  what: "`$$MATCH` is bound under a name with non-ASCII letters"
+  why: "A non-ASCII name may look like another name and is hard to type for anyone without that keyboard"
+  after_fix: "You rename it with ASCII letters and update every use; a missed use raises NameError"
 ```
 
 ## How to fix

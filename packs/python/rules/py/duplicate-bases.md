@@ -19,7 +19,10 @@ match:
   pattern: $B
   follows: {stopBy: end, kind: identifier, pattern: $B}
   inside: {kind: argument_list, inside: {kind: class_definition}}
-message: "`$B` is already a base"
+message:
+  what: "`$B` is listed twice in the class's bases"
+  why: "Python raises a TypeError (duplicate base class) when the class is defined, so the module cannot even be imported"
+  after_fix: "The second listing is removed and the class gets one `$B` base; the class can now be defined, and its base order is unchanged"
 fix: [remove]
 ```
 

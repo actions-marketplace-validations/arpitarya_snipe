@@ -19,7 +19,7 @@ match:
   any:
     - kind: call
       all:
-        - { has: { field: function, regex: '(^|\.)generate_private_key$|^(RSA|DSA)\.generate$' } }
+        - { has: { field: function, regex: '(^|\.)generate_private_key$|^(RSA|DSA)\.generate$', pattern: $FN } }
         - has:
             field: arguments
             has:
@@ -33,7 +33,7 @@ match:
                     pattern: $KS
     - kind: call
       all:
-        - { has: { field: function, regex: '^(RSA|DSA)\.generate$' } }
+        - { has: { field: function, regex: '^(RSA|DSA)\.generate$', pattern: $FN } }
         - has:
             field: arguments
             has:
@@ -41,8 +41,11 @@ match:
               kind: integer
               regex: '^([0-9]{1,3}|1[0-9]{3}|20[0-3][0-9]|204[0-7])$'
               pattern: $KS
-    - { kind: attribute, regex: '\.SECP(1[0-9]{2}|2[01][0-9]|22[0-3])[RK]1$' }
-message: 'This key is too short; use 2048 bits or more'
+    - { kind: attribute, regex: '\.SECP(1[0-9]{2}|2[01][0-9]|22[0-3])[RK]1$', pattern: $FN }
+message:
+  what: "`$FN` makes a key shorter than the minimum"
+  why: "Short RSA or DSA keys, and curves under 224 bits, can be factored or searched with hardware within reach of an attacker (CWE-326)"
+  after_fix: "An integer key size becomes 2048; a longer key makes existing signatures and certificates incompatible and slows each operation, and a short curve is replaced by hand, for example with `ec.SECP256R1()`"
 fix:
   - { replace: { target: $KS, with: '2048' } }
 ```

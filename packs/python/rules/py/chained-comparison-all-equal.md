@@ -18,7 +18,10 @@ match:
   pattern: $A == $B and $B == $C
 constraints:
   B: {kind: identifier}
-message: "Write `$A == $B == $C`"
+message:
+  what: "`$A == $B and $B == $C` writes `$B` twice"
+  why: "The same equality is spelled out in two comparisons joined by `and`, which is longer and easier to get wrong when one operand is edited and the other is not"
+  after_fix: "`$A == $B == $C` says it once; `$B` is a plain name so evaluating it once instead of twice gives the same result"
 fix: "$A == $B == $C"
 ```
 

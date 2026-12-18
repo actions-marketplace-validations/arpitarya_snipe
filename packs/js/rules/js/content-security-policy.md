@@ -24,7 +24,10 @@ match:
       field: value
       pattern: $V
       regex: ^false$
-message: Turning off the CSP removes the main defence against XSS
+message:
+  what: "`$$MATCH` switches helmet's Content-Security-Policy header off"
+  why: "Without a CSP, any script injected into the page runs with the page's full rights, so an XSS flaw becomes account takeover"
+  after_fix: "The setting is removed, so helmet sends its default policy again; pages with inline scripts or styles will be blocked by it until they are moved to files or given nonces"
 fix:
 - remove
 ```

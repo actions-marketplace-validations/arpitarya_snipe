@@ -18,7 +18,10 @@ An `assert` tests a condition, not a string literal.
 match:
   kind: assert_statement
   has: {kind: string, nthChild: 1}
-message: "Assert a condition; a string literal is constant"
+message:
+  what: "This `assert` tests a string literal, which is always the same truth value (line $$LINE)"
+  why: "A non-empty string is always true and an empty one always false, so the assert never decides anything and hides the check the author meant"
+  after_fix: "You write the real condition and pass the string as the message (`assert cond, \"...\"`); the assert then fails exactly when that condition does"
 ```
 
 ## How to fix

@@ -16,7 +16,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: 'os.path.samefile($P, $Q)'
-message: "Use pathlib: `Path.samefile`"
+message:
+  what: "`os.path.samefile($P, $Q)` compares `$P` and `$Q` through `os.path`"
+  why: "Path work split between `os.path` and `pathlib` is harder to read, and the string form does not chain with other path operations"
+  after_fix: "`pathlib.Path($P).samefile($Q)` gives the same boolean and raises on a missing file as before; `pathlib` must be imported"
 fix: 'pathlib.Path($P).samefile($Q)'
 ```
 

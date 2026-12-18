@@ -32,7 +32,10 @@ match:
       - kind: ternary_expression
       - kind: binary_expression
         has: { field: operator, regex: '^(&&|\|\|)$' }
-message: "Use the opposite operator"
+message:
+  what: "The comparison of `$A` and `$B` is negated as a whole with `!( … )`"
+  why: "The negation and its parentheses make the reader invert the comparison, where the opposite operator says it directly"
+  after_fix: "The opposite operator replaces it, `!==` for `===` and the reverse, and `!=` for `==`; the result is the same for every value"
 fix:
   - replace: { target: $SEQ, with: "$A !== $B" }
   - replace: { target: $SNE, with: "$A === $B" }

@@ -23,7 +23,10 @@ match:
 constraints:
   R: { regex: '^reject$' }
   L: { any: [{kind: string}, {kind: number}, {kind: template_string}, {kind: 'null'}, {kind: 'true'}, {kind: 'false'}, {kind: object}, {kind: undefined}] }
-message: "Reject with an `Error`"
+message:
+  what: "`$$MATCH` rejects with a non-`Error` value or with nothing"
+  why: "A rejection that is not an `Error` has no stack trace, so the failure cannot be traced, and handlers that read `err.message` or `err.stack` get `undefined` or throw"
+  after_fix: "The value is wrapped in `new Error(…)`; handlers now receive an `Error` instead of the raw value, so any that compared against the old literal need updating, and you pick the message"
 fix:
   - replace: { target: $L, with: "new Error($L)" }
 ```

@@ -32,7 +32,10 @@ match:
           - all:
               - has: {nthChild: 1, regex: '^sys\.version_info\s*\[\s*0\s*\]$'}
               - has: {nthChild: 2, kind: integer}
-message: "Type checkers do not evaluate this `sys.version_info` check"
+message:
+  what: "`$$MATCH` is a `sys.version_info` test type checkers cannot evaluate"
+  why: "A type checker evaluates only `sys.version_info` or its `[:1]`/`[:2]` slice against a tuple of integers, or `[0]` against an integer; for any other form it considers both branches, so the stub declares names for versions that lack them"
+  after_fix: "You rewrite the test in a recognised form, such as `sys.version_info >= (3, 10)`; the checker then reads one branch, and which versions the branch is for stays your decision"
 ```
 
 ## How to fix

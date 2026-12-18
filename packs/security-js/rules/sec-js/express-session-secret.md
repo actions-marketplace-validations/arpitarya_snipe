@@ -35,7 +35,10 @@ match:
             kind: pair
             stopBy: end
             regex: '^["'']?secure["'']?\s*:\s*false\s*$'
-message: "The session secret is a literal in the source, or the session cookie is not marked secure"
+message:
+  what: "`$$MATCH` sets a literal session secret or a session cookie that is not marked secure"
+  why: "A secret in the source is in every clone and every build, so anyone who has it can forge a session cookie; `secure: false` lets the session cookie travel over plain HTTP where it can be stolen"
+  after_fix: "You read the secret from the environment or a secret store (rotating it if it was committed) and set `secure: true`; sessions signed with the old secret stop being valid"
 ```
 
 ## How to fix

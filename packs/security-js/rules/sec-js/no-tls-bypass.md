@@ -26,7 +26,10 @@ match:
     - all:
         - pattern: process.env.NODE_TLS_REJECT_UNAUTHORIZED = $V
         - regex: '=\s*["'']?0["'']?\s*$'
-message: "Certificate checks are switched off here; the connection can be read or changed on the way"
+message:
+  what: "`$$MATCH` switches off certificate checks"
+  why: "With the checks off, anyone on the network path can present any certificate and read or change the traffic (man-in-the-middle), including credentials and tokens"
+  after_fix: "The setting is removed so the default, which verifies certificates, applies; a connection to a host with a self-signed certificate stops working until its CA is trusted"
 fix:
   - remove
 ```

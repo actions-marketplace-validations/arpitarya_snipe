@@ -106,9 +106,15 @@ utils:
       - inside: { kind: program }
       - inside: { kind: statement_block, inside: { matches: describe-fn } }
 match:
-  any: [{ kind: if_statement }, { kind: switch_statement }, { kind: ternary_expression }]
+  any:
+    - { kind: if_statement, has: { field: condition, pattern: $COND } }
+    - { kind: switch_statement, has: { field: value, pattern: $COND } }
+    - { kind: ternary_expression, has: { field: condition, pattern: $COND } }
   inside: { stopBy: end, matches: test-fn }
-message: "A test should not branch; split it"
+message:
+  what: "The test branches on `$COND`"
+  why: "A test that branches checks different things on different runs, so a failure is harder to trace and the path not taken goes untested"
+  after_fix: "One test per branch, each with the setup that makes that branch happen (or `test.each` when only the data differs); each then checks exactly one path, at the cost of repeated setup"
 ```
 
 ## How to fix

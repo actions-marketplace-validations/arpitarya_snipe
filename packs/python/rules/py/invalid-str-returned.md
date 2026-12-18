@@ -17,12 +17,15 @@ since: 0.5.0
 ```snipe
 match:
   kind: return_statement
-  has: {nthChild: 1, any: [{kind: integer}, {kind: float}, {kind: 'true'}, {kind: 'false'}, {kind: none}, {kind: list}, {kind: dictionary}, {kind: tuple}, {kind: set}]}
+  has: {nthChild: 1, pattern: $R, any: [{kind: integer}, {kind: float}, {kind: 'true'}, {kind: 'false'}, {kind: none}, {kind: list}, {kind: dictionary}, {kind: tuple}, {kind: set}]}
   inside:
     kind: function_definition
     stopBy: {any: [{kind: function_definition}, {kind: lambda}]}
     has: {field: name, regex: '^__str__$'}
-message: "`__str__` must return a str"
+message:
+  what: "`__str__` is made to return the literal `$R`, which is not a `str`"
+  why: "Python calls `__str__` for `str(obj)`, `print` and f-strings and raises `TypeError` when the value is not a string, so converting the object to text fails at run time"
+  after_fix: "Return a `str` from `__str__`; the text is yours to decide, and the object can then be printed and formatted"
 ```
 
 ## How to fix

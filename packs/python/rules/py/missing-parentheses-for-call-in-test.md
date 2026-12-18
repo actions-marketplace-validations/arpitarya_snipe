@@ -25,7 +25,10 @@ match:
     - inside: {kind: if_clause}
 where:
   $F: {binding: function}
-message: "`$F` is a function and always true; call it"
+message:
+  what: "`$F` is a function used as a condition without calling it"
+  why: "A function object is always true, so the test always passes and the branch runs every time, whatever `$F()` would have returned"
+  after_fix: "You decide whether the call was meant, with which arguments, or whether the test was for `None`; once fixed the branch runs only when the condition holds"
 ```
 
 ## How to fix

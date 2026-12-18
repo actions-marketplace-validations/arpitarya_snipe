@@ -19,7 +19,11 @@ A function in a stub has a body of one statement: `...`, or a docstring.
 match:
   kind: function_definition
   has: {field: body, has: {nthChild: 2, not: {kind: comment}}}
-message: "A stub function's body is `...`"
+  all: [{has: {field: name, pattern: $F}}]
+message:
+  what: "The stub function `$F` has a body of more than one statement"
+  why: "A stub only declares the signature, so code in the body is never run, and several statements suggest the implementation was copied into the stub"
+  after_fix: "You replace the body with `...` and may keep a docstring; the stub then declares only the interface, and type checkers read it the same way"
 ```
 
 ## How to fix

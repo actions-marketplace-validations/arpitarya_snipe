@@ -19,6 +19,7 @@ match:
   kind: class_body
   has:
     kind: method_definition
+    has: { field: name, pattern: $M }
   not:
     has:
       any:
@@ -37,7 +38,10 @@ match:
       inside:
         has:
           kind: class_heritage
-message: A class of static members is a namespace; export plain functions
+message:
+  what: "This class holds only static members, such as `$M`"
+  why: "A class made only of static members is never instantiated, so it is a namespace in disguise; module-level functions say the same and tree-shake better"
+  after_fix: "Turn each static member into an exported function or constant and update the callers; you choose the names, and callers import `$M` directly instead of reaching it through the class"
 ```
 
 ## How to fix

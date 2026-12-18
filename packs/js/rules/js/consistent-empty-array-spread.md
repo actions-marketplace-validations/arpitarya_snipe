@@ -25,7 +25,10 @@ match:
         - all: [{ has: { field: consequence, kind: array } }, { has: { field: alternative, pattern: "''", kind: string } }]
         - all: [{ has: { field: consequence, pattern: "''", kind: string } }, { has: { field: alternative, kind: array } }]
       has: { kind: string, pattern: $E }
-message: "Use `[]`, not `''`, as the empty branch of an array spread"
+message:
+  what: "`$$MATCH` spreads an empty string where an array is expected"
+  why: "Spreading `''` happens to add nothing, but it mixes a string into code that is building an array, so a reader has to work out why"
+  after_fix: "The `''` branch becomes `[]`; an empty array adds nothing either, so the resulting array is the same"
 fix:
   - replace: { target: $E, with: "[]" }
 ```

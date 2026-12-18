@@ -19,7 +19,10 @@ match:
 constraints:
   S: {regex: '^["''][A-Za-z_][A-Za-z0-9_]*["'']$', not: {regex: '^["'']__'}}
   O: {any: [{kind: identifier}, {kind: attribute}]}
-message: "Write `del $O.$C`"
+message:
+  what: "`delattr($O, ...)` deletes the fixed attribute `$C`"
+  why: "With a constant name `delattr` is no safer than `del`, and hides the attribute name in a string, so search and rename tools miss it"
+  after_fix: "`del $O.$C` does the same deletion with the same errors; only the spelling changes"
 fix: "del $O.$C"
 ```
 

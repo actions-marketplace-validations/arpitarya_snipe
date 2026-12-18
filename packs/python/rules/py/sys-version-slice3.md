@@ -16,7 +16,10 @@ The Python version is read from `sys.version_info`, not by slicing `sys.version[
 ```snipe
 match:
   pattern: sys.version[:3]
-message: "`sys.version[:3]` breaks on 3.10; use `sys.version_info`"
+message:
+  what: "`$$MATCH` reads the version as the first three characters of a string"
+  why: "The first three characters are `\"3.1\"` on Python 3.10 and later, so a version check built on it picks the wrong branch"
+  after_fix: "`\"%d.%d\" % sys.version_info[:2]` gives the same string up to 3.9 and the right one from 3.10, where the slice was wrong"
 fix: '"%d.%d" % sys.version_info[:2]'
 ```
 

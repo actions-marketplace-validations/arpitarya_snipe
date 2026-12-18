@@ -19,7 +19,10 @@ match:
   kind: call_expression
   has: { field: function, kind: member_expression, has: { field: property, regex: '^then$' } }
   not: { inside: { kind: await_expression } }
-message: "Use `await` instead of `.then()`"
+message:
+  what: "This promise's result is taken with `.then()` instead of `await` (line $$LINE)"
+  why: "`.then()` nests callbacks, keeps values out of scope for later steps and cannot be wrapped in `try`/`catch`, while `await` reads top to bottom and does all three"
+  after_fix: "The enclosing function becomes `async` and the result is read with `await`, which changes what the function returns (a promise) and how errors are caught, so you check the callers"
 ```
 
 ## How to fix

@@ -19,7 +19,10 @@ match:
   all:
     - regex: '^/\*\*[^*/]'
     - regex: '(^/\*\*|\n)[ \t]*(\*[ \t]*)?@(param|arg|argument)[ \t]*(\{[^}\n]*\}[ \t]*)?\[[^\]=\s]+='
-message: "Give the parameter its default in the signature and write `[name]` here; a default in JSDoc can drift from the code"
+message:
+  what: "A JSDoc `@param` gives its parameter a default as `[name=value]` (line $$LINE)"
+  why: "A default written only in the comment can drift from the one the code applies, and TypeScript ignores it, so the doc can state a value the function does not use"
+  after_fix: "The tag becomes `[name]` and the default is left to the signature; the code is unchanged, but check that the signature already carries the same default, since the comment's value is dropped"
 fix:
   - edit-text: { pattern: '(@(?:param|arg|argument)[ \t]*(?:\{[^}\n]*\}[ \t]*)?\[[^\]=\s]+)=[^\[\]\n]*\]', replace: '${1}]' }
 ```

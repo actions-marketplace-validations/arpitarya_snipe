@@ -64,7 +64,10 @@ match:
         - all:
             - has: { field: name, kind: identifier, regex: '^(html)$' }
             - has: { kind: jsx_attribute, has: { kind: property_identifier, regex: '^(version)$', pattern: $A } }
-message: "`$A` is an obsolete HTML attribute on this element; use CSS"
+message:
+  what: "`$A` is an obsolete HTML attribute on this element"
+  why: "The browser still reads some obsolete attributes and ignores others, so the look differs between browsers; presentation belongs in CSS where one place decides it"
+  after_fix: "You replace `$A` with CSS or another element, depending on what you meant; the presentation then comes from one stylesheet rule and no longer depends on browser quirks"
 ```
 
 ## How to fix

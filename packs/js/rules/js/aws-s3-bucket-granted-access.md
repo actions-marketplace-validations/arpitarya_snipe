@@ -30,7 +30,10 @@ match:
   - has:
       field: value
       regex: (PUBLIC_READ|PUBLIC_READ_WRITE|AUTHENTICATED_READ)$
-message: This ACL grants access to everyone, or to every AWS account
+message:
+  what: "`$$MATCH` gives this S3 bucket a public or any-AWS-account canned ACL"
+  why: "These ACLs open the bucket's contents beyond your account, to the internet or to every AWS account"
+  after_fix: "You must choose a private ACL or remove the property to take the secure default; afterwards only your account can read the bucket, and anyone relying on the open access is refused"
 ```
 
 ## How to fix

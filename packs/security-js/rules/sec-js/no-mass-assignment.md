@@ -33,7 +33,10 @@ match:
     - pattern: Object.assign($T, $B)
 constraints:
   B: { regex: '^(req|request|ctx\.request)\.body$' }
-message: "The whole request body is written into a model; the client chooses every field"
+message:
+  what: "`$B` is written whole into a model, so the client chooses every field"
+  why: "The client sets every field it names, including `isAdmin`, `role` or `userId`, and any field the form never showed (mass assignment), so a user can grant themselves rights"
+  after_fix: "You pick the allowed fields by name or validate against a strict schema; which fields a client may set is your decision, and fields not listed are then ignored"
 ```
 
 ## How to fix

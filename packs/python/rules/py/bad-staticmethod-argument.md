@@ -23,7 +23,10 @@ match:
     stopBy: end
     inside: {kind: function_definition, inside: {kind: decorated_definition, has: {kind: decorator, regex: '^@staticmethod$'}}}
   not: {inside: {kind: default_parameter}}
-message: "A static method gets no instance; drop `@staticmethod` or rename the parameter"
+message:
+  what: "A `@staticmethod` takes a parameter named `$$MATCH`"
+  why: "A static method receives no instance or class, so the name `self` or `cls` promises something the method never gets and `$$MATCH` is just the first argument"
+  after_fix: "You remove `@staticmethod` if the method needs the instance, or rename the parameter; the first choice changes how callers reach it, the second changes the name only"
 ```
 
 ## How to fix

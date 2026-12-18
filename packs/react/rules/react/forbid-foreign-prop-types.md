@@ -19,7 +19,10 @@ match:
   kind: member_expression
   regex: '\.propTypes$'
   not: { inside: { kind: assignment_expression, field: left } }
-message: "Don't read `propTypes` from another component; export the shape instead"
+message:
+  what: "`$$MATCH` reads another component's `propTypes`"
+  why: "Production builds strip `propTypes`, so code that reads them works in development and breaks only in production"
+  after_fix: "You export the shape from the module that defines it and import it here; the value is the same but now survives a production build"
 ```
 
 ## How to fix

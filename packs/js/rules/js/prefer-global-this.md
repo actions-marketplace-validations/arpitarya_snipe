@@ -18,7 +18,10 @@ match:
   regex: '^global$'
 where:
   $$MATCH: undeclared
-message: "Use `globalThis`"
+message:
+  what: "`$$MATCH` is Node's name for the global object"
+  why: "`global` exists only in Node, so code using it throws a `ReferenceError` in browsers and workers, while `globalThis` is the same object in every environment"
+  after_fix: "`globalThis` is the same global object in Node, so behaviour there is unchanged and the code now also runs elsewhere"
 fix: "globalThis"
 ```
 

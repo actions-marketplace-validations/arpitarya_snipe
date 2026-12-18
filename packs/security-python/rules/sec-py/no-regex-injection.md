@@ -17,7 +17,10 @@ A value from the request is not used as the pattern of `re.compile`, `re.search`
 match: { any: [{ pattern: '$F($P, $$$R)' }, { pattern: '$F($P)' }] }
 constraints: { F: { regex: '^re\.(compile|search|match|fullmatch|findall|finditer|sub|subn|split)$' } }
 where: { $P: { from_source: { tables: [sources/django, sources/flask, sources/fastapi] } } }
-message: '`$P` comes from the request and is used as a regular expression; escape it'
+message:
+  what: "`$P` comes from the request and is used as a regular expression"
+  why: "The client can write a pattern that takes exponential time (a ReDoS) or changes what the search matches (CWE-730, CWE-1333)"
+  after_fix: "Wraps the value in `re.escape` so it is searched as literal text; a client that is meant to send a pattern needs a length limit and a timeout instead"
 fix: '$F(re.escape($P), $$$R)'
 ```
 
