@@ -30,6 +30,7 @@ entry is corrected by a new one. Distinct from `INTERVIEW.md`, which is the
 - **Done:** committed the uncommitted W-200/W-202 work (`461aa5df1`; the guard asked for the owning record of each component, so 15 records got a "Built 2026-12-16" line instead of a false `no SR affected`). Then W-201: 30 Sonnet agents rewrote 1,952 rule messages (numpy by hand first as the pattern); `$$LINE` built; the switch turned off; 10 test files, 14 fixtures and the `new-rule` template converted by a fixture agent.
 - **Decided / left open:** natives (1,023 rules) need a format decision and a design (W-201's item file); not started. 312 rules got `(line $$LINE)` for a `what`; whether that is enough for L12 decision 2 is the decider's to say, since a name from the code would say more.
 - **Mistakes:** I killed the `snipe check --watch` a hung `dev_plugins` test had left, which cost that test file's two results in the full run; it passes alone. The test timed out because the machine's load average reached 100: a peer session ("Open items closure") was running too. The disk reached 21.5 of 22 GB; `target/debug/incremental` (5 GB) was deleted.
+- **Landed:** `461aa5df1` (W-200/W-202, with 15 owning-record notes) and `6a692021f` (W-201's packs, the switch, `$$LINE`, fixtures, 10 more record notes). `work/NOW.md` is the live ledger and is not committed.
 - **Next:** the natives (one pack folder per agent); the decider on W-126, W-142, W-202.
 
 ## 2026-12-16 — W-200 closed; W-202 built, its range audit sent to the decider  ·  Claude Code (Sonnet 5.5)
