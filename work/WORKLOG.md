@@ -24,6 +24,16 @@ entry is corrected by a new one. Distinct from `INTERVIEW.md`, which is the
 
 ---
 
+## 2026-12-18 — OPEN-WORK brought up to date: TypeScript 7.1 GA, the 0.7.0 release gate  ·  Claude project thread (Opus 5.5)
+
+- **Asked:** *"Read the open work file and get it up to date. With all the latest status or latest changes."* (voice)
+- **Done:** checked the queue against `main` (`d77e6acc`), GitHub and the registries. W-105 🟣 → 🟢: TypeScript `7.1.2` (GA) is npm `latest` since 2026-12-17 21:07 UTC. W-188 🟣 → 🟡, waits on W-105. The inbox's next-gate line names the 0.7.0 Release: the bump is on `main`, but there is no `v0.7.0` tag, and npm and PyPI are still at 0.6.4. Both item files note it. **Not committed.**
+- **Decided / left open:** no ruling taken. The 12-17 nightly `ci` failed only because `build darwin-arm64` was cancelled and `corpus` was then skipped. The 12-15 nightly failed the same way. No item was filed. Open VSX could not be checked from here (the host is blocked), so W-95 is unchanged.
+- **Mistakes:** none.
+- **Next:** W-105's re-pin to 7.1.2. PR #10 still re-pins to the RC.
+
+---
+
 ## 2026-12-18 — voice docket: W-142 closed, W-208 filed; W-126 and W-202 ruled; the inbox empty  ·  Cowork (Opus 5.5)
 
 - **Asked:** *"the open work document. details so that we can talk about whatever is blocked."*; on W-142, *"All that is already done, right?"*, then *"go with the recommendation."* On W-126: *"I did tell that, okay, go with a recommendation. So update the work item and we'll do it."* On W-202: *"Yes to both."*

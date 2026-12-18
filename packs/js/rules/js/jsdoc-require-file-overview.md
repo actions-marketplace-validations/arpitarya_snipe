@@ -5,6 +5,7 @@ languages: [javascript, jsx, typescript, tsx]
 fix: manual
 fix_reason: "the file overview is the author's to write"
 fix_exception: authored
+file_wide: true
 stability: preview
 ported_from: [eslint-plugin-jsdoc/require-file-overview]
 since: 0.5.0

@@ -23,7 +23,7 @@ here. Read that record before changing anything below it.
 | what the decider decides | filed |
 |---|---|
 
-*Empty since 2026-12-18 — next gate: Arpit pushes W-126's branch once it is built; W-208's pending publishers once its step 1 is built.*
+*Empty since 2026-12-18 — next gate: Arpit cuts the 0.7.0 Release (npm and PyPI are at 0.6.4); pushes W-126's branch once it is built; W-208's pending publishers once its step 1 is built.*
 
 
 ---
@@ -44,22 +44,9 @@ here. Read that record before changing anything below it.
 
 🟡 **W-207** waits on **W-206** `agent` Relink only what an edit changed: the one-file hook under 300 ms at 10k; then the `graph_*` budgets. Filed by Arpit (Cowork). [detail](open/W-207-graph-incremental-relink.md)
 
-🟣 **W-105** `agent` Type-aware TypeScript: nine rules; helper batched, version watch proven. Ruled 11-24: re-pin to TypeScript 7.1 GA, not the RC; GA was due 2026-11-24 and is not on npm yet (newest `7.1.0-beta`). Merged 10-30. Filed by Arpit (Cowork). [detail](open/W-105-type-aware-engine.md)
+🟢 **W-105** `agent` Type-aware TypeScript, nine rules. TypeScript 7.1 GA is on npm (`7.1.2`, 2026-12-17): re-pin from the RC (PR #10), then release as preview and measure. Merged 10-30. Filed by Arpit (Cowork). [detail](open/W-105-type-aware-engine.md)
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-🟣 **W-188** waits on **W-105** `agent` The JS value-type rows (built 11-09 on one file's facts) ask the type helper; `jsdoc-no-unnecessary-type-assertion`. Filed by Arpit (Cowork). [detail](open/W-188-js-value-rows-type-aware.md)
+🟡 **W-188** waits on **W-105** `agent` The JS value-type rows (built 11-09 on one file's facts) ask the type helper; `jsdoc-no-unnecessary-type-assertion`. Filed by Arpit (Cowork). [detail](open/W-188-js-value-rows-type-aware.md)
 
 
 ### ci/cd (3)
