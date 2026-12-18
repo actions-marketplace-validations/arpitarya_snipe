@@ -220,7 +220,7 @@ cp "$work/SMOKE.md.before-watch" "$work/pypi/SMOKE.md"
 oneshot=""
 if [ "$win" = 1 ]; then
   st=0; (cd "$work/pypi" && "$vbin/snipe" daemon status >"$work/daemon.out" 2>"$work/daemon.err") || st=$?
-  want="error: \`snipe daemon\` needs Unix domain sockets; on this system every command runs in its own process"
+  want="error: \`snipe daemon\` needs Unix domain sockets — the daemon is reached through a socket in a folder, and this system has none, so every command runs in its own process. Fixing: every command still works, each in its own process."
   [ "$st" = 2 ] && [ "$(tr -d '\r' <"$work/daemon.err")" = "$want" ] ||
     { echo "✗ win32 \`snipe daemon status\` exited $st with '$(cat "$work/daemon.err")'; expected exit 2 and '$want'" >&2; exit 1; }
   # against a `check` of the tree as it is now: the steps above added files to it

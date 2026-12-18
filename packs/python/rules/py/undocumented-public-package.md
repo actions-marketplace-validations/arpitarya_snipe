@@ -6,6 +6,7 @@ files: ["**/__init__.py"]
 fix: manual
 fix_reason: "what the code does, in words, is the author's"
 fix_exception: authored
+file_wide: true
 stability: preview
 ported_from: [ruff/D104]
 since: 0.5.0

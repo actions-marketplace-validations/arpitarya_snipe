@@ -5,6 +5,7 @@ languages: [python]
 fix: manual
 fix_reason: "the holder and the year are the author's"
 fix_exception: authored
+file_wide: true
 stability: preview
 ported_from: [ruff/CPY001]
 since: 0.5.0

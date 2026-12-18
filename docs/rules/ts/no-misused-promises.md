@@ -157,15 +157,17 @@ export async function main(): Promise<void> {
 
 ```tsx
 async function save(n: number): Promise<void> {}
-[1, 2].forEach(save);
+const items = [1, 2];
+items.forEach(save);
 ```
 
 #### Do
 
 ```tsx
 async function save(n: number): Promise<void> {}
+const items = [1, 2];
 export async function main(): Promise<void> {
-  await Promise.all([1, 2].map(save));
+  await Promise.all(items.map(save));
 }
 ```
 

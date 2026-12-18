@@ -29,7 +29,7 @@ match:
 type:
   $V: [any, typed-target]
 message:
-  what: "`$V` is typed `any` and assigned to a typed target"
+  what: "`$V` is typed `any` and assigned to a typed target (line $$LINE)"
   why: "The declared type is what every later reader trusts; assigning an `any` puts an unchecked value behind a type that says it was checked"
   after_fix: "Annotate, narrow or validate `$V` before assigning it, or declare the target `unknown` if it holds anything; you choose, and the assignment is then checked"
 ```
