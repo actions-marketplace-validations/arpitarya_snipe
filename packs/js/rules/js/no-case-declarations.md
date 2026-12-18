@@ -25,7 +25,10 @@ match:
     any: [{ kind: switch_case }, { kind: switch_default }]
     pattern: $CASE
     has: { regex: '^:$', pattern: $$COLON }
-message: "A declaration in a case is visible to the whole switch; wrap the case in braces"
+message:
+  what: "A `let`, `const`, `function` or `class` sits directly in a `case` clause, so it belongs to the whole `switch` (line $$LINE)"
+  why: "The declaration is scoped to the whole switch block, so another `case` can see its name before it is initialised and a repeated name in two cases is an error"
+  after_fix: "Braces around the case body end the declaration's scope at that case; a later case that read the name no longer can, which the fix does not check"
 fix:
   - insert-after: { target: $COLON, text: " {" }
   - insert-after: { target: $CASE, text: "}", line: true }

@@ -18,7 +18,10 @@ match:
   pattern: assert $C, print($M)
 constraints:
   M: {not: {any: [{kind: keyword_argument}, {kind: list_splat}]}}
-message: "`print()` returns None; pass the message itself"
+message:
+  what: "The `assert` message is `print($M)`, which evaluates to `None`"
+  why: "`print` runs while the assert fails and then yields `None`, so the text goes to stdout rather than the traceback and the failure shows `AssertionError: None`"
+  after_fix: "The message becomes `$M` itself, so it appears in the `AssertionError`; layout of the failure changes, whether the assert passes does not"
 fix: "assert $C, $M"
 ```
 

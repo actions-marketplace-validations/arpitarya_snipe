@@ -20,7 +20,10 @@ constraints:
   X: { kind: identifier }
 where:
   $X: { not: undeclared }
-message: "Compare with `undefined` directly"
+message:
+  what: "`typeof $X === \"undefined\"` is a roundabout test for `undefined`"
+  why: "A typo in the string (`\"undefned\"`) makes the test silently false for ever, while a typo in a direct `undefined` comparison is caught as a ReferenceError; the direct form is also shorter"
+  after_fix: "`$X === undefined` gives the same answer for a declared `$X`; it differs only if `$X` is an undeclared global, where `typeof` is safe and the comparison throws"
 fix: "$X === undefined"
 ```
 

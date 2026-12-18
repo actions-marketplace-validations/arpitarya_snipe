@@ -19,7 +19,10 @@ match:
   regex: '^"[A-Za-z_][\w.\[\], |]*"$'
   has: {kind: string_content, pattern: $C}
   inside: {kind: type}
-message: "Remove the quotes"
+message:
+  what: "The annotation `$C` is quoted in a stub"
+  why: "Stubs are never executed, so a forward reference needs no quotes, and the quotes only add noise to the declaration"
+  after_fix: "The quotes are removed; type checkers read the same type and nothing runs, so behaviour is unchanged"
 fix: "$C"
 ```
 

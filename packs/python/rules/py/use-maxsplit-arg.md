@@ -20,7 +20,10 @@ match:
   not: {inside: {kind: assignment, field: left}}
 constraints:
   P: {kind: string}
-message: "Split once: `$S.split($P, maxsplit=1)[0]`"
+message:
+  what: "`$S.split($P)[0]` splits all of `$S` to read only the first part"
+  why: "`split` cuts the whole string at every `$P` and builds a list of parts, but only the first part is read, so the rest of that work and memory is wasted"
+  after_fix: "`maxsplit=1` stops after the first cut; the first part read is the same, but the discarded list now holds at most two parts"
 fix: "$S.split($P, maxsplit=1)[0]"
 ```
 

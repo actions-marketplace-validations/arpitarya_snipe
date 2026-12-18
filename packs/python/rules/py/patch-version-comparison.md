@@ -21,7 +21,10 @@ match:
   all:
     - has: {nthChild: 1, regex: '^sys\.version_info'}
     - has: {nthChild: 2, kind: tuple, has: {nthChild: 3}}
-message: "Compare only the major and minor version"
+message:
+  what: "`$$MATCH` compares the patch level of `sys.version_info` in a stub"
+  why: "Type checkers ignore the patch level, so a three-part version check does not mean what it says and the branch is chosen by the major and minor alone"
+  after_fix: "Compare with `(major, minor)` only, choosing the first minor version the declaration holds for; you decide which, and the check then matches what the type checker reads"
 ```
 
 ## How to fix

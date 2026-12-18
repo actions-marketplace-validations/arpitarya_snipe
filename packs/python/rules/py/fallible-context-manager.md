@@ -49,7 +49,10 @@ match:
           - kind: match_statement
           - kind: global_statement
           - kind: nonlocal_statement
-message: "The code after this `yield` is skipped if the `with` body raises; use `try`/`finally`"
+message:
+  what: "The cleanup after this `yield` is skipped when the `with` body raises (line $$LINE)"
+  why: "The exception comes out of the `yield`, so a file left open, a lock held or a setting not restored is exactly what happens when something went wrong"
+  after_fix: "You wrap the `yield` in `try:` and move the cleanup into `finally:`; it then runs on success and on an error, and the exception still reaches the caller"
 ```
 
 ## How to fix

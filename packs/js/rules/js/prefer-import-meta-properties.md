@@ -16,7 +16,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: "fileURLToPath(import.meta.url)"
-message: "Use `import.meta.filename`"
+message:
+  what: "`fileURLToPath(import.meta.url)` converts the module's own URL to a path by hand (line $$LINE)"
+  why: "It needs an import of `fileURLToPath` and a conversion step to compute a value that Node now provides as a property"
+  after_fix: "`import.meta.filename` gives the same path but only in Node 20.11 or later, where older versions would give `undefined`; the `fileURLToPath` import may become unused and can be removed"
 fix: "import.meta.filename"
 ```
 

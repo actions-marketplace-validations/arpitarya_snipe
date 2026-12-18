@@ -60,7 +60,7 @@ pub fn hash_bytes(bytes: &[u8]) -> Key {
     Key(*blake3::hash(bytes).as_bytes())
 }
 
-const HEADER: &[u8] = b"SNIPE-CACHE 2\n";
+const HEADER: &[u8] = b"SNIPE-CACHE 3\n";
 
 /// The on-disk cache under `.snipe/cache/` (decision 3).
 pub struct DiskCache {
@@ -229,6 +229,9 @@ mod tests {
             start: Position { line: 1, column: 1 },
             end: Position { line: 1, column: 2 },
             message: "m".into(),
+            what: None,
+            why: None,
+            after_fix: None,
             fix: FixClass::Manual,
             edits: vec![],
             steps: vec!["s".into()],

@@ -5,9 +5,9 @@ description: "Arpit, 2026-11-09 (voice docket): turn SR-PY-INFERENCE decision 8 
 item: W-177
 filed: 2026-11-09
 filed_by: "Arpit (Cowork, Opus 5.5)"
-updated: 2026-11-09
-updated_by: "Arpit (Cowork, Opus 5.5)"
-ball: cowork
+updated: 2026-12-18
+updated_by: "Cowork (Opus 5.5)"
+ball: done
 ---
 
 # W-177 — Should snipe ask the project's own Python type checker?
@@ -53,3 +53,9 @@ SR-PY-INFERENCE decision 8 (and SR-TYPES if the Python checker is asked the way 
 ## Reference
 
 [W-174](W-174-python-inference.md) (where the question came from) · [SR-PY-INFERENCE](../../records/0120_python-inference.md) · [SR-TYPES](../../records/0117_types.md) · [W-105](W-105-type-aware-engine.md) (the TypeScript type program)
+
+## Ruled and closed, 2026-12-18 (Cowork, Opus 5.5)
+
+**Arpit, 2026-12-18 (voice):** *"Let's file this as work item. Whatever you proposed sounds good."* Then: *"Okay, let's go with the recommendation and file a work item for this as well. Instead of a research one, let's build it out."*
+
+Option B picked: [proposal](../../work/proposals/python-type-checker.md); the type-checker option parked in [compare](../../work/compare/python-type-checker.compare.md); [SR-PY-INFERENCE](../../records/0120_python-inference.md) decision 8 answered. Built as **W-205**. DoD 1–4 ✅; closed.

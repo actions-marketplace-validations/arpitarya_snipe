@@ -21,7 +21,10 @@ on and delete this file.
 match:
   kind: important
   inside: { kind: declaration }
-message: "`!important` overrides the cascade: raise the selector's specificity or reorder the rules instead"
+message:
+  what: "`!important` overrides the cascade: raise the selector's specificity or reorder the rules instead"
+  why: "`!important` wins over every normal declaration whatever its selector, so later styles can only answer it with another one"
+  after_fix: "the cascade decides again by specificity and order"
 ```
 
 ## How to fix

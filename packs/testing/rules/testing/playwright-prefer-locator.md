@@ -213,7 +213,10 @@ match:
     - all: [{ pattern: "frame.isVisible($S, $$$R)" }, { pattern: $W103 }]
 constraints:
   S: { any: [{ kind: string }, { kind: template_string }] }
-message: "Use a locator for this action"
+message:
+  what: "`$$MATCH` acts on a selector string through the page"
+  why: "The page-level selector methods are discouraged: a locator is strict, re-finds the element on every use and composes with filters, while the page method does neither"
+  after_fix: "It becomes `page.locator(selector).method(...)`; a locator is strict, so it now errors if the selector matches several elements where the page method took the first"
 fix:
   - replace: { target: $W0, with: 'page.locator($S).click()' }
   - replace: { target: $W1, with: 'page.locator($S).dblclick()' }

@@ -28,7 +28,10 @@ match:
         - has: { kind: link_destination, regex: '^(#|<>|<#>)$' }
     - not: { has: { kind: link_destination } }
     - has: { kind: link_destination, regex: '^(#|<>|<#>)$' }
-message: "This link goes nowhere; give it a destination"
+message:
+  what: "`$$MATCH` is a link with no destination"
+  why: "An empty link looks clickable but goes nowhere, usually because a URL was never filled in"
+  after_fix: "The link is unwrapped to its plain text, so nothing is clickable any more; if a link was meant, write its destination instead of accepting the fix"
 fix: "$T"
 ```
 

@@ -32,7 +32,10 @@ match:
                 - all: [{has: {field: superclasses, all: [{has: {nthChild: 2}}, {not: {has: {nthChild: 3}}}, {not: {has: {kind: keyword_argument}}}]}}, {has: {field: superclasses, pattern: $QUAL}}]
                 - regex: ''
     - has: {field: name, pattern: $NAME}
-message: "`$NAME` inherits `str` and `Enum`: inherit `StrEnum`"
+message:
+  what: "`$NAME` inherits both `str` and `Enum`"
+  why: "From Python 3.11 `format()` and f-strings print a `(str, Enum)` member as its name (`Color.RED`) rather than its value, which surprises code written for older versions; `StrEnum` keeps the value on every version"
+  after_fix: "The class inherits `StrEnum` and `StrEnum` is imported from `enum`; members still compare equal to their strings, and formatting a member gives its value again. `StrEnum` needs Python 3.11 or later"
 fix:
   - replace: { target: $BARE, with: "(StrEnum)" }
   - replace: { target: $QUAL, with: "(enum.StrEnum)" }

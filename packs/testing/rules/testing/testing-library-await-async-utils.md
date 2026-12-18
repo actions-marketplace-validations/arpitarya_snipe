@@ -106,14 +106,17 @@ utils:
 match:
   kind: call_expression
   all:
-    - has: { field: function, regex: '^(waitFor|waitForElementToBeRemoved|waitForElement|waitForDomChange)$' }
+    - has: { field: function, pattern: $U, regex: '^(waitFor|waitForElementToBeRemoved|waitForElement|waitForDomChange)$' }
     - any:
       - inside: { kind: expression_statement }
       - inside: { kind: variable_declarator, field: value }
     - any:
       - { pattern: $AW, inside: { stopBy: end, any: [{ kind: arrow_function }, { kind: function_expression }, { kind: function_declaration }], regex: '^async' } }
       - not: { inside: { stopBy: end, any: [{ kind: arrow_function }, { kind: function_expression }, { kind: function_declaration }], regex: '^async' } }
-message: "Await this async utility"
+message:
+  what: "`$U` returns a promise and is not awaited"
+  why: "Without `await` the test moves on before the condition holds, and a timeout is never reported, so the test can pass without the wait having succeeded"
+  after_fix: "`await` is added inside an `async` function, so the test waits and a timeout fails it; outside an `async` function you make it `async` by hand"
 fix:
   - insert-before: { target: $AW, text: 'await ' }
 ```

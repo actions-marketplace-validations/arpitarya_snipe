@@ -107,8 +107,11 @@ utils:
       - inside: { kind: statement_block, inside: { matches: describe-fn } }
 match:
   kind: call_expression
-  has: { field: function, regex: '(^|\.)(get|getAll|query|queryAll|find|findAll)ByTestId$' }
-message: "Query by role, label or text instead of a test id"
+  has: { field: function, pattern: $Q, regex: '(^|\.)(get|getAll|query|queryAll|find|findAll)ByTestId$' }
+message:
+  what: "`$Q` queries by `data-testid`"
+  why: "Users cannot see test ids, so the test keeps passing when the visible label or role breaks, and misses accessibility problems"
+  after_fix: "You replace it with a query by role, label or text, which needs knowing what the user sees; the test then fails when that visible part breaks"
 ```
 
 ## How to fix

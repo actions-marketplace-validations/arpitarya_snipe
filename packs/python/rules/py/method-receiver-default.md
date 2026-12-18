@@ -17,7 +17,10 @@ match:
   kind: default_parameter
   has: {field: name, regex: '^(self|cls)$', pattern: $P}
   inside: {kind: parameters, regex: '^\(\s*(self|cls)\s*=', inside: {kind: function_definition, inside: {kind: block, inside: {kind: class_definition}}}}
-message: "`$P` is always passed; remove the default"
+message:
+  what: "`$P` has a default value but is always passed"
+  why: "The receiver of a method is supplied by the call, so a default on `self` or `cls` is dead code that suggests the method can be called without an instance"
+  after_fix: "The default is removed and `$P` stays the first parameter; calls behave as before because the receiver was always passed"
 fix: "$P"
 ```
 

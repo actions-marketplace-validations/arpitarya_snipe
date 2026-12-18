@@ -17,7 +17,7 @@ since: 0.5.0
 match:
   kind: call
   all:
-    - has: {field: function, regex: '^pytest\.(raises|warns|deprecated_call)$'}
+    - has: {field: function, pattern: $FN, regex: '^pytest\.(raises|warns|deprecated_call)$'}
     - has: {field: arguments, has: {nthChild: 2, not: {kind: keyword_argument}}}
     - not: {inside: {kind: with_item, stopBy: end}}
   any:
@@ -26,7 +26,10 @@ match:
         - not: {has: {field: arguments, has: {kind: keyword_argument}}}
         - inside: {kind: expression_statement, pattern: $STMT}
     - regex: ''
-message: "Use `with pytest.raises(...):` around the call"
+message:
+  what: "`$FN` is called with the function and its arguments instead of being used as a context manager"
+  why: "The call form hides which code is expected to raise and gives the test no handle on the exception, while the `with` form shows the raising code and lets the test inspect it"
+  after_fix: "A `with $FN(...):` block wraps the call, and the function is called inside it; the same exception is expected, but a call whose result is used or that passes keywords is not rewritten, and a file indented with tabs needs the body re-indented"
 fix:
   - replace: { target: $STMT, with: "with $FN($E):" }
   - insert-after: { target: $STMT, text: "    $F($$$A)", line: true }

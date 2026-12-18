@@ -24,17 +24,22 @@ match:
             stopBy: end
             kind: call
             regex: '^(str|repr)\((e|exc|err|ex|error|exception)\)$|^traceback\.format_exc\(\)$|^(e|exc|err|ex|error|exception)\.(args|message)$'
+            pattern: $E
     - all:
         - { kind: raise_statement }
         - has:
             stopBy: end
             kind: call
             regex: '^(str|repr)\((e|exc|err|ex|error|exception)\)$|^traceback\.format_exc\(\)$|^(e|exc|err|ex|error|exception)\.(args|message)$'
+            pattern: $E
         - has:
             stopBy: end
             kind: identifier
             regex: '^(HTTPException|abort|HttpResponseServerError)$'
-message: 'The text of an exception is sent to the client; log it and send a generic message'
+message:
+  what: "`$E` puts the text of an exception into the response"
+  why: "The text names files, queries, library versions and sometimes values, which tells an attacker where to push (CWE-209)"
+  after_fix: "Log the exception on the server and return a generic message with an error id; you choose the message, and the client sees less detail about failures"
 ```
 
 ## How to fix

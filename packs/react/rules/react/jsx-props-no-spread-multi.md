@@ -19,7 +19,10 @@ match:
   all:
     - has: { kind: spread_element, pattern: $S }
     - follows: { stopBy: end, kind: jsx_expression, has: { kind: spread_element, pattern: $S } }
-message: "`$S` is already spread into this element"
+message:
+  what: "`$S` is spread into the same element twice"
+  why: "The second spread sets the same keys as the first, so it adds nothing unless it overrides a prop set between them, and it is almost always a copy-paste slip"
+  after_fix: "The later spread is removed; the element keeps the first one, but a prop written between the two that the later spread used to override now keeps its own value"
 fix:
   - remove
 ```

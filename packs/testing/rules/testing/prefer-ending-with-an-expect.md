@@ -111,8 +111,12 @@ match:
   has:
     nthChild: { position: 1, reverse: true }
     kind: expression_statement
+    pattern: $S
     not: { has: { stopBy: end, matches: expect-call } }
-message: "The test does not end with an assertion"
+message:
+  what: "The test ends on `$S` instead of an assertion"
+  why: "Work after the last `expect` is never checked: the test can pass whatever that last step did, or the step belongs before the assertion"
+  after_fix: "Either move the step above the assertion or add an `expect` after it; which is right depends on what the step is meant to prove, and the test then checks its final state"
 ```
 
 ## How to fix

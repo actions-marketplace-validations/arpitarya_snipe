@@ -18,7 +18,10 @@ match:
   pattern: $X if $X else $Y
 constraints:
   X: {kind: identifier}
-message: "Write `$X or $Y`"
+message:
+  what: "`$X if $X else $Y` repeats `$X` as test and value"
+  why: "`or` already returns the first truthy operand, so the conditional restates it and names `$X` twice"
+  after_fix: "`$X or $Y` replaces it with the same result; `$X` is a plain name, so it is evaluated once as before"
 fix: "$X or $Y"
 ```
 

@@ -31,7 +31,10 @@ match:
     - kind: augmented_assignment_expression
       regex: '(&|\||\^|<<|>>|>>>)=[^=]'
       not: { regex: '(&&|\|\||\?\?)=' }
-message: "Unexpected bitwise operator"
+message:
+  what: "`$$MATCH` is a bitwise operation"
+  why: "In application code a single `&` or `|` is most often a typo for `&&` or `||`: it works on the bits of both sides, gives a number instead of a boolean, and does not short-circuit"
+  after_fix: "`&&` or `||` gives a boolean test that stops early; the value and the evaluation of the right side can differ, so confirm a logical test was meant, and keep the operator only where bit flags are really intended"
 fix:
   - replace: { target: $OR, with: "$A || $B" }
   - replace: { target: $AND, with: "$A && $B" }

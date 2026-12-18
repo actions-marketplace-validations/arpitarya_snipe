@@ -18,7 +18,10 @@ match:
   kind: call
   pattern: self.assertRaises($E)
   inside: {kind: with_item}
-message: "Use `pytest.raises($E)`"
+message:
+  what: "`self.assertRaises($E)` is the unittest form of `pytest.raises`"
+  why: "The suite mixes two idioms for the same check, and `pytest.raises` also takes `match=` to check the message"
+  after_fix: "`pytest.raises($E)` replaces it and the test still passes only when `$E` is raised; a name bound with `as` is pytest's `ExceptionInfo` (read `.value`), not unittest's context"
 fix: "pytest.raises($E)"
 ```
 

@@ -19,13 +19,16 @@ match:
   kind: function_definition
   any:
     - all:
-        - has: {field: name, regex: '^__(len|bool|hash|str|repr|iter|next|enter|aenter|index|int|float|neg|pos|abs|invert|aiter|anext|bytes|complex)__$'}
+        - has: {field: name, pattern: $N, regex: '^__(len|bool|hash|str|repr|iter|next|enter|aenter|index|int|float|neg|pos|abs|invert|aiter|anext|bytes|complex)__$'}
         - has: {field: parameters, regex: '^\(\s*\w+\s*,\s*[A-Za-z_]', not: {regex: '\*'}}
     - all:
-        - has: {field: name, regex: '^__(eq|ne|lt|le|gt|ge|contains|getitem|delitem)__$'}
+        - has: {field: name, pattern: $N, regex: '^__(eq|ne|lt|le|gt|ge|contains|getitem|delitem)__$'}
         - has: {field: parameters, any: [{regex: '^\(\s*\w+\s*\)$'}, {regex: '^\(\s*\w+\s*,[^,=*]+,[^=*]+\)$'}]}
   inside: {kind: block, inside: {kind: class_definition}}
-message: "This special method has the wrong number of parameters"
+message:
+  what: "`$N` takes the wrong number of parameters for a special method"
+  why: "Python calls special methods with a fixed number of arguments, so any other signature raises `TypeError` when the operator, builtin or `with` statement uses it"
+  after_fix: "Give `$N` exactly the parameters Python passes (`self` only, or `self, other` for comparisons); you decide which parameters to keep, and the call then works instead of raising `TypeError`"
 ```
 
 ## How to fix

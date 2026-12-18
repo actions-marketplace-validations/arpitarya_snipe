@@ -19,7 +19,10 @@ match:
 constraints:
   M: { regex: '^(add|remove)$' }
   S: { kind: string, regex: '^(["''])[^\s"'']+\s+[^\s"'']+["'']$' }
-message: "A class token can't contain a space; pass two arguments"
+message:
+  what: "`classList.$M` is given one string with a space in it, `$S`"
+  why: "A class token cannot contain whitespace, so the call throws an `InvalidCharacterError` at run time"
+  after_fix: "The string is split into two arguments, one per class name; check that two classes were meant and not one name with a stray space"
 fix:
   - edit-text: { target: $S, pattern: '^(["''])([^\s"'']+)\s+([^\s"'']+)(["''])$', replace: '${1}${2}${4}, ${1}${3}${4}' }
 ```

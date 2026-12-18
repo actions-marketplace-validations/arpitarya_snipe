@@ -16,7 +16,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: 'os.path.islink($P)'
-message: "Use pathlib: `Path.is_symlink`"
+message:
+  what: "`os.path.islink($P)` tests `$P` through the `os.path` string API"
+  why: "Path work split between `os.path` and `pathlib` is harder to read, and the string form does not chain with other path operations"
+  after_fix: "`pathlib.Path($P).is_symlink()` gives the same boolean; `pathlib` must be imported"
 fix: 'pathlib.Path($P).is_symlink()'
 ```
 

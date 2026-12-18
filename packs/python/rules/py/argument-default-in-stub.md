@@ -26,7 +26,10 @@ match:
   inside:
     any: [{kind: default_parameter}, {kind: typed_default_parameter}]
     field: value
-message: "Write the default as `...`"
+message:
+  what: "The stub default `$$MATCH` is computed instead of written `...`"
+  why: "A stub only declares that a default exists; a computed default is noise a type checker cannot use and a reader may take for real behaviour"
+  after_fix: "The default becomes `...`; the stub still says the argument is optional, and nothing runs, so behaviour is the same"
 fix: "..."
 ```
 

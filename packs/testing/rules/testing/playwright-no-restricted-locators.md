@@ -111,7 +111,10 @@ match:
   has: { field: function, kind: member_expression, has: { field: property, pattern: $L } }
 where:
   $L: { in: locators }
-message: "`$L` is restricted in this project"
+message:
+  what: "`$L` is a locator method this project has restricted"
+  why: "The project's `locators` list bans `$L` because it has chosen more user-facing locators, so tests written with it couple to markup instead of what a user sees and break on unrelated refactors"
+  after_fix: "Choose the locator the project prefers, usually `getByRole` or `getByLabel`; the test then targets the same element through what users perceive, and that choice is yours to make"
 ```
 
 ## How to fix

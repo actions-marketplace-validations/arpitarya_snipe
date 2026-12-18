@@ -18,7 +18,7 @@ match:
   any:
     - kind: call
       all:
-        - { has: { field: function, regex: '^(np|numpy)\.load$' } }
+        - { has: { field: function, regex: '^(np|numpy)\.load$', pattern: $FN } }
         - has:
             field: arguments
             has:
@@ -28,18 +28,21 @@ match:
                 - { has: { field: name, regex: '^allow_pickle$' } }
                 - { has: { field: value, kind: 'true' } }
     - kind: call
-      all: [{ has: { field: function, regex: '^joblib\.load$' } }]
+      all: [{ has: { field: function, regex: '^joblib\.load$', pattern: $FN } }]
     - kind: call
-      all: [{ has: { field: function, regex: '^(pd|pandas)\.read_pickle$' } }]
+      all: [{ has: { field: function, regex: '^(pd|pandas)\.read_pickle$', pattern: $FN } }]
     - kind: call
       all:
-        - { has: { field: function, regex: '(^|\.)load_model$' } }
+        - { has: { field: function, regex: '(^|\.)load_model$', pattern: $FN } }
         - has:
             field: arguments
             has:
               kind: keyword_argument
               all: [{ has: { field: name, regex: '^safe_mode$' } }, { has: { field: value, kind: 'false' } }]
-message: 'This loads a pickle, which can run code; use `safetensors` or a data-only format'
+message:
+  what: "`$FN` loads a file in a format that can carry code"
+  why: "Each of these unpickles the file or lets it run saved code, so a model or dataset from anywhere else runs code on load (CWE-502)"
+  after_fix: "Dropping `allow_pickle` or `safe_mode=False` makes loading data-only, and object arrays then fail to load; `joblib.load` and `read_pickle` get no edit and need a format change such as `safetensors` or Parquet"
 fix:
   - remove: $K
 ```

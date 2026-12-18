@@ -24,7 +24,10 @@ match:
     kind: import_statement
     has: { field: source, regex: "^['\"]redux['\"]$" }
     stopBy: end
-message: "Make the store with Redux Toolkit's `configureStore`, which adds the thunk middleware, the DevTools and the development checks"
+message:
+  what: "`$$MATCH` is imported from `redux` to build the store"
+  why: "`createStore` sets up none of what `configureStore` adds, the thunk middleware, the DevTools and the checks for state mutation and non-serializable values, so those mistakes pass unnoticed"
+  after_fix: "You build the store with `configureStore({ reducer, preloadedState })`, whose options differ from `createStore`'s; middleware and enhancers move into the `middleware` option, so rewrite them by hand"
 ```
 
 ## How to fix

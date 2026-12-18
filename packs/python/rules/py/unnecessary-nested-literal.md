@@ -18,7 +18,10 @@ match:
   regex: '^(typing\.)?Literal\['
   has: {kind: subscript, regex: '^(typing\.)?Literal\[', pattern: $N, has: {field: subscript, pattern: $V}}
   not: {inside: {kind: subscript, regex: '^(typing\.)?Literal\['}}
-message: "Flatten the nested `Literal`"
+message:
+  what: "`$N` is a `Literal` nested inside another `Literal`"
+  why: "Nested literals flatten to the same type, so the inner one adds noise a reader must unwrap"
+  after_fix: "The inner `Literal[...]` is replaced by its value `$V`; the type is the same for checkers"
 fix:
   - replace: {target: $N, with: "$V"}
 ```

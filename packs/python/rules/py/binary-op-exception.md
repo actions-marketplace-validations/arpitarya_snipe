@@ -18,7 +18,10 @@ match:
   kind: boolean_operator
   pattern: $A or $B
   inside: {kind: except_clause}
-message: "`$A or $B` is just `$A`; catch `($A, $B)`"
+message:
+  what: "`except $A or $B` evaluates to `$A` alone"
+  why: "`$A or $B` is a boolean expression that returns `$A` (a class is always true), so `$B` is never caught and its errors escape the handler"
+  after_fix: "The clause becomes `except ($A, $B)`; the handler now also catches `$B`, which the old code never did, so errors that used to propagate will be handled"
 fix: "($A, $B)"
 ```
 

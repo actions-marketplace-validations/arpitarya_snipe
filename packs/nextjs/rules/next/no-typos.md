@@ -51,7 +51,10 @@ constraints:
   N:
     regex: '^(?i:getstaticprops?|getstaticpaths?|getserversideprops?|getstaticprop|getserversideprop|getstaticpath)$'
     not: { regex: '^(getStaticProps|getStaticPaths|getServerSideProps)$' }
-message: "`$N` looks like a misspelled Next.js data function"
+message:
+  what: "`$N` looks like a misspelled Next.js data function"
+  why: "Next.js finds `getStaticProps`, `getStaticPaths` and `getServerSideProps` by exact name, so a misspelled one is never called and the page silently gets no data"
+  after_fix: "The export is renamed to the data function it differs from only in case or a final `s`; the page now runs it, so confirm that is the function you meant and update anything importing the old name"
 fix:
   - replace: { target: $P, with: "getStaticProps" }
   - replace: { target: $T, with: "getStaticPaths" }

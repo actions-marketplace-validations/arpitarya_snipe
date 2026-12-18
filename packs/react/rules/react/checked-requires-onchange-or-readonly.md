@@ -20,10 +20,13 @@ match:
   inside:
     any: [{ kind: jsx_opening_element }, { kind: jsx_self_closing_element }]
     all:
-      - has: { field: name, regex: '^[a-z]' }
+      - has: { field: name, regex: '^[a-z]', pattern: $EL }
       - not: { has: { kind: jsx_attribute, regex: '^(onChange|readOnly)\b' } }
       - not: { has: { kind: jsx_expression, has: { kind: spread_element } } }
-message: "`checked` without `onChange` or `readOnly` makes an input the user can't change"
+message:
+  what: "`<$EL>` has `checked` but no `onChange` or `readOnly`"
+  why: "A `checked` with no `onChange` makes a controlled input the user cannot change, and React warns about it at run time"
+  after_fix: "Adds `readOnly`, which says the input is meant to stay fixed and silences the warning; if it should toggle, write an `onChange` or use `defaultChecked` instead"
 fix:
   - insert-after: " readOnly"
 ```

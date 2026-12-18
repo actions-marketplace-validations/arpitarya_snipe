@@ -19,7 +19,10 @@ graph:
   import:
     form: [require]
     declared: false
-message: "`$PACKAGE` is required but not declared in `$MANIFEST`"
+message:
+  what: "`$PACKAGE` is required but not declared in `$MANIFEST`"
+  why: "An undeclared package works only while something else happens to install it, and breaks for every user who does not have it"
+  after_fix: "Adding it to `$MANIFEST` at the installed version makes the dependency explicit; you choose `dependencies` or `devDependencies`, which decides whether users of the package get it installed"
 fix:
   do: [add-dependency]
   choices:

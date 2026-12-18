@@ -19,7 +19,10 @@ A string does not name a file directly in `/tmp`, `/var/tmp`, `/dev/shm` or `/us
 match:
   kind: string_fragment
   regex: '^(/tmp|/var/tmp|/dev/shm|/usr/tmp)(/|$)'
-message: "A shared temp directory can be read or raced by other users; use `fs.mkdtemp` under `os.tmpdir()`"
+message:
+  what: "The path `$$MATCH` points directly into a shared temp directory"
+  why: "Other users on the machine can predict the file name, read the file, or plant a symlink there first and make the program write somewhere else"
+  after_fix: "A directory from `fs.mkdtemp(path.join(os.tmpdir(), \"prefix-\"))` is created private to this process, so the file can no longer be read or raced; you decide when to remove that directory"
 ```
 
 ## How to fix

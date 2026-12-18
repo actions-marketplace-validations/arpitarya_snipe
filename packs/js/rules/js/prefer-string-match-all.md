@@ -23,7 +23,10 @@ match:
 constraints:
   M: { kind: identifier }
   R: { any: [{ kind: identifier }, { kind: regex, regex: '/[a-z]*g[a-z]*$' }] }
-message: "Iterate the matches with `matchAll`"
+message:
+  what: "`$M` is assigned from `$R.exec($S)` in a `while` condition to visit every match"
+  why: "The loop only ends when `exec` returns `null`, and it depends on the regex's hidden `lastIndex`, so the reader must check that it terminates and that the regex carries the `g` flag"
+  after_fix: "`for (const $M of $S.matchAll($R))` visits the same matches; `matchAll` needs a global regex and always starts at index 0, so check the regex has `g` and that no earlier `lastIndex` was meant to be kept"
 fix: "for (const $M of $S.matchAll($R)) $B"
 ```
 

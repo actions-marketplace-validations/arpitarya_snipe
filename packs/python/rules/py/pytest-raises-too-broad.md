@@ -24,7 +24,10 @@ match:
         all:
           - has: {nthChild: 1, pattern: $E, regex: '^(BaseException|Exception|ValueError|OSError|IOError|EnvironmentError|socket\.error)$'}
           - not: {has: {kind: keyword_argument, has: {field: name, regex: '^match$'}, not: {has: {field: value, regex: '^[rbuRBU]*(""|'''')$'}}}}
-message: "`pytest.raises($E)` is too broad; add `match=`"
+message:
+  what: "`pytest.raises($E)` has no `match=` to narrow it"
+  why: "`$E` is raised for many reasons, so without a `match` the test also passes when the code fails for an unrelated cause, and a real bug stays hidden"
+  after_fix: "Add `match=` with a regex for the message the test expects, or name a narrower exception; the test then passes only for the failure you meant, and one that passed on another error will now fail"
 ```
 
 ## How to fix

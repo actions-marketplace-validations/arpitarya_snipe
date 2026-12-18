@@ -21,7 +21,10 @@ match:
     - has: {field: left, kind: identifier, pattern: $I}
     - has: {field: right, pattern: range(len($L))}
     - has: {field: body, has: {kind: subscript, stopBy: end, pattern: '$L[$I]'}}
-message: "Iterate `enumerate($L)`"
+message:
+  what: "`$I` indexes `$L` through `range(len($L))`"
+  why: "Looping on indexes and then reading `$L[$I]` is noisier than needed, and breaks if `$L` is an iterator or any non-indexable iterable"
+  after_fix: "`enumerate($L)` gives the index and the item together, and you choose the item's name and use it for `$L[$I]`; the loop visits the same elements"
 ```
 
 ## How to fix

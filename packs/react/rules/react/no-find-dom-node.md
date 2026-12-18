@@ -20,7 +20,10 @@ match:
   any:
     - pattern: findDOMNode($$$A)
     - pattern: $R.findDOMNode($$$A)
-message: "`findDOMNode` is deprecated; use a ref"
+message:
+  what: "`$$MATCH` reaches into the DOM with `findDOMNode`"
+  why: "`findDOMNode` breaks component abstraction, does not work with function components and is removed in React 19, so the code stops working on upgrade"
+  after_fix: "A ref attached to the element you need, read through `ref.current`, replaces the call; you choose which element carries the ref, and the component no longer depends on its children's structure"
 ```
 
 ## How to fix

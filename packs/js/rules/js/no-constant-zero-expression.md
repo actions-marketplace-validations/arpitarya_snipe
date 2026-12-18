@@ -19,7 +19,10 @@ A value is not multiplied by the literal `0`.
 match:
   kind: binary_expression
   any: [{ pattern: $X * 0 }, { pattern: 0 * $X }]
-message: "Multiplying by 0 always gives 0"
+message:
+  what: "`$$MATCH` multiplies by the literal `0`"
+  why: "Anything multiplied by `0` is `0` (or `NaN` for `Infinity` and `NaN`), so the other operand never matters and the line is a leftover or a typo"
+  after_fix: "You write the constant `0`, or the factor that was meant; the value is then either a plain `0` or what the author intended"
 ```
 
 ## How to fix

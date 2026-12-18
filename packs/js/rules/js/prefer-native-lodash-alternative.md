@@ -19,7 +19,10 @@ match:
   all:
     - has: { field: function, kind: member_expression, all: [{ has: { field: object, regex: '^(_|lodash)$' } }, { has: { field: property, regex: '^(isArray|isNaN|keys|values|toPairs|assign)$', pattern: $FN } }] }
     - has: { field: arguments, pattern: $ARGS }
-message: "Use the built-in for `$FN`"
+message:
+  what: "lodash's `$FN` does what a built-in already does"
+  why: "The language has the same operation, so the call keeps lodash as a dependency, and in the bundle, only to reach something the platform provides"
+  after_fix: "The built-in (for example `Object.keys` for `keys`) replaces the call; lodash accepts `null`, objects and shorthand predicates where the built-ins throw or differ, so check what the arguments can be"
 fix: "$FN|map(isArray:Array.isArray,isNaN:Number.isNaN,keys:Object.keys,values:Object.values,toPairs:Object.entries,assign:Object.assign)$ARGS"
 ```
 

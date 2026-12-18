@@ -20,7 +20,10 @@ match:
   all:
     - has: {field: left, any: [{kind: pattern_list}, {kind: tuple_pattern}, {kind: list_pattern}]}
     - has: {field: right, any: [{kind: integer}, {kind: float}, {kind: none}, {kind: 'true'}, {kind: 'false'}]}
-message: "This value cannot be unpacked"
+message:
+  what: "`$$MATCH` unpacks a value that is not a sequence"
+  why: "A number, `None` or a boolean cannot be iterated, so Python raises `TypeError: cannot unpack non-iterable` the moment this line runs"
+  after_fix: "You decide which sequence was meant and assign it with one value per name; the line then unpacks instead of raising, but the rule cannot know the values you intended"
 ```
 
 ## How to fix

@@ -26,7 +26,10 @@ constraints:
         - { kind: template_string, not: { has: { kind: template_substitution } } }
 where:
   $R: undeclared
-message: "Require a literal path"
+message:
+  what: "`require($P)` is given a path computed at run time"
+  why: "A computed path hides the dependency from bundlers and readers, and can load a file the author never meant"
+  after_fix: "You require each possible module by its literal path (for example from an object of loaders), or use `import()` with a known set; bundlers then include them and the set of loadable files is explicit"
 ```
 
 ## How to fix

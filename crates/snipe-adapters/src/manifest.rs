@@ -34,6 +34,9 @@ pub struct Manifest {
     pub binary: String,
     /// The tool's SPDX licence; L2 holds it to the permissive list.
     pub licence: String,
+    /// What a finding's `why` says when the tool gives no summary line
+    /// (SR-LAW-12 decision 7); `{rule}` is the tool's rule. Never empty.
+    pub why: String,
     /// On when installed and `[adapters] enabled` is not set (SR-LINTER
     /// decision 2).
     pub default: bool,
@@ -67,6 +70,7 @@ struct RawManifest {
     name: String,
     binary: String,
     licence: String,
+    why: String,
     default: bool,
     languages: Vec<String>,
     version_args: Vec<String>,
@@ -85,6 +89,9 @@ struct RawManifest {
 /// Parse one manifest.
 pub fn parse_manifest(file: &str, text: &str) -> Result<Manifest, String> {
     let raw: RawManifest = toml::from_str(text).map_err(|e| format!("{file}: {e}"))?;
+    if raw.why.trim().is_empty() {
+        return Err(format!("{file}: `why` is empty: a mapping needs the summary a finding's `why` falls back on (L12 decision 7)"));
+    }
     let languages = raw
         .languages
         .iter()
@@ -102,6 +109,7 @@ pub fn parse_manifest(file: &str, text: &str) -> Result<Manifest, String> {
         name: raw.name,
         binary: raw.binary,
         licence: raw.licence,
+        why: raw.why,
         default: raw.default,
         languages,
         version_args: raw.version_args,

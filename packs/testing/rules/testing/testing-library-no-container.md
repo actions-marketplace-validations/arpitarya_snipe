@@ -108,9 +108,12 @@ utils:
 match:
   kind: call_expression
   all:
-    - has: { field: function, kind: member_expression, regex: '(^|\.)container\.(querySelector|querySelectorAll|getElementsByClassName|getElementsByTagName|getElementById)$' }
+    - has: { field: function, kind: member_expression, pattern: $Q, regex: '(^|\.)container\.(querySelector|querySelectorAll|getElementsByClassName|getElementsByTagName|getElementById)$' }
     - inside: { stopBy: end, kind: program, has: { kind: import_statement, has: { field: source, regex: '@testing-library/' } } }
-message: "Query with Testing Library, not through `container`"
+message:
+  what: "`$Q` queries the DOM through `container`"
+  why: "`container` queries test markup structure, not what the user sees, so they break on harmless refactors and miss accessibility regressions"
+  after_fix: "You replace it with a Testing Library query by role, label or text, which needs knowing what the user sees; the test then follows the user's view and no longer depends on markup details"
 ```
 
 ## How to fix

@@ -18,7 +18,10 @@ match:
   kind: identifier
   regex: '^List$'
   inside: {kind: generic_type, inside: {kind: type, stopBy: end}}
-message: "Write `list`"
+message:
+  what: "`$$MATCH` in this annotation is the `typing` alias of the builtin `list`"
+  why: "The `typing` aliases have been deprecated since Python 3.9 in favour of the builtin generics, so they are extra imports that may be removed in a future release"
+  after_fix: "`list` replaces it with the same meaning; the builtin generic needs Python 3.9 or later, and the `typing` import may now be unused"
 fix: "list"
 ```
 

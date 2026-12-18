@@ -33,7 +33,10 @@ match:
           - kind: rest_type
           - kind: function_type
           - kind: nested_type_identifier
-message: "Label every element of this tuple, or none"
+message:
+  what: "`$$MATCH` labels some tuple elements and not others"
+  why: "A partly labelled tuple documents some positions and leaves the reader to guess what the others mean"
+  after_fix: "You either label every element (which means choosing a name for each unlabelled position) or remove the labels; the tuple's type is unchanged, only its documentation"
 ```
 
 ## How to fix

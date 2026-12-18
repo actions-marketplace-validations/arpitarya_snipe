@@ -17,7 +17,7 @@ since: 0.5.0
 ```snipe
 match:
   kind: call
-  has: {field: function, regex: '^(dataclasses\.)?field$'}
+  has: {field: function, pattern: $F, regex: '^(dataclasses\.)?field$'}
   not:
     inside:
       kind: assignment
@@ -26,7 +26,10 @@ match:
       inside: {kind: expression_statement, inside: {kind: block, inside: {kind: class_definition}}}
 where:
   $$MATCH: {imported-from: dataclasses}
-message: "`field()` works only as a dataclass attribute's value"
+message:
+  what: "`$F()` is called outside the value of a dataclass attribute"
+  why: "`field()` only has an effect as the default of an annotated attribute in a dataclass body; anywhere else it returns an inert `Field` object that does nothing, so the value you meant to build is never produced"
+  after_fix: "Use `$F()` only as the value of an annotated attribute in a `@dataclass`, or write the plain value instead; which one is meant is yours to decide, and the object then holds a real value"
 ```
 
 ## How to fix

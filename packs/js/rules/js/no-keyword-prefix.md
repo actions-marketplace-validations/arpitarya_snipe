@@ -22,7 +22,10 @@ match:
   any:
     - inside: { kind: variable_declarator, field: name }
     - inside: { kind: function_declaration, field: name }
-message: "A name starting with `new` or `class` reads like the keyword; rename it"
+message:
+  what: "The name `$$MATCH` begins with the keyword `new` or `class`"
+  why: "`newUser` reads like `new User` at a glance, so a reader mistakes a plain variable for a construction or a class"
+  after_fix: "You pick a new name and rename every use of `$$MATCH`; behaviour is the same once all uses are renamed"
 ```
 
 ## How to fix

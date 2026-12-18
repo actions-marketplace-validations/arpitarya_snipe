@@ -15,7 +15,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: "$A.filter($F)[0]"
-message: "Use `.find()`"
+message:
+  what: "`$A.filter(...)[0]` builds a whole filtered array just to read its first element"
+  why: "`filter` runs the callback on every element and allocates an array although only the first match is used, while `find` stops at the first match"
+  after_fix: "`$A.find(...)` takes the same callback and returns the same first match, or `undefined` when there is none; the result is the same and less work is done"
 fix: "$A.find($F)"
 ```
 

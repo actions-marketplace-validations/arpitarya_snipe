@@ -30,7 +30,10 @@ match:
     - pattern: $E.insertAdjacentHTML($P, $V)
 where:
   $V: { from_source: { tables: [sources/llm] } }
-message: "`$V` is model output and reaches a place where it runs or is parsed as markup"
+message:
+  what: "`$V` is model output and reaches a place where it runs or is parsed as markup"
+  why: "Model output follows its input, so a prompt injected through a web page, an email or a file can make it write code, markup or SQL that then runs with the program's rights"
+  after_fix: "You parse the output as data and check it against a schema, or write it as text; what the program may still do with model output is a design decision that changes what the feature can do"
 ```
 
 ## How to fix

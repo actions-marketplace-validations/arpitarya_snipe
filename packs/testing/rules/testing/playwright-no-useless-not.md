@@ -110,7 +110,10 @@ match:
     - all: [{ pattern: "expect($A).not.toBeHidden($$$R)" }, { pattern: $W1 }]
     - all: [{ pattern: "expect($A).not.toBeEnabled($$$R)" }, { pattern: $W2 }]
     - all: [{ pattern: "expect($A).not.toBeDisabled($$$R)" }, { pattern: $W3 }]
-message: "Use the matcher for this state"
+message:
+  what: "`$$MATCH` negates a state that has its own matcher"
+  why: "`not.toBeVisible()` and its siblings have a direct opposite (`toBeHidden()`), which reads plainly and waits for the state it names"
+  after_fix: "The call becomes the opposite matcher with the same argument; the assertion means the same, only written positively"
 fix:
   - replace: { target: $W0, with: 'expect($A).toBeHidden($$$R)' }
   - replace: { target: $W1, with: 'expect($A).toBeVisible($$$R)' }

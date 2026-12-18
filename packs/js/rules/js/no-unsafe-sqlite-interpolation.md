@@ -23,7 +23,10 @@ constraints:
     kind: template_string
     regex: '^`\s*(?i:select|insert|update|delete|create|drop|alter|replace|with|pragma)\b'
     has: { kind: template_substitution }
-message: "Bind the values as parameters instead of interpolating them"
+message:
+  what: "`$DB.$M` receives an SQL template with `${...}` values written into it"
+  why: "An interpolated value becomes part of the SQL text, so a quote in it changes the statement, which is SQL injection"
+  after_fix: "You put `?` or `:name` where each value goes and bind the values when you run the statement; the query then treats them as data, and the code that supplies them needs to change"
 ```
 
 ## How to fix

@@ -63,7 +63,7 @@ export function registerActions(context: vscode.ExtensionContext, binaryPath: ()
 
   reg("snipe.askAgent", async (a) => {
     const file = vscode.workspace.asRelativePath(vscode.Uri.parse(a.uri));
-    const prompt = `Fix the snipe finding ${a.rule} at ${file}:${a.line + 1}: ${a.message}. \`snipe explain ${a.rule}\` says what the rule wants; run \`snipe check ${file}\` when done.`;
+    const prompt = `Fix the snipe finding ${a.rule} at ${file}:${a.line + 1}:\n${a.message}\n\`snipe explain ${a.rule}\` says what the rule wants; run \`snipe check ${file}\` when done.`;
     try {
       await vscode.commands.executeCommand("workbench.action.chat.open", { query: prompt });
     } catch {

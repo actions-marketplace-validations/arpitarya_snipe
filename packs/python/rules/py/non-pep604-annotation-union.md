@@ -26,7 +26,10 @@ match:
   - has:
       kind: type_parameter
       has: {kind: type, nthChild: 2, pattern: $B}
-message: Write `$A | $B`
+message:
+  what: "`Union[$A, $B]` is the long form of `$A | $B`"
+  why: "The `|` operator is shorter and needs no `typing` import, so a two-member `Union[...]` adds noise and an import to the annotation"
+  after_fix: "`$A | $B` means the same type; the `|` form in annotations needs Python 3.10, or `from __future__ import annotations` on older versions"
 fix: $A | $B
 ```
 

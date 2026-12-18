@@ -33,7 +33,10 @@ match:
     - any:
         - all: [{pattern: $SAME}, {has: {field: body, all: [{has: {nthChild: 1, kind: expression_statement, has: {kind: call, pattern: $F.write($X)}}}, {not: {has: {nthChild: 2}}}]}}]
         - all: [{pattern: $OTHER}, {has: {field: body, all: [{has: {nthChild: 1, kind: expression_statement, has: {kind: call, pattern: $F.write($E)}}}, {not: {has: {nthChild: 2}}}, {not: {has: {kind: expression_statement, has: {kind: call, pattern: $F.write($X)}}}}]}}]
-message: "Write `$F.writelines(...)`"
+message:
+  what: "This loop only writes to `$F`, one item at a time"
+  why: "The loop spells out in several lines what one `writelines` call says, and leaves the loop variable bound after it"
+  after_fix: "`$F.writelines(...)` replaces the loop and writes the same text; the loop variable is no longer bound after it, and any newline the loop added stays in the generator expression"
 fix:
   - replace: {target: $SAME, with: "$F.writelines($Y)"}
   - replace: {target: $OTHER, with: "$F.writelines($E for $X in $Y)"}

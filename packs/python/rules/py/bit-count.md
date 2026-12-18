@@ -18,7 +18,10 @@ match:
   pattern: bin($X).count("1")
 constraints:
   X: {kind: identifier}
-message: "Write `$X.bit_count()`"
+message:
+  what: "`bin($X).count(\"1\")` builds a binary string just to count set bits"
+  why: "`bin` allocates a string of every bit and `count` scans it, while `int.bit_count` counts the set bits directly and says what it does"
+  after_fix: "`$X.bit_count()` returns the same number; it needs Python 3.10 or later and `$X` to be an `int`"
 fix: "$X.bit_count()"
 ```
 

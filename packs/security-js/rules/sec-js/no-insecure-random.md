@@ -36,7 +36,10 @@ match:
         - regex: '(?is)^["'']?[\w$]*(token|secret|passw(or)?d|passwd|pwd|nonce|salt|otp|csrf|session|api_?key|uuid|guid|reset|invite|verification)[\w$]*["'']?\s*:.*Math\.random\(\)'
     - pattern: crypto.pseudoRandomBytes($$$P)
     - pattern: pseudoRandomBytes($$$P)
-message: "This value is meant to be unguessable, but `Math.random()` can be predicted"
+message:
+  what: "A value meant to be unguessable is made with `Math.random()` or `pseudoRandomBytes` (line $$LINE)"
+  why: "`Math.random()` is predictable: its next value can be worked out from a few earlier ones, so an attacker can guess a token, nonce or password made from it; `pseudoRandomBytes` may return predictable bytes"
+  after_fix: "`crypto.randomUUID()` replaces the value; its length and alphabet differ from the old token, so anything that checks the token's shape must follow, and a numeric code needs `crypto.randomInt`"
 fix:
   - replace: { target: $E, with: "crypto.randomUUID()" }
 ```

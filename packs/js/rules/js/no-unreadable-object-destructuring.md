@@ -21,7 +21,10 @@ match:
   any:
     - has: { field: key, kind: computed_property_name }
     - has: { field: value, kind: array_pattern }
-message: "Read this property in its own statement"
+message:
+  what: "`$$MATCH` in an object pattern packs a computed key or an array pattern into one step"
+  why: "A computed key or a nested array pattern inside an object pattern does two operations at once, and the reader has to unpack the pattern to see what is read from where"
+  after_fix: "You write the property read as its own statement, such as `const value = object[key]`; the same value is read, split across plain statements"
 ```
 
 ## How to fix

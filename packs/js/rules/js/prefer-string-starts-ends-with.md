@@ -20,7 +20,10 @@ match:
   has: { field: function, has: { field: object, kind: regex, not: { has: { kind: regex_flags } }, has: { kind: regex_pattern, regex: '^\^[A-Za-z0-9 _-]+$', pattern: $P } } }
 transform:
   Q: { substring: { source: $P, startChar: 1 } }
-message: "Use `.startsWith()` for a fixed prefix"
+message:
+  what: "A regex test of the fixed prefix `$P` is used on `$S` where `startsWith` is enough"
+  why: "A regex is built and run only to compare the start of the string with plain text, which is slower and harder to read than a direct prefix check"
+  after_fix: "`$S.startsWith(\"…\")` with the text after `^` replaces it; `.test()` accepted a `null` or number quietly but `startsWith` throws on a value that is not a string, so make sure `$S` is one"
 fix: '$S.startsWith("$Q")'
 ```
 

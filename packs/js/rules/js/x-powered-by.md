@@ -27,7 +27,10 @@ match:
           - pattern: "$X.disable('x-powered-by')"
           - pattern: "helmet($$$H)"
           - pattern: "$X.hidePoweredBy($$$H)"
-message: "Disable the X-Powered-By header"
+message:
+  what: "The Express app `$APP` does not turn off the `X-Powered-By` header"
+  why: "The header tells every client which framework, and so which known weaknesses, the server has, which helps an attacker pick an exploit"
+  after_fix: "A line `$APP.disable(\"x-powered-by\");` after the app is made stops the header being sent; check that no middleware sets it back"
 fix:
   - insert-after: "\n$APP.disable(\"x-powered-by\");"
 ```

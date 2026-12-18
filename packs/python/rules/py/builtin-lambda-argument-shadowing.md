@@ -29,7 +29,10 @@ where:
   $N: {not: {in: ignorelist}}
 transform:
   T: { replace: { source: $N, replace: '^(.*)$', by: '${1}_' } }
-message: "`$N` hides the builtin of that name"
+message:
+  what: "The lambda parameter `$N` is named after the builtin `$N`"
+  why: "The builtin is hidden in the lambda's body, so a call to `$N(...)` there calls the argument instead"
+  after_fix: "`$N` is renamed in the lambda's parameters and body; a caller that passes it by keyword must change too, so the rename is reviewed"
 fix:
   - rename-symbol-local: {target: $N, to: $T}
 ```

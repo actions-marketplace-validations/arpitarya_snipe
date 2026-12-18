@@ -21,7 +21,10 @@ match:
   any:
     - all: [{ pattern: Array.from($ONE).fill($VAL) }, { pattern: $CALL }]
     - regex: ''
-message: "`Array.from({ length }, () => value)` builds the array in one step"
+message:
+  what: "`$$MATCH` builds an array and then overwrites it with `fill`"
+  why: "It makes the array in one pass and fills it in a second, and `fill` evaluates its value once, so an object or call there is shared by every element"
+  after_fix: "The value moves into `Array.from`'s mapper, which runs once per element: one pass, and a call or object literal now yields a fresh value for each element instead of one shared one"
 fix:
   - replace: { target: $CALL, with: "Array.from($ONE, () => $VAL|arrow-body)" }
 ```

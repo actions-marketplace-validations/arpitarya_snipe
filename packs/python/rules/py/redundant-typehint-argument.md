@@ -32,7 +32,10 @@ match:
   inside:
     kind: type
     inside: {kind: assignment, field: type}
-message: "This union repeats a type"
+message:
+  what: "The annotation `$$MATCH` repeats a type in its union"
+  why: "The repeat adds nothing to the type and suggests that a different type was meant"
+  after_fix: "The duplicate is dropped, leaving a single type (or `None` for `Optional[None]`); the annotation accepts the same values"
 fix:
   - replace: { target: $U, with: "$A" }
   - replace: { target: $N, with: "None" }

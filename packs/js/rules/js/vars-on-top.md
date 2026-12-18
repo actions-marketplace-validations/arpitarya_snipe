@@ -47,7 +47,10 @@ match:
   any:
     - not: { inside: { any: [{ matches: top-scope }, { kind: export_statement }] } }
     - follows: { stopBy: end, not: { matches: allowed-before } }
-message: "Move this `var` to the top of its scope"
+message:
+  what: "This `var` declaration is not at the top of its function or file (line $$LINE)"
+  why: "`var` is hoisted to the top of the function anyway, and one inside a block still belongs to the whole function, so its position hides its real scope"
+  after_fix: "Moving the declaration to the top shows its real scope, and the assignment can stay where it was; moving an initialiser can move its side effects, so you do the move"
 ```
 
 ## How to fix

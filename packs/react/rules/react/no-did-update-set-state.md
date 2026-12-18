@@ -21,7 +21,10 @@ match:
     stopBy: { any: [{ kind: function_declaration }, { kind: function_expression }, { kind: arrow_function }, { kind: method_definition }] }
     kind: method_definition
     has: { field: name, regex: '^componentDidUpdate$' }
-message: "`this.setState` in `componentDidUpdate` renders twice"
+message:
+  what: "`this.setState` runs directly in `componentDidUpdate` (line $$LINE)"
+  why: "The update renders the component again and, without a guard on the changed props or state, triggers `componentDidUpdate` again in an endless loop"
+  after_fix: "You compute the value in `render` or move the update into an event handler, so the update no longer re-triggers itself; the component stops rendering twice per change"
 ```
 
 ## How to fix

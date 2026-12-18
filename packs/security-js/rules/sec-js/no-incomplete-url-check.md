@@ -39,7 +39,10 @@ match:
     - all:
         - pattern: $RE.test($U)
         - regex: '^/[^^/][^/]*\\\.(com|org|net|io|dev|app|co|edu|gov|ai|cloud|xyz|info|me|us|uk|de|in)[^$]*/[gimsuy]*\.test\('
-message: "A substring test on a URL passes for hosts the author did not mean, such as `example.com.evil.com`"
+message:
+  what: "`$$MATCH` checks a URL or host with a substring test"
+  why: "`url.includes(\"example.com\")` is true for `https://evil.com/?example.com` and `https://example.com.evil.com`, so an attacker passes the check with a URL of their own (open redirect, SSRF or origin bypass)"
+  after_fix: "The check compares the parsed `URL` hostname or origin instead; you pick exact host or host with subdomains, and values that do not parse are now rejected"
 fix:
   choices:
     - label: exact host

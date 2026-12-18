@@ -108,7 +108,11 @@ utils:
 match:
   kind: call_expression
   matches: hook-call
-message: "Call a setup helper from the test instead of a hook"
+  has: { field: function, pattern: $HOOK }
+message:
+  what: "`$HOOK` sets up state shared by every test in its block"
+  why: "Setup in a hook is shared state that each test reads implicitly, so a reader cannot see from the test what it starts with and a change to the hook silently alters every test below it"
+  after_fix: "A helper function that each test calls makes the setup explicit and local; the tests then repeat that call, and any teardown the hook did must be handled by hand"
 ```
 
 ## How to fix

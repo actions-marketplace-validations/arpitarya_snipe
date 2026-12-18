@@ -18,7 +18,10 @@ match:
   kind: expression_statement
   regex: '^\.\.\.$'
   inside: {kind: block, has: {nthChild: 2}, inside: {kind: class_definition}}
-message: "Remove the `...`"
+message:
+  what: "A `...` statement sits in a class body that has other members (line $$LINE)"
+  why: "`...` is only a placeholder for an empty body; next to real members it is dead noise that suggests the class is unfinished"
+  after_fix: "The `...` line is deleted; the class body still holds its other members and behaves the same"
 fix: [remove]
 ```
 

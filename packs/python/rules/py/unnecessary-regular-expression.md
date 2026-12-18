@@ -20,7 +20,10 @@ constraints:
   P: {kind: string, regex: '^["''][^.*+?^$()\[\]{}|\\]*["'']$'}
   R: {kind: string, regex: '^["''][^\\]*["'']$'}
   S: {not: {kind: keyword_argument}}
-message: "No regex here; use `$S.replace($P, $R)`"
+message:
+  what: "`re.sub($P, $R, $S)` uses a regex for a plain string"
+  why: "The pattern has no regex characters, so a regex is compiled and run for a fixed-text swap, and the code reads as if a pattern were involved"
+  after_fix: "It becomes `$S.replace($P, $R)`; the text result is the same, but `str.replace` needs a `str` (not bytes) and the `count` and `flags` keywords are not available"
 fix: "$S.replace($P, $R)"
 ```
 

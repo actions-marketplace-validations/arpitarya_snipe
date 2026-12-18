@@ -20,7 +20,10 @@ match:
   regex: '^Promise$'
 where:
   $$MATCH: builtin
-message: "`Promise` is the global; import a promise library for environments without it"
+message:
+  what: "`$$MATCH` here is the global promise, not one imported or declared in this file"
+  why: "In an environment without a native `Promise` the global is `undefined`, so the first use fails with a `ReferenceError` or `TypeError` instead of using the polyfill the project meant to rely on"
+  after_fix: "Importing a promise library (such as `bluebird`) makes this name refer to that library, which works where the native one is missing; you choose the library, and its behaviour may differ slightly from the native one"
 ```
 
 ## How to fix

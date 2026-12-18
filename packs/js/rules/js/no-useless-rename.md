@@ -27,7 +27,10 @@ match:
     all:
     - has: {field: key, kind: property_identifier, pattern: $N}
     - has: {field: value, kind: identifier, pattern: $N}
-message: '`$N` is renamed to itself'
+message:
+  what: "`$N` is renamed to itself"
+  why: "The rename does nothing and makes the reader look for a second name that is not there"
+  after_fix: "`$N` is written once; the binding is the same"
 fix: $N
 ```
 

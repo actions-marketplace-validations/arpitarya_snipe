@@ -20,7 +20,10 @@ match:
   kind: identifier
 where:
   $$MATCH: [write, { binding: function }]
-message: "`$$MATCH` is a function declaration; don't assign to it"
+message:
+  what: "`$$MATCH` is a function declaration and is assigned a new value"
+  why: "Overwriting a declared function is almost always a mistake, and every later call then runs something other than the function the reader sees declared"
+  after_fix: "The new value goes in its own variable and the declaration stays as written; if the function must be replaceable you declare it with `let` as a function expression"
 ```
 
 ## How to fix

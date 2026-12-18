@@ -21,7 +21,10 @@ constraints:
   F: { regex: '^(isNaN|isFinite)$' }
 where:
   $F: builtin
-message: "Use `Number.$F()`; the global converts its argument first"
+message:
+  what: "The global `$F` is called on `$X`, and it converts its argument first"
+  why: "The global coerces the argument to a number, so `isNaN(\"abc\")` is true and `isFinite(\"5\")` is true, which is rarely what a check on a real number means"
+  after_fix: "`Number.$F($X)` does no conversion, so a string or other non-number now gives `false`; check any caller that passed a string and relied on the coercion"
 fix: "Number.$F($X)"
 ```
 

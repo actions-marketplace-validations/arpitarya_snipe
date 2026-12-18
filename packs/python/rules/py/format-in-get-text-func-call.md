@@ -21,7 +21,10 @@ match:
     - has: {field: arguments, all: [{has: {nthChild: 1, kind: call, pattern: '$S.format($$$A)'}}, {not: {has: {nthChild: 2}}}]}
 constraints:
   S: {kind: string}
-message: "Translate the template, then format it"
+message:
+  what: "`$F` translates text after `.format()` has already filled it in"
+  why: "The catalogue gets a different string every time, so no translation matches and the user sees the untranslated text"
+  after_fix: "`.format` moves outside the call, so the template is translated and then filled in; a catalogue entry made under the old filled-in text, if any, no longer matches"
 fix: "$F($S).format($$$A)"
 ```
 

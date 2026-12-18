@@ -107,7 +107,10 @@ utils:
 match:
   kind: expression_statement
   has: { any: [{ kind: call_expression, has: { field: function, regex: '\.waitForNavigation$' } }, { kind: await_expression, has: { kind: call_expression, has: { field: function, regex: '\.waitForNavigation$' } } }] }
-message: "Wait for the URL instead of `waitForNavigation`"
+message:
+  what: "`$$MATCH` waits for a navigation with a deprecated call"
+  why: "`waitForNavigation` races the action that triggers it, so it can miss a navigation that already happened and hang until the timeout"
+  after_fix: "The call is deleted; the test no longer waits for the page to move, so add `await expect(page).toHaveURL(...)` or `page.waitForURL(...)` with the URL you expect"
 fix: [remove]
 ```
 

@@ -32,7 +32,10 @@ match:
                 - has: { field: function, kind: attribute, has: { field: object, kind: identifier, pattern: $D } }
               inside: { kind: expression_statement, stopBy: neighbor }
     - kind: keyword_argument
-message: "Assign the result instead of passing `inplace=True`"
+message:
+  what: "`$$MATCH` changes the object in place"
+  why: "`inplace=True` rarely saves memory, makes the method return `None`, which breaks a chained call, and is being deprecated across pandas"
+  after_fix: "The argument is removed and the result is assigned back to the same name; any other reference to the old object no longer sees the change, so confirm none relies on it"
 fix:
   - remove: $K
   - insert-before: { target: $C, text: "$D = " }

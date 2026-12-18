@@ -17,12 +17,18 @@ A module exports only a default (`export default`); named exports are not used. 
 ```snipe
 match:
   kind: export_statement
+  pattern: $E
   not:
     any:
       - regex: '^export\s+default\b'
       - regex: '^export\s+type\b'
       - has: { field: declaration, any: [{ kind: type_alias_declaration }, { kind: interface_declaration }] }
-message: "Export this as the module's default"
+transform:
+  HEAD: { replace: { source: $E, replace: '(?s)^(export\s*\{[^}]*\}|[^{=;]*?)\s*(?:[{=;].*)?$', by: '$1' } }
+message:
+  what: "`$HEAD` is a named export, but the project exports only defaults"
+  why: "A project that picks default-only exports gives each module one entry point; a named export breaks that pattern for its importers"
+  after_fix: "You make the module's one export its default and change every importer from `{ name }` to a default import; each importer's binding changes with it"
 ```
 
 ## How to fix

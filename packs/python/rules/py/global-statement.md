@@ -18,7 +18,10 @@ A function does not rebind module variables with `global`.
 match:
   kind: global_statement
   inside: {kind: function_definition, stopBy: end}
-message: "Pass the value in and return it instead of using `global`"
+message:
+  what: "`$$MATCH` lets this function rebind a module variable"
+  why: "Global state changed from inside functions makes the program's behaviour depend on the order of calls, which is hard to test and to follow"
+  after_fix: "You pass the value in as a parameter and return the new value, or keep the state on an object; callers then own the state and must use the returned value"
 ```
 
 ## How to fix

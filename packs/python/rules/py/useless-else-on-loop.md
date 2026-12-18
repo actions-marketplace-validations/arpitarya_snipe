@@ -18,7 +18,10 @@ A `for` or `while` loop has an `else` only when its body can `break`.
 match:
   kind: else_clause
   inside: {any: [{kind: for_statement}, {kind: while_statement}], not: {has: {field: body, has: {stopBy: end, kind: break_statement}}}}
-message: "The loop never breaks, so `else` always runs; dedent its body"
+message:
+  what: "This loop's `else` clause belongs to a loop that has no `break` (line $$LINE)"
+  why: "An `else` on a loop runs only when the loop is not left by `break`; with no `break` it always runs, so the `else` looks like a branch but is not one"
+  after_fix: "You remove `else:` and dedent its body to follow the loop; the body still runs exactly as often as before, since only the indentation changes"
 ```
 
 ## How to fix

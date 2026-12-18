@@ -18,6 +18,7 @@ A `let` declared without a value carries a type annotation.
 match:
   kind: variable_declarator
   all:
+  - has: {field: name, pattern: $N}
   - not:
       has: {field: type, regex: .}
   - not:
@@ -27,7 +28,10 @@ match:
       regex: ^let\b
       not:
         inside: {kind: ambient_declaration}
-message: Give this `let` a type annotation or an initial value
+message:
+  what: "`let $N` has no type and no value"
+  why: "Without an annotation its type is `any` until control-flow analysis guesses, so type errors slip past"
+  after_fix: "Add a type (`let $N: number;`) or an initial value; you choose it, and the compiler then checks every assignment to `$N`"
 ```
 
 ## How to fix

@@ -123,7 +123,10 @@ match:
     - all: [{ pattern: "waitForElementToBeRemoved(() => screen.getAllByAltText($$$A))" }, { pattern: $W13 }]
     - all: [{ pattern: "waitForElementToBeRemoved(() => screen.getAllByTitle($$$A))" }, { pattern: $W14 }]
     - all: [{ pattern: "waitForElementToBeRemoved(() => screen.getAllByTestId($$$A))" }, { pattern: $W15 }]
-message: "Use `queryBy` in `waitForElementToBeRemoved`"
+message:
+  what: "`$$MATCH` waits for removal with a `getBy` query"
+  why: "A `getBy` callback throws once the element is gone, which ends the wait with an error instead of the removal it is waiting for"
+  after_fix: "The query becomes `queryBy` or `queryAllBy`, which return `null` or an empty list once the element is gone; `queryBy` no longer throws for a missing element, so check the test still waits for the right thing"
 fix:
   - replace: { target: $W0, with: 'waitForElementToBeRemoved(() => screen.queryByRole($$$A))' }
   - replace: { target: $W1, with: 'waitForElementToBeRemoved(() => screen.queryByLabelText($$$A))' }

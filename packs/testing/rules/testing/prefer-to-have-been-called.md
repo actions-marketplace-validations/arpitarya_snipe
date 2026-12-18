@@ -108,7 +108,10 @@ match:
   any:
     - all: [{ pattern: "expect($A).toHaveBeenCalledTimes(0)" }, { pattern: $W0 }]
     - all: [{ pattern: "expect($A).not.toHaveBeenCalledTimes(0)" }, { pattern: $W1 }]
-message: "Use `not.toHaveBeenCalled()` for a mock that was not called"
+message:
+  what: "`$A` is asserted to have been called zero times with a count of `0`"
+  why: "A count of `0` hides the intent that the mock must not be called, and the failure message does not list the calls that were made"
+  after_fix: "`expect($A).not.toHaveBeenCalled()` (or its positive form) asserts the same thing and lists the calls on failure; the test passes or fails as before"
 fix:
   - replace: { target: $W0, with: 'expect($A).not.toHaveBeenCalled()' }
   - replace: { target: $W1, with: 'expect($A).toHaveBeenCalled()' }

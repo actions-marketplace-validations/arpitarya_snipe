@@ -24,7 +24,10 @@ match:
       has: { field: argument, pattern: $E }
       inside: { kind: expression_statement }
     - kind: unary_expression
-message: "Do not use `void`"
+message:
+  what: "`$$MATCH` uses the `void` operator"
+  why: "`void 0` is `undefined` written obscurely, and `void promise` hides a promise that is left unhandled"
+  after_fix: "For `void` on a literal, `undefined` takes its place with the same value; a `void e;` statement becomes the bare expression `e;` and is offered for review, since the `void` may mark an unhandled promise left on purpose"
 auto_when:
   has: { field: argument, any: [{ kind: number }, { kind: string }, { kind: 'null' }, { kind: 'true' }, { kind: 'false' }] }
 fix:

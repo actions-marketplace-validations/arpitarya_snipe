@@ -17,9 +17,10 @@ impl Project {
             .into_iter()
             .filter_map(|o| {
                 let rel = o.file.strip_prefix(self.root()).map(snipe_core::normalize_path).unwrap_or_else(|_| snipe_core::normalize_path(&o.file));
-                let message = format!(
-                    "`{}` is turned off in {} with no `reason`, and `[rules] require_reason` is on: write `\"{}\" = {{ severity = \"off\", reason = \"<why>\" }}`",
-                    o.rule, o.place, o.rule
+                let message = snipe_core::MessageParts::new(
+                    format!("`{}` is turned off in {} with no `reason`", o.rule, o.place),
+                    "`[rules] require_reason` is on, so a rule turned off has to say why, or nobody can tell later whether it is still needed",
+                    format!("Writing `\"{}\" = {{ severity = \"off\", reason = \"<why>\" }}` changes only the config; the rule stays off", o.rule),
                 );
                 self.at_line(&rel, o.line.unwrap_or(1), OFF_WITHOUT_REASON, message)
             })

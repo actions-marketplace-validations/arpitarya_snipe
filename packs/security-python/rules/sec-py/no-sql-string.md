@@ -23,6 +23,7 @@ match:
         - has:
             field: function
             regex: '^((.*\.)?(execute|executemany|executescript|raw|read_sql|read_sql_query)|RawSQL|text|sa\.text|sqlalchemy\.text)$'
+            pattern: $FN
         - has:
             field: arguments
             has:
@@ -33,7 +34,7 @@ match:
                 - { kind: call, has: { field: function, regex: '\.format$' } }
     - kind: call
       all:
-        - { has: { field: function, regex: '\.extra$' } }
+        - { has: { field: function, regex: '\.extra$', pattern: $FN } }
         - has:
             field: arguments
             has:
@@ -50,7 +51,10 @@ match:
                         - { kind: string, has: { kind: interpolation } }
                         - { kind: binary_operator, has: { field: operator, regex: '^(%|\+)$' } }
                         - { kind: call, has: { field: function, regex: '\.format$' } }
-message: 'This SQL is built from a string; pass the values as parameters'
+message:
+  what: "`$FN` is given SQL built from a string"
+  why: "A value that is part of the statement text can change the statement, so input such as `' OR 1=1 --` reads or alters data it should not (CWE-89)"
+  after_fix: "Write the statement with placeholders and pass the values as parameters so the driver quotes them; the placeholder style depends on the driver, and table or column names need an allow-list"
 ```
 
 ## How to fix

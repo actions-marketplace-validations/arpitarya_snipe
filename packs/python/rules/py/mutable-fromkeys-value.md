@@ -18,7 +18,10 @@ match:
   pattern: dict.fromkeys($K, $V)
 constraints:
   V: {any: [{kind: list}, {kind: dictionary}, {kind: set}]}
-message: "Every key shares this one value; use a comprehension"
+message:
+  what: "`dict.fromkeys($K, $V)` stores one shared `$V` under every key"
+  why: "`fromkeys` does not copy its value, so every key points at the same object and changing one entry changes all of them"
+  after_fix: "A comprehension `{key: $V for key in $K}` builds a new value per key; code that relied on the entries being shared will now see separate ones"
 fix: "{key: $V for key in $K}"
 ```
 

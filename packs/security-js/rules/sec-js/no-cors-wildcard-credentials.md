@@ -26,7 +26,10 @@ match:
         kind: pair
         stopBy: end
         regex: '^["'']?credentials["'']?\s*:\s*true\s*$'
-message: "Every origin is allowed together with credentials; any site can use the visitor's session"
+message:
+  what: "`$$MATCH` allows every origin together with credentials"
+  why: "`origin: true` reflects whatever origin asks, so any website can make the visitor's browser send its cookies to your API and read the answers (cross-site data theft)"
+  after_fix: "You list the origins that may call the API, or drop `credentials: true`; sites not on the list can no longer make credentialed calls"
 ```
 
 ## How to fix

@@ -15,7 +15,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: "Math.sqrt(2)"
-message: "Use `Math.SQRT2`"
+message:
+  what: "`Math.sqrt(2)` recomputes a constant the language already provides (line $$LINE)"
+  why: "The square root of 2 is computed on each call although `Math.SQRT2` holds it, and the call hides that this is a well-known constant"
+  after_fix: "`Math.SQRT2` is the same value and replaces the call"
 fix: "Math.SQRT2"
 ```
 

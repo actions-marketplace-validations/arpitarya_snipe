@@ -17,7 +17,10 @@ match:
   kind: boolean_operator
   has: {field: operator, regex: '^and$'}
   inside: {kind: boolean_operator, has: {field: operator, regex: '^or$'}}
-message: "Parenthesize the `and` inside `or`"
+message:
+  what: "`$$MATCH` mixes `and` inside `or` with no parentheses"
+  why: "`and` binds tighter than `or`, which few readers remember, so the grouping is easy to misread and a later edit can change it by accident"
+  after_fix: "Parentheses are added around the `and`; the grouping is the one Python already used, so the result is the same"
 fix: "($$MATCH)"
 ```
 

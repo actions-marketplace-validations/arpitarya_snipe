@@ -18,14 +18,17 @@ Nothing is imported or required from `bun` or `bun:*` (`bun:test`, `bun:sqlite`,
 match:
   any:
     - kind: import_statement
-      has: { field: source, kind: string, regex: '^["'']bun(:[^"'']*)?["'']$' }
+      has: { field: source, kind: string, pattern: $MOD, regex: '^["'']bun(:[^"'']*)?["'']$' }
     - kind: export_statement
-      has: { field: source, kind: string, regex: '^["'']bun(:[^"'']*)?["'']$' }
+      has: { field: source, kind: string, pattern: $MOD, regex: '^["'']bun(:[^"'']*)?["'']$' }
     - kind: call_expression
       all:
         - has: { field: function, regex: '^(require|import)$' }
-        - has: { field: arguments, has: { kind: string, regex: '^["'']bun(:[^"'']*)?["'']$' } }
-message: "Do not use a Bun-specific module"
+        - has: { field: arguments, has: { kind: string, pattern: $MOD, regex: '^["'']bun(:[^"'']*)?["'']$' } }
+message:
+  what: "`$MOD` is a Bun-only module and is loaded here"
+  why: "A `bun` or `bun:` module exists only inside the Bun runtime, so code that loads one fails with a module-not-found error on Node.js, Deno or in the browser"
+  after_fix: "You replace it with the Node.js or web-standard equivalent for the API used; which one fits depends on the `bun` feature, and the code then runs outside Bun as well"
 ```
 
 ## How to fix

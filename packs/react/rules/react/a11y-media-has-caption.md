@@ -19,7 +19,7 @@ match:
   any:
   - kind: jsx_self_closing_element
     all:
-    - has: {field: name, regex: ^(audio|video)$}
+    - has: {field: name, regex: ^(audio|video)$, pattern: $M}
     - not:
         has: {kind: jsx_attribute, regex: ^muted\b}
     - not:
@@ -27,7 +27,7 @@ match:
   - kind: jsx_element
     has:
       field: open_tag
-      has: {field: name, regex: ^(audio|video)$}
+      has: {field: name, regex: ^(audio|video)$, pattern: $M}
       not:
         any:
         - has: {kind: jsx_attribute, regex: ^muted\b}
@@ -43,7 +43,10 @@ match:
             - {kind: jsx_self_closing_element}
           - has: {field: name, regex: ^track$}
           - has: {kind: jsx_attribute, regex: '^kind=["'']captions["'']'}
-message: Add a `<track kind="captions">` to this media element
+message:
+  what: "`<$M>` can play sound but has no `<track kind=\"captions\">`"
+  why: "Deaf and hard-of-hearing users get nothing from audio or video without captions, so the spoken content is lost to them"
+  after_fix: "You add a `<track kind=\"captions\" src=\"...\">` with a captions file, or `muted` if there is no sound; the media then has text for its audio"
 ```
 
 ## How to fix

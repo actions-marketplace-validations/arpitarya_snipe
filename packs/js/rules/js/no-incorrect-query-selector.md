@@ -18,7 +18,10 @@ match:
   any:
     - pattern: "$D.querySelectorAll($S)[0]"
     - pattern: "$D.querySelectorAll($S).at(0)"
-message: "Use `querySelector`"
+message:
+  what: "The first element of `querySelectorAll($S)` is taken with `[0]` or `.at(0)`"
+  why: "`querySelectorAll` collects every match before the first is picked, where `querySelector` stops at the first match, so the page does extra work for one element"
+  after_fix: "`querySelector($S)` returns the same first element; with no match it gives `null` where the list gave `undefined`, so check code that compares with `undefined`"
 fix: "$D.querySelector($S)"
 ```
 

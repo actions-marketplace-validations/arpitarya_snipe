@@ -30,7 +30,10 @@ match:
       all:
       - has:
           nthChild: 2
-message: A relative URL needs no leading `./`
+message:
+  what: "This `new URL(path, base)` starts its relative path with `./` (line $$LINE)"
+  why: "`./x` and `x` resolve to the same URL against a base, so the prefix adds length and a second spelling for the same thing, which breaks a consistent style"
+  after_fix: "Removing the leading `./` from the first argument gives the same resolved URL; you edit each string by hand"
 ```
 
 ## How to fix

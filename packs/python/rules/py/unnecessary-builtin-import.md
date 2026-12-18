@@ -17,7 +17,10 @@ match:
   kind: import_from_statement
   regex: '^from\s+(builtins|six\.moves|io)\s+import\s+(open|str|bytes|range|map|filter|zip|input|object|int|chr|dict|list|round|super|pow|next|ascii|oct|hex)(\s*,\s*(open|str|bytes|range|map|filter|zip|input|object|int|chr|dict|list|round|super|pow|next|ascii|oct|hex))*$'
   not: {regex: '^from\s+io\s+import\s+(?:[a-z, ]*[^o, ][a-z]*)'}
-message: "These are builtins; remove the import"
+message:
+  what: "`$$MATCH` imports names Python 3 already provides"
+  why: "The names are builtins, so the import does nothing and suggests a Python 2 compatibility layer that is no longer needed"
+  after_fix: "The import line is removed; the builtins of the same names are used instead, so behaviour does not change"
 fix: [remove]
 ```
 

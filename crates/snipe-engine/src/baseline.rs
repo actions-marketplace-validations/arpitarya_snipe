@@ -14,7 +14,7 @@ use snipe_baseline::{
     AUTHOR_RULE, AddOptions, BaselineFile, Baselines, Context, DEPRECATED_RULE, Date, Deprecation, Exceptions, OnTouch, Occurrence, Policy, Registry,
     STALE_RULE, WITHOUT_EXPIRY_RULE,
 };
-use snipe_core::{Diagnostic, FixClass, Language, LineIndex};
+use snipe_core::{Diagnostic, FixClass, Language, LineIndex, MessageParts};
 use snipe_graph::Graph;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -58,15 +58,56 @@ pub(crate) struct Ran {
     pub project: bool,
 }
 
-fn config_error(project_root_file: Option<&Path>, e: String) -> EngineError {
-    EngineError::Config(snipe_config::ConfigError::new(project_root_file.map(Path::to_path_buf), e))
+/// A baseline or registry file that could not be written.
+fn save_failed(rel: &str, e: impl std::fmt::Display) -> EngineError {
+    EngineError::usage(
+        format!("{rel}: {e}"),
+        "the file could not be written, so the change would be lost and the next run would see the old one",
+        "the change is saved and the next run reads it",
+    )
+}
+
+/// A subcommand that reads git history, run where git cannot answer.
+fn needs_git(what: &str, e: String) -> EngineError {
+    EngineError::usage(
+        format!("{what} needs git: {e}"),
+        "the answer is read from the commits, and git did not give them",
+        format!("{what} reads the history and answers"),
+    )
+}
+
+/// A `HEAD` commit date that is not a date.
+fn bad_date(e: String) -> EngineError {
+    EngineError::usage(
+        format!("the `HEAD` commit date is unreadable: {e}"),
+        "a duration such as `90d` is counted back from the `HEAD` commit's date, never the wall clock, and that date did not parse",
+        "the duration is counted back from `HEAD`'s date",
+    )
+}
+
+fn config_error(project_root_file: Option<&Path>, what: String, why: &str, after: &str) -> EngineError {
+    EngineError::Config(snipe_config::ConfigError::new(project_root_file.map(Path::to_path_buf), what, why, after))
 }
 
 /// The baselines and deprecations of a project root, read at load.
 pub(crate) fn load(config: &snipe_config::Config) -> Result<(Baselines, Option<Deprecations>, Exceptions), EngineError> {
     let root = &config.root_dir;
-    let baselines = Baselines::load(root).map_err(|e| config_error(None, e))?;
-    let registry = Registry::load(root).map_err(|e| config_error(None, e))?;
+    let baselines = Baselines::load(root).map_err(|e| {
+        config_error(
+            None,
+            e,
+            "a baseline file that cannot be read would let its old findings back in, or hide new ones, so the run stops",
+            "the baselines load and the run starts",
+        )
+    })?;
+    let registry = Registry::load(root).map_err(|e| {
+        config_error(
+            None,
+            e,
+            "the deprecation registry says which symbols are retired, and one that cannot be read would let their uses pass",
+            "the registry loads and the run starts",
+        )
+    })?;
     let table = config.files.first().and_then(|f| f.raw.deprecation.as_ref());
     let defaults = match table {
         Some(d) => snipe_baseline::registry::defaults(&snipe_baseline::registry::DefaultsTable {
@@ -78,9 +119,23 @@ pub(crate) fn load(config: &snipe_config::Config) -> Result<(Baselines, Option<D
         }),
         None => Ok(Policy::default()),
     }
-    .map_err(|e| config_error(config.root_file(), e))?;
+    .map_err(|e| {
+        config_error(
+            config.root_file(),
+            e,
+            "the `[deprecation]` defaults decide when a retired symbol starts to warn and when it fails, and a date or number that does not parse decides nothing",
+            "the deprecation dates are computed from the defaults",
+        )
+    })?;
     let exceptions = match config.files.first().and_then(|f| f.raw.exceptions.as_ref()) {
-        Some(x) => Exceptions::from_table(x.require_expiry, x.warn_days).map_err(|e| config_error(config.root_file(), e))?,
+        Some(x) => Exceptions::from_table(x.require_expiry, x.warn_days).map_err(|e| {
+            config_error(
+                config.root_file(),
+                e,
+                "`[exceptions]` decides when an exception is flagged as running out, and a value that does not parse decides nothing",
+                "exceptions are flagged by the settings you give",
+            )
+        })?,
         None => Exceptions::default(),
     };
     let named = config.named_rule_ids().iter().any(|(id, _)| id == DEPRECATED_RULE);
@@ -93,10 +148,22 @@ pub(crate) fn load(config: &snipe_config::Config) -> Result<(Baselines, Option<D
 /// A date flag or variable, checked at load: a bad one is a usage error.
 pub(crate) fn check_dates(options: &crate::EngineOptions) -> Result<(), EngineError> {
     if let Some(d) = &options.as_of {
-        Date::parse(d).map_err(|e| EngineError::Usage(format!("--as-of: {e}")))?;
+        Date::parse(d).map_err(|e| {
+            EngineError::usage(
+                format!("--as-of: {e}"),
+                "expiry and deprecation dates are judged against this date and never the wall clock, so it must be a calendar date",
+                "dates are judged as of the date you give",
+            )
+        })?;
     }
     if let Some(d) = &options.as_of_env {
-        Date::parse(d).map_err(|e| EngineError::Usage(format!("SNIPE_AS_OF: {e}")))?;
+        Date::parse(d).map_err(|e| {
+            EngineError::usage(
+                format!("SNIPE_AS_OF: {e}"),
+                "expiry and deprecation dates are judged against this date and never the wall clock, so it must be a calendar date",
+                "dates are judged as of the date you give",
+            )
+        })?;
     }
     Ok(())
 }
@@ -187,13 +254,18 @@ impl Project {
             let layers = self.config.layers_for(&src.abs);
             let Some(severity) = meta_severity(&layers, DEPRECATED_RULE) else { continue };
             let replacement = d.and_then(|d| d.replacement.as_deref());
-            let mut message = format!("`{}` is deprecated", short(&u.symbol));
-            if let Some(r) = replacement {
-                message.push_str(&format!("; use `{}`", short(r)));
-            }
+            let mut why = "the symbol is on the project's deprecation list, so new code should not depend on it".to_owned();
             if let Some(expires) = policy.expires {
-                message.push_str(&format!(" (expires {expires})"));
+                why.push_str(&format!(" (expires {expires})"));
             }
+            let parts = MessageParts::new(
+                format!("`{}` is deprecated and this line uses it", short(&u.symbol)),
+                why,
+                match replacement {
+                    Some(r) => format!("Replacing it with `{}` removes this finding; check that the replacement's behaviour is what the caller needs", short(r)),
+                    None => "Replacing this use removes this finding; the deprecation's reason says what to use instead".to_owned(),
+                },
+            );
             let mut steps = vec![match replacement {
                 Some(r) => format!("Replace `{}` with `{r}`.", u.symbol),
                 None => format!("Replace this use of `{}`, which is deprecated.", u.symbol),
@@ -210,7 +282,10 @@ impl Project {
                 end_byte: u.span.1,
                 start: index.position(u.span.0),
                 end: index.position(u.span.1),
-                message,
+                message: parts.joined(),
+                what: Some(parts.what),
+                why: Some(parts.why),
+                after_fix: Some(parts.after_fix),
                 fix: FixClass::Manual,
                 edits: Vec::new(),
                 steps,
@@ -288,11 +363,12 @@ impl Project {
             let abs = self.root().join(&s.file);
             let layers = self.config.layers_for(&abs);
             let what = s.symbol.as_deref().map(|x| format!(" uses of `{x}`")).unwrap_or_default();
-            let message = format!(
-                "The baseline of `{}` allows {}{what} in this file, which now has {}: run `snipe baseline prune` (or `snipe fix`) to lower it",
-                s.rule, s.allowed, s.found
+            let parts = MessageParts::new(
+                format!("The baseline of `{}` allows {}{what} in this file, which now has {}", s.rule, s.allowed, s.found),
+                "the baseline allows more than the file still has, so new findings up to the old count would pass unseen",
+                "`snipe baseline prune` (or `snipe fix`) lowers the count to what the file has; no source file changes",
             );
-            report.diagnostics.extend(meta_diagnostic(&s.file, &layers, STALE_RULE, message));
+            report.diagnostics.extend(meta_diagnostic(&s.file, &layers, STALE_RULE, parts));
         }
     }
 
@@ -320,7 +396,7 @@ impl Project {
 
     /// An engine diagnostic on one line of a project file (a baseline file,
     /// the registry): the line's text is its range.
-    pub(crate) fn at_line(&self, rel: &str, line: u32, rule: &str, message: String) -> Option<Diagnostic> {
+    pub(crate) fn at_line(&self, rel: &str, line: u32, rule: &str, message: MessageParts) -> Option<Diagnostic> {
         let abs = self.root().join(rel);
         let layers = self.config.layers_for(&abs);
         let mut d = meta_diagnostic(rel, &layers, rule, message)?;
@@ -358,11 +434,19 @@ impl Project {
             let rel = snipe_baseline::file::rel_path(&b.rule);
             for e in b.entries.iter().filter(|e| self.evaluated(ran, &b.rule, &e.file)) {
                 if require && self.entry_expires(e).is_none() {
-                    let m = format!("The baseline entry of `{}` for `{}` has no `expires`, and `[exceptions] require_expiry` is on", b.rule, e.file);
+                    let m = MessageParts::new(
+                        format!("The baseline entry of `{}` for `{}` has no `expires`", b.rule, e.file),
+                        "`[exceptions] require_expiry` is on, so every exception must say when it ends",
+                        "Adding `expires = <date>` changes only this entry; the exception holds until that date",
+                    );
                     report.diagnostics.extend(self.at_line(&rel, e.line, WITHOUT_EXPIRY_RULE, m));
                 }
                 if let Some(a) = e.added_by.as_deref().filter(|a| !valid_email(a)) {
-                    let m = format!("The baseline entry of `{}` for `{}` has `added_by = \"{a}\"`, which is not an email address", b.rule, e.file);
+                    let m = MessageParts::new(
+                        format!("The baseline entry of `{}` for `{}` has `added_by = \"{a}\"`", b.rule, e.file),
+                        "`added_by` must be an email address, so nobody can be asked about this exception",
+                        "Writing an email address there changes only this entry; the exception keeps working",
+                    );
                     report.diagnostics.extend(self.at_line(&rel, e.line, AUTHOR_RULE, m));
                 }
             }
@@ -370,11 +454,19 @@ impl Project {
         let Some(dep) = self.deprecations.as_ref().filter(|_| ran.project && self.deprecations_on()) else { return };
         for d in &dep.registry.deprecated {
             if require && d.policy.expires.is_none() {
-                let m = format!("The deprecation of `{}` has no `expires`, and `[exceptions] require_expiry` is on", d.symbol);
+                let m = MessageParts::new(
+                    format!("The deprecation of `{}` has no `expires`", d.symbol),
+                    "`[exceptions] require_expiry` is on, so every deprecation must say when its uses become errors",
+                    "Adding `expires = <date>` changes only this registry entry; uses stay allowed until that date",
+                );
                 report.diagnostics.extend(self.at_line(snipe_baseline::REGISTRY_REL, d.line, WITHOUT_EXPIRY_RULE, m));
             }
             if let Some(a) = d.added_by.as_deref().filter(|a| !valid_email(a)) {
-                let m = format!("The deprecation of `{}` has `added_by = \"{a}\"`, which is not an email address", d.symbol);
+                let m = MessageParts::new(
+                    format!("The deprecation of `{}` has `added_by = \"{a}\"`", d.symbol),
+                    "`added_by` must be an email address, so nobody can be asked about this deprecation",
+                    "Writing an email address there changes only this registry entry; the deprecation keeps working",
+                );
                 report.diagnostics.extend(self.at_line(snipe_baseline::REGISTRY_REL, d.line, AUTHOR_RULE, m));
             }
         }
@@ -484,7 +576,11 @@ impl Project {
                 };
                 let message = match expected {
                     Ok(who) if who.eq_ignore_ascii_case(by) => continue,
-                    Ok(who) => format!("{what} names `{by}` as its author, but git names `{who}`"),
+                    Ok(who) => MessageParts::new(
+                        format!("{what} names `{by}` as its author"),
+                        format!("git names `{who}` as the author of this line, so `added_by` does not say who added it"),
+                        "Setting `added_by` to the real author changes only this entry; the exception keeps working",
+                    ),
                     Err(e) => {
                         report.warnings.push(format!("`added_by` of {file}:{blame_line} not checked against git: {e}"));
                         continue;
@@ -522,7 +618,7 @@ impl Project {
         let changed = snipe_baseline::prune(&self.baselines, counts, &evaluated);
         let mut out = Vec::new();
         for b in changed {
-            Baselines::save(self.root(), &b).map_err(|e| EngineError::Usage(format!("{}: {e}", snipe_baseline::file::rel_path(&b.rule))))?;
+            Baselines::save(self.root(), &b).map_err(|e| save_failed(&snipe_baseline::file::rel_path(&b.rule), e))?;
             out.push(snipe_baseline::file::rel_path(&b.rule));
             if b.entries.is_empty() {
                 self.baselines.rules.remove(&b.rule);
@@ -541,10 +637,18 @@ impl Project {
         let known = rule == DEPRECATED_RULE || self.rules.get(rule).is_some() || snipe_rules::engine_rule(rule).is_some();
         if !known {
             let near = snipe_config::did_you_mean(rule, self.rules.rules.iter().map(|r| r.rule.id.as_str())).map(|n| format!("; did you mean `{n}`?")).unwrap_or_default();
-            return Err(EngineError::Usage(format!("unknown rule `{rule}`{near}")));
+            return Err(EngineError::usage(
+                format!("unknown rule `{rule}`{near}"),
+                "no pack in `extends` and no local rule has this id, so a baseline for it would grandfather nothing",
+                "the baseline is added for the rule you meant",
+            ));
         }
         if rule == DEPRECATED_RULE && self.deprecations.is_none() {
-            return Err(EngineError::Usage(format!("`{DEPRECATED_RULE}` has nothing to baseline: there is no `{}` (`snipe deprecate` writes one)", snipe_baseline::REGISTRY_REL)));
+            return Err(EngineError::usage(
+                format!("`{DEPRECATED_RULE}` has nothing to baseline: there is no `{}`", snipe_baseline::REGISTRY_REL),
+                "the rule reports uses of the symbols the registry lists, and the project has no registry",
+                "`snipe deprecate` writes the registry, and then its existing uses can be baselined",
+            ));
         }
         let only = self.options.rules.replace(vec![rule.to_owned()]);
         let counted = self.counts(files);
@@ -571,7 +675,7 @@ impl Project {
                 added_by: options.added_by.as_deref(),
             },
         );
-        Baselines::save(&root, &b).map_err(|e| EngineError::Usage(format!("{}: {e}", snipe_baseline::file::rel_path(rule))))?;
+        Baselines::save(&root, &b).map_err(|e| save_failed(&snipe_baseline::file::rel_path(rule), e))?;
         self.baselines.insert(b.clone());
         Ok(b)
     }
@@ -581,9 +685,15 @@ impl Project {
     /// a CODEOWNERS entry covers the baseline folder.
     pub fn baseline_ratchet(&self, reference: &str) -> Result<Ratchet, EngineError> {
         let root = self.root();
-        let usage = |e: String| EngineError::Usage(format!("baseline check needs git: {e}"));
+        let usage = |e: String| needs_git("baseline check", e);
         let base = git::merge_base(root, reference).map_err(usage)?;
-        let before = Baselines::from_texts(&git::files_at(root, &base, ".snipe/baseline").map_err(usage)?).map_err(|e| EngineError::Usage(format!("at {reference}: {e}")))?;
+        let before = Baselines::from_texts(&git::files_at(root, &base, ".snipe/baseline").map_err(usage)?).map_err(|e| {
+            EngineError::usage(
+                format!("at {reference}: {e}"),
+                "the baseline files as they were at the merge base could not be read, so there is nothing to compare the current ones with",
+                "the check compares the baselines now with the baselines then",
+            )
+        })?;
         let loosened = snipe_baseline::loosened(&before, &self.baselines);
         let top = PathBuf::from(git::toplevel(root).map_err(usage)?);
         let top = std::fs::canonicalize(&top).unwrap_or(top);
@@ -605,7 +715,7 @@ impl Project {
     /// before the window opens the series. Warnings are returned.
     pub fn baseline_history(&self, since: Option<&str>, by: By, rule: Option<&str>) -> Result<(History, Vec<String>), EngineError> {
         let root = self.root();
-        let usage = |e: String| EngineError::Usage(format!("baseline history needs git: {e}"));
+        let usage = |e: String| needs_git("baseline history", e);
         git::toplevel(root).map_err(usage)?;
         let folder = ".snipe/baseline";
         let mut warnings = Vec::new();
@@ -619,7 +729,7 @@ impl Project {
                 let days = s.strip_suffix(['d', 'w']).and_then(|n| n.parse::<i64>().ok()).map(|n| n * if s.ends_with('w') { 7 } else { 1 });
                 let start = match (Date::parse(s), days) {
                     (Ok(d), _) => Some(d),
-                    (_, Some(n)) => Some(Date::parse(&git::head_date(root).map_err(usage)?).map_err(EngineError::Usage)?.add_days(-n)),
+                    (_, Some(n)) => Some(Date::parse(&git::head_date(root).map_err(usage)?).map_err(bad_date)?.add_days(-n)),
                     _ => None,
                 };
                 if let Some(start) = start {
@@ -627,7 +737,13 @@ impl Project {
                     let (before, within): (Vec<_>, Vec<_>) = all.into_iter().partition(|c| Date::parse(&c.1).is_ok_and(|d| d < start));
                     (within, before.into_iter().last())
                 } else {
-                    let base = git::resolve(root, s).map_err(EngineError::Usage)?;
+                    let base = git::resolve(root, s).map_err(|e| {
+                        EngineError::usage(
+                            format!("`{s}` is not a date, a duration or a git ref: {e}"),
+                            "`--since` is a date, a duration such as `90d`, or a ref, and this is none of those, so there is no starting point",
+                            "the history starts from the point you name",
+                        )
+                    })?;
                     let range = git::commits_touching(root, Some(&format!("{base}..HEAD")), folder).map_err(usage)?;
                     let date = git::commit_date(root, &base).map_err(usage)?;
                     (range, Some((base, date)))
@@ -661,9 +777,20 @@ impl Project {
     pub fn deprecate(&mut self, d: &Deprecation, reason: Option<&str>) -> Result<BaselineFile, EngineError> {
         let path = snipe_baseline::registry::registry_path(self.root());
         let existing = std::fs::read_to_string(&path).unwrap_or_default();
-        let mut registry = if existing.is_empty() { Registry::default() } else { Registry::parse(&existing).map_err(|e| config_error(None, format!("{}: {e}", snipe_baseline::REGISTRY_REL)))? };
+        let mut registry = if existing.is_empty() { Registry::default() } else { Registry::parse(&existing).map_err(|e| {
+                config_error(
+                    None,
+                    format!("{}: {e}", snipe_baseline::REGISTRY_REL),
+                    "adding a symbol to a registry that cannot be read would overwrite what is in it",
+                    "the registry loads, and the new symbol is added to it",
+                )
+            })? };
         if registry.find(&d.symbol).is_some() {
-            return Err(EngineError::Usage(format!("`{}` is already in {}", d.symbol, snipe_baseline::REGISTRY_REL)));
+            return Err(EngineError::usage(
+                format!("`{}` is already in {}", d.symbol, snipe_baseline::REGISTRY_REL),
+                "a symbol has one entry, and a second would give it two sets of dates",
+                "the symbol keeps the entry it has; edit that one to change its dates",
+            ));
         }
         let mut text = existing.clone();
         if text.is_empty() {
@@ -675,9 +802,9 @@ impl Project {
         text.push('\n');
         text.push_str(&snipe_baseline::registry::entry_text(d));
         if let Some(parent) = path.parent() {
-            std::fs::create_dir_all(parent).map_err(|e| EngineError::Usage(format!("{}: {e}", snipe_baseline::REGISTRY_REL)))?;
+            std::fs::create_dir_all(parent).map_err(|e| save_failed(snipe_baseline::REGISTRY_REL, e))?;
         }
-        std::fs::write(&path, &text).map_err(|e| EngineError::Usage(format!("{}: {e}", snipe_baseline::REGISTRY_REL)))?;
+        std::fs::write(&path, &text).map_err(|e| save_failed(snipe_baseline::REGISTRY_REL, e))?;
         registry.deprecated.push(d.clone());
         let defaults = self.deprecations.as_ref().map(|x| x.defaults.clone()).unwrap_or_default();
         self.deprecations = Some(Deprecations { registry, defaults });

@@ -16,7 +16,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: 'os.makedirs($P)'
-message: "Use pathlib: `Path.mkdir(parents=True)`"
+message:
+  what: "`os.makedirs($P)` creates `$P` through the `os` string API"
+  why: "Path work split between `os` and `pathlib` is harder to read and the string result does not compose with other path calls"
+  after_fix: "`pathlib.Path($P).mkdir(parents=True)` creates the same directories; it raises if `$P` already exists, as `os.makedirs` does, and `pathlib` must be imported"
 fix: 'pathlib.Path($P).mkdir(parents=True)'
 ```
 

@@ -23,7 +23,10 @@ match:
     - pattern: $X.size < 0
     - pattern: 0 > $X.length
     - pattern: 0 > $X.size
-message: "A length is never negative; this comparison is always false"
+message:
+  what: "`$X`'s length or size is compared as less than 0"
+  why: "A length or size is never negative, so the comparison is always false and the branch under it is dead; usually `=== 0` was meant"
+  after_fix: "You compare with what was meant, usually `=== 0`; the branch then runs for an empty `$X` instead of never running"
 ```
 
 ## How to fix

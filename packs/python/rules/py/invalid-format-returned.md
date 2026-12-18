@@ -17,12 +17,15 @@ since: 0.5.0
 ```snipe
 match:
   kind: return_statement
-  has: {nthChild: 1, any: [{kind: integer}, {kind: float}, {kind: 'true'}, {kind: 'false'}, {kind: none}, {kind: list}, {kind: dictionary}, {kind: tuple}, {kind: set}]}
+  has: {nthChild: 1, pattern: $R, any: [{kind: integer}, {kind: float}, {kind: 'true'}, {kind: 'false'}, {kind: none}, {kind: list}, {kind: dictionary}, {kind: tuple}, {kind: set}]}
   inside:
     kind: function_definition
     stopBy: {any: [{kind: function_definition}, {kind: lambda}]}
     has: {field: name, regex: '^__format__$'}
-message: "`__format__` must return a str"
+message:
+  what: "`__format__` is made to return the literal `$R`, which is not a `str`"
+  why: "`format(obj)` and f-strings call `__format__` and raise `TypeError` when the result is not a string, so formatting the object crashes"
+  after_fix: "Return a `str` from `__format__`; the text is yours to decide, and formatting then works"
 ```
 
 ## How to fix

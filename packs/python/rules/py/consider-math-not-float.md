@@ -19,7 +19,10 @@ match:
   all:
   - has: {field: function, regex: ^float$}
   - has: {field: arguments, regex: '^\(\s*["''](inf|INF|Inf)["'']\s*\)$'}
-message: Write `math.inf`
+message:
+  what: "`$$MATCH` parses a string to get infinity"
+  why: "The call parses a string at run time to produce a constant, and the string hides that the value is a fixed `inf`"
+  after_fix: "`math.inf` is the same value with no parsing; `math` must be imported in the file, or the name is undefined"
 fix: math.inf
 ```
 

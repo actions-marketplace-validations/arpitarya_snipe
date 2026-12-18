@@ -27,7 +27,10 @@ utils:
 match:
   matches: docstring
   regex: '^[rRuU]?(?:"""|'''''')\s*\S[^\n]*?[^.!?\s][ \t]*(\n|(?:"""|''''''))'
-message: "End the summary with punctuation"
+message:
+  what: "A docstring's summary line ends without punctuation (line $$LINE)"
+  why: "The summary is a sentence, and tools that join it into other text read it as one, so a missing stop runs it into what follows"
+  after_fix: "A period is added at the end of the summary inside the docstring; the docstring's text changes by that one character and code behaviour does not"
 fix:
   - edit-text: {pattern: '^([rRuU]?(?:"""|'''''')\s*\S[^\n]*?[^.!?\s])([ \t]*(?:\n|(?:"""|'''''')))', replace: '$1.$2'}
 ```

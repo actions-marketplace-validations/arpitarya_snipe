@@ -28,7 +28,10 @@ match:
   inside: { kind: program }
 constraints:
   N: { any: [{ kind: identifier }] }
-message: "Declare `$N` with `export default`"
+message:
+  what: "`$N` is declared on its own and exported later with `export default $N;`"
+  why: "The export is hidden at the end of the file instead of sitting where `$N` is declared, so a reader has to scroll to learn what the module exports"
+  after_fix: "The declaration gets `export default` in front and the trailing `export default $N;` is removed; the module exports the same value, so imports are unaffected"
 fix:
   - insert-before: { target: $DECL, text: "export default " }
   - remove

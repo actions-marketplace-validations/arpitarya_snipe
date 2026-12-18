@@ -30,7 +30,10 @@ match:
       inside:
         any: [{kind: if_statement}, {kind: elif_clause}]
         has: {field: condition, has: {kind: call, stopBy: end, has: {field: function, regex: '^(isinstance|issubclass|callable)$'}}}
-message: "Raise `TypeError` for a value of the wrong type"
+message:
+  what: "A failed type check raises `$E` instead of `TypeError`"
+  why: "`TypeError` is the exception for a value of the wrong type, and callers catch it by that name, so a different exception slips past their handlers"
+  after_fix: "The raise uses `TypeError`; a caller that caught `$E` for this case will no longer catch it, and one that catches `TypeError` now does"
 fix: TypeError
 ```
 

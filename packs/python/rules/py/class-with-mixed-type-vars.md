@@ -20,7 +20,10 @@ match:
   inside:
     kind: argument_list
     inside: {kind: class_definition, has: {kind: type_parameter}}
-message: "Remove `Generic[...]`; the type parameters already make the class generic"
+message:
+  what: "`$$MATCH` is a base of a class that already has type parameters"
+  why: "A class written `class A[T]` is already generic, and listing `Generic[...]` beside the type parameters is a TypeError when the class is created"
+  after_fix: "The `Generic[...]` base is removed and the type parameters stay; check that its type variables are the class's own parameters so no generic is lost"
 fix: [remove]
 ```
 

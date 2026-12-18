@@ -24,7 +24,10 @@ match:
     inside: { kind: labeled_statement, has: { field: label, pattern: $L } }
 transform:
   B: { replace: { source: $S, replace: '^(break|continue)\s+[^\s;]+', by: '$1' } }
-message: "`$L` is the innermost loop already; drop the label"
+message:
+  what: "`$S` names label `$L`, which is already the innermost loop or `switch`"
+  why: "A bare `break` or `continue` here targets the same statement, so the label adds nothing and makes readers look for another target"
+  after_fix: "The label is dropped from the statement, which jumps to the same place; delete the `$L:` label itself if nothing else uses it"
 fix: "$B"
 ```
 

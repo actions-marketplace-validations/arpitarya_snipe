@@ -22,7 +22,10 @@ match:
     - pattern: import($X)
 constraints:
   X: { not: { any: [ { kind: string }, { regex: '^`[^`$]*`$' } ] } }
-message: "The module name here is not a literal; whatever sets `$X` chooses the code that runs"
+message:
+  what: "The module name `$X` is not a literal"
+  why: "A module name built from a value lets that value choose which file runs, so an attacker who reaches it runs code from a path they pick"
+  after_fix: "You name the module with a literal or pick it from a table of literals, or check the name against an allow-list; names outside the list can no longer be loaded"
 ```
 
 ## How to fix

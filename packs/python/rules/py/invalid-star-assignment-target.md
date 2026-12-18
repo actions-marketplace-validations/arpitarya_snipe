@@ -17,7 +17,10 @@ since: 0.5.0
 match:
   kind: assignment
   has: {field: left, kind: list_splat_pattern, pattern: $T}
-message: "A starred target must be inside a tuple or list"
+message:
+  what: "`$T` is a starred name used alone as the whole assignment target"
+  why: "A lone starred target is a `SyntaxError` when the module is compiled, though the parser accepts it, so the module cannot be imported and the error appears only when it runs"
+  after_fix: "The target becomes `($T,)`, a one-item tuple, which binds the rest as a list; confirm that a list is what you want, since the unstarred form never worked"
 fix:
   - replace: { target: $T, with: "($T,)" }
 ```

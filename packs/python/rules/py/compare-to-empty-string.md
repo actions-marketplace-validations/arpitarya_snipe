@@ -18,7 +18,10 @@ since: 0.5.0
 match:
   kind: comparison_operator
   regex: '(==|!=)\s*[rbuRBU]*(""|'''')$|^[rbuRBU]*(""|'''')\s*(==|!=)'
-message: "Test the string's truth instead"
+message:
+  what: "`$$MATCH` compares a value with an empty string"
+  why: "An empty string is already falsy, so the comparison spells out at length what a truth test says"
+  after_fix: "You write `not x` for `x == \"\"` and `x` for `x != \"\"`; a truth test also accepts `None` and other falsy values, so check what the variable can hold first"
 ```
 
 ## How to fix

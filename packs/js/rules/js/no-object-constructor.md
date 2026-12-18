@@ -22,7 +22,10 @@ constraints:
   O: { kind: identifier, regex: '^Object$' }
 where:
   $O: builtin
-message: "Use `{}` instead of the `Object` constructor"
+message:
+  what: "`$$MATCH` builds an empty object through the `Object` constructor"
+  why: "`Object` can be shadowed by a local name or redirected, so the call may not return a plain object, and the literal `{}` is shorter and cannot be redirected"
+  after_fix: "`({})` replaces the call and gives the same empty object; it differs only if `Object` was shadowed in this scope, so confirm it was not"
 fix: "({})"
 ```
 

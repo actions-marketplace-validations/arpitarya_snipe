@@ -20,7 +20,10 @@ match:
   all:
   - regex: ^/\*\*[^*/]
   - regex: (?m)^[ \t]*(?:/\*\*|\*)[ \t]*@(?:param|arg|argument)\b[ \t]*(?:\{(?:[^{}\n]|\{(?:[^{}\n]|\{[^{}\n]*\})*\})*\})?[ \t]*(?:\*/|\r?\n[ \t]*\*(?:[ \t]*@|[ \t]*\r?\n|/))
-message: Name the parameter this `@param` documents
+message:
+  what: "A JSDoc `@param` tag has a type but no parameter name (line $$LINE)"
+  why: "A `@param` with only a type cannot be matched to a parameter, so tools ignore it and the parameter stays undocumented"
+  after_fix: "You write the name of the parameter the tag documents after its type; tools can then match the tag to the signature. Which parameter it is for is yours to say"
 ```
 
 ## How to fix

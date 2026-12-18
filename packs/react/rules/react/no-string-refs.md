@@ -20,7 +20,10 @@ match:
     - kind: jsx_attribute
       regex: ^ref=["']
     - pattern: this.refs.$X
-message: "String refs are legacy; use `useRef`, `createRef` or a callback ref"
+message:
+  what: "`$$MATCH` is a string ref"
+  why: "String refs are legacy, slow and removed in React 19, so the ref stops working on upgrade"
+  after_fix: "You create the ref with `useRef` or `createRef`, pass it as `ref={…}` and read `.current`; the element is then reached through an object that React still supports"
 ```
 
 ## How to fix

@@ -20,8 +20,11 @@ match:
   inside: {kind: expression_statement, inside: {kind: block, inside: {kind: class_definition}}}
   all:
     - has: {field: left, regex: '^__slots__$'}
-    - has: {field: right, any: [{kind: integer}, {kind: float}, {kind: none}, {kind: 'true'}, {kind: 'false'}]}
-message: "`__slots__` must name the attributes"
+    - has: {field: right, pattern: $V, any: [{kind: integer}, {kind: float}, {kind: none}, {kind: 'true'}, {kind: 'false'}]}
+message:
+  what: "`__slots__` is set to `$V`, which is not a name or a sequence of names"
+  why: "`__slots__` must be a string or an iterable of strings, so Python raises `TypeError` when the class is created, usually at import time"
+  after_fix: "List the attribute names, such as `__slots__ = (\"a\", \"b\")`; which attributes the class has is yours to decide, and instances then store only those"
 ```
 
 ## How to fix

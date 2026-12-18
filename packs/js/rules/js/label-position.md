@@ -17,6 +17,7 @@ A label is put only on a loop or a `switch`, where `break` and `continue` can us
 ```snipe
 match:
   kind: labeled_statement
+  has: {field: label, pattern: $LABEL}
   not:
     has:
       field: body
@@ -26,7 +27,10 @@ match:
         - kind: while_statement
         - kind: do_statement
         - kind: switch_statement
-message: "Only loops and switches take a label"
+message:
+  what: "The label `$LABEL` is on a statement that is not a loop or a `switch`"
+  why: "A `break` or `continue` can only use a label on a loop or `switch`; on any other statement it is almost always a leftover, or an object literal's key mistaken for a statement"
+  after_fix: "You remove the label, or move it onto the loop it was meant to name; removing it changes nothing at run time unless a `break $LABEL` still points at it, which you must then rewrite"
 ```
 
 ## How to fix

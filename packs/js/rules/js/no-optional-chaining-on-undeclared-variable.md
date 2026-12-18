@@ -22,7 +22,10 @@ match:
   has: { field: object, kind: identifier, pattern: $X }
 where:
   $X: undeclared
-message: "`$X?.` still throws when `$X` is not declared; use `typeof $X !== \"undefined\"` or `globalThis.$X?.`"
+message:
+  what: "`$X?.` is applied to `$X`, which is declared nowhere in this file"
+  why: "`?.` only guards against a `null` or `undefined` value, not a missing variable, so reading an undeclared `$X` still throws a ReferenceError"
+  after_fix: "Declare or import `$X` if its name is a typo, or guard it with `typeof $X !== \"undefined\"` or `globalThis.$X?.` if it is a global; you decide, and the line then stops throwing"
 ```
 
 ## How to fix

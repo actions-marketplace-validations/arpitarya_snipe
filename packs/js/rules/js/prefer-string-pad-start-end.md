@@ -27,7 +27,10 @@ constraints:
   P: { kind: string, regex: '^(".(?:")|''.(?:''))$' }
   N: { kind: number }
   V: { kind: identifier }
-message: "Pad with the string method"
+message:
+  what: "`$V` is padded to width `$N` by hand with `$P.repeat(…)`"
+  why: "`repeat` throws a `RangeError` when `$V` is longer than the width, because the count goes negative, and the code does a manual subtraction that `padStart` and `padEnd` do for you"
+  after_fix: "`padStart` or `padEnd` with width `$N` and fill `$P` replaces the expression; it no longer throws for a wide value and returns it as is, and it assumes `$V` is a string"
 fix:
   - replace: { target: $W1, with: "$V.padStart($N, $P)" }
   - replace: { target: $W2, with: "$V.padEnd($N, $P)" }

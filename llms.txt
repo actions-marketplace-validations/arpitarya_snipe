@@ -1,4 +1,4 @@
-# snipe
+# snipe (snipelint)
 
 > The linter and formatter for code written by people and by AI: one Rust engine, rules as Markdown files, for JavaScript, TypeScript, Python, JSON, YAML, TOML, Markdown, CSS (and SCSS) and HTML. 2973 rules in 27 packs, plus 28 engine rules; every rule has a fix (`auto`, `suggest` or `manual`). Installed as `snipe` from npm or PyPI.
 

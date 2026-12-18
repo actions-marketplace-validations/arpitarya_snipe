@@ -107,7 +107,10 @@ utils:
 match:
   kind: expression_statement
   has: { nthChild: 1, pattern: $C, kind: call_expression, has: { field: function, regex: '(^|\.)getBy(Role|LabelText|PlaceholderText|Text|DisplayValue|AltText|Title|TestId)$' } }
-message: "Assert the query explicitly"
+message:
+  what: "`$C` is a bare query used only to check that the element exists"
+  why: "A bare query asserts by throwing, which reads as setup, so a reader cannot tell that its presence is what the test checks"
+  after_fix: "`expect($C).toBeInTheDocument()` is added around it; the test still fails when the element is missing, but another matcher such as `toBeVisible` may be the one you meant"
 fix: 'expect($C).toBeInTheDocument();'
 ```
 

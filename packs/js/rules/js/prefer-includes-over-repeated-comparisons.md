@@ -31,7 +31,10 @@ constraints:
   A: { matches: operand }
   B: { matches: operand }
   C: { matches: operand }
-message: "Test the candidates with `includes`"
+message:
+  what: "`$X` is compared with `===` against three candidates in a row"
+  why: "The value is written three times with `===` and `||`, so adding or removing a candidate means editing the chain, and it is easy to compare a different variable by mistake"
+  after_fix: "`[$A, $B, $C].includes($X)` tests the same candidates; the array evaluates all three candidates up front even when the first matches, and `includes` treats `NaN` as equal to itself where `===` does not"
 fix: "[$A, $B, $C].includes($X)"
 ```
 

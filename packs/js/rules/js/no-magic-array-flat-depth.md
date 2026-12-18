@@ -20,7 +20,10 @@ match:
   pattern: $A.flat($N)
 constraints:
   N: { kind: number, not: { regex: '^1$' } }
-message: "Name the depth, or comment why it is `$N`"
+message:
+  what: "`.flat($N)` uses a bare depth of `$N`"
+  why: "A bare depth like `$N` hides why the data nests that deep, so a reader cannot tell if the number is a fact about the data or a guess"
+  after_fix: "You name the depth in a constant or comment why it is `$N`; the call flattens the same levels and only the intent becomes visible"
 ```
 
 ## How to fix

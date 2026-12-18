@@ -27,7 +27,10 @@ match:
     kind: block
     inside: {kind: class_definition}
   not: {inside: {kind: function_definition, stopBy: {kind: class_definition}}}
-message: "Name the attribute in lowercase with underscores"
+message:
+  what: "Class attribute `$N` is written in mixedCase"
+  why: "PEP 8 names attributes in lowercase with underscores; mixedCase is the style of neither a variable nor a constant, and readers expect another convention"
+  after_fix: "You rename it, for example to snake_case, and update every read of it through instances and the class in this file and others; a missed read raises AttributeError"
 ```
 
 ## How to fix

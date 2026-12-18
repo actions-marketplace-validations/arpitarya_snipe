@@ -18,7 +18,10 @@ match:
   all:
   - has: {field: function, kind: attribute, regex: \.encode$, pattern: $M}
   - has: {field: arguments, regex: '^\(\s*["''](utf-?8|UTF-?8)["'']\s*\)$'}
-message: UTF-8 is the default; write `.encode()`
+message:
+  what: "`$M` is passed `\"utf-8\"`, which is already the default"
+  why: "UTF-8 is the default for `encode`, so naming it adds an argument a reader must check against the default"
+  after_fix: "The call becomes `$M()`, which encodes as UTF-8 too; the bytes are the same"
 fix: $M()
 ```
 

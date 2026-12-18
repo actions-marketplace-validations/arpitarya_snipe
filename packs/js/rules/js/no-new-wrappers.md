@@ -20,7 +20,10 @@ constraints:
   W: { kind: identifier, regex: '^(String|Number|Boolean)$' }
 where:
   $W: builtin
-message: "Do not use `$W` as a constructor"
+message:
+  what: "`new $W(...)` creates a wrapper object instead of a primitive"
+  why: "A wrapper is an object, so `new Boolean(false)` is truthy and `new String(\"a\") === \"a\"` is false; conditions and comparisons then give wrong results"
+  after_fix: "`$W(...)` returns the primitive, so `===` and truthiness behave like the plain value; check code that relied on it being an object (properties, `instanceof`)"
 fix: "$W($$$A)"
 ```
 

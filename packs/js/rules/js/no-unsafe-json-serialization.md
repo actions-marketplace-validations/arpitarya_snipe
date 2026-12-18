@@ -48,7 +48,10 @@ match:
         - kind: number
         - regex: 'n$'
         - pattern: $BIG
-message: "JSON drops or rejects this value; convert it first"
+message:
+  what: "`$$MATCH` is passed to JSON serialization, which cannot write it as it is"
+  why: "`JSON.stringify` writes a `Map` or `Set` as `{}` so the data silently disappears, and throws a TypeError on a BigInt"
+  after_fix: "The value is converted first, `Array.from` for a `Set`, `Object.fromEntries` for a `Map` and `String` for a BigInt; the JSON now holds the data in that shape, so code that reads it back needs a look"
 fix:
   - replace: { target: $SET, with: "Array.from($SET)" }
   - replace: { target: $MAP, with: "Object.fromEntries($MAP)" }

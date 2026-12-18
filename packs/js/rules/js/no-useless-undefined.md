@@ -15,7 +15,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: "return undefined;"
-message: "A bare `return` already returns `undefined`"
+message:
+  what: "`return undefined;` returns the value a bare `return` already gives (line $$LINE)"
+  why: "A bare `return` already returns `undefined`, so writing it out only adds a word and suggests that something else could have been returned"
+  after_fix: "`return;` takes its place; the function returns `undefined` exactly as before"
 fix: "return;"
 ```
 

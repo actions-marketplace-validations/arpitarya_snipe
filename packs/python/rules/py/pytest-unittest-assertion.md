@@ -17,7 +17,10 @@ In a pytest suite, `self.assertEqual(a, b)` is written `assert a == b`. (Ruff re
 match:
   kind: expression_statement
   has: {kind: call, pattern: 'self.assertEqual($A, $B)'}
-message: "Write `assert $A == $B`"
+message:
+  what: "`self.assertEqual($A, $B)` is a unittest assertion in a pytest suite"
+  why: "A plain `assert` gets pytest's rewritten failure output that shows both sides, which `assertEqual` replaces with unittest's own message"
+  after_fix: "It becomes `assert $A == $B`, which passes and fails on the same values but reports through pytest; the class may still need `TestCase` for other reasons"
 fix: "assert $A == $B"
 ```
 

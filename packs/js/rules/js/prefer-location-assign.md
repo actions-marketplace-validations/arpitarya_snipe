@@ -15,7 +15,10 @@ Navigation is written `location.assign(url)`, not an assignment to `location`.
 ```snipe
 match:
   pattern: "location = $X"
-message: "Use `location.assign()`"
+message:
+  what: "`location = $X` assigns to the global `location` like a variable"
+  why: "Assigning to `location` reads like an ordinary variable write, so the reader does not see that it starts a page navigation"
+  after_fix: "`location.assign($X)` navigates to the same address with the same history entry; only the spelling changes"
 fix: "location.assign($X)"
 ```
 

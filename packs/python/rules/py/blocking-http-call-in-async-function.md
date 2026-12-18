@@ -17,10 +17,13 @@ An `async def` does not call a blocking HTTP client — `requests.get` and the r
 ```snipe
 match:
   kind: call
-  has: {field: function, regex: '^(requests\.(get|post|put|patch|delete|head|options|request)|httpx\.(get|post|put|patch|delete|head|options|request|stream)|urllib\.request\.urlopen|urllib3\.request)$'}
+  has: {field: function, pattern: $F, regex: '^(requests\.(get|post|put|patch|delete|head|options|request)|httpx\.(get|post|put|patch|delete|head|options|request|stream)|urllib\.request\.urlopen|urllib3\.request)$'}
   inside: {kind: function_definition, regex: '^async\s', stopBy: {any: [{kind: function_definition}, {kind: lambda}]}}
 
-message: "This call blocks the event loop"
+message:
+  what: "`$F` is a blocking HTTP call inside an `async def`, so it stops the event loop"
+  why: "While the call waits for the network, no other task on the loop runs, so every other request or timer in the program stalls with it"
+  after_fix: "You use an async client such as `httpx.AsyncClient`, or run the call in a thread with `await asyncio.to_thread(...)`; other tasks then keep running during the wait, and the function awaits the result"
 ```
 
 ## How to fix

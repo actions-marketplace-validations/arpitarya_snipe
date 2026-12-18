@@ -24,7 +24,10 @@ match:
             has:
               regex: 'noopener'
               stopBy: end
-message: "`window.open` without `noopener` leaves `window.opener` set on the new page"
+message:
+  what: "`$$MATCH` opens a page without `noopener`, so it gets `window.opener`"
+  why: "A page opened without `noopener` can use `window.opener` to navigate the opener tab to a phishing page (reverse tabnabbing)"
+  after_fix: "The call passes `\"noopener,noreferrer\"`, so the new page has no `window.opener`; a popup that must send a result back to this page stops being able to"
 fix:
   - replace: "window.open($U, $T, \"noopener,noreferrer\")"
 ```

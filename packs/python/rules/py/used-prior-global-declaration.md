@@ -26,7 +26,10 @@ match:
       stopBy: {any: [{kind: function_definition}, {kind: class_definition}, {kind: lambda}]}
       kind: identifier
       pattern: $N
-message: "`$N` is used before its `global` declaration"
+message:
+  what: "`$N` is used before its `global` declaration in this function"
+  why: "Python refuses to compile a function that names a variable and later declares it `global`, so the whole module fails with a `SyntaxError` and cannot be imported"
+  after_fix: "You move the `global` statement to the top of the function; the earlier lines then read the module's variable instead of a local, so check that is what they meant"
 ```
 
 ## How to fix

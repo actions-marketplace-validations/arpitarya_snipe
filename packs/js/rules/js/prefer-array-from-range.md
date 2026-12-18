@@ -21,7 +21,10 @@ match:
     - pattern: "Array.from(new Array($N).keys())"
 constraints:
   N: { not: { kind: spread_element } }
-message: "Build the range with `Array.from({ length })`"
+message:
+  what: "The indexes of a length-`$N` array are built by spreading `Array($N).keys()`"
+  why: "This allocates a sparse array and an iterator and walks them only to produce the numbers `0` up to the length, where `Array.from` with a length builds the array directly"
+  after_fix: "`Array.from({ length: $N }, (_, index) => index)` returns the same array of indexes"
 fix: "Array.from({ length: $N }, (_, index) => index)"
 ```
 

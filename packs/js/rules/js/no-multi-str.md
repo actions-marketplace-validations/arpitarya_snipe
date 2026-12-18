@@ -16,7 +16,10 @@ A string is not continued onto the next line with a trailing backslash.
 match:
   kind: string
   regex: '\\\r?\n'
-message: "Use a template literal or `+` instead of a backslash at the end of the line"
+message:
+  what: "A string literal is continued onto the next line with a trailing backslash (line $$LINE)"
+  why: "The backslash-newline breaks silently if trailing whitespace follows the backslash, and it hides where the string ends; a template literal or `+` says the same clearly"
+  after_fix: "The backslash and newline are removed, joining the parts into one string; check for the leading whitespace of the next line, which stays in the string"
 fix:
   - edit-text: { pattern: '\\\r?\n', replace: '' }
 ```

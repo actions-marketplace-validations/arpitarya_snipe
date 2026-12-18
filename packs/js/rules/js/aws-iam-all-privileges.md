@@ -30,7 +30,10 @@ match:
   - has:
       field: value
       regex: ^\[\s*.\*.\s*\]$
-message: This statement allows every action; list the actions it needs
+message:
+  what: "`$$MATCH` allows every AWS action in this policy statement"
+  why: "Every action includes deleting resources and changing permissions, so a leaked credential holding this policy owns the account"
+  after_fix: "You must list the actions the principal really needs; afterwards it can do only those, and anything it relied on implicitly will be denied until added"
 ```
 
 ## How to fix

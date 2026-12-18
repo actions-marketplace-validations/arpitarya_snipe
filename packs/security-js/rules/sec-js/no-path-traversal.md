@@ -104,7 +104,10 @@ constraints:
   FS: { regex: '^(fs|fsp|fsPromises|fs\.promises|fse|fsExtra)$' }
 where:
   $P: { from_source: { tables: [sources/express, sources/koa, sources/nextjs] } }
-message: "`$P` comes from the request and chooses which file is used"
+message:
+  what: "`$P` comes from the request and chooses which file is used"
+  why: "A value with `../` in it, or an absolute path, leaves the folder the code meant and reads or overwrites any file the process can reach (path traversal)"
+  after_fix: "You resolve the path against a root and check the result stays inside it, or look the file up by id; which folder the value must stay in is your decision, and paths outside are rejected"
 ```
 
 ## How to fix

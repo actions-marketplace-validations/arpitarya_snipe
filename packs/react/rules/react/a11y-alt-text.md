@@ -24,25 +24,30 @@ match:
   - not:
       has: {kind: jsx_attribute, regex: ^(aria-label|aria-labelledby)\b}
   - any:
-    - has: {field: name, regex: ^img$, pattern: $N}
-      not:
-        has: {kind: jsx_attribute, regex: '^(alt\b|role=["'']?(presentation|none))'}
-    - has: {field: name, regex: ^area$}
+    - all:
+      - has: {field: name, regex: ^img$, pattern: $N}
+      - has: {field: name, pattern: $EL}
+      - not:
+          has: {kind: jsx_attribute, regex: '^(alt\b|role=["'']?(presentation|none))'}
+    - has: {field: name, regex: ^area$, pattern: $EL}
       not:
         has: {kind: jsx_attribute, regex: '^(alt\b|role=["'']?(presentation|none))'}
     - all:
-      - has: {field: name, regex: ^input$}
+      - has: {field: name, regex: ^input$, pattern: $EL}
       - has: {kind: jsx_attribute, regex: '^type=["'']image["'']'}
       - not:
           has: {kind: jsx_attribute, regex: ^alt\b}
-    - has: {field: name, regex: ^object$}
+    - has: {field: name, regex: ^object$, pattern: $EL}
       not:
         has: {kind: jsx_attribute, regex: ^title\b}
 auto_when:
   all:
   - has: {field: name, regex: ^img$}
   - has: {kind: jsx_attribute, regex: '^aria-hidden(=(["'']true|\{\s*true\s*\})|$)'}
-message: 'Give this element alternative text: an `alt` (empty for a decorative image) or an `aria-label`'
+message:
+  what: "`<$EL>` has no alternative text and no `aria-label`"
+  why: "A screen reader announces an image without alternative text by its file name, or skips it, so a user who cannot see it gets noise or nothing"
+  after_fix: "For an `<img>` that is `aria-hidden`, adds `alt=\"\"`, which changes nothing for assistive technology because it is already decorative; any other element needs an `alt` or `aria-label` you write"
 fix:
   - insert-after: { target: $N, text: ' alt=""' }
 ```

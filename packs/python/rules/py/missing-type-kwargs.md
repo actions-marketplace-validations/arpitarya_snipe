@@ -23,7 +23,10 @@ match:
       kind: function_definition
       stopBy: end
       inside: {kind: decorated_definition, has: {kind: decorator, regex: '^@(typing\.)?overload$'}}
-message: "Annotate the parameter"
+message:
+  what: "`$$MATCH` has no type annotation"
+  why: "An unannotated `**kwargs` leaves a type checker unable to check the keyword arguments callers pass and leaves the reader guessing what is accepted"
+  after_fix: "You write the type of the keyword values, for example `**options: str`; callers are then checked against it and the code behaves the same"
 ```
 
 ## How to fix

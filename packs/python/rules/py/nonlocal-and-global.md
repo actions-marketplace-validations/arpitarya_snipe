@@ -19,7 +19,10 @@ match:
   kind: identifier
   pattern: $N
   inside: {kind: nonlocal_statement, inside: {kind: block, has: {kind: global_statement, has: {kind: identifier, pattern: $N}}}}
-message: "`$N` cannot be both nonlocal and global"
+message:
+  what: "`$N` is declared both `nonlocal` and `global` in this function"
+  why: "A name cannot belong to two scopes at once, so Python rejects it with a SyntaxError and the module does not load"
+  after_fix: "Keep the declaration for the scope you mean and delete the other; the name then binds in that one scope and the module imports again"
 ```
 
 ## How to fix

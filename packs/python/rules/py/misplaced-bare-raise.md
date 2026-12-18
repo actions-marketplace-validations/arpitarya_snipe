@@ -19,7 +19,10 @@ match:
   kind: raise_statement
   regex: '^raise$'
   not: {inside: {stopBy: end, any: [{kind: except_clause}, {kind: function_definition}]}}
-message: "There is no active exception to re-raise here"
+message:
+  what: "A bare `raise` appears outside any `except` block (line $$LINE)"
+  why: "A bare `raise` re-raises the exception being handled; with none active it raises RuntimeError instead of the error the author meant"
+  after_fix: "You decide which exception belongs here and raise it with a message, for example `raise ValueError(...)`; the code then fails with that error and not a RuntimeError"
 ```
 
 ## How to fix

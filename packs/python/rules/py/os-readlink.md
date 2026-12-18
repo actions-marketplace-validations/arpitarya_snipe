@@ -16,7 +16,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: 'os.readlink($P)'
-message: "Use pathlib: `Path.readlink`"
+message:
+  what: "`os.readlink($P)` reads the link `$P` through the `os` string API"
+  why: "Path work split between `os` and `pathlib` is harder to read, and the string result does not chain with other path operations"
+  after_fix: "`pathlib.Path($P).readlink()` returns a `Path`, not a string, so code that expects a `str` needs `str(...)`; it needs Python 3.9, and `pathlib` must be imported"
 fix: 'pathlib.Path($P).readlink()'
 ```
 

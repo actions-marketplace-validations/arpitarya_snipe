@@ -15,7 +15,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: "new Array($N + 1).join($S)"
-message: "Use `.repeat()`"
+message:
+  what: "`$S` is repeated `$N` times by joining an array of `$N + 1` empty slots"
+  why: "The array is allocated only to be joined, and the `+ 1` that makes the count right is easy to get wrong, so the code hides what it does"
+  after_fix: "`$S.repeat($N)` gives the same string without the array"
 fix: "$S.repeat($N)"
 ```
 

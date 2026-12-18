@@ -113,7 +113,10 @@ match:
   inside: { kind: arguments, inside: { kind: call_expression, has: { field: function, kind: member_expression, has: { field: property, regex: '^getByRole$' } } } }
 where:
   $R: { in: roles }
-message: "The role $R is restricted in this project"
+message:
+  what: "`getByRole` is given the role $R, which this project has restricted"
+  why: "Roles such as `presentation` or `generic` say nothing to assistive technology, so a test that finds an element by them targets something a user cannot perceive"
+  after_fix: "Locate the element by a meaningful role or by its label; the test then finds the same element the way a user would, and which role fits is yours to choose"
 ```
 
 ## How to fix

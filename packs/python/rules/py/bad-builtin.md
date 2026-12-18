@@ -20,7 +20,10 @@ match:
   has: {field: function, kind: identifier, regex: '^(map|filter)$', pattern: $F}
 where:
   $F: builtin
-message: "Write a comprehension"
+message:
+  what: "`$F` is called where a comprehension would say the same"
+  why: "A comprehension reads in one pass, needs no `lambda` or helper function, and shows the loop variable and condition directly"
+  after_fix: "You rewrite the call as `(f(x) for x in xs)` or `(x for x in xs if p(x))`; the items are the same, but `map` and `filter` are lazy, so wrap the comprehension in `list(...)` where a list was used"
 ```
 
 ## How to fix

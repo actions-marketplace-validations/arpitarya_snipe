@@ -22,12 +22,15 @@ match:
     - has:
         field: arguments
         all:
-          - has: { nthChild: 1, kind: string, regex: '^["''](resize|scroll)["'']$' }
+          - has: { nthChild: 1, kind: string, pattern: $EV, regex: '^["''](resize|scroll)["'']$' }
           - has:
               nthChild: 2
               any: [{ kind: arrow_function }, { kind: function_expression }]
               has: { stopBy: end, kind: property_identifier, regex: '^(offsetWidth|offsetHeight|clientWidth|clientHeight|scrollHeight|scrollWidth|getBoundingClientRect)$' }
-message: "Observe the element instead of reading layout on every event"
+message:
+  what: "The `$EV` listener reads layout (size or position) every time the event fires"
+  why: "Reading `offsetWidth`, `getBoundingClientRect()` and similar inside a `resize` or `scroll` handler forces a synchronous layout on every event, which makes the page janky"
+  after_fix: "You rewrite the handler as a `ResizeObserver` (size) or `IntersectionObserver` (visibility); the callback shape and lifetime change, so you must disconnect the observer when done and rework what the handler did"
 ```
 
 ## How to fix

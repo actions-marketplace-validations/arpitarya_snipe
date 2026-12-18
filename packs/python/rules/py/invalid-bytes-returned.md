@@ -17,12 +17,15 @@ since: 0.5.0
 ```snipe
 match:
   kind: return_statement
-  has: {nthChild: 1, any: [{kind: integer}, {kind: float}, {kind: 'true'}, {kind: 'false'}, {kind: none}, {kind: list}, {kind: dictionary}, {kind: tuple}, {kind: string, not: {regex: '^[bB]'}}]}
+  has: {nthChild: 1, pattern: $R, any: [{kind: integer}, {kind: float}, {kind: 'true'}, {kind: 'false'}, {kind: none}, {kind: list}, {kind: dictionary}, {kind: tuple}, {kind: string, not: {regex: '^[bB]'}}]}
   inside:
     kind: function_definition
     stopBy: {any: [{kind: function_definition}, {kind: lambda}]}
     has: {field: name, regex: '^__bytes__$'}
-message: "`__bytes__` must return bytes"
+message:
+  what: "`__bytes__` is made to return the literal `$R`, which is not `bytes`"
+  why: "Python calls `__bytes__` for `bytes(obj)` and raises `TypeError` when the value has the wrong type, so the conversion fails at run time"
+  after_fix: "Return a `bytes` value from `__bytes__`; the content is yours to decide, and `bytes(obj)` then succeeds"
 ```
 
 ## How to fix

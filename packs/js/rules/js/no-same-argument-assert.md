@@ -30,7 +30,10 @@ match:
       - has:
           nthChild: 2
           pattern: $A
-message: Both arguments are the same; the assertion tests nothing
+message:
+  what: "The assertion compares `$A` with itself"
+  why: "An equality assertion of a value against itself always passes (a `notEqual` one always fails), so the test can never catch a bug"
+  after_fix: "Put the expected value in the other argument; you supply it, and the assertion then checks `$A` against something real"
 ```
 
 ## How to fix

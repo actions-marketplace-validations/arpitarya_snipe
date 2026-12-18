@@ -107,9 +107,12 @@ utils:
       - inside: { kind: statement_block, inside: { matches: describe-fn } }
 match:
   kind: expression_statement
-  has: { matches: hook-call }
+  has: { matches: hook-call, has: { field: function, pattern: $H } }
   follows: { stopBy: end, kind: expression_statement, has: { matches: test-call } }
-message: "Declare hooks before the tests"
+message:
+  what: "`$H` is declared after a test in the same block"
+  why: "A hook applies to every test in its block, the ones above it too, so declaring it below a test hides that it also runs for that test"
+  after_fix: "Move the hook above the first test of the block; it runs for the same tests as before, and you decide where exactly it goes"
 ```
 
 ## How to fix

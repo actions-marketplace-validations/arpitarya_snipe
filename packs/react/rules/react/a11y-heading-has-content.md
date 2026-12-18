@@ -19,7 +19,7 @@ match:
   any:
   - kind: jsx_self_closing_element
     all:
-    - has: {field: name, regex: '^h[1-6]$'}
+    - has: {field: name, regex: '^h[1-6]$', pattern: $H}
     - not:
         has: {kind: jsx_expression}
     - not:
@@ -27,7 +27,7 @@ match:
   - kind: jsx_element
     has:
       field: open_tag
-      has: {field: name, regex: '^h[1-6]$'}
+      has: {field: name, regex: '^h[1-6]$', pattern: $H}
       not:
         has: {kind: jsx_attribute, regex: ^(aria-label|aria-labelledby|dangerouslySetInnerHTML)\b}
     not:
@@ -37,7 +37,10 @@ match:
         - {kind: jsx_self_closing_element}
         - {kind: jsx_expression}
         - {kind: jsx_text, regex: \S}
-message: This heading is empty; put its text inside it
+message:
+  what: "`<$H>` is an empty heading"
+  why: "An empty heading is announced as a heading with no name and breaks navigation by headings, which screen-reader users rely on to move around a page"
+  after_fix: "You write the heading's text between the tags, or remove the heading; navigation by headings then lands on something meaningful"
 ```
 
 ## How to fix

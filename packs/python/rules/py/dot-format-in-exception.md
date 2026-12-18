@@ -16,14 +16,17 @@ An exception is not raised with a `"...".format(...)` message written into the c
 ```snipe
 match:
   kind: call
-  has: {field: function, kind: attribute, has: {field: object, kind: string}, regex: '\.format$'}
+  has: {field: function, kind: attribute, has: {field: object, kind: string, pattern: $S}, regex: '\.format$'}
   inside:
     kind: argument_list
     inside: {kind: call, inside: {kind: raise_statement}}
   any:
     - all: [{ pattern: $MSG }, { inside: { kind: raise_statement, stopBy: end, pattern: $STMT } }]
     - regex: ''
-message: "Assign the message to a variable before raising"
+message:
+  what: "`$S.format(...)` is written inside the `raise`"
+  why: "The traceback prints the `raise` line and then the message, so the text appears twice, once from the source line and once from the error"
+  after_fix: "The message moves into a variable (`msg`, or the first free `msg2`, ...) on the line above and the `raise` uses it; the message is then built even if building the exception fails first"
 fix:
   - insert-before: { target: $STMT, text: "$FRESH(msg) = $MSG", line: true }
   - replace: { target: $MSG, with: "$FRESH(msg)" }

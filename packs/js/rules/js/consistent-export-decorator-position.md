@@ -19,7 +19,10 @@ match:
     kind: class_declaration
     field: decorator
     inside: { kind: export_statement, field: declaration, pattern: $EXPORT }
-message: "Put the decorator before `export`"
+message:
+  what: "`$$MATCH` sits between `export` and `class` instead of before `export`"
+  why: "Both positions are valid, but mixing them across a code base makes exported classes harder to scan and the decorator easy to miss next to the `class` keyword"
+  after_fix: "The decorator moves to the line before `export`; layout only, the decorated class is exported exactly as before"
 fix:
   - move: { before: $EXPORT }
 ```

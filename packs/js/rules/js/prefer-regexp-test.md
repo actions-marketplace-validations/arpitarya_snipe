@@ -20,7 +20,10 @@ match:
     inside: { kind: if_statement, field: condition }
 constraints:
   R: { kind: regex, not: { has: { kind: regex_flags, regex: g } } }
-message: "Use `.test()`"
+message:
+  what: "`$S.match($R)` is used as an `if` condition and only its truthiness is read"
+  why: "`match` builds a result array that the condition throws away, and the call reads as if the matched text were wanted"
+  after_fix: "`$R.test($S)` returns the same truthy or falsy answer without building the array; layout and cost change only"
 fix: "$R.test($S)"
 ```
 

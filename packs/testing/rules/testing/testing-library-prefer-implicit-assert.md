@@ -112,7 +112,10 @@ match:
     all:
       - has: { field: function, regex: '\.toBeInTheDocument$', not: { regex: '\.not\.' } }
       - has: { field: function, has: { field: object, kind: call_expression, has: { field: arguments, has: { nthChild: 1, pattern: $C, kind: call_expression, has: { field: function, regex: '(^|\.)getBy(Role|LabelText|PlaceholderText|Text|DisplayValue|AltText|Title|TestId)$' } } } } }
-message: "The query already asserts presence"
+message:
+  what: "`$C` is wrapped in `expect(...).toBeInTheDocument()` though the query already throws when missing"
+  why: "A `getBy` query throws when the element is absent, so the assertion repeats what the query does and adds a line without adding a check"
+  after_fix: "The `expect` is removed and the bare query stays; it still fails when the element is missing, but an `expect` that asserted more than presence would be lost, so confirm that"
 fix: '$C;'
 ```
 

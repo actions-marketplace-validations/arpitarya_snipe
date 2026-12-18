@@ -49,7 +49,10 @@ match:
       inside: { any: [{kind: jsx_opening_element}, {kind: jsx_self_closing_element}], has: { field: name, regex: '^tr$' } }
     - regex: '^role=["'']option["'']$'
       inside: { any: [{kind: jsx_opening_element}, {kind: jsx_self_closing_element}], has: { field: name, regex: '^option$' } }
-message: "`$$MATCH` is the element's own role; remove it"
+message:
+  what: "`$$MATCH` repeats the role the element already has"
+  why: "The role says nothing new and invites drift, since it keeps claiming that role after the element is changed to a different tag"
+  after_fix: "Removes the attribute; the element's default role is the same, so assistive technology reads it as before (for `img`, whose role depends on `alt`, you confirm first)"
 fix:
   - remove
 auto_when:

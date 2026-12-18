@@ -24,7 +24,10 @@ match:
 constraints:
   C: { kind: call_expression }
   S: { any: [{ kind: identifier, not: { regex: '^(undefined|NaN|Infinity)$' } }, { kind: unary_expression, regex: '^![A-Za-z_$][A-Za-z0-9_$]*$' }] }
-message: "Test `$S` first"
+message:
+  what: "The call `$C` is tested before the plain name `$S`"
+  why: "The call runs on every evaluation, even when `$S` alone would decide the result, so a cheap test is not allowed to skip an expensive one and the condition reads harder"
+  after_fix: "`$S` goes first so the call can be skipped when `$S` decides the result; if the call has a side effect, it will no longer always run, which changes behaviour"
 fix: "$S $OP $C"
 ```
 

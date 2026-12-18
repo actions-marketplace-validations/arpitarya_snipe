@@ -112,7 +112,10 @@ match:
     - any:
       - { regex: '^it$', pattern: $IT, not: { inside: { stopBy: end, matches: describe-call } } }
       - { regex: '^test$', pattern: $TEST, inside: { stopBy: end, matches: describe-call } }
-message: "Use `test` at the top level and `it` inside `describe`"
+message:
+  what: "`$$MATCH` is the wrong alias for where it sits: top level wants `test`, inside `describe` wants `it`"
+  why: "`it` and `test` are the same function, so mixing them changes nothing at run time but makes the suite harder to scan and to search by name"
+  after_fix: "The call is renamed to the alias that fits its place; both names are the same function, so behaviour is unchanged"
 fix:
   - replace: { target: $IT, with: test }
   - replace: { target: $TEST, with: it }

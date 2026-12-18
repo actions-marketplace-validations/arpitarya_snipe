@@ -28,7 +28,10 @@ match:
         stopBy: end
         inside: {kind: decorated_definition, has: {kind: decorator, regex: '^@(dataclasses\.)?dataclass\b'}}
     - not: {inside: {kind: function_definition, stopBy: end}}
-message: "This default is shared by every instance; use `field(default_factory=...)`"
+message:
+  what: "Dataclass field defaults to the shared literal `$V`"
+  why: "One default object is shared by every instance, and the dataclass machinery refuses list, dict and set literals at runtime with a ValueError"
+  after_fix: "The literal becomes `field(default_factory=...)`, so each instance gets its own fresh value; the field's starting contents are the same"
 fix:
   - replace: { target: $LIST, with: "field(default_factory=list)" }
   - replace: { target: $DICT, with: "field(default_factory=dict)" }

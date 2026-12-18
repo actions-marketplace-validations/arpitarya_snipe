@@ -20,7 +20,10 @@ match:
   all:
   - regex: ^/\*\*[^*/]
   - regex: (?m)^[ \t]*(?:/\*\*|\*)[ \t]*@template\b[ \t]*(?:\{(?:[^{}\n]|\{(?:[^{}\n]|\{[^{}\n]*\})*\})*\}[ \t]*)?(?:\[[^\]\n]*\]|[\w$]+(?:[ \t]*,[ \t]*[\w$]+)*)[ \t]*(?:\*/|\r?\n[ \t]*\*(?:[ \t]*@|[ \t]*\r?\n|/))
-message: Describe this type parameter after its name
+message:
+  what: "A JSDoc `@template` tag names a type parameter but gives no description (line $$LINE)"
+  why: "A bare type-parameter name says nothing about what the type stands for or what it is constrained to, so readers must infer it from the body"
+  after_fix: "You write what the type parameter stands for after its name; documentation only, and the wording is yours to decide"
 ```
 
 ## How to fix

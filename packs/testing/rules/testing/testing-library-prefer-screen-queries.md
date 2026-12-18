@@ -113,7 +113,10 @@ match:
     - any:
       - { pattern: $Q, inside: { stopBy: end, kind: program, has: { kind: import_statement, has: { stopBy: end, kind: import_specifier, regex: '^screen$' } } } }
       - not: { inside: { stopBy: end, kind: program, has: { kind: import_statement, has: { stopBy: end, kind: import_specifier, regex: '^screen$' } } } }
-message: "Query through `screen`"
+message:
+  what: "`$$MATCH` is a query taken from the render result instead of `screen`"
+  why: "`screen` is always the document, while destructured queries make each test carry the render result around and are easy to take from the wrong render"
+  after_fix: "`screen.` is added before the query when the file imports `screen`, otherwise you add it by hand; the queries are bound to the document, which differs only if `render` was given another container"
 fix:
   - insert-before: { target: $Q, text: 'screen.' }
 ```

@@ -24,7 +24,10 @@ match:
       kind: string
       not: {regex: '^[rRbB]?[fF]'}
       has: {kind: string_content, regex: '%(\([^)]*\))?[-+ #0]*(\d+|\*)?(\.(\d+|\*))?[hlL]?[^diouxXeEfFgGcrsa%(\-+ #0-9.*hlL]'}
-message: This `%` conversion character is not valid
+message:
+  what: "A `%` format string here contains a conversion character Python does not define (line $$LINE)"
+  why: "An unknown conversion such as `%y` raises `ValueError` when the string is formatted, so the line fails at runtime instead of producing text"
+  after_fix: "You use a valid conversion (`%s`, `%d`, `%f`) or write `%%` for a literal percent sign; which one is yours to pick, and the line then formats without raising"
 ```
 
 ## How to fix

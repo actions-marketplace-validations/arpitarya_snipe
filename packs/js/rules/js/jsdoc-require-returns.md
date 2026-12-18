@@ -95,7 +95,10 @@ match:
         has:
           field: right
           all: *id001
-message: This function returns a value; add a `@returns` tag
+message:
+  what: "A JSDoc block on a function that returns a value has no `@returns` tag (line $$LINE)"
+  why: "The return value is half of a function's contract; leaving it out of the docs leaves callers guessing what they get back"
+  after_fix: "You add `@returns {type} description` saying what the function gives back; documentation only, no behaviour changes, and the wording is yours to write"
 ```
 
 ## How to fix

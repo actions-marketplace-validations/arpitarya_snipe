@@ -18,7 +18,10 @@ match:
   pattern: print($S).format($$$A)
 constraints:
   S: {kind: string}
-message: "Call `format` on the string"
+message:
+  what: "`.format` is called on the result of `print($S)`"
+  why: "`print` returns `None`, so `.format(...)` on it raises AttributeError and the message is printed unformatted first"
+  after_fix: "`print($S.format(...))` formats the string and then prints it, which was meant; the call no longer raises"
 fix: "print($S.format($$$A))"
 ```
 

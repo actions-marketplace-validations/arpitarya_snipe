@@ -19,7 +19,10 @@ A `from m import *` of a module of the project is reported with the names it bri
 graph:
   python:
     imports: wildcard_unused
-message: "Unused names from wildcard import of `$SOURCE`"
+message:
+  what: "`from $SOURCE import *` brings in names the file never reads: $NAMES"
+  why: "A wildcard import hides where each name comes from, and names nothing uses are dead weight that can also shadow a name the file means to define"
+  after_fix: "You replace the wildcard with an import of only the names the file reads; keep any name that is read only by `eval` or by a test, since the rule cannot see those uses"
 ```
 
 ## How to fix

@@ -16,7 +16,10 @@ A type parameter list `<>` is not left empty.
 match:
   kind: type_parameters
   regex: '^<\s*>$'
-message: "Remove the empty type parameter list, or declare the parameter it was meant for"
+message:
+  what: "`$$MATCH` is a type parameter list with nothing in it"
+  why: "An empty list declares nothing and is a leftover of an edit, which leaves the reader wondering what parameter was meant"
+  after_fix: "The empty `<>` is removed; it declared nothing, so the type means the same"
 fix:
   - remove
 ```

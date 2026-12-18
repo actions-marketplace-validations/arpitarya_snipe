@@ -19,7 +19,10 @@ match:
   kind: import_statement
   has: { field: source, regex: '\.json.$', pattern: $S }
   not: { regex: '\b(with|assert)\s*\{' }
-message: "Import JSON with `with { type: \"json\" }`"
+message:
+  what: "The import of the JSON file `$S` has no `with { type: \"json\" }` attribute"
+  why: "Browsers and Node require the import attribute to load JSON as a module, and without it the import fails with an error"
+  after_fix: "Adding `with { type: \"json\" }` after the path lets the import load; a bundler that does not support import attributes may then reject the file, so check your toolchain"
 fix:
   - insert-after: { target: $S, text: ' with { type: "json" }' }
 ```

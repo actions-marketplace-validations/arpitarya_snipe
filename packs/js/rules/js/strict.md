@@ -18,7 +18,10 @@ match:
   kind: expression_statement
   has: { kind: string, regex: '^.use strict.$' }
   inside: { kind: program, has: { any: [{kind: import_statement}, {kind: export_statement}] } }
-message: "Modules are already strict; remove the directive"
+message:
+  what: "This `\"use strict\"` directive is in a file that has `import` or `export` (line $$LINE)"
+  why: "A module is strict by definition, so the directive changes nothing and is only noise"
+  after_fix: "The directive is removed; the module was already strict, so behaviour is unchanged"
 fix:
   - remove
 ```

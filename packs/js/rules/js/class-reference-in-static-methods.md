@@ -49,7 +49,10 @@ match:
       - inside: { kind: assignment_expression, field: left }
       - inside: { kind: augmented_assignment_expression }
       - inside: { kind: update_expression }
-message: "Read the class through `this` or `super` in a static method"
+message:
+  what: "`$$MATCH` names the class directly inside one of its own static methods"
+  why: "A class name always means that one class, while `this` or `super` follows the class the method was called on, so a subclass calling this static method still reaches the base class's members"
+  after_fix: "The name becomes `this` (or `super` for the parent class), so a subclass that overrides the member is now the one reached; this is usually the intent, but it changes behaviour for subclasses"
 fix:
   - replace: { target: $O1, with: this }
   - replace: { target: $O2, with: super }

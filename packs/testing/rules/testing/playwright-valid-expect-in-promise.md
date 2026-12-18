@@ -110,10 +110,13 @@ match:
   inside: { stopBy: end, matches: test-fn }
   has:
     kind: call_expression
-    has: { field: function, regex: '\.(then|catch|finally)$' }
+    has: { field: function, regex: '\.(then|catch|finally)$', has: { field: property, pattern: $P } }
     all:
       - has: { field: arguments, has: { stopBy: end, matches: expect-call } }
-message: "Await or return this promise, or its assertion may never run"
+message:
+  what: "A `.$P` callback calls `expect`, but its promise is neither awaited nor returned"
+  why: "The test finishes before the callback runs, so its assertion is never counted and the test passes even if the assertion would have failed"
+  after_fix: "`await` the promise or `return` it from the test (an `async` test is simplest); the assertion then runs before the test ends and a failure is reported"
 ```
 
 ## How to fix

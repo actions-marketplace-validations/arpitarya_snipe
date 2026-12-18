@@ -18,8 +18,11 @@ A literal is not called as a function.
 
 match:
   kind: call_expression
-  has: { field: function, any: [{kind: string}, {kind: number}, {kind: "true"}, {kind: "false"}, {kind: "null"}, {kind: regex}, {kind: array}, {kind: object}, {kind: template_string}] }
-message: "A literal is not a function; this call throws"
+  has: { field: function, pattern: $F, any: [{kind: string}, {kind: number}, {kind: "true"}, {kind: "false"}, {kind: "null"}, {kind: regex}, {kind: array}, {kind: object}, {kind: template_string}] }
+message:
+  what: "The literal `$F` is called as if it were a function"
+  why: "A literal is not callable, so the call always throws a TypeError; it is usually a missing operator or a missing line break before a parenthesis"
+  after_fix: "You add the missing operator or semicolon, or call the function that was meant; the line then runs instead of throwing"
 ```
 
 ## How to fix

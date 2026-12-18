@@ -122,7 +122,10 @@ match:
     - all: [{ pattern: "expect(await $L.textContent()).toBe($V)" }, { pattern: $W12 }]
     - all: [{ pattern: "expect(await $L.innerText()).toBe($V)" }, { pattern: $W13 }]
     - all: [{ pattern: "expect(await $L.inputValue()).toBe($V)" }, { pattern: $W14 }]
-message: "Use a web-first assertion"
+message:
+  what: "A state of `$L` is read once and then asserted"
+  why: "Reading the state once races the page, so the test fails on a page that is still updating, while a web-first assertion waits until the state holds"
+  after_fix: "It becomes an `await expect($L)` matcher such as `toBeVisible()` or `toHaveText(...)`; the assertion now retries until it passes or times out, so it waits where the old line did not"
 fix:
   - replace: { target: $W0, with: 'await expect($L).toBeVisible()' }
   - replace: { target: $W1, with: 'await expect($L).toBeHidden()' }

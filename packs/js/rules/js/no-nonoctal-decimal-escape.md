@@ -21,7 +21,10 @@ match:
   any:
     - { regex: '^\\8$', pattern: $M8 }
     - { regex: '^\\9$', pattern: $M9 }
-message: "`$$MATCH` is not an escape; it's the digit itself"
+message:
+  what: "`$$MATCH` is a legacy escape that only means the digit"
+  why: "`\\8` and `\\9` are not real escapes: sloppy mode reads them as the plain digit, and they are a SyntaxError in template literals and strict code, so the string may not say what was written"
+  after_fix: "'The digit' drops the backslash and keeps today's value; 'a literal backslash' writes `\\\\8` and the string gains a backslash it does not have now"
 fix:
   choices:
     - label: the digit

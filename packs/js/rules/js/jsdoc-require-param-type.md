@@ -20,7 +20,10 @@ match:
   all:
   - regex: ^/\*\*[^*/]
   - regex: (?m)^[ \t]*(?:/\*\*|\*)[ \t]*@(?:param|arg|argument)(?:[ \t]+[^{\s]|[ \t]*(?:\*/|\r?\n[ \t]*\*(?:[ \t]*@|[ \t]*\r?\n|/)))
-message: Give this `@param` a `{type}`
+message:
+  what: "A JavaScript JSDoc `@param` tag has no `{type}` (line $$LINE)"
+  why: "The JSDoc type is the only type a JavaScript parameter has, so without it editors and `checkJs` treat the parameter as `any` and cannot catch a wrong argument"
+  after_fix: "You write the parameter's type in braces between `@param` and its name; `checkJs` and editors will then check callers against it, so some calls may be reported. The type is yours to name"
 ```
 
 ## How to fix

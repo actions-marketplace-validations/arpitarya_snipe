@@ -15,6 +15,7 @@ An import whose every named specifier is marked `type` is written as one `import
 ```snipe
 match:
   kind: import_statement
+  all: [{ has: { field: source, pattern: $SRC } }]
   not:
     any:
       - regex: '^import\s+type\b'
@@ -26,7 +27,10 @@ match:
       kind: named_imports
       has: { kind: import_specifier }
       not: { has: { kind: import_specifier, not: { regex: '^type\s' } } }
-message: "Write `import type { … }`"
+message:
+  what: "Every specifier imported from `$SRC` carries its own `type` marker"
+  why: "The marker is repeated on each name, where one `import type` says the whole import is erased at compile time"
+  after_fix: "Writes one `import type { … }` and drops the per-name markers; the import is erased at compile time as before, so this is layout only"
 fix:
   - edit-text: { pattern: '([{,]\s*)type\s+', replace: '${1}' }
   - edit-text: { pattern: '^import\s+', replace: 'import type ' }

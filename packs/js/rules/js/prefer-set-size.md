@@ -17,7 +17,10 @@ match:
   any:
     - pattern: "[...new Set($X)].length"
     - pattern: "Array.from(new Set($X)).length"
-message: "Read the set's `.size`"
+message:
+  what: "The unique count of `$X` is read by spreading a `Set` into an array"
+  why: "The set already keeps its size, so copying every element into an array just to read `.length` allocates for nothing"
+  after_fix: "`new Set($X).size` gives the same number without the array; the value is unchanged"
 fix: "new Set($X).size"
 ```
 

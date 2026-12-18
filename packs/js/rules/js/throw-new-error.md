@@ -18,7 +18,10 @@ match:
   inside: { kind: throw_statement }
 constraints:
   E: { regex: '^([A-Z][A-Za-z]*)?Error$' }
-message: "Use `new $E(...)`"
+message:
+  what: "`throw $E(...)` calls `$E` without `new`"
+  why: "`Error()` works without `new` only by an accident of history; every other constructor needs `new`, so the bare call is inconsistent and misleads a reader about what it is"
+  after_fix: "`new $E(...)` with the same arguments builds the same error object; behaviour is unchanged"
 fix: "new $E($$$A)"
 ```
 

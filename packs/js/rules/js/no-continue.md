@@ -31,7 +31,10 @@ auto_when:
     inside:
       kind: statement_block
       not: { has: { stopBy: end, any: [{kind: function_declaration}, {kind: generator_function_declaration}] } }
-message: "Unexpected `continue`"
+message:
+  what: "A `continue` skips the rest of this loop body (line $$LINE)"
+  why: "`continue` jumps over everything after it, so a reader must scan the rest of the body to see what is skipped and when, where an `if` would state the condition in place"
+  after_fix: "A `continue` guarding the rest of the body is rewritten to a negated `if` around that rest; same iterations and same result, only the layout changes"
 fix:
   - replace: { target: $BODY, with: "{\n  if (!($C)) {\n    $$$R\n  }\n}" }
 ```

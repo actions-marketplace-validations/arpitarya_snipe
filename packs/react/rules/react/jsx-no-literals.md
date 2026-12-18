@@ -18,7 +18,10 @@ JSX holds no literal text between tags; text comes from an expression, such as a
 match:
   kind: jsx_text
   regex: '\S'
-message: "Literal text in JSX; read it from the message catalogue"
+message:
+  what: "Bare text `$$MATCH|trim` sits between JSX tags"
+  why: "Text written into markup cannot be extracted for translation, so a project that translates ends up with strings stuck in one language and has to hunt for them later"
+  after_fix: "The text lives in the message catalogue under a key you choose and the JSX renders it through the project's translation call, so the same words appear and can now be translated"
 ```
 
 ## How to fix

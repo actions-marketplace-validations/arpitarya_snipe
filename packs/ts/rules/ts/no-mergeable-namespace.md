@@ -31,7 +31,10 @@ match:
     stopBy: end
     matches: holds-ns
     follows: { stopBy: end, matches: holds-ns }
-message: "Namespace `$N` is already declared in this file; merge the two"
+message:
+  what: "Namespace `$N` is declared again in this file"
+  why: "TypeScript merges the two declarations silently, so a reader who finds one body rarely looks for the other and misses members and exports"
+  after_fix: "Move this body into the first `namespace $N` and delete this one; you decide the order and exports of the merged body, and the result is one declaration"
 ```
 
 ## How to fix

@@ -25,7 +25,10 @@ match:
         any:
           - inside: {kind: function_definition, inside: {kind: block, inside: {kind: class_definition}}}
           - inside: {kind: function_definition, inside: {kind: decorated_definition, inside: {kind: block, inside: {kind: class_definition}}}}
-message: "A function that is not a method is not named `__…__`"
+message:
+  what: "`$$MATCH` is a plain function named like a Python protocol method"
+  why: "Names like `__x__` are reserved for Python's own protocols, so a plain function named so reads as one and may clash with a name Python defines later"
+  after_fix: "You rename the function without the surrounding double underscores and update its callers; the function body is unchanged"
 ```
 
 ## How to fix

@@ -289,6 +289,8 @@ Each agent reads a different set of files from a different place. Maintaining th
 - **A consumer that runs `sync-agents` or `init --agents` installs one more package** (decision 8), and upgrades it with snipe; a mismatch is refused, never silently served.
 - **2026-11-08 (W-162):** the per-edit hook never applies a multi-file fix; its line lists the other files' edits a suggested one would make ([SR-MULTI-FILE-FIXES](0119_multi-file-fixes.md)).
 
+- **Built 2026-12-16.** The agent output prints the joined three-part line of [L12](0014_LAW-12-every-message-explains-itself.md). (W-200, closed 2026-12-16)
+
 ### Alternatives considered
 
 - **Hand-written files per agent:** rejected. They drift.

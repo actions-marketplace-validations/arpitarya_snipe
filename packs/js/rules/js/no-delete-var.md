@@ -18,7 +18,10 @@ match:
   pattern: delete $X
 constraints:
   X: { kind: identifier }
-message: "`delete` works on properties, not on the variable `$X`"
+message:
+  what: "`delete $X` is applied to the variable `$X`, not to a property"
+  why: "`delete` on a variable does nothing in sloppy mode and is a syntax error in strict mode, so the variable keeps its value or the file does not parse"
+  after_fix: "`$X = undefined` clears the value, which is the closest live meaning; confirm that clearing was meant, and use `delete obj.key` if a property should go"
 fix: "$X = undefined"
 ```
 

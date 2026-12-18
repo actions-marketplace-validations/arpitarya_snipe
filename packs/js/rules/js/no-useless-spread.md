@@ -21,7 +21,10 @@ match:
   any:
     - { has: { kind: array, has: { nthChild: 1 } }, pattern: $SPREAD }
     - { regex: '' }
-message: "Spreading an array literal into another array adds nothing; inline its items"
+message:
+  what: "`$$MATCH` spreads an array literal into another array literal"
+  why: "The spread builds an array only to copy its items into another one, which costs an allocation and an extra layer to read"
+  after_fix: "The items are written in place of the spread; the outer array holds the same elements in the same order"
 fix:
   - replace: { target: $SPREAD, with: "$$$A" }
 ```

@@ -19,7 +19,10 @@ match:
   any: [{ kind: field_definition }, { kind: public_field_definition }]
   regex: '^state\s*='
   inside: { kind: class_body, inside: { kind: class_declaration, has: { kind: class_heritage, regex: '\b(Pure)?Component\b' } } }
-message: "Set the initial state in the constructor"
+message:
+  what: "The initial state is a class field, not set in a constructor (line $$LINE)"
+  why: "The project keeps initial state in one place, the constructor, so a class field puts it where readers do not look and mixes two styles"
+  after_fix: "You write a constructor that calls `super(props)` and move the value to `this.state = …` there; the initial state is the same, and the class gains a constructor"
 ```
 
 ## How to fix

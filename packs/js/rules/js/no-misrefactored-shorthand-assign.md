@@ -48,7 +48,10 @@ match:
       has: { field: right, pattern: $R }
     - pattern: $A >>= $A >> $B
       has: { field: right, pattern: $R }
-message: "`$A` appears on both sides of a compound assignment; this applies it twice"
+message:
+  what: "`$A` appears on both sides of a compound assignment"
+  why: "The compound operator already includes `$A`, so repeating it on the right applies it twice; this is almost always a half-finished refactor from `a = a + b`"
+  after_fix: "You choose between `$A += b` (drop the repeated target) and `$A = $A + b` (the plain form); the two differ in result, so pick the one that matches what was meant"
 fix:
   choices:
     - label: compound assignment

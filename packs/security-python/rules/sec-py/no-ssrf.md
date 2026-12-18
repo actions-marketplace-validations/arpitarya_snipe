@@ -23,7 +23,10 @@ match:
         regex: '^(requests|httpx)\.(get|post|put|patch|delete|head|options|request|stream)$|^(urllib\.request\.)?urlopen$|^urllib\.request\.urlretrieve$|^(session|client)\.(get|post|put|delete|request)$'
     - { has: { field: arguments, has: { nthChild: 1, pattern: $U } } }
 where: { $U: { from_source: { tables: [sources/django, sources/flask, sources/fastapi] } } }
-message: '`$U` comes from the request and is fetched by the server'
+message:
+  what: "`$U` comes from the request and is fetched by the server"
+  why: "The server fetches whatever address the client names, including internal services and cloud metadata endpoints that hand out credentials (CWE-918)"
+  after_fix: "Map an id from the client to a URL you wrote, or check the scheme and host against an allow-list; you set the policy, and requests to other hosts are refused"
 ```
 
 ## How to fix

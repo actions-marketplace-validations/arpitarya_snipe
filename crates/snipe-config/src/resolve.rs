@@ -217,17 +217,45 @@ fn validate_targets(file: &Path, what: &str, t: &crate::raw::RawTargets) -> Resu
     if let Some(p) = &t.python
         && crate::raw::parse_python_target(p).is_none()
     {
-        return Err(ConfigError::new(Some(file.to_owned()), format!("{what}: `python = \"{p}\"` is not a version; write it as `\"3.10\"` (SR-CONFIG decision 11f)")));
+        return Err(ConfigError::new(
+            Some(file.to_owned()),
+            format!("{what}: `python = \"{p}\"` is not a version; write it as `\"3.10\"`"),
+            "the Python rules compare a feature's version against this target, and they can only do that with `\"<major>.<minor>\"` (SR-CONFIG decision 11f)",
+            "the Python rules check your code against that version",
+        ));
     }
     for b in t.browsers.iter().flatten() {
         if crate::raw::parse_browser_target(b).is_none() {
             return Err(ConfigError::new(
                 Some(file.to_owned()),
-                format!("{what}: `\"{b}\"` is not `<browser> >= <version>` with a browser of {} (SR-CONFIG decision 11f)", crate::raw::TARGET_BROWSERS.join(", ")),
+                format!("{what}: `\"{b}\"` is not `<browser> >= <version>` with a browser of {}", crate::raw::TARGET_BROWSERS.join(", ")),
+                "the CSS and JS rules read a browser target only in that form, with one of the browsers they have support data for (SR-CONFIG decision 11f)",
+                "the rules that depend on browser support check your code against that browser",
             ));
         }
     }
     Ok(())
+}
+
+/// "`key`: `value` is not one of …" — a setting with a closed set of values.
+fn not_one_of(file: &Path, key: &str, value: &str, list: &[&str]) -> ConfigError {
+    let shown = list.iter().map(|k| format!("`{k}`")).collect::<Vec<_>>().join(", ");
+    ConfigError::new(
+        Some(file.to_owned()),
+        format!("`{key}`: `{value}` is not one of {shown}"),
+        format!("`{key}` takes one of a closed set of values, and snipe will not guess which one `{value}` was meant to be"),
+        format!("the config loads and `{key}` does what the value you pick says"),
+    )
+}
+
+/// "`key`: `value` names no package" — an `npm:`/`pypi:` entry.
+fn names_no_package(file: &Path, key: &str, value: &str) -> ConfigError {
+    ConfigError::new(
+        Some(file.to_owned()),
+        format!("`{key}`: `{value}` names no package; write `npm:<name>` or `pypi:<name>`"),
+        "an entry must say which registry's package it means, because an npm and a PyPI package can share a name",
+        format!("`{key}` applies to the one package you name"),
+    )
 }
 
 fn validate_severity(file: &Path, id: &str, setting: &RuleSetting) -> Result<(), ConfigError> {
@@ -235,15 +263,26 @@ fn validate_severity(file: &Path, id: &str, setting: &RuleSetting) -> Result<(),
         validate_targets(file, &format!("rule `{id}`'s `targets`"), t)?;
     }
     if let RuleSetting::Flag(_) = setting {
-        let what = if id == "require_reason" { "`require_reason` is set in the top-level `[rules]` only".to_owned() } else { format!("rule `{id}`: a setting is a severity or a table, not true or false") };
-        return Err(ConfigError::new(Some(file.to_owned()), what));
+        let (what, after) = if id == "require_reason" {
+            ("`require_reason` is set in the top-level `[rules]` only".to_owned(), "`require_reason` takes effect for the whole project".to_owned())
+        } else {
+            (format!("rule `{id}`: a setting is a severity or a table, not true or false"), format!("rule `{id}` runs at the severity you give it"))
+        };
+        return Err(ConfigError::new(
+            Some(file.to_owned()),
+            what,
+            "a rule's setting says how loud it is (`error`, `warn`, `info`, `off`), and `true`/`false` does not say that",
+            after,
+        ));
     }
     if let RuleSetting::Full { reason: Some(_), .. } = setting
         && setting.severity() != Some("off")
     {
         return Err(ConfigError::new(
             Some(file.to_owned()),
-            format!("rule `{id}`: `reason` says why a rule is off, so it goes with `severity = \"off\"` (SR-CONFIG decision 11c)"),
+            format!("rule `{id}`: `reason` says why a rule is off, so it goes with `severity = \"off\"`"),
+            "a reason for a rule that is still on has nothing to explain, and is more likely a forgotten `severity = \"off\"` (SR-CONFIG decision 11c)",
+            format!("rule `{id}` is off with its reason on record, or on with no stray reason"),
         ));
     }
     if let Some(s) = setting.severity()
@@ -253,13 +292,20 @@ fn validate_severity(file: &Path, id: &str, setting: &RuleSetting) -> Result<(),
         return Err(ConfigError::new(
             Some(file.to_owned()),
             format!("rule `{id}`: invalid severity `{s}`{near} (one of error, warn, info, off)"),
+            "a severity is one of four words, and snipe will not guess which one was meant",
+            format!("rule `{id}` runs at the severity you write"),
         ));
     }
     if let Some(f) = setting.fix()
         && snipe_core::FixClass::parse(f).is_none()
     {
         let near = did_you_mean(f, ["auto", "suggest", "manual"]).map(|n| format!("; did you mean `{n}`?")).unwrap_or_default();
-        return Err(ConfigError::new(Some(file.to_owned()), format!("rule `{id}`: invalid `fix = \"{f}\"`{near} (one of suggest, manual; a rule's fix can only be lowered)")));
+        return Err(ConfigError::new(
+            Some(file.to_owned()),
+            format!("rule `{id}`: invalid `fix = \"{f}\"`{near} (one of suggest, manual; a rule's fix can only be lowered)"),
+            "`fix` names the rung a rule's fix is held to, and a rule's fix can be made weaker than its own, never stronger (SR-LAW-4)",
+            format!("rule `{id}`'s fix is held to the rung you name"),
+        ));
     }
     Ok(())
 }
@@ -275,13 +321,20 @@ fn validate_scope(file: &Path, what: &str, rules: &BTreeMap<String, RuleSetting>
     for (from, to) in remap.into_iter().flatten() {
         if !REMAP_KEYS.contains(&from.as_str()) {
             let near = did_you_mean(from, REMAP_KEYS).map(|n| format!("; did you mean `{n}`?")).unwrap_or_default();
-            return Err(ConfigError::new(Some(file.to_owned()), format!("{what}: `remap` key `{from}`{near} (one of error, warn, info)")));
+            return Err(ConfigError::new(
+                Some(file.to_owned()),
+                format!("{what}: `remap` key `{from}`{near} (one of error, warn, info)"),
+                "`remap` changes one severity into another, so each key must be a severity a finding can have",
+                "the scope remaps those findings' severities",
+            ));
         }
         if !REMAP_VALUES.contains(&to.as_str()) {
             let near = did_you_mean(to, REMAP_VALUES).map(|n| format!("; did you mean `{n}`?")).unwrap_or_default();
             return Err(ConfigError::new(
                 Some(file.to_owned()),
                 format!("{what}: `remap` maps `{from}` to `{to}`{near} (one of error, warn, info, off)"),
+                "a `remap` value is the severity a finding turns into, and it must be one of the four snipe knows",
+                format!("findings that were `{from}` get the severity you name"),
             ));
         }
     }
@@ -360,7 +413,14 @@ impl ConfigFile {
         let mut raw = raw;
         match raw.rules.remove("require_reason") {
             Some(RuleSetting::Flag(b)) => raw.require_reason = Some(b),
-            Some(_) => return Err(ConfigError::new(Some(path), "`[rules] require_reason` is true or false".to_owned())),
+            Some(_) => {
+                return Err(ConfigError::new(
+                    Some(path),
+                    "`[rules] require_reason` is true or false",
+                    "it switches one yes-or-no check, so a severity or a table means nothing there",
+                    "`require_reason` is on or off as you write it",
+                ));
+            }
             None => {}
         }
         order_scopes(&mut raw, home, &text);
@@ -371,18 +431,32 @@ impl ConfigFile {
                     let near = did_you_mean(name, Language::ALL.iter().map(|l| l.name()))
                         .map(|n| format!("; did you mean `{n}`?"))
                         .unwrap_or_default();
-                    return Err(ConfigError::new(Some(path), format!("unknown language `{name}` in `languages`{near}")));
+                    return Err(ConfigError::new(
+                        Some(path),
+                        format!("unknown language `{name}` in `languages`{near}"),
+                        "`languages` narrows snipe to the languages it supports, and it has no grammar or rules for this name",
+                        "snipe checks the languages you list",
+                    ));
                 }
             }
         }
         if let Some(req) = &raw.requires {
             let parsed = semver::VersionReq::parse(req)
-                .map_err(|e| ConfigError::new(Some(path.clone()), format!("`requires = \"{req}\"` is not a version range: {e}")))?;
+                .map_err(|e| {
+                    ConfigError::new(
+                        Some(path.clone()),
+                        format!("`requires = \"{req}\"` is not a version range: {e}"),
+                        "snipe cannot tell whether it is new enough for this config when the range does not parse",
+                        "snipe checks its own version against the range, then loads the config",
+                    )
+                })?;
             let ours = semver::Version::parse(snipe_core::VERSION).expect("engine version is semver");
             if !parsed.matches(&ours) {
                 return Err(ConfigError::new(
                     Some(path),
                     format!("requires snipe {req}, but this is {}; upgrade snipe", snipe_core::VERSION),
+                    "the config uses keys or rules this snipe may not understand, so it refuses rather than run part of it",
+                    "the config loads under a snipe that satisfies the range",
                 ));
             }
         }
@@ -408,6 +482,8 @@ impl ConfigFile {
                 return Err(ConfigError::new(
                     Some(path),
                     format!("profile `{name}` is defined under both `[profile.{name}]` and the deprecated `[profiles.{name}]`; keep `[profile.{name}]`"),
+                    "two tables name the same profile, and snipe cannot tell which one you mean to win",
+                    format!("`{name}` has one definition, in `[profile.{name}]`"),
                 ));
             }
             profiles.insert(name.clone(), p.clone());
@@ -436,7 +512,12 @@ impl ConfigFile {
         }
         if raw.coverage.as_ref().is_some_and(|c| c.ignore.is_some()) {
             if raw.snipeignore.is_some() {
-                return Err(ConfigError::new(Some(path), "`[coverage.ignore]` and `[snipeignore]` are the same table; keep `[snipeignore]`".to_owned()));
+                return Err(ConfigError::new(
+                    Some(path),
+                    "`[coverage.ignore]` and `[snipeignore]` are the same table; keep `[snipeignore]`",
+                    "`[coverage.ignore]` is the old name of `[snipeignore]`, and both are set, so their entries could disagree",
+                    "the ignores live in `[snipeignore]`, which covers every rule",
+                ));
             }
             deprecations.push(format!("{at}: `[coverage.ignore]` is deprecated and goes in the next minor release; write `[snipeignore]` (`.snipeignore` covers every rule now)"));
         }
@@ -451,29 +532,31 @@ impl ConfigFile {
         for (key, e) in raw.deps.ignore.iter().flatten().map(|e| ("[deps] ignore", e)).chain(licence_ignore.into_iter().flatten().map(|e| ("[deps.licence] ignore", e))) {
             let p = e.package();
             if !named(p) {
-                return Err(ConfigError::new(Some(path), format!("`{key}`: `{p}` names no package; write `npm:<name>` or `pypi:<name>`")));
+                return Err(names_no_package(&path, key, p));
             }
             if let RawDepsIgnore::Dated(d) = e
                 && let Some(x) = d.expires.as_deref().filter(|x| !is_date(x))
             {
-                return Err(ConfigError::new(Some(path), format!("`{key}`: `expires = \"{x}\"` is not a date; write it as YYYY-MM-DD")));
+                return Err(ConfigError::new(
+                    Some(path),
+                    format!("`{key}`: `expires = \"{x}\"` is not a date; write it as YYYY-MM-DD"),
+                    "an ignore with an end date is checked against today's date, and only a calendar date can be compared",
+                    "the ignore runs until the date you write and then stops",
+                ));
             }
         }
         if let Some(d) = &raw.deps.drift {
             if let Some(p) = d.policy.as_deref().filter(|p| !crate::raw::DRIFT_POLICIES.contains(p)) {
-                return Err(ConfigError::new(Some(path), format!("`[deps.drift] policy`: `{p}` is not one of `highest`, `root`")));
+                return Err(not_one_of(&path, "[deps.drift] policy", p, &["highest", "root"]));
             }
             if let Some(p) = d.ignore.iter().flatten().find(|p| !named(p)) {
-                return Err(ConfigError::new(Some(path), format!("`[deps.drift] ignore`: `{p}` names no package; write `npm:<name>` or `pypi:<name>`")));
+                return Err(names_no_package(&path, "[deps.drift] ignore", p));
             }
         }
         if let Some(src) = raw.deps.runtime.as_ref().and_then(|r| r.source.as_ref()) {
             for (rt, v, list) in [("node", &src.node, crate::raw::RUNTIME_SOURCES_NODE), ("python", &src.python, crate::raw::RUNTIME_SOURCES_PYTHON)] {
                 if let Some(v) = v.as_deref().filter(|v| !list.contains(v)) {
-                    return Err(ConfigError::new(
-                        Some(path),
-                        format!("`[deps.runtime] source.{rt}`: `{v}` is not one of {}", list.iter().map(|k| format!("`{k}`")).collect::<Vec<_>>().join(", ")),
-                    ));
+                    return Err(not_one_of(&path, &format!("[deps.runtime] source.{rt}"), v, list));
                 }
             }
         }
@@ -483,58 +566,63 @@ impl ConfigFile {
                 return Err(ConfigError::new(
                     Some(path),
                     format!("`[deps] advisory_sources`: `{}` has kind `{}`, which is not one of {}", s.name, s.kind, crate::raw::ADVISORY_KINDS.iter().map(|k| format!("`{k}`")).collect::<Vec<_>>().join(", ")),
+                    "a source's kind says how snipe reads what it returns, and it can only read the kinds it has a reader for",
+                    format!("`{}` is read as the kind you name", s.name),
                 ));
             }
             if s.name.is_empty() || !source_names.insert(s.name.clone()) {
-                return Err(ConfigError::new(Some(path), format!("`[deps] advisory_sources`: the name `{}` is empty or used twice; give each source its own name", s.name)));
+                return Err(ConfigError::new(
+                    Some(path),
+                    format!("`[deps] advisory_sources`: the name `{}` is empty or used twice; give each source its own name", s.name),
+                    "findings and the cache refer to a source by its name, so two sources with one name cannot be told apart",
+                    "each source reports under its own name",
+                ));
             }
             let wrong = match s.kind.as_str() {
                 "osv" => s.npm_url.as_ref().map(|_| "npm_url").or(s.pypi_url.as_ref().map(|_| "pypi_url")),
                 _ => s.url.as_ref().map(|_| "url"),
             };
             if let Some(k) = wrong {
-                return Err(ConfigError::new(Some(path), format!("`[deps] advisory_sources`: `{}` is a `{}` source, which takes no `{k}`", s.name, s.kind)));
+                return Err(ConfigError::new(
+                    Some(path),
+                    format!("`[deps] advisory_sources`: `{}` is a `{}` source, which takes no `{k}`", s.name, s.kind),
+                    format!("a `{}` source reads its address from other keys, so `{k}` would be ignored without a word", s.kind),
+                    format!("`{}` reads from the address its kind uses", s.name),
+                ));
             }
         }
         if let Some(a) = raw.lint.ignore_aliases.iter().flatten().find(|a| !crate::raw::IGNORE_ALIASES.contains(&a.as_str())) {
-            return Err(ConfigError::new(
-                Some(path),
-                format!("`[lint] ignore_aliases`: `{a}` is not one of {}", crate::raw::IGNORE_ALIASES.iter().map(|c| format!("`{c}`")).collect::<Vec<_>>().join(", ")),
-            ));
+            return Err(not_one_of(&path, "[lint] ignore_aliases", a, crate::raw::IGNORE_ALIASES));
         }
         if let Some(c) = raw.css.modules_convention.as_deref().filter(|c| !crate::raw::CSS_MODULES_CONVENTIONS.contains(c)) {
-            return Err(ConfigError::new(
-                Some(path),
-                format!("`[css] modules_convention`: `{c}` is not one of {}", crate::raw::CSS_MODULES_CONVENTIONS.iter().map(|c| format!("`{c}`")).collect::<Vec<_>>().join(", ")),
-            ));
+            return Err(not_one_of(&path, "[css] modules_convention", c, crate::raw::CSS_MODULES_CONVENTIONS));
         }
         if let Some(l) = raw.spell.locale.as_deref().filter(|l| !crate::raw::SPELL_LOCALES.contains(l)) {
-            return Err(ConfigError::new(
-                Some(path),
-                format!("`[spell] locale`: `{l}` is not one of {}", crate::raw::SPELL_LOCALES.iter().map(|c| format!("`{c}`")).collect::<Vec<_>>().join(", ")),
-            ));
+            return Err(not_one_of(&path, "[spell] locale", l, crate::raw::SPELL_LOCALES));
         }
         if let Some(w) = raw.spell.words.iter().flatten().find(|w| w.is_empty() || w.chars().any(char::is_whitespace)) {
-            return Err(ConfigError::new(Some(path), format!("`[spell] words`: `{w}` is not one word")));
+            return Err(ConfigError::new(
+                Some(path),
+                format!("`[spell] words`: `{w}` is not one word"),
+                "the spell rules compare one word at a time, so an entry with a space or nothing in it can never match",
+                "each entry is accepted as spelled wherever it appears",
+            ));
         }
         check_reviews(&raw.reviews, &path)?;
         check_markers(&raw, &path)?;
         check_git(&raw, &path)?;
         if let Some(f) = &raw.flags {
             if let Some(p) = f.presets.iter().flatten().find(|p| !crate::raw::FLAG_PRESETS.contains(&p.as_str())) {
-                return Err(ConfigError::new(
-                    Some(path),
-                    format!("`[flags] presets`: `{p}` is not one of {}", crate::raw::FLAG_PRESETS.iter().map(|c| format!("`{c}`")).collect::<Vec<_>>().join(", ")),
-                ));
+                return Err(not_one_of(&path, "[flags] presets", p, crate::raw::FLAG_PRESETS));
             }
             if let Some(i) = f.inline.as_deref().filter(|i| !crate::raw::FLAG_INLINE.contains(i)) {
-                return Err(ConfigError::new(Some(path), format!("`[flags] inline`: `{i}` is not one of `allow`, `registry-only`")));
+                return Err(not_one_of(&path, "[flags] inline", i, &["allow", "registry-only"]));
             }
         }
         crate::packs::check(&raw.packs, &path, &dir)?;
         let spell_file_words = read_words_file(&path, &dir, raw.spell.words_file.as_deref())?;
         if let Some(globs) = &raw.css.modules {
-            glob_set(globs, &path).map_err(|e| ConfigError::new(Some(path.clone()), format!("`[css] modules`: {}", e.message)))?;
+            glob_set(globs, &path).map_err(|e| ConfigError::new(Some(path.clone()), format!("`[css] modules`: {}", e.message), e.why, e.after_fix))?;
         }
         let include = if raw.include.is_empty() { None } else { Some(glob_set(&raw.include, &path)?) };
         let exclude = glob_set(&raw.exclude, &path)?;
@@ -585,25 +673,41 @@ impl ConfigFile {
 /// `[reviews]` (SR-AGENT-SURFACES decision 10): the values the skill
 /// would otherwise misread, refused at load.
 fn check_reviews(r: &crate::raw::RawReviews, path: &Path) -> Result<(), ConfigError> {
-    let err = |m: String| Err(ConfigError::new(Some(path.to_path_buf()), m));
+    let err = |what: String, why: &str, after: &str| Err(ConfigError::new(Some(path.to_path_buf()), what, why, after));
     if let Some(p) = r.platform.as_deref().filter(|p| !crate::raw::REVIEW_PLATFORMS.contains(p)) {
-        return err(format!("`[reviews] platform`: `{p}` is not one of {}", crate::raw::REVIEW_PLATFORMS.iter().map(|c| format!("`{c}`")).collect::<Vec<_>>().join(", ")));
+        return Err(not_one_of(path, "[reviews] platform", p, crate::raw::REVIEW_PLATFORMS));
     }
     if let Some(u) = &r.url {
         if !(u.starts_with("https://") || u.starts_with("http://")) || u.len() <= "https://".len() || u.chars().any(char::is_whitespace) {
-            return err(format!("`[reviews] url`: `{u}` is not an http(s) URL"));
+            return err(
+                format!("`[reviews] url`: `{u}` is not an http(s) URL"),
+                "the review skill opens this address, and it can only open an http(s) one without spaces",
+                "the skill reads reviews from that address",
+            );
         }
         if r.platform.is_none() {
-            return err("`[reviews] url` needs `[reviews] platform`: a self-hosted URL does not say which platform it is".into());
+            return err(
+                "`[reviews] url` needs `[reviews] platform`: a self-hosted URL does not say which platform it is".into(),
+                "the skill reads each platform's reviews differently, and a bare address does not tell it which reader to use",
+                "the skill reads that address with the platform's reader",
+            );
         }
     }
     for (key, v) in [("min_repeats", r.min_repeats), ("min_reviewers", r.min_reviewers)] {
         if v == Some(0) {
-            return err(format!("`[reviews] {key}`: 0 is not allowed; the least is 1"));
+            return err(
+                format!("`[reviews] {key}`: 0 is not allowed; the least is 1"),
+                "a threshold of 0 makes every comment qualify, which is the same as having no threshold",
+                "the skill only raises a pattern that clears the count you set",
+            );
         }
     }
     if let Some(w) = r.window.as_deref().filter(|w| !crate::raw::is_review_window(w)) {
-        return err(format!("`[reviews] window`: `{w}` is not a window; write e.g. \"6m\", \"90d\", \"2w\" or \"1y\""));
+        return err(
+            format!("`[reviews] window`: `{w}` is not a window; write e.g. \"6m\", \"90d\", \"2w\" or \"1y\""),
+            "the window is how far back the skill reads reviews, and it can only count a number followed by d, w, m or y",
+            "the skill reads the reviews inside that window",
+        );
     }
     Ok(())
 }
@@ -612,28 +716,44 @@ fn check_reviews(r: &crate::raw::RawReviews, path: &Path) -> Result<(), ConfigEr
 /// a value out of its list or a pattern that is not a regular expression
 /// fails on a laptop as it would in CI.
 fn check_git(raw: &RawConfig, path: &Path) -> Result<(), ConfigError> {
-    let fail = |m: String| Err(ConfigError::new(Some(path.to_path_buf()), m));
+    let fail = |what: String, why: &str, after: &str| Err(ConfigError::new(Some(path.to_path_buf()), what, why, after));
     let c = &raw.commits;
     if let Some(p) = c.preset.as_deref().filter(|p| !crate::raw::COMMIT_PRESETS.contains(p)) {
-        return fail(format!("`[commits] preset`: `{p}` is not one of `conventional`, `angular`, `gitmoji`, `custom`, `off`"));
+        return Err(not_one_of(path, "[commits] preset", p, &["conventional", "angular", "gitmoji", "custom", "off"]));
     }
     if c.preset.as_deref() == Some("custom") && c.pattern.as_deref().is_none_or(str::is_empty) {
-        return fail("`[commits] preset = \"custom\"` needs a `pattern`".into());
+        return fail(
+            "`[commits] preset = \"custom\"` needs a `pattern`".into(),
+            "a custom preset has no built-in shape, so with no pattern every commit message would pass or every one would fail",
+            "commit messages are checked against your pattern",
+        );
     }
     if let Some(v) = c.subject_case.as_deref().filter(|v| !["lower", "sentence", "any"].contains(v)) {
-        return fail(format!("`[commits] subject_case`: `{v}` is not one of `lower`, `sentence`, `any`"));
+        return Err(not_one_of(path, "[commits] subject_case", v, &["lower", "sentence", "any"]));
     }
     if let Some(v) = c.ticket.place.as_deref().filter(|v| !["subject", "footer", "either"].contains(v)) {
-        return fail(format!("`[commits.ticket] place`: `{v}` is not one of `subject`, `footer`, `either`"));
+        return Err(not_one_of(path, "[commits.ticket] place", v, &["subject", "footer", "either"]));
     }
     if c.ticket.match_commits.is_some() {
-        return fail("`[commits.ticket] match_commits` belongs to `[branches.ticket]`".into());
+        return fail(
+            "`[commits.ticket] match_commits` belongs to `[branches.ticket]`".into(),
+            "it says which commits a branch's ticket must match, so under `[commits.ticket]` it would be read as nothing",
+            "the branch's ticket is matched against its commits",
+        );
     }
     if raw.branches.ticket.place.is_some() {
-        return fail("`[branches.ticket] place` belongs to `[commits.ticket]`".into());
+        return fail(
+            "`[branches.ticket] place` belongs to `[commits.ticket]`".into(),
+            "a branch name has one place for a ticket, so `place` (subject or footer) is about a commit message",
+            "the ticket's place is read where it applies",
+        );
     }
     if let Some(t) = c.types.iter().flatten().find(|t| t.is_empty() || t.chars().any(|ch| ch.is_whitespace() || "():!".contains(ch))) {
-        return fail(format!("`[commits] types`: `{t}` is not a commit type"));
+        return fail(
+            format!("`[commits] types`: `{t}` is not a commit type"),
+            "a type is one word that comes before `:` in a subject, so it cannot hold a space, a bracket, a colon or `!`",
+            "commits are checked against the types you list",
+        );
     }
     let patterns = [
         ("[commits] pattern", &c.pattern),
@@ -646,12 +766,20 @@ fn check_git(raw: &RawConfig, path: &Path) -> Result<(), ConfigError> {
         if let Some(p) = pattern
             && let Err(e) = regex::Regex::new(p)
         {
-            return fail(format!("`{key}`: `{p}` is not a regular expression: {e}"));
+            return fail(
+                format!("`{key}`: `{p}` is not a regular expression: {e}"),
+                "a pattern that does not compile can match nothing, so every check that uses it would pass without checking",
+                "the pattern runs against every commit, branch or title it is meant for",
+            );
         }
     }
     for (key, globs) in [("[branches] protected", &raw.branches.protected), ("[pr] exclude", &raw.pr.exclude)] {
         if let Some(g) = globs.iter().flatten().find(|g| globset::Glob::new(g).is_err()) {
-            return fail(format!("`{key}`: `{g}` is not a glob"));
+            return fail(
+                format!("`{key}`: `{g}` is not a glob"),
+                "a glob that does not parse matches no path, so the list would silently do nothing",
+                "the list applies to the paths your globs match",
+            );
         }
     }
     Ok(())
@@ -661,20 +789,32 @@ fn check_git(raw: &RawConfig, path: &Path) -> Result<(), ConfigError> {
 /// a ticket pattern is a regular expression, so a typo fails on a laptop as
 /// it would in CI.
 fn check_markers(raw: &RawConfig, path: &Path) -> Result<(), ConfigError> {
-    let fail = |m: String| Err(ConfigError::new(Some(path.to_path_buf()), m));
+    let fail = |what: String, why: &str, after: &str| Err(ConfigError::new(Some(path.to_path_buf()), what, why, after));
     if let Some(tags) = &raw.todo.tags {
         if tags.is_empty() {
-            return fail("`[todo] tags`: name at least one tag".into());
+            return fail(
+                "`[todo] tags`: name at least one tag".into(),
+                "with no tags the todo rules have no word to look for in a comment, so they would never fire",
+                "the todo rules look for the tags you name",
+            );
         }
         if let Some(t) = tags.iter().find(|t| t.is_empty() || !t.chars().all(|c| c.is_alphanumeric() || c == '_')) {
-            return fail(format!("`[todo] tags`: `{t}` is not one word of letters, digits and `_`"));
+            return fail(
+                format!("`[todo] tags`: `{t}` is not one word of letters, digits and `_`"),
+                "a tag is matched as one whole word in a comment, so spaces and punctuation in it can never match",
+                "comments carrying the tag are found",
+            );
         }
     }
     for (table, pattern) in [("[todo]", &raw.todo.ticket_pattern), ("[tests.skip]", &raw.tests.skip.ticket_pattern)] {
         if let Some(p) = pattern
             && let Err(e) = regex::Regex::new(p)
         {
-            return fail(format!("`{table} ticket_pattern`: `{p}` is not a regular expression: {e}"));
+            return fail(
+                format!("`{table} ticket_pattern`: `{p}` is not a regular expression: {e}"),
+                "a pattern that does not compile can match nothing, so no ticket would ever be recognised",
+                "a marker is accepted when its ticket matches the pattern",
+            );
         }
     }
     Ok(())
@@ -707,9 +847,23 @@ fn read_words_file(config: &Path, dir: &Path, set: Option<&str>) -> Result<Vec<S
     let text = match fs::read_to_string(&file) {
         Ok(t) => t,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound && set.is_none() => return Ok(Vec::new()),
-        Err(e) => return Err(ConfigError::new(Some(config.to_path_buf()), format!("`[spell] words_file`: {shown}: {e}"))),
+        Err(e) => {
+            return Err(ConfigError::new(
+                Some(config.to_path_buf()),
+                format!("`[spell] words_file`: {shown}: {e}"),
+                "the file the config names could not be read, so its words would not be accepted",
+                "the spell rules accept the words in the file",
+            ));
+        }
     };
-    words_file_words(&text).map_err(|e| ConfigError::new(Some(config.to_path_buf()), format!("`[spell] words_file`: {shown}: {e}")))
+    words_file_words(&text).map_err(|e| {
+        ConfigError::new(
+            Some(config.to_path_buf()),
+            format!("`[spell] words_file`: {shown}: {e}"),
+            "the words file holds one word per line, so a line with a space in it cannot be read as a word",
+            "the spell rules accept every word in the file",
+        )
+    })
 }
 
 /// Load the config home of one folder, if it has one. A folder with more
@@ -727,7 +881,7 @@ fn load_file_from(dir: &Path, warnings: &mut Vec<String>, read: &dyn Fn(&Path) -
         let raw = match home {
             Home::SnipeToml => Some(
                 toml::from_str::<RawConfig>(&text)
-                    .map_err(|e| ConfigError::new(Some(path.clone()), toml_error(&text, &e)))?,
+                    .map_err(|e| parse_error(&path, toml_error(&text, &e)))?,
             ),
             // A `pyproject.toml` or `package.json` is a home only if it
             // configures snipe. One that doesn't parse is a config error
@@ -736,11 +890,11 @@ fn load_file_from(dir: &Path, warnings: &mut Vec<String>, read: &dyn Fn(&Path) -
                 let doc: toml::Table = match toml::from_str(&text) {
                     Ok(d) => d,
                     Err(_) if !text.contains("snipe") => continue,
-                    Err(e) => return Err(ConfigError::new(Some(path.clone()), toml_error(&text, &e))),
+                    Err(e) => return Err(parse_error(&path, toml_error(&text, &e))),
                 };
                 match doc.get("tool").and_then(|t| t.get("snipe")) {
                     Some(v) => Some(v.clone().try_into::<RawConfig>().map_err(|e| {
-                        ConfigError::new(Some(path.clone()), format!("[tool.snipe]: {}", explain_serde_error(&e.to_string())))
+                        parse_error(&path, format!("[tool.snipe]: {}", explain_serde_error(&e.to_string())))
                     })?),
                     None => None,
                 }
@@ -749,11 +903,11 @@ fn load_file_from(dir: &Path, warnings: &mut Vec<String>, read: &dyn Fn(&Path) -
                 let doc: serde_json::Value = match serde_json::from_str(&text) {
                     Ok(d) => d,
                     Err(_) if !text.contains("\"snipe\"") => continue,
-                    Err(e) => return Err(ConfigError::new(Some(path.clone()), format!("invalid JSON: {e}"))),
+                    Err(e) => return Err(parse_error(&path, format!("invalid JSON: {e}"))),
                 };
                 match doc.get("snipe") {
                     Some(v) => Some(serde_json::from_value::<RawConfig>(v.clone()).map_err(|e| {
-                        ConfigError::new(Some(path.clone()), format!("\"snipe\": {}", explain_serde_error(&e.to_string())))
+                        parse_error(&path, format!("\"snipe\": {}", explain_serde_error(&e.to_string())))
                     })?),
                     None => None,
                 }
@@ -775,6 +929,26 @@ fn load_file_from(dir: &Path, warnings: &mut Vec<String>, read: &dyn Fn(&Path) -
         }
     }
     Ok(first)
+}
+
+/// A config that does not parse or does not match the schema: the reason
+/// differs for an unknown key and for everything else.
+fn parse_error(file: &Path, what: String) -> ConfigError {
+    if what.contains("unknown key") {
+        ConfigError::new(
+            Some(file.to_owned()),
+            what,
+            "snipe refuses a key it does not know, because a misspelled setting would otherwise be ignored without a word",
+            "the config loads and the setting does what its name says",
+        )
+    } else {
+        ConfigError::new(
+            Some(file.to_owned()),
+            what,
+            "snipe cannot read the config as written, so it stops rather than run with settings it guessed",
+            "the config loads and the run starts",
+        )
+    }
 }
 
 fn toml_error(text: &str, e: &toml::de::Error) -> String {
@@ -892,7 +1066,7 @@ impl Config {
     /// A config from TOML text, as if it were `root_dir/snipe.toml`.
     pub fn from_toml(root_dir: PathBuf, text: &str) -> Result<Config, ConfigError> {
         let path = root_dir.join("snipe.toml");
-        let raw = toml::from_str::<RawConfig>(text).map_err(|e| ConfigError::new(Some(path.clone()), toml_error(text, &e)))?;
+        let raw = toml::from_str::<RawConfig>(text).map_err(|e| parse_error(&path, toml_error(text, &e)))?;
         let file = ConfigFile::new(path, Home::SnipeToml, raw, text.to_owned())?;
         Ok(Config { root_dir, warnings: file.deprecations.clone(), files: vec![file], profile: Profile::default() })
     }
@@ -904,6 +1078,8 @@ impl Config {
                 return Err(ConfigError::new(
                     Some(f.path.clone()),
                     format!("{} can only be set in the root config ({}) in this version", keys.join(", "), snipe_core::normalize_path(&self.files[0].path)),
+                    "these settings shape the whole project, so a nested config's copy would be read by some files and not by others",
+                    "the settings apply to the whole project from the root config",
                 ));
             }
         }
@@ -945,6 +1121,8 @@ impl Config {
             return Err(ConfigError::new(
                 self.root_file().map(Path::to_path_buf),
                 format!("profile `{}` (from {}) is not defined{near}; the config defines {have}", profile.name, profile.source),
+                "a run under a profile the config does not define would use none of the profile's settings, with nothing saying so",
+                "the run uses the profile's severities, scopes and options",
             ));
         }
         self.profile = profile;

@@ -19,7 +19,10 @@ match:
   regex: '^aria-'
   has: { kind: property_identifier, pattern: $NAME }
   not: { regex: '^aria-(activedescendant|atomic|autocomplete|braillelabel|brailleroledescription|busy|checked|colcount|colindex|colindextext|colspan|controls|current|describedby|description|details|disabled|dropeffect|errormessage|expanded|flowto|grabbed|haspopup|hidden|invalid|keyshortcuts|label|labelledby|level|live|modal|multiline|multiselectable|orientation|owns|placeholder|posinset|pressed|readonly|relevant|required|roledescription|rowcount|rowindex|rowindextext|rowspan|selected|setsize|sort|valuemax|valuemin|valuenow|valuetext)(=|$)' }
-message: "`$$MATCH` is not a WAI-ARIA attribute"
+message:
+  what: "`$NAME` is not a WAI-ARIA attribute"
+  why: "A misspelled or invented `aria-*` attribute is silently ignored by assistive technology, so the state it was meant to convey never reaches the user"
+  after_fix: "Renames it to the nearest real ARIA attribute when exactly one is within two edits; confirm it is the one you meant, since a different attribute changes what is announced"
 fix:
   - replace: { target: $NAME, with: "$NAME|nearest(aria-activedescendant, aria-atomic, aria-autocomplete, aria-braillelabel, aria-brailleroledescription, aria-busy, aria-checked, aria-colcount, aria-colindex, aria-colindextext, aria-colspan, aria-controls, aria-current, aria-describedby, aria-description, aria-details, aria-disabled, aria-dropeffect, aria-errormessage, aria-expanded, aria-flowto, aria-grabbed, aria-haspopup, aria-hidden, aria-invalid, aria-keyshortcuts, aria-label, aria-labelledby, aria-level, aria-live, aria-modal, aria-multiline, aria-multiselectable, aria-orientation, aria-owns, aria-placeholder, aria-posinset, aria-pressed, aria-readonly, aria-relevant, aria-required, aria-roledescription, aria-rowcount, aria-rowindex, aria-rowindextext, aria-rowspan, aria-selected, aria-setsize, aria-sort, aria-valuemax, aria-valuemin, aria-valuenow, aria-valuetext)" }
 ```

@@ -19,7 +19,7 @@ match:
   - any:
     - {kind: jsx_opening_element}
     - {kind: jsx_self_closing_element}
-  - has: {field: name, regex: '^(main|article|aside|nav|header|footer|section|h[1-6]|p|blockquote|figure|figcaption|img|li|ul|ol|dl|dt|dd|pre|table|tbody|thead|tfoot|tr|td|th|form|fieldset|label|hr|address|caption|dialog|legend|meter|output|progress|time)$'}
+  - has: {field: name, regex: '^(main|article|aside|nav|header|footer|section|h[1-6]|p|blockquote|figure|figcaption|img|li|ul|ol|dl|dt|dd|pre|table|tbody|thead|tfoot|tr|td|th|form|fieldset|label|hr|address|caption|dialog|legend|meter|output|progress|time)$', pattern: $EL}
   - has: {kind: jsx_attribute, regex: ^(onClick|onMouseDown|onMouseUp|onKeyPress|onKeyDown|onKeyUp)\b}
   - not:
       has: {kind: jsx_attribute, regex: ^role\b}
@@ -32,7 +32,10 @@ match:
         kind: jsx_element
         has: {field: close_tag, pattern: $CT}
     - {regex: '.'}
-message: Do not put a handler on a non-interactive element; use a `<button>` inside it
+message:
+  what: "`<$EL>` is non-interactive but has a click or key handler"
+  why: "The handler cannot be reached by keyboard, and assistive technology does not announce the element as usable, so only mouse users can trigger it"
+  after_fix: "Moves the handler onto a new inner `<button type=\"button\">` wrapping the children; this changes markup, styling and focus order, and an element with no children gets no edit"
 fix:
   - remove: $A
   - insert-after: { target: match, text: '<button type="button" $A>' }

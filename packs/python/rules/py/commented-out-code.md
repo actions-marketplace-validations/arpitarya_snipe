@@ -18,7 +18,10 @@ match:
   kind: comment
   regex: '^#\s*(import\s+[\w.]+(\s+as\s+\w+)?(\s*,\s*[\w.]+)*$|from\s+[\w.]+\s+import\s+[\w., ()]+$|def\s+\w+\(.*:$|class\s+\w+.*:$|return(\s+[\w.()\[\]''"]+)?$|print\(.*\)$|(if|elif|for|while|with)\s.*:$|else:$|try:$|except\b.*:$|[a-zA-Z_][\w.]*\s*=\s*\S+$|[a-zA-Z_][\w.]*\(.*\)$)'
   not: {regex: '^#\s*(noqa|type:|pragma|fmt:|pylint:|TODO|FIXME|XXX|NOTE|-\*-|(en)?coding[:=])|^#!|https?:'}
-message: "Remove the commented-out code"
+message:
+  what: "`$$MATCH` is Python code left in a comment"
+  why: "Version control already keeps old code, and commented-out code goes stale and misleads readers about what the program does"
+  after_fix: "The comment is removed and the program is unchanged; check it was not documentation, because the text is then gone from the file"
 fix: [remove]
 ```
 

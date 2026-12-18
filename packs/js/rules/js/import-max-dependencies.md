@@ -17,10 +17,14 @@ A module has at most ten `import` statements; the eleventh is reported. The limi
 ```snipe
 match:
   kind: import_statement
+  has: { field: source, pattern: $SRC }
   nthChild:
     position: 11
     ofRule: { kind: import_statement }
-message: "This module has more than ten imports; split it into smaller modules"
+message:
+  what: "The `import` of `$SRC` is the eleventh in this module"
+  why: "A module that depends on many others usually does several jobs, so it is hard to test and a change in any one of its imports can break it"
+  after_fix: "You group the imports by job and move each job into its own module; this module then imports those modules, and its own imports drop to ten or fewer"
 ```
 
 ## How to fix

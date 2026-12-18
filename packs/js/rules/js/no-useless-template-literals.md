@@ -30,7 +30,10 @@ match:
   - not:
       inside:
         kind: call_expression
-message: This template literal has no `${…}`; a plain string says the same
+message:
+  what: "`$$MATCH` is a template literal with no `${...}` in it"
+  why: "Backticks signal interpolation, and here there is none, so the reader looks for a substitution that is not there"
+  after_fix: "You rewrite it as a plain string; the text is the same, though quotes inside it may need new escaping"
 ```
 
 ## How to fix

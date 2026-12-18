@@ -29,7 +29,10 @@ match:
 constraints:
   B: { regex: '^Buffer$' }
   M: { regex: '^(read|write)(U?Int(8|16|32)(LE|BE)?|Float(LE|BE)?|Double(LE|BE)?)$' }
-message: "`new Buffer` is deprecated and can return uninitialised memory"
+message:
+  what: "`$$MATCH` creates a buffer with `new Buffer` or switches off the bounds check with `noAssert`"
+  why: "`new Buffer(n)` can return uninitialised memory holding secrets from earlier requests, `new Buffer(x)` means two things depending on the type of `x`, and `noAssert` skips the bounds check so reads and writes can go out of range"
+  after_fix: "`Buffer.from` replaces the constructor with the same bytes; `Buffer.from` rejects a number, so a call that passed a size needs `Buffer.alloc` instead"
 fix:
   - replace: "$B.from($$$ARGS)"
 ```

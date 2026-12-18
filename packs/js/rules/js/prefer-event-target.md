@@ -19,7 +19,10 @@ A class does not extend `EventEmitter`.
 match:
   kind: class_heritage
   regex: '\bEventEmitter\b'
-message: "Extend `EventTarget`, which runs everywhere, rather than Node's `EventEmitter`"
+message:
+  what: "`$$MATCH` ties the class to Node's `EventEmitter`"
+  why: "`EventEmitter` is a Node API, so a class built on it needs a polyfill in browsers, while `EventTarget` is standard in browsers, Node, Deno and workers"
+  after_fix: "Extending `EventTarget` makes the class run everywhere, but every user of it must change `on` and `emit` to `addEventListener` and `dispatchEvent` with `Event` objects, so all callers need updating"
 ```
 
 ## How to fix

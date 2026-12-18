@@ -16,7 +16,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: 'os.stat($P)'
-message: "Use pathlib: `Path.stat`"
+message:
+  what: "`os.stat($P)` reads the file status of `$P` through the `os` string API"
+  why: "Path work split between `os` and `pathlib` is harder to read, and the string form does not chain with other path operations"
+  after_fix: "`pathlib.Path($P).stat()` returns the same `stat_result`; `pathlib` must be imported"
 fix: 'pathlib.Path($P).stat()'
 ```
 

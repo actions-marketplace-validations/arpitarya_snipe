@@ -20,7 +20,10 @@ match:
   all:
   - regex: ^/\*\*[^*/]
   - regex: (?m)^[ \t]*(?:/\*\*|\*)[ \t]*@(?:throws|exception)\b[ \t]*(?:\{(?:[^{}\n]|\{(?:[^{}\n]|\{[^{}\n]*\})*\})*\}[ \t]*)?[ \t]*(?:\*/|\r?\n[ \t]*\*(?:[ \t]*@|[ \t]*\r?\n|/))
-message: Say when this error is thrown after the `@throws` type
+message:
+  what: "A JSDoc `@throws` tag has a type but does not say when the error is thrown (line $$LINE)"
+  why: "An error type alone does not tell callers what condition leads to it, so they cannot tell what input to guard against"
+  after_fix: "You write the condition that throws the error after the type; documentation only, and the wording is yours to decide"
 ```
 
 ## How to fix

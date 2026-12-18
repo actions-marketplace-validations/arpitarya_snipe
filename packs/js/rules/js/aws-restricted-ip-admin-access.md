@@ -30,7 +30,10 @@ match:
       - has:
           nthChild: 2
           regex: Port\.(tcp\((22|3389)\)|allTraffic\(\))
-message: SSH or RDP is open to every address; restrict it to known ranges or use a bastion
+message:
+  what: "`$$MATCH` opens SSH, RDP or all traffic to every IP address"
+  why: "Admin ports reachable from the whole internet are scanned and brute-forced within minutes of going live"
+  after_fix: "You must pick the address range that needs access, or reach the host through Systems Manager or a bastion; afterwards other addresses are blocked, so anyone connecting from elsewhere loses access"
 ```
 
 ## How to fix

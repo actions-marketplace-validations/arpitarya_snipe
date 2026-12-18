@@ -32,7 +32,10 @@ match:
             has: { nthChild: { position: 1, reverse: true }, matches: jump }
             pattern: $LAST
     - regex: ''
-message: "Move `default` to the end of the `switch`"
+message:
+  what: "The `default` clause is in the middle of this `switch`, not last (line $$LINE)"
+  why: "A `default` in the middle is easy to miss and makes the fall-through order hard to follow, since cases after it still run for matching values"
+  after_fix: "The `default` clause moves after the last case; this is done only when no clause falls into another across the move, so the matched code paths stay the same"
 fix:
   - move: { after: $LAST }
 ```

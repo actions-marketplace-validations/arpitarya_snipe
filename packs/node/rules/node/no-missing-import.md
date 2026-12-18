@@ -19,7 +19,10 @@ graph:
   import:
     form: [import, export, dynamic]
     resolves: false
-message: "`$SOURCE` names no file of this project"
+message:
+  what: "The import path `$SOURCE` names no file of this project"
+  why: "A path that names no file fails at build or load time, and only on the code path that reaches it"
+  after_fix: "The specifier is pointed at the existing file nearest in spelling (you pick one when several tie); that may not be the module you meant, so check the target"
 fix:
   do: [nearest-path]
 ```

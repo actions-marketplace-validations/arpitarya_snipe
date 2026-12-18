@@ -24,6 +24,39 @@ entry is corrected by a new one. Distinct from `INTERVIEW.md`, which is the
 
 ---
 
+## 2026-12-18 — voice docket: W-142 closed, W-208 filed; W-126 and W-202 ruled; the inbox empty  ·  Cowork (Opus 5.5)
+
+- **Asked:** *"the open work document. details so that we can talk about whatever is blocked."*; on W-142, *"All that is already done, right?"*, then *"go with the recommendation."* On W-126: *"I did tell that, okay, go with a recommendation. So update the work item and we'll do it."* On W-202: *"Yes to both."*
+- **Done:** checked the registries: every W-142 pack name is live at 0.6.4; the four data packages are on neither. W-142 closed and archived (map row, IMPLEMENTATION row); W-208 filed (🟢 agent) for the data packages; W-126 re-balled 🟢 agent with step 7 (the split); W-202 re-balled 🟢 agent, SR-RULE-FORMAT decision 3g (`at:`, ruled not built) and SR-LAW-13 decisions 3 and 8 reworded; the inbox empty with its next gate; OPEN-WORK, INTERVIEW and the registry rows. **Not committed.**
+- **Decided / left open:** Arpit took all three recommendations (W-142, W-126, W-202). Open for him: pushing W-126's branch once built; W-208's pending publishers. W-95's Open VSX step waits on his namespace verification (drift, not fixed here).
+- **Mistakes:** a test file `work/.w` could not be removed (deletion off); it was moved to `_to_delete/.w` for Arpit to delete. The edit list said five data packages; `data-airflow` was never built (B-081), so W-208 holds four.
+- **Next:** W-202's `at:` build (it unblocks the retune), or W-126's split.
+
+## 2026-12-18 — W-167, W-177, W-189 ruled and closed; W-204–W-207 filed  ·  Cowork (Opus 5.5)
+
+- **Asked:** *"read the open work research items and research and propose what can be done"* (12-16); then by voice (12-18): *"Let's file this as work item. Whatever you proposed sounds good."*, *"Instead of a research one, let's build it out."*
+- **Done:** proposals `js-code-path-graph`, `python-type-checker`, `graph-architecture` (graduated) and `compare/python-type-checker.compare.md`; W-204, W-205, W-206, W-207 filed; W-167, W-177, W-189 closed and archived; SR-CODE-PATH-GRAPH accepted, SR-PY-INFERENCE decision 8 ruled, SR-PROJECT-GRAPH and RESULTS.md links moved; BACKLOG B-086; OPEN-WORK, IMPLEMENTATION, INTERVIEW, the archive and index READMEs. **Not committed** — another session has staged Rust work on `main`.
+- **Decided / left open:** the decider took every recommendation. Open: B-086 (1M a target? a memory ceiling?); W-203's `vsce` upload test needs an L11 ruling.
+- **Mistakes:** none known. Glean, Kythe, Nx and TS project references were not read (named in W-206 step 1).
+- **Next:** W-204 — it unblocks W-102.
+
+## 2026-12-18 — W-201: every pack rule's message in three parts; the natives are left  ·  Claude Code (Sonnet 5.5)
+
+- **Asked:** *"Implement all open items till closure and commit the files that aren't committed."* The inbox was W-126, W-142 and W-202 (the decider's); the only agent-closable item was W-201 (rule 37a keeps the Cowork research out).
+- **Done:** committed the uncommitted W-200/W-202 work (`461aa5df1`; the guard asked for the owning record of each component, so 15 records got a "Built 2026-12-16" line instead of a false `no SR affected`). Then W-201: 30 Sonnet agents rewrote 1,952 rule messages (numpy by hand first as the pattern); `$$LINE` built; the switch turned off; 10 test files, 14 fixtures and the `new-rule` template converted by a fixture agent.
+- **Decided / left open:** natives (1,023 rules) need a format decision and a design (W-201's item file); not started. 312 rules got `(line $$LINE)` for a `what`; whether that is enough for L12 decision 2 is the decider's to say, since a name from the code would say more.
+- **Mistakes:** I killed the `snipe check --watch` a hung `dev_plugins` test had left, which cost that test file's two results in the full run; it passes alone. The test timed out because the machine's load average reached 100: a peer session ("Open items closure") was running too. The disk reached 21.5 of 22 GB; `target/debug/incremental` (5 GB) was deleted.
+- **Landed:** `461aa5df1` (W-200/W-202, with 15 owning-record notes) and `6a692021f` (W-201's packs, the switch, `$$LINE`, fixtures, 10 more record notes). `work/NOW.md` is the live ledger and is not committed.
+- **Next:** the natives (one pack folder per agent); the decider on W-126, W-142, W-202.
+
+## 2026-12-16 — W-200 closed; W-202 built, its range audit sent to the decider  ·  Claude Code (Sonnet 5.5)
+
+- **Asked:** *"implement all the green items"*, then *"If there are any blockers, mark them as red. If there aren't, go ahead and implement it till the closure."* The agent-closable greens were W-200 and W-202; W-95 waits on a release, and the research greens are Cowork's (rule 37a).
+- **Done:** (uncommitted) **W-200 closed** — L12 in the engine, the editor and `snipe test`, and decision 9 in the types (`ConfigError`, `LoadError`, `EngineError::Usage`, the CLI's `fail`, MCP argument errors). **W-202 built**: per-hunk `format/unformatted` with *Format this region* / *Format file*, whole-file refusal, `file_wide`; the audit ran and found 205 rules flagging a whole statement. W-201 is now 🟢 (2,973 rule files, planned one pack per session; not started). Records SR-LAW-12, SR-LAW-13, SR-RULE-FORMAT, SR-FORMATTER and the glossary say what was built. 1290 tests pass.
+- **Decided / left open:** W-202 is 🔴 with two questions: an `at: $CAPTURE` key in the `snipe` block (so a rule can name the part to flag), and `file_wide: true` in place of L13's `scope: file` (`scope:` already means something). `similar =2.7.0` was added to `snipe-engine` (D-21 covers "diffs"; the L11 record is not edited). A string error from a library crate is given its three parts where the CLI takes it, with the command's reason. CI fingerprints hash `what` (digits stripped) + `why` for three-part messages.
+- **Mistakes:** the disk went over the L9 ceiling (a 14 GB stale `target/debug/incremental`): deleted it and the gitignored `fixtures/**/__pycache__`. A first whole-file refusal broke 118 rules' examples: narrowed to ranges covering a unit with two or more top-level nodes. The `CARGO_TARGET_DIR` in `.claude/settings.local.json` points at a missing directory: overridden per command, not edited. My first draft of the W-202 row put progress text in a queue row, which the row shape forbids: moved into the item file.
+- **Next:** the decider rules on W-202; then W-201 (one pack per session) and the W-202 retune.
+
 ## 2026-11-24 — voice docket: W-192, W-142, W-105 ruled; W-143 to the backlog  ·  Cowork (Opus 5.5)
 
 - **Asked:** *"Fetch all the open work items and its details so that we can go to voice mode and ratify them."* — then, by voice, *"Let's go one by one."* and *"file it"*.

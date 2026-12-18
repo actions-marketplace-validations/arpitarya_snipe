@@ -18,7 +18,10 @@ A test does not fail with an assertion that is always false — `assert False`, 
 match:
   kind: assert_statement
   has: {nthChild: 1, any: [{kind: 'false'}, {kind: none}, {kind: integer, regex: '^0+$'}, {kind: string, regex: '^[rbuRBU]*(""|'')$'}, {kind: list, not: {has: {nthChild: 1}}}, {kind: tuple, not: {has: {nthChild: 1}}}, {kind: dictionary, not: {has: {nthChild: 1}}}]}
-message: "Fail with `pytest.fail(...)`"
+message:
+  what: "`$$MATCH` can never pass, so it only fails the test and checks nothing"
+  why: "An always-false assert reads like a check but is an unconditional failure, and Python drops asserts under `-O`, so with optimisations on the test silently passes instead of failing"
+  after_fix: "`pytest.fail(\"...\")` with a reason fails the test the same way, also under `-O`, and the report says why; you choose the reason text"
 ```
 
 ## How to fix

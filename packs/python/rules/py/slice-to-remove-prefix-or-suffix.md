@@ -26,7 +26,10 @@ auto_when:
   any:
     - pattern: '$S[len($P):] if $S.startswith($P) else $S'
     - regex: '\[:-len\([rbuRBU]*("[^"]+"|''[^'']+'')\)\]'
-message: "Use `str.removeprefix` or `str.removesuffix`"
+message:
+  what: "`$S` has an affix removed by a conditional slice"
+  why: "The `startswith`/`endswith` test and the slice repeat the affix and its length by hand, so they can drift apart and hide that this just strips a prefix or suffix"
+  after_fix: "The expression becomes `$S.removeprefix(...)` or `$S.removesuffix(...)` with the same result; it needs Python 3.9 or later, and a suffix that may be empty is the only case that can differ (`[:-0]` is empty)"
 fix:
   - replace: {target: $PRE, with: "$S.removeprefix($P)"}
   - replace: {target: $SUF, with: "$S.removesuffix($Q)"}

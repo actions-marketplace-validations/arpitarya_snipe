@@ -22,8 +22,11 @@ match:
   has: { field: name, regex: '^meta$' }
   all:
     - has: { kind: jsx_attribute, regex: '^(httpEquiv|http-equiv)\s*=\s*["''{`]*\s*[Cc][Oo][Nn][Tt][Ee][Nn][Tt]-[Ss][Ee][Cc][Uu][Rr][Ii][Tt][Yy]-[Pp][Oo][Ll][Ii][Cc][Yy]["''}`]*$' }
-    - has: { kind: jsx_attribute, regex: '^content\s*=\s*\{?\s*("([^"]*[;\s])?|''([^'']*[;\s])?)\s*(frame-ancestors|sandbox|report-uri)(\s|;|["'']|$)' }
-message: "Browsers ignore this directive in a meta tag; send it as an HTTP header"
+    - has: { kind: jsx_attribute, regex: '^content\s*=\s*\{?\s*("([^"]*[;\s])?|''([^'']*[;\s])?)\s*(frame-ancestors|sandbox|report-uri)(\s|;|["'']|$)', pattern: $CONTENT }
+message:
+  what: "`$CONTENT` sets a directive that a `<meta>` tag cannot carry"
+  why: "Browsers ignore `frame-ancestors`, `sandbox` and `report-uri` in a meta tag, so the markup looks like clickjacking protection and provides none"
+  after_fix: "You send the policy as a `Content-Security-Policy` response header from the server, where these directives work, and drop them from the `<meta>` so it stops claiming protection it lacks"
 ```
 
 ## How to fix

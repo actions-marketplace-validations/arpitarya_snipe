@@ -28,7 +28,10 @@ match:
   not: { has: { field: arguments, has: { stopBy: end, kind: optional_chain } } }
 constraints:
   E: { not: { kind: spread_element } }
-message: "The array method already reads truthiness; drop `Boolean`"
+message:
+  what: "`Boolean($E)` wraps the result of a predicate callback"
+  why: "`filter`, `some`, `every` and the `find` methods already read the callback's result as truthy or falsy, so the cast repeats a conversion that happens anyway"
+  after_fix: "The callback returns `$E` itself; the array method gives the same result"
 fix: "$E"
 ```
 

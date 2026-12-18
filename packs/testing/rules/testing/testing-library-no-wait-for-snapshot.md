@@ -109,9 +109,12 @@ match:
   kind: call_expression
   matches: matcher-call
   all:
-    - has: { field: function, has: { field: property, regex: '^(toMatchSnapshot|toMatchInlineSnapshot)$' } }
+    - has: { field: function, has: { field: property, pattern: $M, regex: '^(toMatchSnapshot|toMatchInlineSnapshot)$' } }
     - inside: { stopBy: end, kind: call_expression, has: { field: function, regex: '^(waitFor|waitForElementToBeRemoved)$' } }
-message: "Take the snapshot after `waitFor`"
+message:
+  what: "`$M` is called inside `waitFor`"
+  why: "The callback runs repeatedly, and a snapshot in it is written on the first run, before the state it waits for is reached, so the stored snapshot is wrong"
+  after_fix: "You move the snapshot after the `waitFor`, once the awaited state holds; the snapshot then records the settled state, so an existing one may need regenerating"
 ```
 
 ## How to fix

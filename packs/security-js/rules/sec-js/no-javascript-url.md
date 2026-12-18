@@ -31,7 +31,10 @@ match:
             - pattern: $LOC.$M($R2)
             - pattern: $LOC.$M($R2, $$$X)
         - regex: '^[\w$.]*location\.(assign|replace)\(\s*(window\.|document\.)?(location\.(hash|search|href)|URL|documentURI|baseURI|referrer|name)\b'
-message: "This navigation target can run script or is taken from the address"
+message:
+  what: "`$$MATCH` can run script or navigates to a target taken from the address"
+  why: "A `javascript:` URL runs its script in the page when followed, and a target taken from the address, referrer or `window.name` lets a link choose where the page goes or what it runs (XSS, open redirect)"
+  after_fix: "A target taken from the address is cut down to a same-origin path, which you confirm; a `javascript:` literal has no automatic edit and must move into an event handler"
 fix:
   - replace: {target: $R, with: "new URL($R, location.origin).pathname"}
   - replace: {target: $R2, with: "new URL($R2, location.origin).pathname"}

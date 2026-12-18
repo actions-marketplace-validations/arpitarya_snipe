@@ -19,7 +19,10 @@ A template literal is not nested inside another's `${…}`.
 match:
   kind: template_string
   inside: { stopBy: end, kind: template_substitution }
-message: "Build the inner string in a variable first"
+message:
+  what: "`$$MATCH` is a template literal inside another's `${}`"
+  why: "Backticks inside `${}` make it hard to see where each string starts and ends, and a nested template with its own substitutions is easy to misread or break when editing"
+  after_fix: "Build the inner string in a named variable above and use it in the outer template; the resulting string is unchanged"
 ```
 
 ## How to fix

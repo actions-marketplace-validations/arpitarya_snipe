@@ -27,7 +27,10 @@ match:
   inside:
     kind: block
     inside: { kind: class_definition, has: { field: superclasses, regex: '\b(models\.)?Model\b' } }
-message: "Put fields and `class Meta` before the model's methods"
+message:
+  what: "A model field or `class Meta` comes after a method in the class body (line $$LINE)"
+  why: "Django's style guide orders a model as fields, managers, `Meta`, `__str__`, `save`, `get_absolute_url`, then other methods; an out-of-order model is harder to scan and differs from every other model"
+  after_fix: "The field or `Meta` moves above the methods before it, one move per pass, and the fields keep their own order; only the layout changes and the model behaves the same"
 fix:
   - move: { before: $M }
 ```

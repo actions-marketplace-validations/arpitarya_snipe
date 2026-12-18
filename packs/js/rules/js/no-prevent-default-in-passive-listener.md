@@ -21,7 +21,10 @@ match:
     all:
       - has: { kind: object, pattern: $O, has: { kind: pair, regex: '^passive\s*:\s*true$' } }
       - has: { stopBy: end, pattern: "$X.preventDefault()" }
-message: "`preventDefault()` does nothing in a passive listener"
+message:
+  what: "`preventDefault()` is called in a listener for `$T` added with `{ passive: true }`"
+  why: "A passive listener promises not to cancel the event, so the browser ignores `preventDefault()` and logs a warning, and the default action (such as scrolling) still happens"
+  after_fix: "Sets `passive` to `false` so the cancel takes effect; the browser then waits for the handler before scrolling, which can slow touch and wheel scrolling. If cancelling was not wanted, remove the call instead"
 fix:
   - edit-text: { target: $O, pattern: 'passive(\s*):(\s*)true', replace: 'passive${1}:${2}false' }
 ```

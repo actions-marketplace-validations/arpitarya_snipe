@@ -52,7 +52,10 @@ match:
         has:
           field: name
           pattern: $N
-message: Put the setter of `$N` next to its getter
+message:
+  what: "The setter for `$N` is separated from its getter"
+  why: "A property split across a class is easy to change in one place and forget in the other, so the getter and setter drift apart"
+  after_fix: "Moves the setter directly after its getter; behaviour is unchanged, but a comment or decorator above the setter stays behind, and a class whose members are read in order may be affected"
 fix:
   - move: { after: $G }
 ```

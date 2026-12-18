@@ -18,7 +18,10 @@ match:
   regex: '^#.*coding[:=]\s*(utf-?8|UTF-?8)\b'
   inside: {kind: module}
   not: {follows: {stopBy: end, not: {kind: comment}}}
-message: "UTF-8 is the default; remove the declaration"
+message:
+  what: "`$$MATCH` declares UTF-8, which is already the source encoding"
+  why: "Python 3 reads source files as UTF-8 by default, so the declaration is a Python 2 leftover that says nothing new"
+  after_fix: "The comment line is removed; the file is still read as UTF-8, so behaviour does not change"
 fix: [remove]
 ```
 

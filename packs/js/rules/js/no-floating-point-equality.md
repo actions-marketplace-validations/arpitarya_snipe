@@ -30,7 +30,10 @@ match:
   all:
     - has: { field: left, kind: binary_expression, has: { field: operator, regex: '^[-+*/]$' } }
     - has: { field: right, kind: number, regex: '\.\d*[1-9]' }
-message: "Compare floating-point values within a tolerance"
+message:
+  what: "A computed number is compared for equality with the decimal `$B`"
+  why: "Binary floating point cannot hold most decimals exactly, so `0.1 + 0.2 === 0.3` is false and the comparison fails for values that print the same"
+  after_fix: "The comparison becomes `Math.abs(a - b)` against `Number.EPSILON`; that tolerance suits values near 1, so pick a tolerance that fits your scale"
 fix:
   - replace: { target: $EQ, with: "Math.abs($A - $B) < Number.EPSILON" }
   - replace: { target: $NE, with: "Math.abs($A - $B) >= Number.EPSILON" }

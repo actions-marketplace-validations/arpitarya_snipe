@@ -23,7 +23,10 @@ match:
     - any:
         - inside: {kind: type, inside: {kind: typed_parameter, has: {kind: list_splat_pattern}}}
         - inside: {kind: type, inside: {kind: type_parameter}}
-message: "Write `*$T`"
+message:
+  what: "`Unpack[$T]` is the old spelling of `*$T`"
+  why: "PEP 646 added the star as the syntax for unpacking a type variable tuple, so `Unpack[...]` is the long form of the same thing"
+  after_fix: "`*$T` replaces it with the same meaning; the star form needs Python 3.11 or later"
 fix:
   - replace: {target: $U, with: "*$T"}
 ```

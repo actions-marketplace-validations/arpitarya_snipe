@@ -46,7 +46,10 @@ where:
       - { imported-from: { module: xml.dom, name: pulldom } }
       - { imported-from: { module: xml, name: sax } }
       - { imported-from: { module: lxml, name: etree } }
-message: 'This parser expands XML entities; use `defusedxml`'
+message:
+  what: "`$M.$F` parses XML with a parser that expands entities"
+  why: "A crafted document can read local files, reach the network or exhaust memory through entity expansion (CWE-611)"
+  after_fix: "An `ElementTree` call is moved to `defusedxml.ElementTree`, which refuses those documents; it needs `defusedxml` installed and rejects input the standard parser accepted, and other parsers are changed by hand"
 fix:
   - { replace: { target: $ET, with: defusedxml.ElementTree } }
 ```

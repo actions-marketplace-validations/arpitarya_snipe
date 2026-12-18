@@ -16,7 +16,10 @@ To put the characters `${` in a template literal without starting a substitution
 match:
   kind: template_string
   regex: '\$\\\{'
-message: "Escape the dollar sign: write `\\${`"
+message:
+  what: "This template literal escapes `${` with the brace or both characters"
+  why: "`$\\{` and `\\$\\{` give the same string as `\\${`, so three spellings of one thing make the reader stop and check each"
+  after_fix: "Every such spelling becomes `\\${`; the string produced is identical, so behaviour does not change"
 fix:
   - edit-text: { pattern: '\\\$\\\{', replace: '\${' }
   - edit-text: { pattern: '\$\\\{', replace: '\${' }

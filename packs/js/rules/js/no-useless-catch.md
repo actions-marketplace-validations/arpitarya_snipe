@@ -31,7 +31,10 @@ match:
         field: body
         regex: ^\{\s*throw\s+[A-Za-z_$][A-Za-z0-9_$]*\s*;?\s*\}$
         has: { kind: throw_statement, has: { pattern: $E }, stopBy: end }
-message: "This catch only rethrows `$E`; remove it"
+message:
+  what: "This `catch` only rethrows `$E`, the error it caught"
+  why: "`catch (e) { throw e; }` changes nothing about the error and only adds noise and a level of nesting to read through"
+  after_fix: "The `try` is replaced by its block, or, with a `finally`, only the `catch` clause is removed; the same error propagates and the declarations stay scoped"
 fix:
   - replace: { target: $TRY, with: "$BODY" }
   - remove: $CATCH

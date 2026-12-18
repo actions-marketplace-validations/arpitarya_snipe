@@ -110,7 +110,10 @@ match:
     - all: [{ pattern: "expect($X.length).not.$M($N)" }, { pattern: $W1 }]
 constraints:
   M: { regex: '^(toBe|toEqual|toStrictEqual)$' }
-message: "Use `toHaveLength` to assert a length"
+message:
+  what: "`$X.length` is asserted as a bare number"
+  why: "`toHaveLength` reports the value itself when it fails and says what is being checked, while a comparison of `length` shows only two numbers"
+  after_fix: "It becomes `expect($X).toHaveLength(...)`; the check is the same and a failure now shows the whole value"
 fix:
   - replace: { target: $W0, with: 'expect($X).toHaveLength($N)' }
   - replace: { target: $W1, with: 'expect($X).not.toHaveLength($N)' }

@@ -21,7 +21,10 @@ match:
     - has: {field: left, kind: identifier, pattern: $K}
     - has: {field: right, kind: identifier, pattern: $D}
     - has: {field: body, has: {kind: subscript, stopBy: end, pattern: '$D[$K]'}}
-message: "Iterate `$D.items()`"
+message:
+  what: "The loop over `$D` reads `$D[$K]` for each key `$K`"
+  why: "The loop finds each key and then looks it up again in `$D`, so every key costs two lookups, and the loop hides that it uses the values"
+  after_fix: "You loop with `for $K, value in $D.items():` and use `value` in place of `$D[$K]`, choosing the name; the loop sees the same pairs with one lookup each"
 ```
 
 ## How to fix

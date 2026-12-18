@@ -326,6 +326,8 @@ $ snipe check --as-of 2027-04-01          # what breaks on the day it expires?
 - **Counts, not locations:** a use removed and another added in the same file net out on the count. Accepted (Notion's trade-off). The touch policy is what closes the hole — see the veto condition.
 - **2026-11-08 (W-162):** a finding rebuilt from the baseline carries no other-file edits (its `files` is empty); the fingerprint is unchanged ([SR-MULTI-FILE-FIXES](0119_multi-file-fixes.md)).
 
+- **Built 2026-12-16.** The baseline's and the ignore-file's errors and findings (`snipe/stale-baseline`, the dated-exception rules, `snipe/incomplete-ignore`) carry the three parts of [L12](0014_LAW-12-every-message-explains-itself.md); a string from the baseline crate is given its parts where the command takes it. (W-200, closed 2026-12-16)
+
 ### Alternatives considered
 
 - **Line-number baselines:** rejected. Every refactor breaks them.

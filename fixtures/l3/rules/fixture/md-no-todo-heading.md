@@ -16,7 +16,10 @@ A fixture rule for the L3 language matrix (SR-LAW-3); it checks nothing real.
 match:
   kind: atx_heading
   regex: TODO
-message: "a TODO heading"
+message:
+  what: "a TODO heading"
+  why: "the fixture rule flags this spot as a problem"
+  after_fix: "fixing it removes the flagged spot"
 ```
 
 ## How to fix

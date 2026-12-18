@@ -25,7 +25,10 @@ match:
     - pattern: "$E.style.$P = $V"
       has: { field: left, has: { field: property, regex: '^(transition|transitionProperty)$' } }
       all: [{ has: { field: right, matches: all-value } }]
-message: "Name the properties to transition, not `all`"
+message:
+  what: "`$$MATCH` transitions every property with `all`"
+  why: "`all` animates every property that changes, layout ones included, which costs frames and animates changes nobody meant to animate"
+  after_fix: "List the properties that should animate (for example `opacity 0.3s, transform 0.3s`); you pick them, and only those then animate"
 ```
 
 ## How to fix

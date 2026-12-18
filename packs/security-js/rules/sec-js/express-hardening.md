@@ -24,7 +24,10 @@ match:
           has:
             stopBy: end
             regex: 'helmet|x-powered-by'
-message: "This Express app does not call `helmet()` or disable `x-powered-by`"
+message:
+  what: "The Express app `$A` neither calls `helmet()` nor disables `x-powered-by`"
+  why: "The default `X-Powered-By: Express` header names the framework for every scanner, and without `helmet` the app sends none of the headers that limit framing, content sniffing and mixed content"
+  after_fix: "A line `$A.disable(\"x-powered-by\")` hides the framework header only; `app.use(helmet())` is the fuller fix and needs the import, and neither changes how routes respond"
 fix:
   - insert-after: "\n$A.disable(\"x-powered-by\");"
 ```

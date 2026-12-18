@@ -1,9 +1,9 @@
 {
   "name": "snipe-vscode",
   "publisher": "snipe",
-  "displayName": "snipe - Rules for AI Agents: Lint, Format, Spell",
+  "displayName": "snipe (snipelint) - Rules for AI Agents: Lint, Format, Spell",
   "description": "snipe in the editor: diagnostics, quick fixes, fix-on-save and formatting for JS, TS, Python, JSON, YAML, TOML, Markdown, CSS, SCSS and HTML, from the project's own snipe.",
-  "version": "0.6.4",
+  "version": "0.7.0",
   "license": "MIT",
   "icon": "icon.png",
   "preview": true,
@@ -14,7 +14,7 @@
   "galleryBanner": { "color": "#182133", "theme": "dark" },
   "engines": { "vscode": "^1.82.0" },
   "categories": ["Linters", "Formatters"],
-  "keywords": ["linter", "formatter", "lsp", "javascript", "typescript", "python", "css", "scss", "html", "json", "yaml", "toml", "markdown"],
+  "keywords": ["snipe", "snipelint", "lint", "linter", "formatter", "spell", "ai", "agents", "ai-agents", "rules", "code quality", "mcp", "lsp", "javascript", "typescript", "python", "css", "scss", "html", "json", "yaml", "toml", "markdown"],
   "main": "./out/src/extension.js",
   "activationEvents": [
     "onLanguage:javascript",
@@ -35,7 +35,7 @@
   ],
   "contributes": {
     "tomlValidation": [
-      { "fileMatch": "snipe.toml", "url": "https://raw.githubusercontent.com/arpitarya/snipe/v0.6.4/crates/snipe-config/snipe.schema.json" }
+      { "fileMatch": "snipe.toml", "url": "https://raw.githubusercontent.com/arpitarya/snipe/v0.7.0/crates/snipe-config/snipe.schema.json" }
     ],
     "commands": [
       { "command": "snipe.fixAll", "title": "Fix all auto-fixable problems", "category": "snipe" },

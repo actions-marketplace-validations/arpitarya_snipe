@@ -16,7 +16,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: 'os.path.getctime($P)'
-message: "Use pathlib: `Path.stat().st_ctime`"
+message:
+  what: "`os.path.getctime($P)` reads the change time of `$P` through `os.path`"
+  why: "Path work split between `os.path` and `pathlib` is harder to read, and the `os.path` helpers hide that all of them read the same `stat` result"
+  after_fix: "`pathlib.Path($P).stat().st_ctime` returns the same timestamp; `pathlib` must be imported"
 fix: 'pathlib.Path($P).stat().st_ctime'
 ```
 

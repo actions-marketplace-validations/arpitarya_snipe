@@ -108,7 +108,10 @@ utils:
 match:
   kind: call_expression
   has: { field: function, kind: member_expression, has: { field: property, regex: '^getByTitle$' } }
-message: "Locate by role or label instead of title"
+message:
+  what: "`$$MATCH` locates an element by its `title` attribute"
+  why: "The `title` attribute is not reliably exposed to assistive technology, so a test that depends on it can pass on a page that screen-reader users cannot navigate"
+  after_fix: "A `getByRole(…, { name })` or `getByLabel(…)` query tests what users perceive; you choose which fits the element, and the test may fail until the element has an accessible name"
 ```
 
 ## How to fix

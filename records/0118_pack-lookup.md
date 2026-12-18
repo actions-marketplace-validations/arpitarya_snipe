@@ -167,6 +167,8 @@ places to be settable in the TOML file.
   `rules --why` names `pack_dir`; `rules --format json` lists `packs[]` with
   `dir`.
 
+- **Built 2026-12-16.** The `[packs]` config errors (`order` empty, unknown or repeated; `node_modules` and `venv` not a folder or not an environment) carry the three parts of [L12](0014_LAW-12-every-message-explains-itself.md); the lookup itself did not change. (W-200, closed 2026-12-16)
+
 ### Alternatives considered
 
 - **A `snipe.env` setting in the VS Code extension:** rejected. It fixes one

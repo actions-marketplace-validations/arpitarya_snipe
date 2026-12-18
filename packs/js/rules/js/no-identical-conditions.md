@@ -36,7 +36,10 @@ match:
               has:
                 field: condition
                 pattern: $C
-message: This condition is tested again further down the chain; the later branch can never run
+message:
+  what: "The condition `$C` is tested again later in the same `if` chain"
+  why: "The first branch with this condition takes every case, so a later branch with the same test can never run and is dead code"
+  after_fix: "You correct the repeated condition to the one that was meant, or delete the dead branch; either way the later branch stops being unreachable"
 ```
 
 ## How to fix

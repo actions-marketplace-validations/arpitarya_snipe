@@ -29,7 +29,10 @@ utils:
 match:
   matches: source
   has: { kind: string_fragment, regex: '!', pattern: $P }
-message: "`$P` carries webpack loader syntax; configure the loaders in the bundler config and import the plain path"
+message:
+  what: "`$P` carries webpack loader syntax"
+  why: "Inline loaders tie the code to webpack, so another bundler, a test runner or a type checker cannot resolve the path, and the loaders end up configured in two places"
+  after_fix: "You add a rule for the file type to the bundler config and import the plain path; the loaders then run from one place and other tools can resolve the import"
 ```
 
 ## How to fix

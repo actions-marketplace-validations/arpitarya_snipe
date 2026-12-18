@@ -37,7 +37,10 @@ match:
         - {kind: jsx_self_closing_element}
         - {kind: jsx_expression}
         - {kind: jsx_text, regex: \S}
-message: This link has no content; put text inside it or give it an `aria-label`
+message:
+  what: "This `<a>` has no text, element or `aria-label` inside it (line $$LINE)"
+  why: "A link with nothing in it is announced as just \"link\", so a screen-reader user cannot tell where it goes and a sighted user has nothing to click"
+  after_fix: "You write the link's text, or add an `aria-label`; the link then has a name that is announced and something to click"
 ```
 
 ## How to fix

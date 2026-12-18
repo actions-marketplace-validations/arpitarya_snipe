@@ -20,7 +20,10 @@ match:
   inside: {kind: for_statement, field: right}
 constraints:
   X: {any: [{kind: list}, {kind: tuple}, {kind: set}, {kind: list_comprehension}]}
-message: "Iterate `$X` directly"
+message:
+  what: "The loop iterates a `list()` copy of `$X`"
+  why: "The copy of a literal or comprehension costs memory and time, and nothing else holds that object to protect from changes"
+  after_fix: "The loop iterates `$X` directly; the items are the same, but code in the loop that changes the iterable would now affect the loop"
 fix: "$X"
 ```
 

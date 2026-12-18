@@ -20,7 +20,10 @@ match:
 constraints:
   A: {kind: identifier}
   F: {any: [{kind: identifier}, {kind: attribute}], not: {has: {stopBy: end, kind: call}}}
-message: "Pass `$F` directly"
+message:
+  what: "`lambda $A: $F($A)` only forwards its argument to `$F`"
+  why: "The lambda adds a call layer and a name for nothing, because `$F` already takes the argument"
+  after_fix: "It becomes `$F`; `$F` is looked up once now instead of at each call, so rebinding `$F` later no longer changes what runs"
 fix: "$F"
 ```
 

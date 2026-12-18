@@ -16,7 +16,10 @@ Loggers are created with `logging.getLogger(name)`, not `logging.Logger(name)`.
 ```snipe
 match:
   pattern: logging.Logger($$$A)
-message: "Use `logging.getLogger`"
+message:
+  what: "`$$MATCH` builds a logger directly"
+  why: "A logger made with `logging.Logger(...)` is outside the logging hierarchy, so it ignores the configured handlers and levels and its records are lost or unformatted"
+  after_fix: "`logging.getLogger(...)` joins the hierarchy, so configured handlers now apply; output that was silent before may start to appear"
 fix: "logging.getLogger($$$A)"
 ```
 

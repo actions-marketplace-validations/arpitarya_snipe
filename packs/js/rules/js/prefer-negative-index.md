@@ -15,7 +15,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: "$A.slice($A.length - $N)"
-message: "Use a negative index"
+message:
+  what: "`$A.slice($A.length - $N)` counts from the start to reach the end of `$A`"
+  why: "It repeats the array and the length arithmetic, while a negative index already counts from the end, so the two copies of `$A` can drift apart or be misread"
+  after_fix: "`$A.slice(-$N)` returns the same tail for any positive `$N`; if `$N` is `0` it returns the whole array instead of an empty one"
 fix: "$A.slice(-$N)"
 ```
 

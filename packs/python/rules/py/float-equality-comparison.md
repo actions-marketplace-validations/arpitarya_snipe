@@ -24,7 +24,10 @@ match:
     - any:
         - all: [{ pattern: $A == $B }, { pattern: $EQ }]
         - all: [{ pattern: $A != $B }, { pattern: $NE }]
-message: "Compare floats with `math.isclose`"
+message:
+  what: "`$$MATCH` tests a float for exact equality"
+  why: "Floating-point results carry rounding error, so `0.1 + 0.2 == 0.3` is False and the comparison fails for values that are equal on paper"
+  after_fix: "`math.isclose` compares within a tolerance, so values that compared unequal may now compare equal; `math` is imported if the file does not have it"
 fix:
   - replace: { target: $EQ, with: "math.isclose($A, $B)" }
   - replace: { target: $NE, with: "not math.isclose($A, $B)" }

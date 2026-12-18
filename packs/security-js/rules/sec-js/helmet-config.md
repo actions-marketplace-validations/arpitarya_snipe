@@ -22,7 +22,10 @@ match:
         pattern: $HDR
         stopBy: end
         regex: '^["'']?(contentSecurityPolicy|frameguard|hsts|noSniff|xssFilter|crossOriginOpenerPolicy|crossOriginEmbedderPolicy|crossOriginResourcePolicy|referrerPolicy)["'']?\s*:\s*false\s*$'
-message: "`helmet` is told not to send one of its headers"
+message:
+  what: "`helmet` is told not to send a header here: `$HDR`"
+  why: "Each of these headers closes one class of attack (injected scripts, clickjacking, downgrade to HTTP, MIME sniffing); setting one to `false` opens that attack again"
+  after_fix: "The `false` entry is removed so `helmet` uses its default for that header; check the default against the app's inline scripts and embeds, which a strict default may block"
 fix:
   - remove: $HDR
 ```

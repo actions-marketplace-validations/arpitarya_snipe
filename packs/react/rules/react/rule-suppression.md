@@ -16,7 +16,10 @@ No `eslint-disable` comment switches off a React hooks rule (`react-hooks/exhaus
 match:
   kind: comment
   regex: 'eslint-disable(-next-line|-line)?\s[^\n]*react-hooks/'
-message: "Don't switch off the React hooks rules; fix what they report"
+message:
+  what: "`$$MATCH` switches off a React hooks rule"
+  why: "A suppressed hooks rule usually hides a real stale-closure or call-ordering bug, and the React Compiler skips the component, so the bug stays and the optimisation is lost"
+  after_fix: "The comment is deleted, which changes no code; the findings it hid come back, and you fix them in the hook's dependencies or structure"
 fix:
   - remove
 ```

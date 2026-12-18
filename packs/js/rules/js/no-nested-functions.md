@@ -36,7 +36,10 @@ match:
         stopBy: end
         matches: fn
         inside: { stopBy: end, matches: fn }
-message: "This function is nested more than four deep; extract it"
+message:
+  what: "This function sits more than four functions deep (line $$LINE)"
+  why: "Each enclosing function adds a scope the reader must hold in mind, and a function buried that deep cannot be tested alone, so its behaviour is hard to follow"
+  after_fix: "Move the inner function to module level (or make it a method) and pass in what it uses; you pick its name and parameters, and behaviour stays the same"
 ```
 
 ## How to fix

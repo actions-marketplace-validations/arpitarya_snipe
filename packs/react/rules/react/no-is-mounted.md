@@ -24,7 +24,10 @@ match:
           - pattern: $IF
           - pattern: 'if (this.isMounted()) { $$$B }'
     - pattern: this.isMounted()
-message: "`isMounted` is an anti-pattern and gone from ES6 classes"
+message:
+  what: "`$$MATCH` asks whether the component is still mounted"
+  why: "`isMounted` hides leaks: a callback that outlives the component should be cancelled instead of guarded, and the method is gone from ES6 classes so it throws"
+  after_fix: "A guard `if (this.isMounted()) { … }` is dropped and its block kept, so the update runs unconditionally (a `setState` after unmount is a no-op, but confirm the callback needs nothing else); you also cancel pending work in `componentWillUnmount`"
 fix:
   - replace: {target: $IF, with: '$$$B'}
 ```

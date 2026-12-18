@@ -31,7 +31,10 @@ match:
         - pattern: $R.status($S).json($E)
 constraints:
   E: { regex: '^(err|error|e|ex|exception)$|\.stack\b|:\s*(err|error|ex|exception)\s*[,}]|\.stack\s*[,}]' }
-message: "An error or its stack is sent to the client"
+message:
+  what: "The error value `$E` is sent to the client"
+  why: "A stack trace names files, versions, queries and sometimes values, which is the map an attacker uses for the next step"
+  after_fix: "The error is logged on the server and the client gets `Internal Server Error`; a client that read error details from the response, such as a JSON client, needs a different message"
 fix:
   - insert-before: {target: $$MATCH, text: "(console.error($E), "}
   - replace: {target: $E, with: '"Internal Server Error"'}

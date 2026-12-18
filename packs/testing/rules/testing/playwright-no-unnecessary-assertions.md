@@ -114,8 +114,12 @@ match:
       has:
         field: object
         matches: expect-call
+        pattern: $E
         has: { field: arguments, all: [{ has: { nthChild: 1, any: [{ kind: number }, { kind: string }, { kind: 'true' }, { kind: 'false' }, { kind: 'null' }] } }, { not: { has: { nthChild: 2 } } }] }
-message: "This assertion checks a constant"
+message:
+  what: "`$E` is given a constant, so the assertion cannot depend on the page"
+  why: "An assertion on a literal always passes or always fails, so it checks nothing about the page and gives false confidence in the test"
+  after_fix: "The assertion is deleted; the test no longer carries a check that never varied, but if it was meant to check something real, write that assertion instead"
 fix: [remove]
 ```
 

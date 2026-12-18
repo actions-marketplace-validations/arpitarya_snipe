@@ -16,7 +16,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: "$X | 0"
-message: "Use `Math.trunc()`"
+message:
+  what: "`$X | 0` truncates `$X` with a bitwise trick"
+  why: "The bitwise OR converts to a 32-bit integer, so a value beyond about two billion silently wraps to a wrong number, and the trick hides what it is for"
+  after_fix: "`Math.trunc($X)` drops the fraction without the 32-bit limit; values that used to wrap now keep their true size, and `NaN` stays `NaN` instead of becoming 0, so check that nothing relied on that"
 fix: "Math.trunc($X)"
 ```
 

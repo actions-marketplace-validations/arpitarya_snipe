@@ -3,6 +3,7 @@ id: py/unsorted-imports
 title: "Imports are sorted"
 languages: [python]
 fix: auto
+file_wide: true
 stability: preview
 options:
   known_first_party: { type: "string[]", default: [], description: "top-level modules that belong to this project" }

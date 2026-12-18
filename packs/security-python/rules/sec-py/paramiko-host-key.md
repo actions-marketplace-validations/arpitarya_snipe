@@ -17,7 +17,10 @@ since: 0.2.0
 ```snipe
 match: { any: [{ pattern: '$C.set_missing_host_key_policy($P)' }] }
 constraints: { P: { regex: '(AutoAddPolicy|WarningPolicy)' } }
-message: 'This accepts any SSH host key; load known hosts and reject unknown ones'
+message:
+  what: "`$C` accepts unknown SSH host keys through `$P`"
+  why: "A connection to an impostor goes through unnoticed, and the credentials are handed to it (CWE-295)"
+  after_fix: "Swaps in `paramiko.RejectPolicy()`, so a host that is not already known is refused; the connection fails until you load the known host keys, for example with `load_system_host_keys`"
 fix:
   - replace: { target: $P, with: "paramiko.RejectPolicy()" }
 ```

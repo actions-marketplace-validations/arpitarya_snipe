@@ -17,8 +17,11 @@ A module logs through its own logger, not with `logging.info(...)`, `logging.war
 ```snipe
 match:
   kind: call
-  has: {field: function, regex: '^logging\.(debug|info|warning|warn|error|critical|exception|log)$'}
-message: "Log through `logging.getLogger(__name__)`"
+  has: {field: function, pattern: $F, regex: '^logging\.(debug|info|warning|warn|error|critical|exception|log)$'}
+message:
+  what: "`$F(...)` logs through the root logger"
+  why: "The root logger cannot be configured per module and its records do not show which module logged, so filtering or silencing one module's output is not possible"
+  after_fix: "A module-level `logger = logging.getLogger(__name__)` is added and the call goes through it; the messages now carry the module name and can be configured per module, and handlers set up for the root logger still receive them"
 ```
 
 ## How to fix

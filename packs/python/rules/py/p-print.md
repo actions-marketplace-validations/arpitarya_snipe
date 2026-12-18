@@ -18,7 +18,10 @@ match:
   kind: expression_statement
   has: {kind: call, nthChild: 1, has: {field: function, regex: '^(pprint\.)?pprint$'}}
   not: {inside: {kind: block, not: {has: {nthChild: 2}}}}
-message: "Remove the `pprint` call"
+message:
+  what: "A `pprint` debugging call is left in this code (line $$LINE)"
+  why: "Debug output left in code clutters stdout and can leak data into logs or pipelines that read it"
+  after_fix: "The call is removed, so the program no longer prints that value; check the output was not wanted, and keep it as logging if it was"
 fix: [remove]
 ```
 

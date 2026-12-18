@@ -31,7 +31,10 @@ match:
     - pattern:
         context: '({ cors: true })'
         selector: pair
-message: "CORS allows every origin here"
+message:
+  what: "`$$MATCH` lets any website call the API"
+  why: "`enableCors()` allows every origin and `origin: true` reflects the caller's, so with credentials any website can use a visitor's session on your API (CWE-942)"
+  after_fix: "Pass the origins that may call the API, such as `app.enableCors({ origin: [\"https://app.example.com\"] })`; you list them, and other sites are then refused"
 ```
 
 ## How to fix

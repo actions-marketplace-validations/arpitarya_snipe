@@ -23,7 +23,10 @@ match:
         - not: {has: {kind: escape_sequence, regex: '^\\[^uUN]'}}
         - pattern: $RAW
     - has: {kind: escape_sequence, regex: '^\\[^uUN]'}
-message: "`\\u`, `\\U` and `\\N` are not escapes in bytes"
+message:
+  what: "The bytes literal `$$MATCH` holds a `\\u`, `\\U` or `\\N` that bytes do not treat as an escape"
+  why: "In bytes, `b\"\\u0041\"` is six bytes (a backslash and `u0041`), not `A`; the literal looks like a character but holds the escape's spelling, and Python warns about it"
+  after_fix: "A literal with no other escape becomes raw (`rb\"...\"`), keeping its bytes exactly and making the backslash plain; one with other escapes is left for you to decide between the backslash, a `str`, or the byte itself"
 fix:
   - replace: { target: $RAW, with: "r$RAW" }
 ```

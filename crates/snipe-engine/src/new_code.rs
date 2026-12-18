@@ -18,7 +18,7 @@ use crate::lint::meta_diagnostic;
 use crate::project::{Source, suppressed, suppressions, within};
 use crate::{ChangedFunctions, EngineError, Project};
 use snipe_baseline::ignore_file::{IgnoreEntry, IgnorePolicy, TouchScope};
-use snipe_core::{Diagnostic, Language, LineIndex, Severity};
+use snipe_core::{Diagnostic, Language, LineIndex, MessageParts, Severity};
 use snipe_graph::{Graph, is_test_file};
 use snipe_lang::{Change, Function};
 use serde_json::json;
@@ -60,8 +60,8 @@ pub struct NewCodeHeader {
     pub coverage: Option<String>,
 }
 
-fn config_error(file: Option<&Path>, e: String) -> EngineError {
-    EngineError::Config(snipe_config::ConfigError::new(file.map(Path::to_path_buf), e))
+fn config_error(file: Option<&Path>, what: String, why: &str, after: &str) -> EngineError {
+    EngineError::Config(snipe_config::ConfigError::new(file.map(Path::to_path_buf), what, why, after))
 }
 
 /// `[coverage]`, read at load; `None` when the project
@@ -75,30 +75,60 @@ pub(crate) fn load(config: &snipe_config::Config) -> Result<Option<TestRules>, E
         return Ok(None);
     }
     let file = config.root_file();
-    let err = |e: String| config_error(file, format!("[coverage]: {e}"));
+    let err = |e: String, why: &str, after: &str| config_error(file, format!("[coverage]: {e}"), why, after);
     let d = snipe_config::RawCoverage::default();
     let c = raw.unwrap_or(&d);
     let public_only = match c.scope.as_deref() {
         None | Some("all") => false,
         Some("public") => true,
-        Some(o) => return Err(err(format!("`scope = \"{o}\"` is not \"all\" or \"public\""))),
+        Some(o) => {
+            return Err(err(
+                format!("`scope = \"{o}\"` is not \"all\" or \"public\""),
+                "`scope` says whether every function or only the exported ones need a test, and snipe will not guess which",
+                "functions are held to the scope you choose",
+            ));
+        }
     };
     let min = match c.min {
         None => 60,
         Some(n) if (0..=100).contains(&n) => n as u32,
-        Some(n) => return Err(err(format!("`min = {n}` is not between 0 and 100"))),
+        Some(n) => {
+            return Err(err(
+                format!("`min = {n}` is not between 0 and 100"),
+                "`min` is a percentage of lines covered, and no function can be less than 0% or more than 100% covered",
+                "functions are held to the percentage you set",
+            ));
+        }
     };
     let patch = match c.mode.as_deref() {
         None | Some("function") => false,
         Some("patch") => true,
-        Some(o) => return Err(err(format!("`mode = \"{o}\"` is not \"function\" or \"patch\""))),
+        Some(o) => {
+            return Err(err(
+                format!("`mode = \"{o}\"` is not \"function\" or \"patch\""),
+                "`mode` says whether a whole function or only the lines you changed must be covered, and snipe will not guess which",
+                "coverage is judged in the mode you choose",
+            ));
+        }
     };
     let all_without_change_set = match c.on_no_change_set.as_deref() {
         None | Some("skip") => false,
         Some("all") => true,
-        Some(o) => return Err(err(format!("`on_no_change_set = \"{o}\"` is not \"skip\" or \"all\""))),
+        Some(o) => {
+            return Err(err(
+                format!("`on_no_change_set = \"{o}\"` is not \"skip\" or \"all\""),
+                "with no known change set snipe must either skip the coverage check or run it on everything, and cannot tell which you want",
+                "coverage runs as you say when no change set is known",
+            ));
+        }
     };
-    let ignore_names = c.ignore_names.as_deref().map(|r| regex::Regex::new(r).map_err(|e| err(format!("`ignore_names`: {e}")))).transpose()?;
+    let ignore_names = c.ignore_names.as_deref().map(|r| regex::Regex::new(r).map_err(|e| {
+            err(
+                format!("`ignore_names`: {e}"),
+                "a pattern that does not compile can match no function name, so nothing would be left out of the coverage check",
+                "functions whose names match the pattern are left out",
+            )
+        })).transpose()?;
     let report = c.report.as_deref().map(|r| config.config_dir().join(r));
     Ok(Some(TestRules {
         on,
@@ -261,10 +291,10 @@ impl Project {
                     Change::Untouched if all_mode => "is judged (on_no_change_set = \"all\")",
                     Change::Untouched => "is exempted in `.snipeignore`, but its file was edited",
                 };
-                let message = format!(
-                    "`{}` {what} and no test reaches it (add one in `{}`, or exempt it in `.snipeignore`)",
-                    j.function.name,
-                    test_name(j.rel, j.language)
+                let message = MessageParts::new(
+                    format!("`{}` {what}", j.function.name),
+                    "no test reaches it, so a change to it can break the program without a test failing",
+                    format!("Adding a test in `{}` covers it; exempting it in `.snipeignore` instead leaves it untested", test_name(j.rel, j.language)),
                 );
                 if let Some(d) = self.function_diagnostic(UNTESTED_RULE, 0, &by_rel, j, message, json!({ "function": j.function.name, "change": j.change.name() })) {
                     out.push(d);
@@ -295,7 +325,7 @@ impl Project {
     }
 
     /// `which` is the rule's index in `Judged::exempt`.
-    fn function_diagnostic(&self, rule: &str, which: usize, by_rel: &BTreeMap<&str, &Source>, j: &Judged<'_>, message: String, data: serde_json::Value) -> Option<Diagnostic> {
+    fn function_diagnostic(&self, rule: &str, which: usize, by_rel: &BTreeMap<&str, &Source>, j: &Judged<'_>, message: MessageParts, data: serde_json::Value) -> Option<Diagnostic> {
         let src = by_rel.get(j.rel)?;
         let layers = self.config.layers_for(&src.abs);
         let mut d = meta_diagnostic(j.rel, &layers, rule, message)?;
@@ -321,7 +351,11 @@ impl Project {
         let missing = |why: String, out: &mut Vec<Diagnostic>| {
             if cfg.require_report && !judged.is_empty() {
                 let file = self.config.root_file().map(|f| crate::discover::rel_path(f, self.root())).unwrap_or_else(|| ".".into());
-                out.extend(meta_diagnostic(&file, &self.config.layers_for(&self.root().join(&file)), COVERAGE_RULE, format!("{why}, and `[coverage] require_report` is on: generate an lcov report and pass it with `--coverage` or `[coverage] report`")));
+                out.extend(meta_diagnostic(&file, &self.config.layers_for(&self.root().join(&file)), COVERAGE_RULE, MessageParts::new(
+                        format!("Coverage was not read: {why}"),
+                        "`[coverage] require_report` is on, so coverage has to be judged on every run",
+                        "Generating an lcov report and passing it with `--coverage` (or `[coverage] report`) lets it be judged; no source file changes",
+                    )));
             }
         };
         let Some(path) = given else {
@@ -362,7 +396,11 @@ impl Project {
             };
             if let Some(why) = stale {
                 let layers = self.config.layers_for(&src.abs);
-                out.extend(meta_diagnostic(rel, &layers, STALE_COVERAGE_RULE, format!("{why}: the report is older than the code, so this file's coverage is not judged")));
+                out.extend(meta_diagnostic(rel, &layers, STALE_COVERAGE_RULE, MessageParts::new(
+                    format!("This file's coverage is not judged: {why}"),
+                    "the coverage report is older than the code, so its line numbers no longer match",
+                    "Regenerating the report lets the file be judged; the file itself is untouched",
+                )));
                 continue;
             }
             let da = &lcov.files[rel];
@@ -382,7 +420,11 @@ impl Project {
                 }
                 if covered * 100 < cfg.min as usize * n {
                     let pct = covered * 100 / n;
-                    let message = format!("`{}` is {pct}% covered ({covered} of {n} lines; min {})", j.function.name, cfg.min);
+                    let message = MessageParts::new(
+                        format!("`{}` is {pct}% covered ({covered} of {n} lines)", j.function.name),
+                        format!("the minimum is {}%, so some of its code runs in no test", cfg.min),
+                        "Adding tests for the uncovered lines raises the figure; the function itself does not change",
+                    );
                     let data = json!({ "function": j.function.name, "change": j.change.name(), "covered": covered, "lines": n, "pct": pct, "min": cfg.min });
                     out.extend(self.function_diagnostic(COVERAGE_RULE, 1, by_rel, j, message, data));
                 }
@@ -393,7 +435,11 @@ impl Project {
             && total_covered * 100 < cfg.min as usize * total_lines
         {
             let pct = total_covered * 100 / total_lines;
-            let message = format!("new and edited code is {pct}% covered ({total_covered} of {total_lines} lines; min {}, mode = \"patch\")", cfg.min);
+            let message = MessageParts::new(
+                format!("New and edited code is {pct}% covered ({total_covered} of {total_lines} lines)"),
+                format!("the minimum is {}% in `mode = \"patch\"`, so part of this change runs in no test", cfg.min),
+                "Adding tests for the uncovered new lines raises the figure; the code itself does not change",
+            );
             let data = json!({ "covered": total_covered, "lines": total_lines, "pct": pct, "min": cfg.min });
             out.extend(self.function_diagnostic(COVERAGE_RULE, 1, by_rel, j, message, data));
         }

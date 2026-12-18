@@ -20,7 +20,7 @@ match:
   any:
     - all:
         - { kind: call }
-        - { has: { field: function, regex: '\.(bind|connect_ex)$' } }
+        - { has: { field: function, regex: '\.(bind|connect_ex)$', pattern: $FN } }
         - has:
             field: arguments
             has:
@@ -34,6 +34,7 @@ match:
                   - { regex: '^[''"]::[''"]$', pattern: $B }
     - all:
         - { kind: call }
+        - { has: { field: function, pattern: $FN } }
         - has:
             field: arguments
             has:
@@ -48,6 +49,7 @@ match:
                       - { regex: '^[''"]::[''"]$', pattern: $B }
     - all:
         - { kind: call }
+        - { has: { field: function, pattern: $FN } }
         - has:
             field: arguments
             has:
@@ -55,7 +57,10 @@ match:
               all:
                 - { has: { field: name, regex: '^bind$' } }
                 - { has: { field: value, kind: string, regex: '^[''"](0\.0\.0\.0|\[::\]):[0-9]+[''"]$' } }
-message: 'This binds to every network interface; read the address from configuration'
+message:
+  what: "`$FN` binds to every network interface"
+  why: "The service is then reachable from every network the machine is on, including ones that were not meant to reach it (CWE-605)"
+  after_fix: "A literal `0.0.0.0` or `::` becomes the loopback address, so only the local machine can connect; a container that must listen outside needs the address from its deployment settings, and a `host:port` string for `bind=` gets no edit"
 fix:
   - replace: { target: $A, with: '"127.0.0.1"' }
   - replace: { target: $B, with: '"::1"' }

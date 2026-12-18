@@ -20,7 +20,10 @@ match:
 constraints:
   O: {regex: '^self$'}
   M: {regex: '^assertEquals$'}
-message: "`assertEquals` was removed; use `assertEqual`"
+message:
+  what: "`$M` is a `unittest` alias that Python 3.12 removed"
+  why: "The deprecated alias was removed in Python 3.12, so this call raises an AttributeError there and the test no longer runs"
+  after_fix: "`assertEqual` is the same assertion under its current name, so the test behaves the same and works on 3.12"
 fix: "$O.assertEqual"
 ```
 

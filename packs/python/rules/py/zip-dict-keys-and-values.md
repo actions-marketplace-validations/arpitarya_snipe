@@ -16,7 +16,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: zip($D.keys(), $D.values())
-message: "Write `$D.items()`"
+message:
+  what: "`zip($D.keys(), $D.values())` rebuilds the pairs of `$D`"
+  why: "`$D.items()` gives the key and value pairs directly, so zipping the two views is longer and makes a reader check that they line up"
+  after_fix: "`$D.items()` replaces it with the same pairs for a dict; a mapping whose key and value views differ would give another result"
 fix: "$D.items()"
 ```
 

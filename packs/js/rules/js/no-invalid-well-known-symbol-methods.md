@@ -17,13 +17,17 @@ since: 0.5.0
 match:
   kind: method_definition
   regex: '^async\b'
+  has: { field: name, pattern: $N }
   any:
     - all:
         - has: { field: name, kind: computed_property_name, has: { kind: member_expression, regex: '^Symbol\.dispose$', pattern: $D } }
     - all:
         - regex: '^async\s*\*'
         - has: { field: name, kind: computed_property_name, has: { kind: member_expression, regex: '^Symbol\.iterator$', pattern: $I } }
-message: "An async method here needs the asynchronous protocol's symbol"
+message:
+  what: "The `async` method `$N` is on a synchronous protocol symbol"
+  why: "`Symbol.dispose` and `Symbol.iterator` are synchronous, so the protocol ignores the Promise an `async` method returns: cleanup runs late or iteration yields Promises"
+  after_fix: "The method is renamed to `Symbol.asyncDispose` or `Symbol.asyncIterator`; its callers must then use `await using` or `for await…of` instead of `using` or `for…of`"
 fix:
   - replace: { target: $D, with: Symbol.asyncDispose }
   - replace: { target: $I, with: Symbol.asyncIterator }

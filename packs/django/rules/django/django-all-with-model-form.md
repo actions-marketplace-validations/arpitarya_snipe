@@ -32,7 +32,10 @@ match:
             inside:
               kind: class_definition
               has: {field: superclasses, regex: ModelForm}
-message: List the form's fields instead of `"__all__"`
+message:
+  what: "The form's `Meta` sets `$$MATCH`, which exposes every model field"
+  why: "Every field on the model, including ones added later such as `is_staff` or an owner id, becomes editable by whoever posts the form, with no one deciding that"
+  after_fix: "You list the fields the form should show in `fields`; the form then accepts only those, and any field you leave out can no longer be set from the form"
 ```
 
 ## How to fix

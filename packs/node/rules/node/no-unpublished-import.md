@@ -20,7 +20,10 @@ graph:
   import:
     form: [import, export, dynamic]
     published: false
-message: "`$SOURCE` is not shipped to this package's users (`$MANIFEST`), but a published file imports it"
+message:
+  what: "`$SOURCE` is imported by a published file but not shipped in `$MANIFEST`"
+  why: "The published package fails to load for its users because the imported file is not in the tarball, or the package is only a devDependency and is not installed"
+  after_fix: "You choose to add the file to `files`, move the package to `dependencies`, or move the import out of the published code; afterwards the package loads for users from the tarball alone"
 ```
 
 ## How to fix

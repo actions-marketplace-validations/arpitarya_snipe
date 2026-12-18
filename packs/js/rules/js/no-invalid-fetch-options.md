@@ -37,7 +37,10 @@ match:
     - pattern: "new Request($U, $O)"
 constraints:
   O: { matches: bad }
-message: "A GET or HEAD request can't have a body"
+message:
+  what: "The request to `$U` carries a `body` but is a GET or HEAD"
+  why: "A GET or HEAD request cannot carry a body, so the call throws a `TypeError` and the request is never sent"
+  after_fix: "You either set a method that takes a body, such as `POST`, `PUT` or `PATCH`, or move the data into the URL and drop the body; the request is then sent instead of throwing"
 ```
 
 ## How to fix

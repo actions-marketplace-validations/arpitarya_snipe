@@ -106,7 +106,10 @@ utils:
 match:
   kind: await_expression
   has: { pattern: $C, kind: call_expression, has: { field: function, regex: '(^|\.)(get|getAll|query|queryAll)By(Role|LabelText|PlaceholderText|Text|DisplayValue|AltText|Title|TestId)$' } }
-message: "This query is synchronous; do not await it"
+message:
+  what: "`$C` is synchronous but is awaited"
+  why: "Awaiting a `getBy` or `queryBy` query suggests it waits for the element, which it does not; `findBy` is the waiting form, so a reader may rely on waiting that never happens"
+  after_fix: "The `await` is dropped; the query is still synchronous, so the result is the same"
 fix: '$C'
 ```
 

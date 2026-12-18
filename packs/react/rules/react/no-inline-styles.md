@@ -20,7 +20,10 @@ match:
   all:
     - has: { kind: property_identifier, regex: '^style$' }
     - has: { kind: jsx_expression, has: { kind: object } }
-message: "Move this inline style into a stylesheet or a class"
+message:
+  what: "A `style` prop is set to an object literal (line $$LINE)"
+  why: "An inline style builds a new object on every render, cannot use media queries, pseudo-classes or a theme, and sits outside the project's stylesheets"
+  after_fix: "You move the declarations into a stylesheet, a class or a styled component of your choosing; the element looks the same, and the styles can now respond to themes and breakpoints"
 ```
 
 ## How to fix

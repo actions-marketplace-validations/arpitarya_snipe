@@ -18,8 +18,11 @@ A function has a body, or a comment saying why it is empty.
 match:
   kind: statement_block
   regex: '^\{\s*\}$'
-  inside: { any: [{kind: function_declaration}, {kind: function_expression}, {kind: arrow_function}, {kind: method_definition}, {kind: generator_function_declaration}, {kind: generator_function}], field: body }
-message: "This function is empty; add its code or a comment explaining why"
+  inside: { pattern: $FN, any: [{kind: function_declaration}, {kind: function_expression}, {kind: arrow_function}, {kind: method_definition}, {kind: generator_function_declaration}, {kind: generator_function}], field: body }
+message:
+  what: "`$FN` has an empty body"
+  why: "An empty function is either unfinished or deliberately a no-op, and a reader cannot tell which without a comment, so a forgotten implementation goes unnoticed"
+  after_fix: "You write the function's code or a comment saying why it does nothing; the empty body is gone, and a no-op is now stated as intended"
 ```
 
 ## How to fix

@@ -17,10 +17,13 @@ since: 0.5.0
 ```snipe
 match:
   kind: import_statement
-  has: { field: source, regex: '^["''](lodash|lodash-es|underscore)["'']$' }
+  has: { field: source, pattern: $LIB, regex: '^["''](lodash|lodash-es|underscore)["'']$' }
   all:
     - has: { kind: import_clause, has: { kind: identifier } }
-message: "Import the functions you use, not the whole library"
+message:
+  what: "`$LIB` is imported as a whole instead of by the functions used"
+  why: "A default import of the library pulls all of it into the bundle, which bundlers cannot trim, so the shipped code is much larger than what the file uses"
+  after_fix: "You list the functions you use in braces and drop the `_.` prefix at each use; the behaviour is the same and the bundle only carries those functions"
 ```
 
 ## How to fix

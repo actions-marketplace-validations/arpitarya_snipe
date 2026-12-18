@@ -15,7 +15,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: False if $C else True
-message: "Write `not $C`"
+message:
+  what: "`False if $C else True` negates `$C` with a conditional"
+  why: "The conditional restates the negation, so the reader must decode two literals to see `not`"
+  after_fix: "`not $C` replaces it with the same boolean result"
 fix: "not $C"
 ```
 

@@ -19,7 +19,10 @@ match:
   inside:
     kind: pair
     field: key
-message: "Write this key as a plain decimal number"
+message:
+  what: "The object key `$$MATCH` is not written as a plain decimal"
+  why: "The key becomes its decimal string anyway (`0x1` is the key `\"1\"`), so another spelling hides which key it really is"
+  after_fix: "The key is rewritten as its decimal value (`0x10` becomes `16`); it is the same key, so behaviour is unchanged"
 fix: "$$MATCH|number(decimal)"
 ```
 

@@ -364,3 +364,14 @@ impl Report<'_> {
         })
     }
 }
+
+/// A filter, grouping or duration that [`parse_days`], [`GroupBy::parse`]
+/// or [`build`] refused, in three parts (SR-LAW-12 decision 9). The CLI
+/// and the MCP tool both say it this way, so their errors stay equal.
+pub fn input_error(what: String) -> snipe_core::MessageParts {
+    snipe_core::MessageParts::new(
+        what,
+        "the list is filtered and grouped by what the flags say, and a flag it cannot read leaves it unclear which exceptions you want",
+        "the list shows the exceptions you asked for",
+    )
+}

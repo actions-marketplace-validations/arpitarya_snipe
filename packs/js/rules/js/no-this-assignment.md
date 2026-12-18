@@ -25,7 +25,10 @@ match:
       field: name
       kind: identifier
       pattern: $V
-message: '`this` is aliased to `$V`; use an arrow function instead'
+message:
+  what: "`this` is copied into the variable `$V`"
+  why: "Arrow functions keep `this` on their own, so the alias is a leftover that hides which object is meant and invites using the wrong `this`"
+  after_fix: "Turn the nested functions that read `$V` into arrow functions and use `this` directly; you edit each of them, and the alias is then no longer needed"
 ```
 
 ## How to fix

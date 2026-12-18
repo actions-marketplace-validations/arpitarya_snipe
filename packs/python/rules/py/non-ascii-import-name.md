@@ -22,7 +22,10 @@ match:
     - inside: {kind: aliased_import, field: alias}
     - inside: {kind: dotted_name, inside: {kind: import_from_statement, field: name}}
     - inside: {kind: dotted_name, inside: {kind: import_statement}}
-message: "Import under an ASCII name"
+message:
+  what: "`$$MATCH` in an import is not spelt in ASCII"
+  why: "A non-ASCII name may look like another name and is hard to type for anyone without that keyboard"
+  after_fix: "You import it under an ASCII alias such as `as size`, and later code uses the alias; the imported object is the same"
 ```
 
 ## How to fix

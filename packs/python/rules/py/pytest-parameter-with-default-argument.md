@@ -22,7 +22,10 @@ match:
   inside:
     kind: parameters
     inside: {kind: function_definition, has: {field: name, regex: '^test'}}
-message: "A test's parameters are fixtures; drop the default"
+message:
+  what: "The test parameter `$$MATCH` has a default value"
+  why: "pytest does not treat a parameter with a default as a fixture, so the default is always used and a fixture with the same name is silently ignored"
+  after_fix: "You drop the default and supply the value from a fixture or `parametrize`; pytest then passes that value, so the test runs with it and not the old default, and you choose which source"
 ```
 
 ## How to fix

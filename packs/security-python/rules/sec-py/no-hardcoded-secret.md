@@ -55,7 +55,10 @@ match:
     - { kind: string, regex: '^[''"](ghp|gho|ghs|ghu)_[A-Za-z0-9]{36,}[''"]$' }
     - { kind: string, regex: '^[''"]xox[abprs]-[A-Za-z0-9-]{10,}[''"]$' }
     - { kind: string, regex: '^[''"]sk_live_[A-Za-z0-9]{16,}[''"]$' }
-message: 'A secret is written in the source; read it from the environment or a secret manager'
+message:
+  what: "A password, key or token is written as a string literal in the source (line $$LINE)"
+  why: "The source goes to every clone, build log and backup, so the secret does too, and revoking it means a release (CWE-798)"
+  after_fix: "Read the value from the environment or a secret manager and rotate the committed one, since it is in version control now; the code then needs the secret supplied at deploy time"
 ```
 
 ## How to fix

@@ -18,7 +18,10 @@ shipped code.
 ```snipe
 match:
   kind: debugger_statement
-message: "Remove `debugger` before committing"
+message:
+  what: "A `debugger` statement is left in the code (line $$LINE)"
+  why: "`debugger` pauses execution wherever developer tools are open, so shipped code stops for any user who has them open"
+  after_fix: "The statement is deleted; the code runs on without pausing and nothing else about it changes"
 fix: [remove]
 ```
 

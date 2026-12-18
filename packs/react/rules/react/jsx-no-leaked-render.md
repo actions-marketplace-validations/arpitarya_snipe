@@ -29,7 +29,10 @@ match:
           - { kind: call_expression, regex: '^Boolean\(' }
           - { kind: "true" }
           - { kind: "false" }
-message: "`$A` may render as `0` or `\"\"`; use a ternary"
+message:
+  what: "`$A &&` renders `0` or `\"\"` when `$A` is a number or a string"
+  why: "A falsy number or empty string is not skipped by React; it is drawn as text, so the page shows a stray `0`, and on React Native a bare string outside `<Text>` crashes"
+  after_fix: "A ternary `$A ? … : null` renders nothing for any falsy `$A`; the stray `0` or empty text disappears, and the rest of the output stays the same"
 fix: "{$A ? $B : null}"
 ```
 

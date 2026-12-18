@@ -107,9 +107,12 @@ utils:
       - inside: { kind: statement_block, inside: { matches: describe-fn } }
 match:
   any: [{ kind: for_statement }, { kind: for_in_statement }, { kind: while_statement }]
-  has: { field: body, stopBy: end, any: [{ matches: test-call }, { matches: describe-call }, { matches: hook-call }] }
+  has: { field: body, stopBy: end, any: [{ matches: test-call, has: { field: function, pattern: $T } }, { matches: describe-call, has: { field: function, pattern: $T } }, { matches: hook-call, has: { field: function, pattern: $T } }] }
   not: { inside: { stopBy: end, matches: test-call } }
-message: "Use `test.each` instead of a loop"
+message:
+  what: "A loop registers `$T(...)` once per iteration"
+  why: "`each` names every case in the report and can run one case alone, while a loop gives every iteration the same name and cannot run a single one"
+  after_fix: "Rewrite the loop as `test.each` or `describe.each` over the same cases, with a title that uses the values; each case then reports and runs on its own, and how to shape the table is yours to decide"
 ```
 
 ## How to fix

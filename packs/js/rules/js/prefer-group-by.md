@@ -18,7 +18,10 @@ match:
   any:
     - pattern: "$A.reduce(($ACC, $X) => { ($ACC[$K] ??= []).push($X); return $ACC; }, {})"
     - pattern: "$A.reduce(($ACC, $X) => { ($ACC[$K] ||= []).push($X); return $ACC; }, {})"
-message: "Use `Object.groupBy`"
+message:
+  what: "`$A.reduce(...)` groups items into arrays under a key by hand"
+  why: "The reduce spells out the mechanics (create the array if missing, push, return the accumulator), so the reader has to decode it to see that it is a group-by"
+  after_fix: "`Object.groupBy($A, ($X) => $K)` returns the same groups, but as an object with no prototype, so code that calls `hasOwnProperty` or other `Object.prototype` methods on the result needs review"
 fix: "Object.groupBy($A, ($X) => $K)"
 ```
 

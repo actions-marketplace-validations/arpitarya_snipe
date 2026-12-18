@@ -16,8 +16,11 @@ since: 0.5.0
 match:
   kind: keyword_argument
   regex: '^exc_info\s*=\s*True$'
-  inside: {kind: argument_list, inside: {kind: call, has: {field: function, regex: '\.exception$'}}}
-message: "`exception` already includes the traceback"
+  inside: {kind: argument_list, inside: {kind: call, has: {field: function, pattern: $LOG, regex: '\.exception$'}}}
+message:
+  what: "`exc_info=True` is passed to `$LOG`, which already attaches the traceback"
+  why: "`exception` always logs the current exception with its traceback, so the keyword changes nothing and suggests that the call needs it"
+  after_fix: "The `exc_info=True` argument is removed; the log output is identical"
 fix: [remove]
 ```
 

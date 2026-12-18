@@ -22,7 +22,10 @@ match:
     has: { kind: object, has: { kind: pair, regex: '^force\s*:\s*true$' } }
 constraints:
   M: { regex: '^(click|dblclick|rightclick|type|check|uncheck|select|selectOption|clear|trigger|fill|hover|tap|setChecked|dragTo|press)$' }
-message: "Don't force the interaction; make the element actionable"
+message:
+  what: "`$M` is called with `{ force: true }`"
+  why: "Forcing skips the checks that the element is visible and enabled, so the test passes where a real user could not act"
+  after_fix: "You remove `force: true` and make the element actionable, by waiting for it, scrolling to it or revealing it; the test then fails if a user truly could not act"
 ```
 
 ## How to fix

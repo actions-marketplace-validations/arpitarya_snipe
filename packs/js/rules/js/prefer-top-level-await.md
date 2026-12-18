@@ -20,7 +20,10 @@ match:
   kind: expression_statement
   inside: { kind: program }
   has: { kind: call_expression, has: { field: function, kind: parenthesized_expression, has: { kind: arrow_function, regex: '^async\b' } } }
-message: "Use top-level `await` in a module instead of an async IIFE"
+message:
+  what: "The top-level code is wrapped in an async function that is called at once (line $$LINE)"
+  why: "The wrapper only exists to allow `await`, and a rejection inside it is easy to lose, since nothing waits for the promise the wrapper returns"
+  after_fix: "You remove the wrapper and use `await` at the top of the module; the file must be an ES module, and a rejection now fails the import instead of being lost"
 ```
 
 ## How to fix

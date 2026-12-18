@@ -40,7 +40,10 @@ match:
       has:
         field: declaration
         all: *id001
-message: This declaration is generic; add a `@template` tag for each type parameter
+message:
+  what: "A JSDoc block on a generic function, class, interface or type alias has no `@template` tag (line $$LINE)"
+  why: "A generic's type parameters are part of its contract and readers look for them next to `@param`; without tags they are undocumented"
+  after_fix: "You add a `@template T description` line for each type parameter, in order; documentation only, no behaviour changes, and the descriptions are yours to write"
 ```
 
 ## How to fix

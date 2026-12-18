@@ -50,7 +50,10 @@ constraints:
   V: { not: { any: [ { kind: string }, { regex: '^`[^`$]*`$' } ] } }
 where:
   $V: { not: { calls: sanitizers } }
-message: "`$V` is written to the page as HTML without Angular's sanitizer or one of: $OPTION.sanitizers (add yours to `sanitizers`)"
+message:
+  what: "`$V` is written to the page as HTML without a sanitizer"
+  why: "Writing a non-literal value as HTML lets markup or a script in it run in the page (cross-site scripting, CWE-79), because it skips Angular's sanitizer"
+  after_fix: "The write goes to `textContent`, so the value shows as text and markup is no longer run; if markup was meant, sanitize it with one of $OPTION.sanitizers (add yours to `sanitizers`) instead"
 fix:
   - replace: { target: $P, with: 'textContent' }
   - replace: { target: $NAME, with: '"textContent"' }

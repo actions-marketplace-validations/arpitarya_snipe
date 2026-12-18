@@ -151,7 +151,7 @@ fn watch_json(run: usize, watched: usize, changed: &[String], reloaded: bool) ->
 /// The options a watch runs with: the command's, with `local` as the
 /// profile unless `--profile` or `SNIPE_PROFILE` names another (the
 /// person at the keyboard, not CI; SR-CONFIG decision 10).
-fn options(common: &Common, adapters: bool) -> Result<EngineOptions, String> {
+fn options(common: &Common, adapters: bool) -> Result<EngineOptions, snipe_core::MessageParts> {
     let mut o = engine_options(common)?;
     o.adapters = adapters;
     o.profile_surface = Some(("local", "--watch"));

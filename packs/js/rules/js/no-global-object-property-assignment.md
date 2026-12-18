@@ -24,12 +24,16 @@ match:
       field: object
       kind: identifier
       regex: ^(window|globalThis|self|global)$
+      pattern: $G
     all:
     - has:
         field: property
         not:
           regex: ^(location|onerror|onload|onunhandledrejection|name|status)$
-message: Writing to the global object leaks state to every script; export it instead
+message:
+  what: "A property is added to `$G`, the global object every script shares"
+  why: "Globals are shared by every script on the page and collide silently, so one script can overwrite another's value and a reader cannot tell who owns the name"
+  after_fix: "The value is exported from a module instead; you must change each reader of the global into an importer, and the result no longer leaks into other scripts"
 ```
 
 ## How to fix

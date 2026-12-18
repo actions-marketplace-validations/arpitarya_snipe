@@ -21,7 +21,10 @@ match:
 transform:
   P: { substring: { source: $E, endChar: 2 } }
   D: { substring: { source: $E, startChar: 2 } }
-message: "Write the hex digits of `$$MATCH` in upper case"
+message:
+  what: "The escape `$$MATCH` writes its hex digits in lower case"
+  why: "The same character can be spelled two ways (`\\u00a0` and `\\u00A0`), so a search for one spelling misses the other and the code reads as inconsistent"
+  after_fix: "Upper-cases the hex digits; the escape still names the same character, so this is layout only"
 fix: "$P$D|upper"
 ```
 

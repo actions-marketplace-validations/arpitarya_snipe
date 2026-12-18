@@ -21,7 +21,10 @@ match:
     field: body
     not: {has: {nthChild: 2}}
     has: {kind: with_statement, nthChild: 1}
-message: "Merge the nested `with` statements into one"
+message:
+  what: "A `with` statement holds only another `with` statement (line $$LINE)"
+  why: "Nested `with` blocks add a level of indentation for resources that are held together anyway, and one statement says they are"
+  after_fix: "You merge them as `with a, b:` and dedent the inner body one level; both managers are entered and exited in the same order, so behaviour is unchanged"
 ```
 
 ## How to fix

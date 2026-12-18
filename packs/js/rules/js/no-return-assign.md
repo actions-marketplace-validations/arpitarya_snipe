@@ -33,7 +33,10 @@ match:
       has: { kind: assignment_expression }
     - kind: assignment_expression
       inside: { kind: arrow_function, field: body }
-message: "Do not return an assignment; compare with `===`, or assign first"
+message:
+  what: "`$$MATCH` is an assignment used as the returned value"
+  why: "`return a = b` is usually a typo for `return a === b`: the function overwrites `a` and returns the assigned value where a comparison was meant"
+  after_fix: "A plain-variable assignment becomes `x = e; return x;`, with the same value and side effect; property targets are left for you, and if a comparison was meant change `=` to `===`"
 auto_when:
   any:
     - kind: return_statement

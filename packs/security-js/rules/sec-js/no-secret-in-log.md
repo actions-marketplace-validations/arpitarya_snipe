@@ -20,7 +20,10 @@ match:
     - pattern: $O.$M($$$ARGS)
     - regex: '^(console|logger|log|winston|pino|bunyan)\.(log|info|warn|error|debug|trace|fatal|verbose)\('
     - regex: '(?i)[,({]\s*[\w$.]*(password|passwd|secret|token|api_?key|apikey|authorization|credentials?)[\w$.]*\s*[,)}]|\$\{\s*[\w$.]*(password|passwd|secret|token|apikey|authorization)[\w$.]*\s*\}|:\s*[\w$.]*(password|passwd|secret|token|apikey|authorization)[\w$.]*\s*[,}]'
-message: "A secret is written to the log here"
+message:
+  what: "`$O.$M` writes a value named like a password, token or secret to the log"
+  why: "Logs are copied to files, dashboards and third parties and read by far more people than the secret was meant for, so a credential in one is leaked to all of them"
+  after_fix: "You leave the value out, log an id that points to it, or redact it in the logger; which fields to keep in the log is your decision"
 ```
 
 ## How to fix

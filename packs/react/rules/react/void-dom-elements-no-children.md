@@ -23,7 +23,10 @@ match:
       all:
         - has: { field: name, regex: '^(area|base|br|col|embed|hr|img|input|keygen|link|menuitem|meta|param|source|track|wbr)$' }
         - has: { kind: jsx_attribute, regex: '^(children|dangerouslySetInnerHTML)\b' }
-message: "A void element can't have children"
+message:
+  what: "A void element such as `<br>` or `<img>` is given children (line $$LINE)"
+  why: "A void element cannot hold content, and React throws an error when one is given children, so the page fails to render"
+  after_fix: "You move the children next to the element or wrap both in a container; the content still appears, now beside the element instead of inside it"
 ```
 
 ## How to fix

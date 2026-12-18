@@ -28,7 +28,10 @@ match:
           - has: { kind: array, nthChild: 1 }
           - has: { nthChild: 2 }
           - not: { has: { nthChild: 3 } }
-message: "`$F([...], …)` is AMD; use `import` and `export`"
+message:
+  what: "`$F([...], …)` is an AMD module definition"
+  why: "AMD needs a loader such as RequireJS at run time, and bundlers and type checkers cannot see its dependencies statically"
+  after_fix: "You turn each dependency into an `import` and the factory's `return` into `export default`; the file becomes an ES module, and any loader config that names it must be updated"
 ```
 
 ## How to fix

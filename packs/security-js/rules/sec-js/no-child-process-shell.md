@@ -66,7 +66,10 @@ match:
             regex: '^["'']?shell["'']?\s*:\s*true$'
 constraints:
   CMD: { not: { any: [ { kind: string }, { regex: '^`[^`$]*`$' } ] } }
-message: "A shell command is built from a value here; a value in it can add commands"
+message:
+  what: "`$$MATCH` runs a shell command that is not a plain literal"
+  why: "A command string is parsed by a shell, so a value spliced into it can add commands with `;`, `&&` or `$(...)`, giving an attacker command execution (OS command injection)"
+  after_fix: "You call `execFile` or `spawn` with the program first and the values as an array, so no shell parses them; shell features such as pipes and globs must then be done in code"
 ```
 
 ## How to fix

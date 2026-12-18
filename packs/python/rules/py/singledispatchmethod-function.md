@@ -18,7 +18,10 @@ match:
   kind: decorator
   regex: '^@functools\.singledispatchmethod$'
   inside: {kind: decorated_definition, inside: {kind: module}}
-message: "On a function, use `singledispatch`"
+message:
+  what: "`$$MATCH` decorates a plain module-level function"
+  why: "`singledispatchmethod` expects a method; on a function it dispatches on the second argument, so calls dispatch on the wrong value or fail"
+  after_fix: "The decorator becomes `@functools.singledispatch`, which dispatches on the function's first argument, as was meant; registered variants that took a different argument as the dispatching one need a look"
 fix: "@functools.singledispatch"
 ```
 

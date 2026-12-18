@@ -25,7 +25,10 @@ match:
         all:
           - has: { kind: property_identifier, regex: '^content$' }
           - has: { kind: string, regex: 'user-scalable\s*=\s*(no|0)|maximum-scale\s*=\s*[01](\.\d+)?\s*([,;"'']|$)' }
-message: "This viewport stops people from zooming"
+message:
+  what: "`$$MATCH` stops people from zooming the page"
+  why: "A page that cannot be zoomed locks out people with low vision, and WCAG 1.4.4 asks for text that scales to 200%"
+  after_fix: "You remove `user-scalable=no` or raise `maximum-scale` to at least 2; pinch zoom works again, and you decide which limits the page keeps"
 ```
 
 ## How to fix

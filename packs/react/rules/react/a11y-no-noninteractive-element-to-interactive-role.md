@@ -21,10 +21,10 @@ match:
     - {kind: jsx_self_closing_element}
   - any:
     - all:
-      - has: {field: name, regex: '^(main|article|aside|nav|header|footer|h[1-6]|p|blockquote|figure|img|pre|dl|dt|dd|label|form|address)$'}
+      - has: {field: name, regex: '^(main|article|aside|nav|header|footer|h[1-6]|p|blockquote|figure|img|pre|dl|dt|dd|label|form|address)$', pattern: $EL}
       - has: {kind: jsx_attribute, regex: '^role=["''](button|checkbox|combobox|gridcell|link|listbox|menu|menubar|menuitem|menuitemcheckbox|menuitemradio|option|radio|radiogroup|scrollbar|searchbox|slider|spinbutton|switch|tab|tablist|textbox|tree|treegrid|treeitem)["'']'}
     - all:
-      - has: {field: name, regex: ^(ul|ol|li|table|td|fieldset)$}
+      - has: {field: name, regex: ^(ul|ol|li|table|td|fieldset)$, pattern: $EL}
       - has: {kind: jsx_attribute, regex: '^role=["''](button|checkbox|combobox|link|radio|searchbox|slider|spinbutton|switch|textbox)["'']'}
   - any:
     - kind: jsx_opening_element
@@ -35,7 +35,10 @@ match:
           kind: jsx_element
           has: {field: close_tag, pattern: $CT}
     - {regex: '.'}
-message: Use a native interactive element instead of giving a non-interactive one an interactive role
+message:
+  what: "`<$EL>` is given an interactive role instead of being a native control"
+  why: "The element looks usable to assistive technology but gets none of a native control's keyboard behaviour, so it is announced as a button yet ignores Enter and Space"
+  after_fix: "For `role=\"button\"` drops the role and moves the `onClick` onto a new inner `<button type=\"button\">`, changing markup, styling and focus order; other roles get no edit, so you swap in the native control yourself"
 fix:
   - remove: $R
   - remove: $A

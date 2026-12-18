@@ -20,7 +20,10 @@ match:
   kind: string_fragment
   regex: '^(\w+://)?((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(:\d+)?(/.*)?$'
   not: { regex: '^(\w+://)?(127\.|0\.0\.0\.0|255\.255\.255\.255|10\.|192\.168\.|2\.5\.)' }
-message: "A hard-coded IP address; read it from configuration"
+message:
+  what: "The string `$$MATCH` is a hard-coded public IP address"
+  why: "An address in code cannot change without a release, and it leaks infrastructure details to anyone who can read the source"
+  after_fix: "The address is read from configuration or the environment under a key you choose; the host can then change without a release, and the source no longer shows it"
 ```
 
 ## How to fix

@@ -43,7 +43,10 @@ An inline marker registers a flag where it is read, when no `.snipe/flags.toml` 
 ```snipe
 graph:
   flags: markers
-message: "This flag marker disagrees with the registry or cannot be used"
+message:
+  what: "A `snipe-flag` marker here disagrees with the registry or cannot be read (line $$LINE)"
+  why: "Two places saying when a flag goes will disagree, and the one nobody reads wins by accident; an unreadable marker registers nothing at all"
+  after_fix: "Rewrites the marker to the registry's values, or removes it when the flag has no read left; only the comment changes, the code does not"
 fix:
   do: [fix-marker]
 ```

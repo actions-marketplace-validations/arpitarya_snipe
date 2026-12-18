@@ -19,6 +19,7 @@ match:
   kind: comment
   all:
     - regex: '^/\*\*[^*/]'
+    - pattern: $BLOCK
     - any:
         - all:
             - regex: '(^/\*\*|\n)[ \t]*(\*[ \t]*)?@(version|since)\b'
@@ -26,7 +27,14 @@ match:
         - all:
             - regex: '(^/\*\*|\n)[ \t]*(\*[ \t]*)?@kind\b'
             - not: {regex: '@kind[ \t]+(class|constant|event|external|file|function|member|mixin|module|namespace|typedef)\b'}
-message: "`@version` and `@since` take a semver version (`1.2.0`) and `@kind` one of JSDoc's kinds; correct the value"
+transform:
+  NOVER: { replace: { source: $BLOCK, replace: '@(?:version|since)[ \t]+[v=]?\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?', by: '' } }
+  NOKIND: { replace: { source: $NOVER, replace: '@kind[ \t]+(?:class|constant|event|external|file|function|member|mixin|module|namespace|typedef)\b', by: '' } }
+  TAG: { replace: { source: $NOKIND, replace: '(?s)^.*?(@(?:version|since|kind)\b[ \t]*[^\s*]*).*$', by: '$1' } }
+message:
+  what: "`$TAG` is not a valid `@version`, `@since` or `@kind` value"
+  why: "Documentation generators sort and filter by these values, so one that is not a version or a kind is dropped or mis-sorted"
+  after_fix: "You write a `major.minor.patch` version or one of JSDoc's kinds; generators then sort and filter the member correctly"
 ```
 
 ## How to fix

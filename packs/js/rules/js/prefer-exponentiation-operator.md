@@ -15,7 +15,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: Math.pow($A, $B)
-message: "Use the `**` operator instead of `Math.pow`"
+message:
+  what: "`Math.pow($A, $B)` is the function form of the `**` operator"
+  why: "The call hides the arithmetic behind a function name, and nested powers get hard to read, where `**` reads like the maths it is"
+  after_fix: "`($A) ** ($B)` computes the same power; the parentheses keep the evaluation order, so the result is the same"
 fix: "($A) ** ($B)"
 ```
 

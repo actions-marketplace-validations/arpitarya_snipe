@@ -108,7 +108,10 @@ match:
   any:
     - all: [{ pattern: "expect(async () => await $P)" }, { pattern: $W0 }]
     - all: [{ pattern: "expect(async () => { await $P; })" }, { pattern: $W1 }]
-message: "Pass the promise to `expect` directly"
+message:
+  what: "`expect` is given an async wrapper around `$P`"
+  why: "The wrapper adds nothing, since `resolves` and `rejects` already await the promise, and it hides that `expect` is checking a promise"
+  after_fix: "`expect($P)` replaces the wrapper; the promise is awaited the same way, so the result is unchanged"
 fix:
   - replace: { target: $W0, with: 'expect($P)' }
   - replace: { target: $W1, with: 'expect($P)' }

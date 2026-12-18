@@ -110,7 +110,10 @@ match:
   nthChild: 1
   has: { field: function, regex: '(^|\.)find(All)?By(Role|LabelText|PlaceholderText|Text|DisplayValue|AltText|Title|TestId)$' }
   inside: { kind: arguments, inside: { kind: call_expression, has: { field: function, regex: '^fireEvent(\.\w+)?$' } } }
-message: "Await the element before firing the event"
+message:
+  what: "`$P` is a promise, but `fireEvent` is given it as the element"
+  why: "`fireEvent` does not await its argument, so given a promise it throws or fires on nothing, and the click or change never happens"
+  after_fix: "`await` is added before the query so the element is passed; this needs the function to be `async`, and the event now fires after the element is found, so check the test's order"
 fix: 'await $P'
 ```
 

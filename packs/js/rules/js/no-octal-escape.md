@@ -16,7 +16,10 @@ Strings do not use octal escape sequences such as `\251`.
 match:
   kind: string
   regex: '(^|[^\\])(\\\\)*\\([1-7]|0[0-7])'
-message: "Use a `\\u` or `\\x` escape instead of an octal escape"
+message:
+  what: "`$$MATCH` contains an octal escape"
+  why: "Octal escapes such as `\\251` are deprecated and a SyntaxError in strict mode, and the digits are easy to mistake for text, so the code may fail once the file becomes strict"
+  after_fix: "Each octal escape becomes the equivalent `\\x` or `\\u` escape; the string holds the same characters"
 fix: "$$MATCH|unescape-octal"
 ```
 

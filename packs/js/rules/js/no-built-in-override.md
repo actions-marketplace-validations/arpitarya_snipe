@@ -19,7 +19,10 @@ match:
   kind: identifier
 where:
   $$MATCH: [declaration, { shadowed: { builtins: true } }]
-message: "`$$MATCH` hides the built-in of that name"
+message:
+  what: "`$$MATCH` is declared here with the name of a built-in global"
+  why: "The declaration hides the real built-in for the rest of the scope, so code that expects `$$MATCH` to be the language's own object breaks or misbehaves"
+  after_fix: "You choose a new name and rename its uses; once it no longer shadows the built-in, the real global is reachable again in that scope"
 ```
 
 ## How to fix

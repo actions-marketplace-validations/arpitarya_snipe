@@ -16,7 +16,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: "Array.from($X)"
-message: "Use `[...$X]`"
+message:
+  what: "`Array.from($X)` copies `$X` into an array with a single argument"
+  why: "`Array.from` with one argument is a longer way to write what a spread says directly, namely the items of `$X`"
+  after_fix: "`[...$X]` makes the same array when `$X` is iterable; if `$X` is only an array-like (an object with `length`), a spread throws, so check before accepting"
 fix: "[...$X]"
 ```
 

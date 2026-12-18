@@ -19,7 +19,10 @@ match:
   kind: string
   has: {kind: interpolation}
   inside: {kind: argument_list, inside: {kind: call, has: {field: function, regex: '^(_|gettext|ngettext|ugettext|ungettext|gettext_lazy|ngettext_lazy|pgettext|npgettext)$'}}}
-message: "Translate the template, then fill it in"
+message:
+  what: "This translation call is given an f-string (line $$LINE)"
+  why: "The f-string is filled in before the lookup, so the catalogue gets a different string every time and no translation ever matches"
+  after_fix: "You write the message with named placeholders and fill them after translating, such as `_(\"Hello, {name}\").format(name=name)`; translators then see one template and the text can be translated"
 ```
 
 ## How to fix

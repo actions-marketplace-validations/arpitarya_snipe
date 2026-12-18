@@ -23,7 +23,10 @@ match:
     stopBy: end
     inside: {kind: for_statement, has: {field: left, kind: identifier, pattern: $X}}
   not: {inside: {kind: function_definition, stopBy: {kind: for_statement}}}
-message: "`$X` is the loop variable; assign to a new name"
+message:
+  what: "`$X` is the loop variable and is reassigned inside the loop body"
+  why: "The next iteration overwrites it anyway, and a reader loses track of whether `$X` holds the item or the changed value"
+  after_fix: "Binding the new value to a different name keeps `$X` as the item; you choose the name, and later uses in the body must read the new one"
 ```
 
 ## How to fix

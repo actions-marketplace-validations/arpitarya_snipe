@@ -16,7 +16,10 @@ A test that a number is an integer within the safe range is `Number.isSafeIntege
 ```snipe
 match:
   pattern: "Number.isInteger($X) && Math.abs($X) <= Number.MAX_SAFE_INTEGER"
-message: "Use `Number.isSafeInteger($X)`"
+message:
+  what: "`$X` is tested with `Number.isInteger` and a hand-written `MAX_SAFE_INTEGER` bound"
+  why: "The two-part check repeats `$X` and the bound by hand, so a slip in either half (a wrong sign, a missing `Math.abs`) silently accepts unsafe integers"
+  after_fix: "`Number.isSafeInteger($X)` gives the same answer for every number; only a bound you deliberately wrote differently from the standard one would be lost"
 fix: "Number.isSafeInteger($X)"
 ```
 

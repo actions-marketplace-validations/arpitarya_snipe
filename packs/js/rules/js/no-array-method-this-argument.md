@@ -38,7 +38,10 @@ match:
       - has:
           nthChild: 2
           pattern: $T
-message: Don't pass a `this` argument to an array callback; bind it or use an arrow function
+message:
+  what: "`$T` is passed as the `this` argument of an array callback"
+  why: "An arrow function ignores `thisArg`, so the argument does nothing there, and for a regular function a closure or `bind` shows the dependency more clearly"
+  after_fix: "The `$T` argument is removed; for an arrow function nothing changes, but a regular function callback that reads `this` would lose it, so bind it or use an arrow function first"
 fix:
 - remove: $T
 ```

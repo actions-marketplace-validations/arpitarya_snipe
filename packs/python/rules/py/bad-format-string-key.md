@@ -28,7 +28,10 @@ match:
           has:
             field: key
             any: [{kind: integer}, {kind: float}, {kind: "true"}, {kind: "false"}, {kind: none}]
-message: "A `%(name)` format looks keys up by string"
+message:
+  what: "This `%(name)` format is filled from a dict whose key is not a string (line $$LINE)"
+  why: "A `%(name)s` field looks its value up by string key, so a number, `True`, `False` or `None` key can never fill it and the `%` raises `KeyError`"
+  after_fix: "You change the key to the field's name written as a string; the format then finds its value instead of raising, so the line runs and prints the text"
 ```
 
 ## How to fix

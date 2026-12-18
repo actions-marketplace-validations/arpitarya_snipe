@@ -27,7 +27,10 @@ match:
       inside:
         kind: call_expression
         has: { field: function, kind: member_expression, has: { field: property, regex: '^finally$' } }
-message: "A value returned from `.finally()` is ignored; move it to a `.then()` or drop it"
+message:
+  what: "`return $E` inside a `.finally()` callback returns a value that is thrown away"
+  why: "A `.finally()` callback's return value is discarded and the chain keeps the value from before it, so the `return` reads as if it changed the result and never does"
+  after_fix: "The `return` becomes a plain expression statement, so the same call still runs and the chain's value is unchanged; if the value was meant to reach the next step, move it into a `.then()` instead"
 fix: "$E;"
 ```
 

@@ -18,7 +18,10 @@ A `# type: ignore` comment names the errors it silences: `# type: ignore[attr-de
 match:
   kind: comment
   regex: 'type:\s*ignore\s*($|#)'
-message: "Name the error codes: `# type: ignore[code]`"
+message:
+  what: "`$$MATCH` silences every type error on its line"
+  why: "A blanket ignore also hides every new type error on that line, including real bugs added later"
+  after_fix: "You name the error codes the checker reports (`# type: ignore[attr-defined]`); only those stay silent, so other errors on the line appear and may need fixing"
 ```
 
 ## How to fix

@@ -17,7 +17,10 @@ match:
   kind: attribute
   has: {field: object, kind: identifier, regex: '^super$'}
   pattern: super.$A
-message: "Call `super()` first"
+message:
+  what: "`super.$A` uses `super` itself, not a `super()` call"
+  why: "Without the call `super` is the builtin type, not a proxy for the parent, so the attribute lookup raises an AttributeError or reaches the wrong thing"
+  after_fix: "The code becomes `super().$A`, which looks `$A` up on the parent class; behaviour changes only in that the lookup now works"
 fix: "super().$A"
 ```
 

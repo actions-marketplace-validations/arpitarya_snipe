@@ -17,7 +17,10 @@ since: 0.5.0
 match:
   kind: call
   has: {field: function, regex: '^datetime\.datetime\.today$'}
-message: "Use `datetime.now(tz=...)`"
+message:
+  what: "`$$MATCH` returns a naive local time"
+  why: "`today()` has no time zone, so the result depends on the machine and cannot be compared safely with aware datetimes"
+  after_fix: "`datetime.datetime.now(tz=datetime.timezone.utc)` is timezone-aware in UTC; check that UTC was meant, and update comparisons with naive datetimes, which now raise"
 fix: 'datetime.datetime.now(tz=datetime.timezone.utc)'
 ```
 

@@ -21,7 +21,10 @@ match:
       all: [{ pattern: $OFF }]
 constraints:
   M: { regex: '^(add|remove)EventListener$' }
-message: "Pass an options object"
+message:
+  what: "`$E.$M($T, ...)` passes a bare boolean as its third argument"
+  why: "A bare boolean does not say that it means `capture`, so the reader must remember the signature to understand it, and `false` is already the default and adds nothing"
+  after_fix: "`true` becomes `{ capture: true }` and `false` is dropped; the listener is registered exactly as before"
 fix:
   - replace: { target: $ON, with: "$E.$M($T, $F, { capture: true })" }
   - replace: { target: $OFF, with: "$E.$M($T, $F)" }

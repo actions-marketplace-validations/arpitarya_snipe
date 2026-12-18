@@ -23,7 +23,10 @@ match:
     field: value
     any: [{ kind: arrow_function }, { kind: function_expression }]
     has: { stopBy: end, any: [{ kind: jsx_element }, { kind: jsx_self_closing_element }] }
-message: "Declare `$N` with `function $N(…)`"
+message:
+  what: "`$N` is a component written as a variable, not a function declaration"
+  why: "Mixed shapes make components harder to scan; a declaration is hoisted and shows its name in stack traces without inference"
+  after_fix: "You rewrite `const $N = (props) => ...` as `function $N(props) { return ...; }`, keeping the export; behaviour is the same, but the body, type annotation and export all move"
 ```
 
 ## How to fix

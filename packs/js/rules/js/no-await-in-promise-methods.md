@@ -21,7 +21,10 @@ match:
   inside:
     kind: array
     inside: { kind: arguments, inside: { kind: call_expression, has: { field: function, regex: '^Promise\.(all|allSettled|any|race)$' } } }
-message: "`await` here makes the promises run one after another; pass the promise itself"
+message:
+  what: "`await $X` sits inside the array passed to a `Promise` method"
+  why: "Awaiting one element finishes it before the next element starts, which turns the concurrent call into a sequence and loses the speed-up it was written for"
+  after_fix: "Passing the promise `$X` itself lets all the elements start together; the method then waits for them, but the element no longer finishes before the others begin"
 fix: "$X"
 ```
 

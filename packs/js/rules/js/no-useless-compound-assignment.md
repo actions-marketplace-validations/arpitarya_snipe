@@ -22,7 +22,10 @@ match:
     any:
       - all: [{ has: { field: operator, regex: '^(\+=|-=|\|=|\^=|<<=|>>=|>>>=)$' } }, { has: { field: right, regex: '^0$' } }]
       - all: [{ has: { field: operator, regex: '^(\*=|/=|\*\*=)$' } }, { has: { field: right, regex: '^1$' } }]
-message: "This assignment does not change the value"
+message:
+  what: "`$$MATCH` combines a variable with the identity value of its operator"
+  why: "Adding 0 or multiplying by 1 leaves the value as it was, so the statement does nothing and is usually a leftover from an earlier edit"
+  after_fix: "The statement is removed; for numbers nothing changes, but `+= 0` also turns a string into the same string and `undefined` into `NaN`, which the removal no longer does, so check the type before accepting"
 fix:
   - remove
 ```

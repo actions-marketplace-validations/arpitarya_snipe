@@ -40,7 +40,10 @@ match:
           kind: class_definition
           has: {field: name, regex: ^Meta$}
           regex: abstract\s*=\s*True
-message: Define `__str__` on this model
+message:
+  what: "This Django model class defines no `__str__` (line $$LINE)"
+  why: "Without `__str__`, the admin, the shell and error messages show the model as `Book object (1)`, which says nothing about which record it is"
+  after_fix: "You choose what represents the object, for example `return self.title`; the admin and logs then show that text, and the data and database stay as they are"
 ```
 
 ## How to fix

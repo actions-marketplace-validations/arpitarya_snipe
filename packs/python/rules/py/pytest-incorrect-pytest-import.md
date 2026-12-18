@@ -22,7 +22,10 @@ match:
       inside: {kind: import_statement}
     - kind: import_from_statement
       has: {field: module_name, regex: '^pytest$'}
-message: "Write `import pytest`"
+message:
+  what: "`$$MATCH` imports pytest in a form other than `import pytest`"
+  why: "An alias or a from-import turns `pytest.fixture` into `pt.fixture` or a bare `fixture`, so the one spelling that keeps test files consistent and greppable is lost"
+  after_fix: "`import pytest` replaces it and each use is written `pytest.<name>`; behaviour is the same, but every use of the imported names has to be rewritten by hand"
 ```
 
 ## How to fix

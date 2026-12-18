@@ -19,6 +19,7 @@ match:
   kind: call_expression
   has:
     field: function
+    pattern: $T
     regex: ^(it|test|describe|suite|specify|context)(\.(only|skip|each))?$
   all:
   - has:
@@ -27,7 +28,10 @@ match:
         nthChild: 1
         kind: string
         regex: ^.\s*.$
-message: Give the test a title that says what it checks
+message:
+  what: "`$T` is called with an empty title"
+  why: "The title is what a failing run prints, so with an empty one the report says nothing about which test failed or what it checked"
+  after_fix: "You write a title that says what the test checks; the test runs as before and a failure now names it"
 ```
 
 ## How to fix

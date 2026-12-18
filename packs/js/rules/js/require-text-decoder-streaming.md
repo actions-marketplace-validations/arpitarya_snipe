@@ -24,7 +24,10 @@ match:
     all:
       - has: { field: left, pattern: $C }
       - has: { field: right, kind: member_expression, regex: '\.body$' }
-message: "Decode each chunk with `{ stream: true }`"
+message:
+  what: "`$D.decode($C)` decodes each chunk of a fetch body on its own, without `{ stream: true }`"
+  why: "A multibyte character such as `€` can be split between two chunks, and decoding each half alone turns it into replacement characters, so the text is right for ASCII and wrong elsewhere"
+  after_fix: "`$D.decode($C, { stream: true })` keeps a partial character for the next chunk, so split characters decode correctly; the decoder now holds back an incomplete tail, so a final `decode()` call after the loop may be needed"
 fix: "$D.decode($C, { stream: true })"
 ```
 

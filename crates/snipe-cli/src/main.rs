@@ -251,8 +251,72 @@ pub fn color() -> bool {
     std::io::stdout().is_terminal() && std::env::var_os("NO_COLOR").is_none()
 }
 
-pub fn fail(e: impl std::fmt::Display) -> ExitCode {
-    eprintln!("error: {e}");
+/// A reason a command stops (SR-LAW-12 decision 9): an error that already
+/// says what is off, why and what fixing it does. A bare string is not
+/// one, so the compiler refuses `fail("...")`: build the parts with
+/// [`usage`].
+pub trait Failure {
+    fn failure_text(&self) -> String;
+}
+
+macro_rules! failure_by_display {
+    ($($t:ty),*) => { $(impl Failure for $t { fn failure_text(&self) -> String { self.to_string() } })* };
+}
+failure_by_display!(EngineError, snipe_config::ConfigError, snipe_rules::LoadError);
+
+impl Failure for snipe_core::MessageParts {
+    fn failure_text(&self) -> String {
+        self.joined()
+    }
+}
+
+impl Failure for Vec<snipe_rules::LoadError> {
+    fn failure_text(&self) -> String {
+        self.iter().map(ToString::to_string).collect::<Vec<_>>().join("\n")
+    }
+}
+
+impl<T: Failure + ?Sized> Failure for &T {
+    fn failure_text(&self) -> String {
+        (**self).failure_text()
+    }
+}
+
+/// A command used wrongly, in three parts: what is off, the actual issue
+/// and what happens once it is fixed.
+pub fn usage(what: impl Into<String>, why: impl Into<String>, after_fix: impl Into<String>) -> snipe_core::MessageParts {
+    snipe_core::MessageParts::new(what, why, after_fix)
+}
+
+/// Why a command could not start: its own usage error, or the engine's.
+pub enum Stop {
+    Usage(snipe_core::MessageParts),
+    Engine(EngineError),
+}
+
+impl From<snipe_core::MessageParts> for Stop {
+    fn from(p: snipe_core::MessageParts) -> Self {
+        Stop::Usage(p)
+    }
+}
+
+impl From<EngineError> for Stop {
+    fn from(e: EngineError) -> Self {
+        Stop::Engine(e)
+    }
+}
+
+impl Failure for Stop {
+    fn failure_text(&self) -> String {
+        match self {
+            Stop::Usage(p) => p.joined(),
+            Stop::Engine(e) => e.to_string(),
+        }
+    }
+}
+
+pub fn fail(e: impl Failure) -> ExitCode {
+    eprintln!("error: {}", e.failure_text());
     ExitCode::from(2)
 }
 
@@ -286,8 +350,8 @@ pub struct Output {
 }
 
 impl Output {
-    pub fn fail(e: impl std::fmt::Display) -> Output {
-        Output { stderr: format!("error: {e}\n"), code: 2, ..Default::default() }
+    pub fn fail(e: impl Failure) -> Output {
+        Output { stderr: format!("error: {}\n", e.failure_text()), code: 2, ..Default::default() }
     }
 
     pub fn emit(self) -> ExitCode {
@@ -324,12 +388,12 @@ pub fn serve_command(argv: &[String], ctx: &Ctx) -> Option<Output> {
     }
 }
 
-pub fn engine_options(common: &Common) -> Result<EngineOptions, String> {
+pub fn engine_options(common: &Common) -> Result<EngineOptions, snipe_core::MessageParts> {
     engine_options_in(common, EngineOptions::from_env())
 }
 
 /// The flags of `common` over the options the environment gives.
-pub fn engine_options_in(common: &Common, env: EngineOptions) -> Result<EngineOptions, String> {
+pub fn engine_options_in(common: &Common, env: EngineOptions) -> Result<EngineOptions, snipe_core::MessageParts> {
     let mut o = env;
     if !common.lang.is_empty() {
         let mut set = BTreeSet::new();
@@ -342,7 +406,11 @@ pub fn engine_options_in(common: &Common, env: EngineOptions) -> Result<EngineOp
                     let near = snipe_config::did_you_mean(l, Language::ALL.iter().map(|x| x.name()))
                         .map(|n| format!("; did you mean `{n}`?"))
                         .unwrap_or_default();
-                    return Err(format!("unknown language `{l}` in --lang{near}"));
+                    return Err(usage(
+                        format!("unknown language `{l}` in --lang{near}"),
+                        "`--lang` narrows the run to languages snipe supports, and it has no grammar or rules for this name",
+                        "the run checks the languages you list",
+                    ));
                 }
             }
         }
@@ -371,14 +439,29 @@ pub fn load(paths: &[PathBuf], options: EngineOptions) -> Result<Project, Engine
     Project::load(&start, options)
 }
 
-pub fn format(s: &str) -> Result<Format, String> {
-    Format::parse(s).ok_or_else(|| format!("unknown --format `{s}` (text, json, sarif, agent, github, gitlab, junit, checkstyle or bitbucket)"))
+pub fn format(s: &str) -> Result<Format, snipe_core::MessageParts> {
+    Format::parse(s).ok_or_else(|| bad_format("--format", s, "text, json, sarif, agent, github, gitlab, junit, checkstyle or bitbucket"))
+}
+
+/// An output format snipe does not have, in three parts.
+pub fn bad_format(flag: &str, value: &str, allowed: &str) -> snipe_core::MessageParts {
+    usage(
+        format!("unknown {flag} `{value}` ({allowed})"),
+        "each format is a fixed layout that other tools read, and snipe will not guess which one was meant",
+        "the output is printed in the format you pick",
+    )
 }
 
 /// `check`'s and `fix`'s format: `--format`, else what the environment
 /// says (SR-CLI-MCP decision 4a).
-pub fn report_format(flag: Option<&str>, env: &snipe_report::FormatEnv) -> Result<Format, String> {
-    snipe_report::resolve_format(flag, env).map(|(f, _)| f)
+pub fn report_format(flag: Option<&str>, env: &snipe_report::FormatEnv) -> Result<Format, snipe_core::MessageParts> {
+    snipe_report::resolve_format(flag, env).map(|(f, _)| f).map_err(|e| {
+        usage(
+            e,
+            "each format is a fixed layout that other tools read, and snipe will not guess which one was meant",
+            "the output is printed in the format you pick",
+        )
+    })
 }
 
 fn check(args: CheckArgs, ctx: &Ctx) -> Output {
@@ -422,13 +505,25 @@ fn check(args: CheckArgs, ctx: &Ctx) -> Output {
 /// `check --commit-msg <file>`: `git/commit-message` over the message git
 /// is about to record. The finding points at the file, relative to the
 /// project root when it is inside it.
-fn commit_msg_report(project: &Project, file: &Path) -> Result<snipe_engine::CheckReport, String> {
-    let text = std::fs::read_to_string(file).map_err(|e| format!("cannot read the commit message {}: {e}", file.display()))?;
+fn commit_msg_report(project: &Project, file: &Path) -> Result<snipe_engine::CheckReport, snipe_core::MessageParts> {
+    let text = std::fs::read_to_string(file).map_err(|e| {
+        usage(
+            format!("cannot read the commit message {}: {e}", file.display()),
+            "`--commit-msg` checks the message git is about to record, and git's file for it could not be opened",
+            "the hook checks the message and lets the commit through or stops it",
+        )
+    })?;
     let abs = std::path::absolute(file).unwrap_or_else(|_| file.to_path_buf());
     let root = std::fs::canonicalize(project.root()).unwrap_or_else(|_| project.root().to_path_buf());
     let abs = std::fs::canonicalize(&abs).unwrap_or(abs);
     let shown = abs.strip_prefix(&root).map(snipe_core::normalize_path).unwrap_or_else(|_| snipe_core::normalize_path(file));
-    let diagnostics = project.check_commit_message(&shown, &text)?;
+    let diagnostics = project.check_commit_message(&shown, &text).map_err(|e| {
+        usage(
+            e,
+            "the commit rules read `[commits]` from the config, and a setting there could not be read, so the message cannot be judged",
+            "the hook judges the message by the rules you set",
+        )
+    })?;
     Ok(snipe_engine::CheckReport { diagnostics, ..Default::default() })
 }
 
@@ -539,37 +634,67 @@ fn timings(project: &Project, fmt: Format, out: &mut Output) {
 fn test(args: TestArgs) -> ExitCode {
     let rules = match rules_cmd::rules_for_test(args.target.as_deref()) {
         Ok(r) => r,
-        Err(e) => return fail(e),
+        Err(e) => return fail(usage(e, "`snipe test` runs the examples in the rules it is given, and could not load them", "the rules load and their examples run")),
     };
     // A pack folder with no rules yet (a scaffold, like the security packs
     // before their catalogues land) passes with nothing to check; a project
     // or rule id with none is a usage error.
     let empty_pack = args.target.as_deref().is_some_and(|t| std::path::Path::new(t).join("snipe-pack.toml").is_file());
     if rules.is_empty() && !empty_pack {
-        return fail("no rules to test");
+        return fail(usage(
+            "no rules to test",
+            "the target names no rule, rule file, folder or pack that has rules, or the project has none, so there is nothing to run",
+            "`snipe test` runs the examples of the rules you name",
+        ));
     }
     let mut reports = snipe_test::test_rules(rules.iter(), args.case.as_deref());
     if args.case.is_some() && reports.iter().all(|r| r.checks == 0) {
-        return fail(format!("no case titled `{}`", args.case.unwrap_or_default()));
+        return fail(usage(
+            format!("no case titled `{}`", args.case.unwrap_or_default()),
+            "`--case` picks one example by its title, and no rule in the target has an example with that title",
+            "`snipe test --case` runs the example you name",
+        ));
     }
     if let Some(dir) = &args.corpus {
         // Level 4 (SR-RULE-AUTHORING decision 4), after levels 1–3.
         let files = match snipe_test::corpus_files(dir) {
-            Ok(f) if f.is_empty() => return fail(format!("{}: no file the engine reads", dir.display())),
+            Ok(f) if f.is_empty() => {
+                return fail(usage(
+                    format!("{}: no file the engine reads", dir.display()),
+                    "`--corpus` runs the rules over a folder of real code, and this folder holds no file in a language snipe checks",
+                    "the corpus run checks the files in the folder you point at",
+                ));
+            }
             Ok(f) => f,
-            Err(e) => return fail(format!("{}: {e}", dir.display())),
+            Err(e) => {
+                return fail(usage(
+                    format!("{}: {e}", dir.display()),
+                    "`--corpus` runs the rules over a folder of real code, and this folder could not be read",
+                    "the corpus run checks the files in the folder you point at",
+                ));
+            }
         };
         let mut corpus = corpus_all(&rules, &files);
         corpus.sort_by(|a, b| a.report.id.cmp(&b.report.id));
         match (&args.snapshot, args.update_snapshot) {
             (Some(path), true) => {
                 if let Err(e) = std::fs::write(path, snipe_test::write_snapshot(&corpus)) {
-                    return fail(format!("{}: {e}", path.display()));
+                    return fail(usage(
+                        format!("{}: {e}", path.display()),
+                        "`--update-snapshot` writes the finding counts to this file, and it could not be written",
+                        "the snapshot is written and the next run compares against it",
+                    ));
                 }
             }
             (Some(path), false) => match std::fs::read_to_string(path).map_err(|e| e.to_string()).and_then(|t| snipe_test::read_snapshot(&t)) {
                 Ok(snapshot) => snipe_test::compare_snapshot(&mut corpus, &snapshot),
-                Err(e) => return fail(format!("{}: {e}", path.display())),
+                Err(e) => {
+                    return fail(usage(
+                        format!("{}: {e}", path.display()),
+                        "`--snapshot` compares the finding counts with this file, and it could not be read as a snapshot",
+                        "the corpus run compares its counts with the snapshot",
+                    ));
+                }
             },
             (None, _) => {}
         }
@@ -649,7 +774,11 @@ fn cache(action: CacheAction) -> ExitCode {
                 println!("cleaned {}", snipe_core::normalize_path(&dir));
                 ExitCode::SUCCESS
             }
-            Err(e) => fail(e),
+            Err(e) => fail(usage(
+                format!("{}: {e}", snipe_core::normalize_path(&dir)),
+                "the cache folder could not be removed, so the cached results stay and the next run may use them",
+                "the folder is gone and the next run starts from an empty cache",
+            )),
         },
     }
 }
@@ -709,7 +838,16 @@ fn main() -> ExitCode {
             // editor's session (SR-ARCHITECTURE decision 21).
             snipe_rules::keep_packs_from_first_load();
             let _warm = warm::serve_in_background(warm::Kind::Lsp);
-            snipe_lsp::run_stdio().map_or_else(fail, |()| ExitCode::SUCCESS)
+            snipe_lsp::run_stdio().map_or_else(
+                |e| {
+                    fail(usage(
+                        format!("the language server stopped: {e}"),
+                        "the editor talks to snipe over its standard input and output, and that connection broke",
+                        "the editor starts the server again and the connection resumes",
+                    ))
+                },
+                |()| ExitCode::SUCCESS,
+            )
         }
         Command::Debug(a) => debug_cmd::debug(a),
         Command::Graph(a) => graph_cmd::graph(a),
@@ -721,7 +859,11 @@ fn main() -> ExitCode {
             let _warm = warm::serve_in_background(warm::Kind::Mcp);
             match snipe_mcp::serve(std::io::stdin().lock(), std::io::stdout().lock()) {
                 Ok(()) => ExitCode::SUCCESS,
-                Err(e) => fail(e),
+                Err(e) => fail(usage(
+                    format!("the MCP server stopped: {e}"),
+                    "the agent talks to snipe over its standard input and output, and that connection broke",
+                    "the agent starts the server again and the connection resumes",
+                )),
             }
         }
         Command::Baseline { action } => baseline_cmd::baseline(action),

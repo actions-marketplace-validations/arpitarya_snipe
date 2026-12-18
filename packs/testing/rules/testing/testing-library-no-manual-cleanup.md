@@ -110,7 +110,10 @@ match:
   all:
     - has: { field: name, regex: '^cleanup$' }
     - inside: { stopBy: end, kind: import_statement, has: { field: source, regex: '@testing-library/' } }
-message: "Testing Library cleans up by itself"
+message:
+  what: "`$$MATCH` is imported from Testing Library, which already cleans up after each test"
+  why: "The framework packages run cleanup after every test, so calling it again is redundant, and with some runners it unmounts before the test's own `afterEach` runs"
+  after_fix: "You remove the import and the hook or call that uses it, after checking no other teardown depends on them; cleanup still happens automatically after each test"
 ```
 
 ## How to fix

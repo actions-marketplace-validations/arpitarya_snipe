@@ -23,7 +23,10 @@ match:
         kind: member_expression
         regex: '^expect\([\s\S]*\)(\.to)?\.not\.throws?$'
     - has: { field: arguments, has: { nthChild: 1 } }
-message: "This assertion can pass for more than one reason"
+message:
+  what: "`$$MATCH` can pass for more than one reason"
+  why: "A negated `throw` with an argument passes both when nothing is thrown and when some other error is thrown, so a green test does not say which happened"
+  after_fix: "You must decide the meaning: `.to.not.throw()` if nothing should be thrown, or `.to.throw(SomeError)` if a different error should; the test then fails whenever the other outcome occurs"
 ```
 
 ## How to fix

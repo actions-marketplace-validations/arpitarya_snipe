@@ -33,7 +33,10 @@ match:
       - has:
           nthChild: 2
           pattern: $F
-message: 'Mark this listener `{ passive: true }` so scrolling does not wait for it'
+message:
+  what: "This `touch*` or `wheel` listener is added without `{ passive: true }` (line $$LINE)"
+  why: "The browser cannot know the listener will not call `preventDefault()`, so it waits for the listener to finish before it scrolls, and the page feels sluggish"
+  after_fix: "Adding `{ passive: true }` lets the browser scroll without waiting; a passive listener can no longer call `preventDefault()`, so one that cancels the scroll stops doing so"
 fix:
 - insert-after:
     target: $F

@@ -19,7 +19,10 @@ graph:
   import:
     form: [require]
     resolves: false
-message: "`$SOURCE` names no file of this project"
+message:
+  what: "The `require()` path `$SOURCE` names no file of this project"
+  why: "A path that names no file throws `MODULE_NOT_FOUND`, and only when that line runs"
+  after_fix: "The specifier is pointed at the existing file nearest in spelling (you pick one when several tie); that may not be the module you meant, so check the target"
 fix:
   do: [nearest-path]
 ```

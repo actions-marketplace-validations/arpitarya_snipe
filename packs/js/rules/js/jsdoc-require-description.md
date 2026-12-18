@@ -39,7 +39,10 @@ match:
     - regex: '^/\*\*[\s*]*(@|/$)'
     - not: {regex: '@inherit[dD]oc\b'}
     - precedes: {matches: fn}
-message: "Describe what this function does before its tags"
+message:
+  what: "A function's JSDoc block has tags but no description text before them (line $$LINE)"
+  why: "Tags say what the parameters are, but only the description says what the function is for, and that is the first thing a reader looks for"
+  after_fix: "You write a sentence on what the function does as the block's first line; documentation only, no behaviour changes"
 ```
 
 ## How to fix

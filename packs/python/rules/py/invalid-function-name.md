@@ -26,7 +26,10 @@ match:
         inside:
           kind: function_definition
           inside: {kind: decorated_definition, has: {kind: decorator, regex: '^@(typing\.)?override$'}}
-message: "Name the function in lowercase: `$N`"
+message:
+  what: "The function `$N` has a capital letter in its name"
+  why: "PEP 8 names functions in lowercase with underscores, so a mixed-case name reads like a class and breaks the convention that tools and readers rely on"
+  after_fix: "Rename `$N` in snake_case and update every caller, in this file and in modules that import it; a missed caller fails with `NameError` or `AttributeError`, so this is not automatic"
 ```
 
 ## How to fix

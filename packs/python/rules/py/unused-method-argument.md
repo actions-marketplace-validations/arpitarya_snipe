@@ -31,7 +31,10 @@ match:
     has: {field: body, kind: block, not: {regex: '^(\.\.\.|pass|raise\s+NotImplementedError.*|("""[\s\S]*"""|''''''[\s\S]*'''''')(\s+(\.\.\.|pass))?)$'}}
 where:
   $P: unused
-message: "`$P` is never used"
+message:
+  what: "`$P` is a method parameter that the body never reads"
+  why: "Every caller must still pass a value for `$P` that nothing uses, and an unused parameter often means the body reads a different name by mistake"
+  after_fix: "You remove `$P` and update every caller, or prefix it with `_` if an interface requires it; removing it changes the call signature, so callers and overrides that pass it will fail"
 ```
 
 ## How to fix

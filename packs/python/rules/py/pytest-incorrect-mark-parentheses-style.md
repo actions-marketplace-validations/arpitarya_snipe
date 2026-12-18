@@ -19,7 +19,10 @@ match:
   - has: {field: function, regex: ^pytest\.mark\.\w+$, pattern: $M}
   - has: {field: arguments, regex: ^\(\s*\)$}
   - inside: {kind: decorator}
-message: Drop the empty parentheses
+message:
+  what: "`$$MATCH` calls the mark `$M` with empty parentheses"
+  why: "`@pytest.mark.slow` and `@pytest.mark.slow()` apply the same mark, so mixing the two spellings makes a suite inconsistent for no benefit"
+  after_fix: "The mark is written without parentheses, as `$M`; the same mark is applied and only the spelling changes"
 fix: $M
 ```
 

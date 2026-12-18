@@ -20,7 +20,10 @@ match:
   all:
     - has: {field: name, pattern: $N, regex: '(^|\.)_*[A-Z][A-Za-z0-9]*[a-z][A-Za-z0-9]*$', not: {regex: '[A-Za-z0-9]_[A-Za-z0-9]*$'}}
     - has: {field: alias, pattern: $A, regex: '^_*[A-Z][A-Z0-9_]*$'}
-message: "`$A` is a class's alias; write it in CamelCase"
+message:
+  what: "`$A` is a class imported under a CONSTANT-style alias"
+  why: "An alias in capitals makes a class read as a constant, so callers expect a fixed value and not something to instantiate or subclass"
+  after_fix: "You pick a CamelCase alias (or drop it) and rename each use of `$A`; the class itself is untouched, so behaviour does not change"
 ```
 
 ## How to fix

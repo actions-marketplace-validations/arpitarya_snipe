@@ -18,7 +18,10 @@ match:
   has: {kind: yield, pattern: yield $V, not: {regex: '^yield\s+from'}}
   nthChild: {position: 1, reverse: true}
   inside: {kind: block, inside: {kind: function_definition, not: {has: {field: body, has: {kind: expression_statement, has: {kind: yield}, nthChild: {position: 1, reverse: true}, follows: {stopBy: end, has: {stopBy: end, kind: yield}}}}}, inside: {kind: decorated_definition, has: {kind: decorator, regex: '^@pytest\.fixture\b'}}}}
-message: "Nothing runs after the yield; `return $V`"
+message:
+  what: "`yield $V` is the last statement of the fixture, with no teardown after it"
+  why: "`yield` signals teardown code that is not there, so a reader looks for cleanup that does not exist"
+  after_fix: "It becomes `return $V`; the fixture hands over the same value and, with nothing after the `yield`, behaves the same"
 fix: "return $V"
 ```
 

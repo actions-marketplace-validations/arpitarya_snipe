@@ -17,12 +17,15 @@ since: 0.5.0
 ```snipe
 match:
   kind: return_statement
-  has: {nthChild: 1, any: [{kind: string, not: {has: {kind: interpolation}}}, {kind: float}, {kind: none}, {kind: list}, {kind: tuple}, {kind: dictionary}, {kind: unary_operator, regex: '^-'}]}
+  has: {nthChild: 1, pattern: $R, any: [{kind: string, not: {has: {kind: interpolation}}}, {kind: float}, {kind: none}, {kind: list}, {kind: tuple}, {kind: dictionary}, {kind: unary_operator, regex: '^-'}]}
   inside:
     kind: function_definition
     stopBy: {any: [{kind: function_definition}, {kind: lambda}]}
     has: {field: name, regex: '^__len__$'}
-message: "`__len__` must return a non-negative int"
+message:
+  what: "`__len__` is made to return the literal `$R`, which is not a non-negative int"
+  why: "Python calls `__len__` for `len(obj)` and for truth tests on objects without `__bool__`, and raises `TypeError` or `ValueError` for a wrong type or a negative value"
+  after_fix: "Return a non-negative int from `__len__`; the count is yours to decide, and `len()` and truth tests then work"
 ```
 
 ## How to fix

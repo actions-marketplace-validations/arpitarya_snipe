@@ -19,7 +19,10 @@ A class name matches `^[A-Z][a-zA-Z0-9]*$` (the upstream default).
 match:
   any: [{kind: class_declaration}, {kind: class}]
   has: { field: name, not: { regex: '^[A-Z][a-zA-Z0-9]*$' }, pattern: $N }
-message: "Name the class in PascalCase"
+message:
+  what: "The class `$N` is not named in PascalCase"
+  why: "One naming style for classes tells them apart from functions and values at a glance, and a lower-case or snake_case class name hides that it must be built with `new`"
+  after_fix: "You choose the new PascalCase name and rename the class and every place that uses it; the behaviour stays the same"
 ```
 
 ## How to fix

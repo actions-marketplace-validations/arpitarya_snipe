@@ -21,7 +21,10 @@ match:
   inside: {any: [{kind: pattern_list}, {kind: tuple_pattern}], inside: {kind: assignment, inside: {kind: expression_statement, inside: {kind: block, inside: {kind: function_definition}}}}}
 where:
   $N: unused
-message: "`$N` is never used; name it `_$N`"
+message:
+  what: "`$N` is bound by tuple unpacking and never read in this function"
+  why: "Without a leading underscore a reader cannot tell whether `$N` was forgotten or is deliberately ignored; `_$N` states that the value is meant to be dropped"
+  after_fix: "The name becomes `_$N` and the unpacking assigns the same values; review that nothing else, such as a nested function or `locals()`, reads `$N` under its old name"
 fix: "_$N"
 ```
 

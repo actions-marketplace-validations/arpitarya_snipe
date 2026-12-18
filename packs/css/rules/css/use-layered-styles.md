@@ -24,7 +24,10 @@ match:
         - kind: rule_set
         - kind: at_rule
           has: { kind: at_keyword, regex: '^@layer$' }
-message: "Put this rule inside an `@layer` block"
+message:
+  what: "This style rule sits outside every `@layer` (line $$LINE)"
+  why: "Rules outside every layer beat the rules in any layer, whatever their specificity, so one stray selector overrides the whole layer order and cannot be overridden from a layer"
+  after_fix: "You pick the layer this rule belongs in; once it is inside, it competes by that layer's order and may lose to rules it used to beat, so check how the page looks"
 ```
 
 ## How to fix

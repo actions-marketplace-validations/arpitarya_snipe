@@ -25,7 +25,10 @@ match:
     any:
       - inside: { kind: arguments, inside: { kind: call_expression, has: { field: function, regex: '^(defineComponent|Vue\.extend|Vue\.component|createApp)$' } } }
       - inside: { kind: export_statement }
-message: "Replace this mixin with a composable"
+message:
+  what: "`$$MATCH` merges mixins into a Vue component"
+  why: "A name used in the template may come from any mixin with no record of which, and two mixins can silently overwrite each other's data or methods"
+  after_fix: "You move each mixin's state and methods into a `useX()` composable and call it from `setup()`; the names then come from visible calls, but it is a rewrite of how the component gets that code"
 ```
 
 ## How to fix

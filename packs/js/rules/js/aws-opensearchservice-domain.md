@@ -24,7 +24,10 @@ match:
   - has:
       field: value
       regex: enabled:\s*false
-message: This OpenSearch domain is not encrypted at rest
+message:
+  what: "`$$MATCH` turns off encryption at rest for this OpenSearch domain"
+  why: "Unencrypted index data is readable from the underlying disks and from snapshots by anyone who obtains them"
+  after_fix: "Setting it to `true`, or removing it, encrypts the domain; encryption cannot be switched on for an existing domain, so a new domain is created and the data reindexed into it"
 ```
 
 ## How to fix

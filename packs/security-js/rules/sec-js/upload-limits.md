@@ -32,7 +32,10 @@ match:
                   regex: '^["'']?fileFilter["'']?\s*:'
                 - kind: shorthand_property_identifier
                   regex: '^fileFilter$'
-message: "`multer` has no `limits` or no `fileFilter`"
+message:
+  what: "`multer` is set up without `limits` or without `fileFilter` (line $$LINE)"
+  why: "Without a size limit one request fills the disk or memory, and without a filter any file type is stored and may later be served as a page or run"
+  after_fix: "You set `limits` for file size and count and a `fileFilter` that accepts only the types the feature handles; which sizes and types are allowed is your decision, and uploads outside them are rejected"
 ```
 
 ## How to fix

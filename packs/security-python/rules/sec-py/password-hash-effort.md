@@ -19,11 +19,11 @@ match:
   any:
     - kind: call
       all:
-        - { has: { field: function, regex: '^hashlib\.(md5|sha1|sha224|sha256|sha384|sha512)$' } }
+        - { has: { field: function, regex: '^hashlib\.(md5|sha1|sha224|sha256|sha384|sha512)$', pattern: $FN } }
         - { has: { field: arguments, has: { nthChild: 1, regex: '(?i)pass(word|wd)?' } } }
     - kind: call
       all:
-        - { has: { field: function, regex: '^(hashlib\.)?pbkdf2_hmac$' } }
+        - { has: { field: function, regex: '^(hashlib\.)?pbkdf2_hmac$', pattern: $FN } }
         - any:
             - has:
                 field: arguments
@@ -37,7 +37,7 @@ match:
                 has: { nthChild: 4, kind: integer, regex: '^([0-9]{1,5}|[1-5][0-9]{5})$' }
     - kind: call
       all:
-        - { has: { field: function, regex: '^(bcrypt\.)?gensalt$' } }
+        - { has: { field: function, regex: '^(bcrypt\.)?gensalt$', pattern: $FN } }
         - has:
             field: arguments
             has:
@@ -45,7 +45,10 @@ match:
               all:
                 - { has: { field: name, regex: '^rounds$' } }
                 - { has: { field: value, kind: integer, regex: '^[0-9]$' } }
-message: 'This password hash is too fast; use Argon2 or bcrypt, or more iterations'
+message:
+  what: "`$FN` makes a password hash that is cheap to guess"
+  why: "A fast hash, or too few iterations or rounds, lets an attacker who has the table test billions of guesses per second (CWE-916)"
+  after_fix: "Use Argon2 or bcrypt with 12 or more rounds, or PBKDF2 with 600 000 iterations; stored hashes change format, so existing users are rehashed at their next login"
 ```
 
 ## How to fix

@@ -35,7 +35,10 @@ match:
         - all:
             - has: { field: property, regex: '^finally$' }
             - not: { regex: '\.catch\s*\(' }
-message: "Handle this promise chain's rejection: end it with `.catch()`, or return or await it"
+message:
+  what: "This promise chain is a statement of its own: nothing returns it, awaits it or ends it with `.catch()` (line $$LINE)"
+  why: "If anything in the chain rejects, no code is waiting to handle it, so it becomes an unhandled rejection, which crashes a Node process by default and is lost silently in a browser"
+  after_fix: "`return` or `await` hands the rejection to the caller, which changes what the function returns or when it finishes; a `.catch()` handles the error here instead, and you decide how"
 fix:
   choices:
     - label: return the chain

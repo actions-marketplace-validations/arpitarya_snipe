@@ -20,7 +20,10 @@ match:
   inside: {kind: assignment, field: right}
 constraints:
   X: {kind: identifier}
-message: "Write `$X.copy()`"
+message:
+  what: "`$X[:]` copies `$X` with a full slice"
+  why: "The slice does not say it is a copy, so a reader has to know the idiom; `copy` names the operation"
+  after_fix: "`$X.copy()` makes the same shallow copy for a list; a sequence of another type, such as a tuple or `str`, has no `copy` method and would raise instead"
 fix: "$X.copy()"
 ```
 

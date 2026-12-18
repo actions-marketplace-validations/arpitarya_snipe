@@ -22,7 +22,10 @@ match:
       any:
         - kind: import_statement
         - { kind: export_statement, not: { regex: '^export\s*\{\s*\};?$' } }
-message: "This `export {}` does nothing; the file is already a module"
+message:
+  what: "`$$MATCH` makes a file a module that already is one"
+  why: "`export {}` only turns a script into a module, which the file's other import or export already does, so it is leftover noise that suggests the file is special"
+  after_fix: "The statement is removed; the file stays a module because of its other import or export, so behaviour is the same"
 fix:
   - remove
 ```

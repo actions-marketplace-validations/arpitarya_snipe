@@ -26,7 +26,10 @@ match:
       - pattern: $O.then($A, $B)
 type:
   $$MATCH: promise-like
-message: "This Promise is not awaited, returned or handled: a rejection would go unnoticed"
+message:
+  what: "`$$MATCH` creates a Promise that nothing awaits or handles"
+  why: "A Promise nobody awaits can reject with nobody listening: the error is lost, or stops the process as an unhandled rejection far from the line that caused it"
+  after_fix: "`void` is put before it to mark it as deliberately not awaited; the rejection is still unhandled, so awaiting it instead changes when later code runs"
 fix: "void $$MATCH"
 ```
 

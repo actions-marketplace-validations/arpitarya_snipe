@@ -28,7 +28,10 @@ match:
       has:
         kind: keyword_pattern
         has: {nthChild: 1, kind: identifier, pattern: $K}
-message: "`$K` is given more than one sub-pattern"
+message:
+  what: "The class pattern gives `$K` more than one keyword sub-pattern"
+  why: "Python refuses a class pattern that repeats an attribute, so the module fails to compile and the error shows up only when the file is run or imported"
+  after_fix: "You keep the sub-pattern the case is meant to test and remove the other; the module then compiles and the case matches on that one condition"
 ```
 
 ## How to fix

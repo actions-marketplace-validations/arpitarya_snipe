@@ -19,7 +19,10 @@ match:
   kind: identifier
 where:
   $$MATCH: [write, { binding: catch-param }]
-message: "Assigning to the caught error `$$MATCH` loses it"
+message:
+  what: "The `catch` parameter `$$MATCH` is assigned a new value"
+  why: "Overwriting the caught error throws away the original failure, so nothing later can log it, inspect its stack or rethrow it"
+  after_fix: "A new variable holds the new value and the caught error stays intact; you choose what the new value is and whether the original goes along as `cause`"
 ```
 
 ## How to fix

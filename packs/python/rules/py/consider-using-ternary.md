@@ -19,7 +19,10 @@ match:
   not: {inside: {kind: boolean_operator}}
 constraints:
   A: {not: {kind: boolean_operator}}
-message: "Write `$B if $A else $C`"
+message:
+  what: "`$A and $B or $C` returns `$C` whenever `$B` is falsy"
+  why: "The `and`/`or` idiom falls through to `$C` when `$B` is falsy (`0`, `\"\"`, `[]`) even if `$A` is true, which is rarely meant and gives the wrong value"
+  after_fix: "`$B if $A else $C` returns `$B` whenever `$A` is true, even if `$B` is falsy; where the old form returned `$C` for a falsy `$B`, the result changes"
 fix: "$B if $A else $C"
 ```
 

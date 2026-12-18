@@ -15,7 +15,10 @@ Whether a value is an error is tested with `Error.isError(value)`, not `value in
 ```snipe
 match:
   pattern: "$X instanceof Error"
-message: "Test with `Error.isError($X)`"
+message:
+  what: "`$X instanceof Error` is false for an error made in another realm"
+  why: "`instanceof` checks this realm's `Error` prototype chain, so an error from an iframe, a worker or a `vm` context fails the test, while `Error.isError` checks the internal slot every error has"
+  after_fix: "`Error.isError($X)` answers the same question on the internal slot, so errors from other realms are now recognised; it needs a runtime that has `Error.isError`"
 fix: "Error.isError($X)"
 ```
 

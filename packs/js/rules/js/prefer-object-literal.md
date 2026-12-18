@@ -19,7 +19,10 @@ match:
   kind: lexical_declaration
   pattern: "const $O = {};"
   precedes: { pattern: "$O.$P = $V;" }
-message: "Write the properties into the object literal"
+message:
+  what: "`$O` is declared as an empty object and `$P` is assigned on the next statement"
+  why: "The object's shape is split across statements, so a reader has to follow the assignments to learn what `$O` holds, and a later edit can slip code between them"
+  after_fix: "You move each such assignment into the `{ … }` as `key: value`; the object is the same, but check first that no value reads `$O` or an earlier property, since it would not exist yet inside the literal"
 ```
 
 ## How to fix

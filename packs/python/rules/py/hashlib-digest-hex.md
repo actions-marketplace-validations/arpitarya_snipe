@@ -15,7 +15,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: $H.digest().hex()
-message: "Write `$H.hexdigest()`"
+message:
+  what: "`$H.digest().hex()` makes two calls to get a hex digest"
+  why: "`hexdigest` does the same in one call and says what is meant, without building a bytes object first"
+  after_fix: "The text becomes `$H.hexdigest()`; it returns the same hex string, so behaviour does not change"
 fix: "$H.hexdigest()"
 ```
 

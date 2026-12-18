@@ -107,7 +107,10 @@ utils:
 match:
   kind: expression_statement
   has: { kind: call_expression, regex: '^test\.slow\(' }
-message: "Do not slow the test down"
+message:
+  what: "`$$MATCH` triples this test's timeout"
+  why: "`test.slow()` hides a slow page or a slow test behind a timeout three times longer, so the real slowness is never reported and the suite gets slower"
+  after_fix: "The call is deleted and the test runs at the normal timeout; if it really needs longer it may now time out, so fix the slowness or set an explicit timeout"
 fix: [remove]
 ```
 

@@ -114,7 +114,10 @@ match:
     - all: [{ pattern: "$O.mockReturnValue(Promise.reject($V))" }, { pattern: $W5 }]
     - all: [{ pattern: "$O.mockReturnValueOnce(Promise.resolve($V))" }, { pattern: $W6 }]
     - all: [{ pattern: "$O.mockReturnValueOnce(Promise.reject($V))" }, { pattern: $W7 }]
-message: "Use the promise shorthand"
+message:
+  what: "`$O` builds its settled promise by hand"
+  why: "`mockResolvedValue` and `mockRejectedValue` say what the mock does in one word and build a fresh promise for each call, while the long form is noisier and easy to get wrong"
+  after_fix: "It becomes `mockResolvedValue($V)` or `mockRejectedValue($V)` (and the `Once` forms); the mock returns the same settled promise"
 fix:
   - replace: { target: $W0, with: '$O.mockResolvedValue($V)' }
   - replace: { target: $W1, with: '$O.mockRejectedValue($V)' }

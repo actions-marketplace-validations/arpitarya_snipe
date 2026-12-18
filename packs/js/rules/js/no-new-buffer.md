@@ -17,7 +17,10 @@ match:
   pattern: "new Buffer($X)"
 constraints:
   X: { not: { kind: number } }
-message: "`new Buffer()` is deprecated; use `Buffer.from()` or `Buffer.alloc()`"
+message:
+  what: "`new Buffer($X)` uses a deprecated constructor"
+  why: "Given a number, `new Buffer` returns uninitialised memory that can hold old data from the process, which can leak secrets; Node deprecated it for that reason"
+  after_fix: "`Buffer.from($X)` copies the same string or array into a safe buffer; the contents are the same for those inputs"
 fix: "Buffer.from($X)"
 ```
 

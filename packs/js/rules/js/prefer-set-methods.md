@@ -22,7 +22,10 @@ match:
       all: [{ pattern: $DIF }]
     - pattern: "new Set([...$A, ...$B])"
       all: [{ pattern: $UNI }]
-message: "Use the Set method"
+message:
+  what: "A set from `$A` and `$B` is built by spreading to arrays and filtering or joining them"
+  why: "Spreading creates an intermediate array and the filter or join hides which set operation is meant, so the reader has to work out that it is an intersection, difference or union"
+  after_fix: "`$A.intersection($B)`, `.difference` or `.union` replaces it with the same elements; it works only when `$A` is really a `Set` and the runtime has the Set methods, so confirm both"
 fix:
   - replace: { target: $INT, with: "$A.intersection($B)" }
   - replace: { target: $DIF, with: "$A.difference($B)" }

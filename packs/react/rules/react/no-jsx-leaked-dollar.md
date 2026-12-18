@@ -17,7 +17,10 @@ JSX text that ends in `$` directly before a `{…}` expression is reported: it i
 match:
   kind: jsx_expression
   follows: { kind: jsx_text, regex: '\$$', pattern: $T }
-message: "A `$` before `{…}` is printed; remove it if it was copied from a template string"
+message:
+  what: "JSX text `$T|trim` ends in `$` right before a `{…}` expression"
+  why: "The `$` is carried over from a template string's `${…}`, but in JSX it is plain text, so `Total: ${total}` prints `Total: $5` instead of `Total: 5`"
+  after_fix: "The `$` is removed so only the value prints; if the dollar sign was meant (a price), keep it by writing it as `{\"$\"}` instead of accepting the change"
 fix:
   - edit-text: { target: $T, pattern: '\$$', replace: '' }
 ```

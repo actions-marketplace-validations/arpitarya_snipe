@@ -20,7 +20,10 @@ match:
     - has: {field: name, regex: '^match$'}
     - has: {field: value, kind: string, regex: '^["'']', not: {regex: '\\'}, has: {kind: string_content, regex: '[.*+?^$()\[\]{}|]'}, pattern: $S}
     - inside: {kind: argument_list, inside: {kind: call, has: {field: function, regex: '^pytest\.raises$'}}}
-message: "`match` is a regex; escape the metacharacters"
+message:
+  what: "`match=$S` holds regex metacharacters that are not escaped"
+  why: "`match` is a regular expression searched in the message, so `.` matches any character and `1.5` also matches `105`, and the test can pass for the wrong message"
+  after_fix: "The text becomes a raw string with the metacharacters escaped, so `match` compares it literally; if the pattern was meant as a regular expression, keep it as written"
 fix:
   - edit-text: { target: $S, pattern: '([.*+?^$()\[\]{}|])', replace: '\${1}' }
   - edit-text: { target: $S, pattern: '\A', replace: 'r' }

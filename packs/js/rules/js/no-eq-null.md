@@ -20,7 +20,10 @@ match:
     - all: [{ pattern: "$B != null" }, { pattern: $M2 }]
     - all: [{ pattern: "null == $C" }, { pattern: $M3 }]
     - all: [{ pattern: "null != $D" }, { pattern: $M4 }]
-message: "Use `===` or `!==` to compare with `null`"
+message:
+  what: "`$$MATCH` compares with `null` using loose equality, which also matches `undefined`"
+  why: "`== null` and `!= null` treat `undefined` the same as `null`, which is either an intention nobody can see or a bug when only `null` was meant"
+  after_fix: "The test is written out as `=== null || === undefined` (or the `!==` form), which means exactly the same; where only `null` was meant, you use `=== null` and the result differs for `undefined`"
 auto_when:
   any:
     - has: { field: left, kind: identifier }

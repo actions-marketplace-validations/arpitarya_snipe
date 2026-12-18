@@ -24,7 +24,10 @@ match:
     - { pattern: 'getattr($O, $X, $D)' }
     - { pattern: 'importlib.import_module($X, $P)' }
 where: { $X: { from_source: { tables: [sources/django, sources/flask, sources/fastapi] } } }
-message: '`$X` comes from the request and chooses a module or attribute'
+message:
+  what: "`$X` comes from the request and chooses a module or attribute"
+  why: "The client then picks which module is loaded or which attribute is read or called, including ones that run commands (CWE-470)"
+  after_fix: "Map the client's value to a fixed dict of allowed handlers and reject other names; you write the allow-list, and requests with an unknown name will then fail"
 ```
 
 ## How to fix

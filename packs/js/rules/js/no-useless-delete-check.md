@@ -27,7 +27,10 @@ match:
     - pattern: "if ($K in $O) { delete $O[$K]; }"
       not: { has: { kind: else_clause } }
       all: [{ pattern: $OBJ }]
-message: "Delete without the check"
+message:
+  what: "`$K` is checked for before it is deleted"
+  why: "Deleting a missing key already does nothing, so the check only repeats the lookup and adds a branch to read"
+  after_fix: "The `if` is dropped and `$K` is deleted directly; the result is the same, a missing key is left alone"
 fix:
   - replace: { target: $MAP, with: "$M.delete($K);" }
   - replace: { target: $OBJ, with: "delete $O[$K];" }

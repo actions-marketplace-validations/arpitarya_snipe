@@ -15,7 +15,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: True if $C else False
-message: "Write `bool($C)`"
+message:
+  what: "`True if $C else False` converts `$C` to a boolean with a conditional"
+  why: "The conditional restates the truth value of `$C`, so the reader must decode two literals to see `bool`"
+  after_fix: "`bool($C)` replaces it with the same boolean result"
 fix: "bool($C)"
 ```
 

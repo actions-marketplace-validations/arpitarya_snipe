@@ -24,7 +24,10 @@ match:
     stopBy: end
     kind: call_expression
     has: { field: function, regex: '(^|\.)generateKeyPair(Sync)?$' }
-message: "Use a modulus of at least 2048 bits"
+message:
+  what: "`$$MATCH` sets an RSA or DSA key shorter than 2048 bits"
+  why: "Keys shorter than 2048 bits can be factored with resources that are within reach today, so whatever they protect can be forged or read"
+  after_fix: "You set `modulusLength` to 2048 or more (3072 for keys meant to last); new keys are stronger, but the other side must accept the longer key and keys already issued need rotating"
 ```
 
 ## How to fix

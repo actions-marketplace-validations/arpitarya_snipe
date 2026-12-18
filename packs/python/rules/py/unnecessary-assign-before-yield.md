@@ -20,7 +20,10 @@ match:
   not: {precedes: {stopBy: end, has: {stopBy: end, kind: identifier, pattern: $X}}}
 constraints:
   X: {kind: identifier}
-message: "Yield the value directly"
+message:
+  what: "`$X` is assigned `$V` and only yielded on the next line"
+  why: "The name holds the value for one line and is never used again, so it adds a variable for a reader to track without adding meaning"
+  after_fix: "The assignment is removed and the line becomes `yield $V`; the same value is yielded, so behaviour does not change"
 fix:
   - remove: $ASSIGN
   - replace: "yield $V"

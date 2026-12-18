@@ -26,7 +26,10 @@ match:
       regex: ^\{\s*\}$
     - kind: array_pattern
       regex: ^\[\s*\]$
-message: "This destructuring pattern binds nothing"
+message:
+  what: "The destructuring pattern `$$MATCH` names no binding"
+  why: "An empty pattern binds nothing, so it does no useful work, and it still throws when the value is `null` or `undefined`; it is usually a mistyped default such as `{ a = {} }`"
+  after_fix: "You name the properties to bind, or choose a default `= {}` or the bare name, or remove the pattern; each choice changes behaviour, because the empty pattern throws on `null` today"
 fix:
   choices:
     - label: default to an empty object

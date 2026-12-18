@@ -19,7 +19,10 @@ A `.js` file contains no JSX; JSX goes in a `.jsx` file (or `.tsx`). The rule re
 match:
   kind: program
   has: { stopBy: end, any: [{ kind: jsx_element }, { kind: jsx_self_closing_element }] }
-message: "JSX in a `.js` file; rename it to `.jsx`"
+message:
+  what: "This `.js` file contains JSX (line $$LINE)"
+  why: "The extension tells tools and readers whether a file needs a JSX transform; a `.js` file holding JSX can fail to parse or be skipped by tools that rely on the extension"
+  after_fix: "You rename the file to `.jsx` and update every import that names the extension; the code is unchanged and tools then know it holds JSX"
 ```
 
 ## How to fix

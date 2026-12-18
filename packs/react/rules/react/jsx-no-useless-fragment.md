@@ -59,7 +59,10 @@ auto_when:
   any:
     - not: { has: { kind: jsx_expression } }
     - inside: { kind: jsx_element }
-message: "This fragment wraps a single child; drop it"
+message:
+  what: "This fragment `<>…</>` wraps a single child (line $$LINE)"
+  why: "A fragment exists to group several children, so around one child it adds a layer to read and no output; around a lone expression it can also hide that the value is not an element"
+  after_fix: "The fragment is replaced by its one child, with the same rendered output; a fragment around a lone expression outside any element becomes the bare expression, which is no longer a React element, so that case is a suggestion"
 fix:
   - replace: { target: $F, with: '$C' }
   - replace: { target: $G, with: '$X' }

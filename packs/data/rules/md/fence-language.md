@@ -22,7 +22,10 @@ match:
       has: { kind: info_string }
   not:
     follows: { kind: fenced_code_block_delimiter, stopBy: end }
-message: "Name the code's language after the opening fence, or `text` for plain output"
+message:
+  what: "A fenced code block opens without naming its language (line $$LINE)"
+  why: "The language drives syntax highlighting and lets tools, such as snipe's `lint_code_blocks`, check the code inside"
+  after_fix: "The language you pick (`text`, `sh` or `json`) is written after the opening fence; only the label is added, but a block that holds something else needs the right language by hand"
 fix:
   choices:
     - label: plain text

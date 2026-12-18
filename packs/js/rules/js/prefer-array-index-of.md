@@ -15,7 +15,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: "$A.findIndex(($X) => $X === $V)"
-message: "Use `.indexOf()`"
+message:
+  what: "`$A.findIndex(($X) => $X === $V)` is a hand-written `indexOf`"
+  why: "A callback that only tests strict equality is extra code that hides that this is a plain value lookup, and `indexOf` compares with the same `===`"
+  after_fix: "`$A.indexOf($V)` returns the same index, or `-1` when the value is missing; the result is identical"
 fix: "$A.indexOf($V)"
 ```
 

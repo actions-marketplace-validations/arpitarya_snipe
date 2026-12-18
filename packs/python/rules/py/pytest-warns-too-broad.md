@@ -24,7 +24,10 @@ match:
         all:
           - has: {nthChild: 1, pattern: $E, regex: '^(Warning|UserWarning|DeprecationWarning)$'}
           - not: {has: {kind: keyword_argument, has: {field: name, regex: '^match$'}, not: {has: {field: value, regex: '^[rbuRBU]*(""|'''')$'}}}}
-message: "`pytest.warns($E)` is too broad; add `match=`"
+message:
+  what: "`pytest.warns($E)` has no `match=` to narrow it"
+  why: "`$E` is emitted for many reasons, so without a `match` the test also passes when the code warns for an unrelated cause, and the warning you meant to test may be gone"
+  after_fix: "Add `match=` with a regex for the message the test expects, or name a narrower warning; the test then passes only for the warning you meant, and one that passed on another warning will now fail"
 ```
 
 ## How to fix

@@ -32,7 +32,10 @@ constraints:
       - {kind: tuple, regex: '^\(\s*\)$'}
       - {kind: list, regex: '^\[\s*\]$'}
       - {kind: dictionary, regex: '^\{\s*\}$'}
-message: "This always gives `$V`"
+message:
+  what: "`$C and $F or $V` always evaluates to `$V`"
+  why: "The middle operand `$F` is falsy, so when `$C` is true the `and` is falsy and the `or` still picks `$V`, and when `$C` is false it picks `$V` anyway; it looks like a choice and is not one"
+  after_fix: "The expression becomes `$V`, the value it always had; `$C` is no longer evaluated, which matters only if it has side effects, and a real choice between two values still has to be written"
 fix: "$V"
 ```
 

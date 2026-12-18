@@ -21,13 +21,17 @@ match:
   - has: {field: left, regex: ^__all__$}
   - has:
       field: right
+      pattern: $V
       any:
       - {kind: string}
       - {kind: integer}
       - {kind: dictionary}
       - {kind: set}
       - {kind: none}
-message: '`__all__` must be a list or tuple of names'
+message:
+  what: "`__all__` is assigned `$V`, which is not a list or tuple of names"
+  why: "`from m import *` iterates `__all__`, so a string is read one character at a time and each letter is looked up as a name; other values raise an error or export nothing"
+  after_fix: "Write `__all__` as a list or tuple of name strings; which names to export is yours to decide, and star-imports then bring in exactly those names"
 ```
 
 ## How to fix

@@ -47,7 +47,10 @@ match:
             has: {field: constructor, regex: ^Promise$}
     - not: {kind: statement_block}
     - not: {kind: unary_expression, regex: ^void\b}
-message: A promise executor's return value is ignored; call `resolve` instead
+message:
+  what: "The promise executor hands back `$$MATCH`, which is ignored"
+  why: "The executor's return value is thrown away, so the promise is not settled by it; returning a value usually means `resolve` was forgotten and the promise stays pending"
+  after_fix: "The ignored return is dropped (`return x;` becomes `x; return;`, an expression body gets braces), so the executor runs the same; a value other than a `resolve` or `reject` call is offered for review"
 auto_when:
   any:
     - kind: return_statement

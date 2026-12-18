@@ -22,7 +22,10 @@ match:
   has: { field: function, pattern: $F }
 type:
   $F: any
-message: "`$F` is typed `any`, so this call is not type-checked"
+message:
+  what: "`$F` is typed `any` and is called here"
+  why: "Calling a value typed `any` switches off every check on the call: the arguments, the result and whether the value is a function at all"
+  after_fix: "Give `$F` a type, by annotating it, narrowing it before the call or adding a `.d.ts` for an untyped library; the call is then checked against that type"
 ```
 
 ## How to fix

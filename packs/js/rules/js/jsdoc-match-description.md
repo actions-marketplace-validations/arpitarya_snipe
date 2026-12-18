@@ -40,7 +40,10 @@ match:
         - regex: '^/\*\*[ \t]*(\n[ \t]*\*[ \t]*)*[^A-Z`0-9_\s*@/]'
         - regex: '^/\*\*([^@]|\{@)*[^.?!`\s*][ \t]*((\n[ \t]*\*?[ \t]*)*\*/$|(\n[ \t]*\*?[ \t]*)+@)'
     - precedes: {matches: fn}
-message: "Start the description with a capital letter and end it with a full stop"
+message:
+  what: "A function's JSDoc description does not start with a capital, digit, `_` or backtick, or does not end with `.`, `?`, `!` or a backtick (line $$LINE)"
+  why: "Descriptions are shown as prose in hovers and generated docs, and one that is lowercase or has no closing punctuation reads like an unfinished note"
+  after_fix: "You reword the description so it begins with a capital and ends with punctuation; only the comment text changes, and what the sentence says is yours to decide"
 ```
 
 ## How to fix

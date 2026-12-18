@@ -15,7 +15,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: list(sorted($$$A))
-message: "`sorted` already returns a list"
+message:
+  what: "`list()` wraps `sorted($$$A)`, which already returns a list"
+  why: "`sorted` always builds and returns a new list, so `list()` copies it a second time for no gain in speed or meaning"
+  after_fix: "The outer `list()` is removed and `sorted($$$A)` is kept; the result is the same list, built once"
 fix: "sorted($$$A)"
 ```
 

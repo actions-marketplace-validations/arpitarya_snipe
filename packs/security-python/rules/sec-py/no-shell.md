@@ -22,16 +22,20 @@ match:
         - has:
             field: function
             regex: '^subprocess\.(run|call|check_call|check_output|Popen|getoutput|getstatusoutput)$'
+            pattern: $FN
         - has:
             field: arguments
             has:
               kind: keyword_argument
               all: [{ has: { field: name, regex: '^shell$' } }, { has: { field: value, kind: 'true' } }]
               pattern: $KW
-    - { pattern: 'os.system($X)' }
-    - { pattern: 'os.popen($X)' }
+    - all: [{ pattern: 'os.system($X)' }, { has: { field: function, pattern: $FN } }]
+    - all: [{ pattern: 'os.popen($X)' }, { has: { field: function, pattern: $FN } }]
 constraints: { X: { not: { kind: string, not: { has: { kind: interpolation } } } } }
-message: 'This command runs through a shell; pass a list of arguments and leave `shell` off'
+message:
+  what: "`$FN` runs a command through a shell"
+  why: "The command line goes through the shell, so a quote, `;` or `$(...)` in any part of it runs another command (CWE-78)"
+  after_fix: "Removes `shell=True`, which only works when the command is already a list of arguments; a string command must be split into a list, and `os.system` and `os.popen` get no edit"
 fix:
   - { remove: $KW }
 ```

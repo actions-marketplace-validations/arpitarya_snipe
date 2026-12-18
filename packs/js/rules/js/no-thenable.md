@@ -21,7 +21,10 @@ match:
     - { kind: pair, has: { field: key, regex: '^(then|"then"|''then'')$' } }
     - { kind: method_definition, has: { field: name, regex: '^then$' } }
     - { kind: export_statement, has: { stopBy: end, kind: function_declaration, has: { field: name, regex: '^then$' } } }
-message: "An object with `then` is treated as a promise by `await`; rename it"
+message:
+  what: "A member named `then` makes this object a thenable (line $$LINE)"
+  why: "`await` and `Promise.resolve` call any `then` they find, so the object is silently treated as a promise and the call may never settle or may run your method unexpectedly"
+  after_fix: "Rename the member and update its callers; you choose the new name, and `await` then treats the object as a plain value"
 ```
 
 ## How to fix

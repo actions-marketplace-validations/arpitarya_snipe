@@ -21,7 +21,10 @@ What the module defines counts `:export` keys and `@value` names, and the names 
 graph:
   module:
     classes: undefined
-message: "`styles.$CLASS`: `$FILE` defines no `.$CLASS`"
+message:
+  what: "`styles.$CLASS` reads a class that `$FILE` does not define"
+  why: "A class the module lacks reads as `undefined`, so the element gets no class and loses its style with no error; a typo or a renamed class is visible only on screen"
+  after_fix: "`snipe fix --unsafe` spells the name as the nearest class the module defines, which may be the wrong one when several are close, so check the choice; or add the class to the module instead"
 fix:
   do: [nearest-class]
 ```

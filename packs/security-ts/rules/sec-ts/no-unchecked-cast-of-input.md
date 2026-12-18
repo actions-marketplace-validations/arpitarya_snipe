@@ -53,7 +53,10 @@ match:
     - regex: '^(JSON\.parse\(|\(?await\s+[\w$.]+\.json\(\)|(req|request)\.(body|query|params)\b|ctx\.request\.body\b)'
 where:
   $$MATCH: { not: { function_calls: validators } }
-message: "Input is asserted to a type here without a check (add your validator to `validators`); the type is a promise nobody verified"
+message:
+  what: "`$$MATCH` asserts a type on input nothing has checked"
+  why: "A type assertion is only a promise nobody verified, so a client or a remote service can send any shape and the code treats it as valid (CWE-20)"
+  after_fix: "Parse the value with a schema and use the parsed result, or take a DTO class with a `ValidationPipe`; you write the schema (add your validator to `validators` if you have one)"
 ```
 
 ## How to fix

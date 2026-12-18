@@ -108,7 +108,10 @@ match:
   all:
     - has: { nthChild: 1, pattern: $X }
     - has: { nthChild: 2, regex: '^(vi\.)?(Mock|MockedFunction|MockedClass|MockedObject|Mocked)\b' }
-message: "Use `vi.mocked()`"
+message:
+  what: "`$X` is cast to a Vitest mock type with `as` instead of `vi.mocked`"
+  why: "An `as` assertion discards the function's own parameter and return types and lets a wrong cast compile, so a mock call with bad arguments goes unchecked"
+  after_fix: "`vi.mocked($X)` keeps the original parameter and return types; behaviour at runtime is the same, but type errors the cast was hiding may now show up"
 fix: 'vi.mocked($X)'
 ```
 

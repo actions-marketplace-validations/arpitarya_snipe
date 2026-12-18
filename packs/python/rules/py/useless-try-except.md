@@ -32,7 +32,10 @@ match:
           - not: { has: { kind: else_clause } }
           - not: { has: { kind: finally_clause } }
     - regex: ''
-message: "The handler only re-raises; remove it"
+message:
+  what: "Every `except` handler of this `try` only re-raises (line $$LINE)"
+  why: "Catching an exception just to raise it again unchanged does nothing but add a level of nesting and hide what the code really does"
+  after_fix: "The handler is removed and the `try` body moves up one level; exceptions propagate exactly as before, but a `try` with an `else` or `finally` keeps its structure and you rewrite it by hand"
 fix:
   - unwrap-block: { target: $B, within: $TRY }
 ```

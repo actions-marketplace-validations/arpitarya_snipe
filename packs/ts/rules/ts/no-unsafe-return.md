@@ -22,7 +22,10 @@ match:
   has: { pattern: $E, stopBy: neighbor }
 type:
   $E: any
-message: "`$E` is typed `any`; returning it hands every caller an unchecked value"
+message:
+  what: "`$E` is typed `any` and is returned"
+  why: "A returned `any` takes the place of the function's declared result, so every caller gets an unchecked value however carefully the function is typed"
+  after_fix: "Annotate, narrow or validate `$E` before returning it, or declare the result `unknown` so callers must check it; you choose which"
 ```
 
 ## How to fix

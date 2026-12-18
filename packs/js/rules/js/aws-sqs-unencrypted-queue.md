@@ -30,7 +30,10 @@ match:
   - has:
       field: value
       regex: UNENCRYPTED$
-message: This queue stores messages unencrypted
+message:
+  what: "`$$MATCH` explicitly stores this queue's messages unencrypted"
+  why: "Messages at rest are readable by anyone with access to the underlying storage"
+  after_fix: "You must choose KMS or SQS-managed encryption, or remove the property to take the secure default; senders and receivers need permission for a KMS key if you pick one"
 ```
 
 ## How to fix

@@ -23,7 +23,10 @@ match:
     - { pattern: '$R.set_cookie($K, $V)' }
 constraints: { R: { regex: '^(resp|response|res|r|rv|rsp|self\.response|make_response\(.*\))$' } }
 where: { $V: { from_source: { tables: [sources/django, sources/flask, sources/fastapi] } } }
-message: '`$V` comes from the request and is written into a header'
+message:
+  what: "`$V` comes from the request and is written into a response header"
+  why: "A CR or LF in the value ends the header and starts a new one, so an attacker can add headers or a second response (CWE-113)"
+  after_fix: "Line breaks are stripped (or joined with a space) before the value is written; a value that legitimately had line breaks changes, so you may prefer to reject or percent-encode it instead"
 fix:
   choices:
     - label: strip line breaks

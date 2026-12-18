@@ -21,7 +21,10 @@ assert:
   any:
     - type: array
     - matches: '^!?(arm|arm64|ia32|loong64|mips|mipsel|ppc|ppc64|riscv64|s390|s390x|x64)$'
-message: "`$VALUE` is not a CPU architecture npm knows"
+message:
+  what: "`$VALUE` is not a CPU architecture npm knows"
+  why: "npm installs a package only on the architectures `cpu` allows, so a misspelt name makes it install nowhere or everywhere without a word"
+  after_fix: "You replace it with the architecture you meant, one `process.arch` can return, optionally written with a leading `!`; npm then installs the package on exactly the machines you chose"
 ```
 
 ## How to fix

@@ -19,7 +19,10 @@ match:
 transform:
   Q: { substring: { source: $I, endChar: 1 } }
   ID: { substring: { source: $I, startChar: 1, endChar: -1 } }
-message: "Use `.querySelector()`"
+message:
+  what: "`document.getElementById($I)` looks up an element by id with a separate API"
+  why: "The page then has two lookup styles, `getElementById` taking a bare name and `querySelector` taking a selector, which is easy to mix up and means two APIs to read"
+  after_fix: "`document.querySelector(\"#id\")` finds the same element, with the id escaped for a selector; it also returns `null` when nothing matches, as before, but check that the id contained nothing a selector reads differently"
 fix: "document.querySelector($Q|map(':', \":\")#$ID|escape(css-ident)|escape(js-string)$Q)"
 ```
 

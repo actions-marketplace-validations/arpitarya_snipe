@@ -21,7 +21,10 @@ constraints:
   M: {regex: '^(startswith|endswith)$'}
   A: {not: {kind: tuple}}
   B: {not: {kind: tuple}}
-message: "Merge into `$S.$M(($A, $B))`"
+message:
+  what: "`$S.$M($A) or $S.$M($B)` calls `$M` twice on the same string"
+  why: "`$M` accepts a tuple of prefixes or suffixes, so two calls joined by `or` do in two steps what one call does"
+  after_fix: "`$S.$M(($A, $B))` gives the same true or false result and evaluates `$S` once; layout and call count change, the outcome does not"
 fix: "$S.$M(($A, $B))"
 ```
 

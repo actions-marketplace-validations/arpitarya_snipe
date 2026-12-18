@@ -27,7 +27,10 @@ match:
 constraints:
   I: { not: { any: [{ kind: unary_expression, regex: '^-' }, { kind: spread_element }] } }
   E: { not: { kind: spread_element } }
-message: "Replace the element directly"
+message:
+  what: "`$$MATCH` replaces the single element at `$I` of `$A` with `$E` through a splice call"
+  why: "A reader has to decode three arguments to see a one-element replacement, and a negative or too-large index behaves differently from a plain assignment"
+  after_fix: "`$A[$I] = $E` or `$A.with($I, $E)` says it directly; a negative index no longer counts from the end and an index past the end is no longer clamped, so check the index first"
 fix:
   - replace: { target: $W1, with: "$A[$I] = $E;" }
   - replace: { target: $W2, with: "$A.with($I, $E)" }

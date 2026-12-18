@@ -49,7 +49,10 @@ The rule is on when the root config has a `[flags]` table (SR-MODULE-GRAPH decis
 ```snipe
 graph:
   flags: registry
-message: "This flag registry entry is invalid or has no read left"
+message:
+  what: "A feature-flag registry entry is invalid or names a flag no code reads (line $$LINE)"
+  why: "An entry for a flag the code no longer reads is a promise nobody keeps and hides the entries that matter, and an entry with a missing name, bad date or unknown key cannot be trusted"
+  after_fix: "An entry with no read left is deleted from `.snipe/flags.toml` and the registry gets shorter; an invalid entry is not changed, you give it a `name`, a valid `expires` and no stray keys"
 fix:
   do: [remove-entry]
 ```

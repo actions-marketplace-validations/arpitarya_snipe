@@ -112,7 +112,10 @@ match:
     - all: [{ pattern: "expect($A.includes($B)).not.$M(true)" }, { pattern: $W3 }]
 constraints:
   M: { regex: '^(toBe|toEqual|toStrictEqual)$' }
-message: "Use `toContain` to assert membership"
+message:
+  what: "`$A.includes($B)` is asserted through a boolean"
+  why: "On failure `toContain` prints the list and the value, while the boolean form prints only `expected true, received false`"
+  after_fix: "It becomes `expect($A).toContain($B)` (or `not.toContain`); the check is the same and a failure now shows what was searched"
 fix:
   - replace: { target: $W0, with: 'expect($A).toContain($B)' }
   - replace: { target: $W1, with: 'expect($A).not.toContain($B)' }

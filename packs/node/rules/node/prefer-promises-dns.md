@@ -22,10 +22,13 @@ match:
     kind: member_expression
     all:
       - has: { field: object, kind: identifier, pattern: $MOD }
-      - has: { field: property, regex: ^(lookup|lookupService|resolve|resolve4|resolve6|resolveAny|resolveCaa|resolveCname|resolveMx|resolveNaptr|resolveNs|resolvePtr|resolveSoa|resolveSrv|resolveTxt|reverse)$ }
+      - has: { field: property, regex: ^(lookup|lookupService|resolve|resolve4|resolve6|resolveAny|resolveCaa|resolveCname|resolveMx|resolveNaptr|resolveNs|resolvePtr|resolveSoa|resolveSrv|resolveTxt|reverse)$, pattern: $M }
 where:
   $MOD: { imported-from: [dns, "node:dns"] }
-message: "Use the promise form of `dns` (`dns/promises`)"
+message:
+  what: "`$MOD.$M` uses the callback form of `dns`"
+  why: "Callback APIs compose badly with async code: errors escape `try`/`catch`, and running steps in sequence needs nested callbacks"
+  after_fix: "You switch to `dns/promises` (or `dns.promises`) and `await` the call, moving the callback body below it and its error branch into a `catch`; the caller has to become async"
 ```
 
 ## How to fix

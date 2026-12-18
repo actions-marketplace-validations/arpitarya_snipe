@@ -22,7 +22,10 @@ match:
     inside:
       stopBy: end
       kind: if_statement
-message: "Install `errorhandler` only in development"
+message:
+  what: "`$A.use(errorhandler())` installs the stack-trace handler with no environment check"
+  why: "The `errorhandler` middleware sends stack traces to the client, so in production it shows an attacker the code's structure, file paths and library versions"
+  after_fix: "You wrap it in a check for the development environment, and decide which handler runs elsewhere, so production returns a generic error and no stack trace"
 ```
 
 ## How to fix

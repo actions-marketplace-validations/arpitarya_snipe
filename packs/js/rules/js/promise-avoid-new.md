@@ -18,7 +18,10 @@ Promises are made with `Promise.resolve`, `Promise.reject`, an `async` function 
 match:
   kind: new_expression
   has: { field: constructor, regex: '^Promise$' }
-message: "Avoid `new Promise`; use an `async` function or a promisified API"
+message:
+  what: "This `new Promise` builds a promise by hand with an executor (line $$LINE)"
+  why: "A hand-written executor is where resolve-twice and forgotten-reject bugs live, and most executors only wrap a callback API that `util.promisify` already wraps"
+  after_fix: "Rewriting it as an `async` function or a promisified call removes the executor, so there is no `resolve` or `reject` to forget; you choose which, and callers of the function see the same promise"
 ```
 
 ## How to fix

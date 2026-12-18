@@ -16,7 +16,10 @@ The left side of `??` is not non-null asserted.
 ```snipe
 match:
   pattern: $A! ?? $B
-message: "Remove the `!`: `??` exists because `$A` may be null"
+message:
+  what: "`$A! ?? $B` asserts `$A` is never null in front of `??`"
+  why: "`a! ?? b` says `a` is never null, so `b` can never be used; one of the two is wrong, and the fallback is dead code if the assertion is right"
+  after_fix: "It becomes `$A ?? $B`, so the fallback runs when `$A` is null; right unless `$A` really cannot be null, in which case the `??` should go instead"
 fix: "$A ?? $B"
 ```
 

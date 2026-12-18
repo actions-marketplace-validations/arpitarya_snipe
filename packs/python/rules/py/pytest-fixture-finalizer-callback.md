@@ -22,7 +22,10 @@ match:
     kind: function_definition
     stopBy: end
     inside: {kind: decorated_definition, has: {kind: decorator, regex: '^@pytest\.fixture\b'}}
-message: "Yield the value and tear down after the `yield`"
+message:
+  what: "`$$MATCH` registers the fixture's teardown as a callback and not after a `yield`"
+  why: "A callback splits the teardown from the setup, so the fixture does not read in order; a `yield` fixture sets up, hands over and tears down in one place, and runs its cleanup only if the setup succeeded"
+  after_fix: "The fixture will `yield` the value with the cleanup after it; the teardown still runs after the test, but you rewrite the body and the finalizer callback goes away"
 ```
 
 ## How to fix

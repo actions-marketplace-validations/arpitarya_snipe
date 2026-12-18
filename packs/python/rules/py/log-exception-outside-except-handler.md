@@ -21,7 +21,10 @@ match:
   not: {inside: {kind: function_definition, stopBy: end}}
 constraints:
   L: {regex: '^(logging|logger|log|LOGGER|LOG|_logger|_log)$'}
-message: "No active exception here; use `$L.error`"
+message:
+  what: "`$L.exception` is called outside any `except` block"
+  why: "`exception` attaches the exception being handled, and there is none here, so the log shows a useless `NoneType: None` traceback line"
+  after_fix: "`$L.error` replaces `$L.exception`; it logs the same message at the same level without the empty traceback"
 fix: "$L.error"
 ```
 

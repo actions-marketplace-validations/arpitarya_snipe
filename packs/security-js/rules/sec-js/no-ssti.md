@@ -53,7 +53,10 @@ match:
     - pattern: reply.view($VIEW, $T, $$$REST)
 where:
   $T: { from_source: { tables: [sources/express, sources/koa, sources/nextjs] } }
-message: "`$T` comes from the request and reaches a template engine"
+message:
+  what: "`$T` comes from the request and reaches a template engine"
+  why: "A template is code, so a request that supplies it runs on the server, and request data as the whole data object lets a client set the engine's own options and reach files or code (server-side template injection)"
+  after_fix: "You compile templates only from files or constants and pass data field by field; which fields the template needs is your decision, and unlisted fields are no longer available to it"
 ```
 
 ## How to fix

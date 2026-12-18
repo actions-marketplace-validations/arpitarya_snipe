@@ -19,7 +19,10 @@ since: 0.5.0
 match:
   kind: assignment_expression
   has: { field: left, pattern: document.cookie }
-message: "Write cookies through the Cookie Store API or a cookie library"
+message:
+  what: "`$$MATCH` writes a cookie through the `document.cookie` string"
+  why: "The string format is easy to get wrong (encoding, attributes), and each assignment silently sets one cookie, so a malformed value is stored or dropped without a sign"
+  after_fix: "You use `cookieStore.set(name, value)` or a cookie library that encodes the value and attributes; the Cookie Store API is asynchronous, so the surrounding code must change"
 ```
 
 ## How to fix

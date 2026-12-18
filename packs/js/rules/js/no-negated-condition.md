@@ -18,6 +18,7 @@ match:
   any:
   - kind: if_statement
     all:
+    - has: { field: condition, pattern: $COND }
     - has: { field: condition, has: { kind: unary_expression, regex: ^!, pattern: $NI1, has: { field: argument, pattern: $XI1 } } }
     - has: { field: consequence, pattern: $CI1 }
     - has:
@@ -26,6 +27,7 @@ match:
         has: { pattern: $AI1 }
   - kind: if_statement
     all:
+    - has: { field: condition, pattern: $COND }
     - has: { field: condition, has: { kind: binary_expression, all: [{ pattern: "$LI2 !== $RI2" }, { pattern: $NI2 }] } }
     - has: { field: consequence, pattern: $CI2 }
     - has:
@@ -34,6 +36,7 @@ match:
         has: { pattern: $AI2 }
   - kind: if_statement
     all:
+    - has: { field: condition, pattern: $COND }
     - has: { field: condition, has: { kind: binary_expression, all: [{ pattern: "$LI3 != $RI3" }, { pattern: $NI3 }] } }
     - has: { field: consequence, pattern: $CI3 }
     - has:
@@ -42,20 +45,26 @@ match:
         has: { pattern: $AI3 }
   - kind: ternary_expression
     all:
+    - has: { field: condition, pattern: $COND }
     - has: { field: condition, kind: unary_expression, regex: ^!, pattern: $NT1, has: { field: argument, pattern: $XT1 } }
     - has: { field: consequence, pattern: $CT1 }
     - has: { field: alternative, pattern: $AT1 }
   - kind: ternary_expression
     all:
+    - has: { field: condition, pattern: $COND }
     - has: { field: condition, kind: binary_expression, all: [{ pattern: "$LT2 !== $RT2" }, { pattern: $NT2 }] }
     - has: { field: consequence, pattern: $CT2 }
     - has: { field: alternative, pattern: $AT2 }
   - kind: ternary_expression
     all:
+    - has: { field: condition, pattern: $COND }
     - has: { field: condition, kind: binary_expression, all: [{ pattern: "$LT3 != $RT3" }, { pattern: $NT3 }] }
     - has: { field: consequence, pattern: $CT3 }
     - has: { field: alternative, pattern: $AT3 }
-message: Unexpected negated condition; swap the branches
+message:
+  what: "The condition `$COND` is negated although the statement has an `else` branch"
+  why: "`if (!a) x else y` reads as a double negative, where `if (a) y else x` says the same directly"
+  after_fix: "The negation is dropped, or `!==` and `!=` are flipped, and the two branches swap places; the same branch runs for the same input"
 fix:
   - replace: { target: $NI1, with: "$XI1" }
   - replace: { target: $CI1, with: "$AI1" }

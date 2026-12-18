@@ -19,7 +19,10 @@ match:
   regex: '^accessKey\b'
   not: { regex: '^accessKey=\{\s*undefined\s*\}$' }
   inside: { any: [{kind: jsx_opening_element}, {kind: jsx_self_closing_element}], has: { field: name, regex: '^[a-z]' } }
-message: "Remove `accessKey`; it clashes with assistive-technology shortcuts"
+message:
+  what: "`$$MATCH` sets an access key"
+  why: "Access keys clash with the shortcuts of screen readers and browsers, differently on every platform, so pressing one may trigger the wrong thing"
+  after_fix: "Removes the attribute, so the shortcut no longer works; check the element is still reachable another way, such as Tab"
 fix: [remove]
 ```
 

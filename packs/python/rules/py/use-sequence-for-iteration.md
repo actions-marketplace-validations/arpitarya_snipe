@@ -18,7 +18,10 @@ match:
   kind: set
   pattern: "{$A, $$$R}"
   inside: {kind: for_statement, field: right}
-message: "Iterate a tuple; a set's order is arbitrary"
+message:
+  what: "`for` iterates the set literal `$$MATCH`"
+  why: "A set's iteration order is arbitrary, so the loop runs in an order that is not the written one and can differ between runs or Python builds"
+  after_fix: "A tuple replaces the set, so the loop runs in the written order and keeps duplicates; check that the order is acceptable or that duplicates cannot occur"
 fix: "($A, $$$R)"
 ```
 

@@ -24,7 +24,10 @@ match:
     - has: { kind: class_heritage, has: { stopBy: end, kind: identifier, regex: '^Vue$' } }
     - has: { kind: decorator, regex: '^@(Component|Options)\b' }
     - inside: { kind: export_statement, has: { kind: decorator, regex: '^@(Component|Options)\b' } }
-message: "Rewrite this class component with the Composition API"
+message:
+  what: "This class is a Vue class component, written with `extends Vue` or an `@Component` / `@Options` decorator (line $$LINE)"
+  why: "The class-component libraries are unmaintained and no longer follow Vue's releases, and Vue 3 is built around the Composition API, so the pattern locks the code to a dead end"
+  after_fix: "You rewrite the component with `defineComponent` and `setup()` or `<script setup>`: data as `ref` or `reactive`, getters as `computed`, methods as functions; it is a rewrite of the whole body, and the component then works with current Vue"
 ```
 
 ## How to fix

@@ -47,7 +47,10 @@ match:
       regex: '^["'']?\$where["'']?\s*:'
 constraints:
   ARG: { regex: '^(req|request|ctx\.request)\.(body|query|params)$' }
-message: "The query takes request data as its filter; an operator object from the client rewrites it"
+message:
+  what: "`$$MATCH` takes request data as a query filter or uses `$where`"
+  why: "A request that sends `{ \"$ne\": null }` instead of a string turns the filter into an operator expression that matches every record, and `$where` runs a JavaScript string on the database"
+  after_fix: "You build the filter from named fields coerced to their types and validate the body with a schema; requests that send an object where a string belongs are then rejected"
 ```
 
 ## How to fix

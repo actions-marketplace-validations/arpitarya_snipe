@@ -31,7 +31,10 @@ match:
     has:
       field: body
       has: { stopBy: { matches: boundary }, kind: return_statement }
-message: "This trap returns nothing; return `true` when it succeeds"
+message:
+  what: "This `set`, `deleteProperty` or `defineProperty` trap of a `new Proxy` handler never returns a value (line $$LINE)"
+  why: "A trap that returns nothing returns `undefined`, which strict-mode code reads as failure, so the operation throws a `TypeError` even though the trap ran"
+  after_fix: "`return true;` at the end reports success, so the assignment or delete stops throwing; a trap that forwards to the target may instead mean to return the result of `Reflect.set`, so check which it is"
 fix:
   - edit-text: { pattern: '(\n([ \t]*))\}$', replace: '${1}  return true;${1}}' }
 ```

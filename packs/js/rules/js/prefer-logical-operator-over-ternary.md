@@ -16,7 +16,10 @@ A ternary whose condition and first branch are the same is written with `||`.
 ```snipe
 match:
   pattern: "$A ? $A : $B"
-message: "Use `||`"
+message:
+  what: "`$A ? $A : $B` repeats `$A` as both the condition and the result"
+  why: "The ternary names `$A` twice, so the reader has to confirm the two are the same, and `$A` is evaluated twice"
+  after_fix: "`$A || $B` says \"`$A`, or else `$B`\" and evaluates `$A` once; that matters if `$A` has a side effect, which used to run twice"
 fix: "$A || $B"
 ```
 

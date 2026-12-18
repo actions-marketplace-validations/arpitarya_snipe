@@ -19,7 +19,10 @@ match:
   kind: yield
   regex: '^yield\s+from\b'
   inside: {kind: function_definition, stopBy: {kind: function_definition}, regex: '^async\s'}
-message: "`yield from` is not allowed in an async function"
+message:
+  what: "`$$MATCH` uses `yield from` inside an `async def`"
+  why: "`yield from` is not allowed in an async function, so Python raises a `SyntaxError` and the module cannot be imported"
+  after_fix: "You write `async for item in source: yield item`; the function then compiles and yields the same items, but the source must be an async iterable"
 ```
 
 ## How to fix

@@ -15,7 +15,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: "$A.flatMap(($X) => $X)"
-message: "Use `.flat()`"
+message:
+  what: "`$A.flatMap(($X) => $X)` maps every item to itself before flattening"
+  why: "The identity callback does no mapping, so `flatMap` is a `flat()` with an extra function call per element and a longer line to read"
+  after_fix: "`$A.flat()` flattens one level exactly as before; the result is the same"
 fix: "$A.flat()"
 ```
 

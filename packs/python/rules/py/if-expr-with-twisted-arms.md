@@ -15,7 +15,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: $B if not $A else $A
-message: "Write `$A if $A else $B`"
+message:
+  what: "`$B if not $A else $A` tests the negation of `$A` first"
+  why: "The negated test makes the reader flip the arms in their head, which is a common place to misread which value wins"
+  after_fix: "`$A if $A else $B` replaces it with the same result and no negation"
 fix: "$A if $A else $B"
 ```
 

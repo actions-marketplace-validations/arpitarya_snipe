@@ -23,7 +23,10 @@ match:
     - not: {inside: {kind: decorated_definition, stopBy: end, has: {kind: decorator, regex: '^@(dataclasses\.)?dataclass\b'}}}
 constraints:
   T: {not: {regex: '^(typing\.)?(ClassVar|Final)\b'}}
-message: "A mutable class default is shared; annotate it `ClassVar[...]`"
+message:
+  what: "Class attribute annotated `$T` holds a mutable default"
+  why: "The one list, dict or set is shared by every instance, so a change through one instance shows in all; `ClassVar` makes the sharing visible to readers and type checkers"
+  after_fix: "The annotation becomes `ClassVar[$T]`, which says the value is shared on purpose; if each instance should have its own copy, set it in `__init__` instead"
 fix:
   - replace: { target: $T, with: "ClassVar[$T]" }
   - ensure-import: { module: typing, name: ClassVar }

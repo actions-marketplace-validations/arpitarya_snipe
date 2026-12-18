@@ -25,7 +25,10 @@ match:
       regex: '^async\s'
       stopBy: {any: [{kind: function_definition}, {kind: lambda}]}
       not: {inside: {kind: decorated_definition, has: {kind: decorator, regex: '^@(contextlib\.)?asynccontextmanager$'}}}
-message: "Do not yield inside a context manager in an async generator"
+message:
+  what: "`$$MATCH` yields inside a `with` block of an async generator"
+  why: "The generator may be suspended at the `yield` and never resumed, so the block's exit runs late, in another task, or not at all, and a lock or file stays held"
+  after_fix: "You read what is needed inside the block and yield it after the block has closed; the resource is then released on time, but the values are held in memory until the block ends"
 ```
 
 ## How to fix

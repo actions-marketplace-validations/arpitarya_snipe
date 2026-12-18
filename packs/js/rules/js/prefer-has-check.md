@@ -16,7 +16,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: "$M.get($K) !== undefined"
-message: "Use `.has()`"
+message:
+  what: "`$M.get($K) !== undefined` fetches a value only to ask whether the key exists"
+  why: "A key stored with the value `undefined` is present, yet this test calls it absent, and `get` reads the value when only presence matters"
+  after_fix: "`$M.has($K)` asks for presence directly; a key whose stored value is `undefined` now counts as present, so check that none are stored here"
 fix: "$M.has($K)"
 ```
 

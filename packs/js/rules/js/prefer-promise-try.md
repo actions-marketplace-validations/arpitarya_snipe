@@ -19,7 +19,10 @@ match:
     - pattern: "new Promise(($R) => { $R($F()); })"
 constraints:
   F: { kind: identifier }
-message: "Use `Promise.try($F)`"
+message:
+  what: "`new Promise` is built only to call `$F()` and resolve with its result"
+  why: "If `$F` throws, the executor catches it and rejects, but the code reads as a plain resolve, so the reader cannot tell the throw handling is the point; `Promise.try` states it"
+  after_fix: "`Promise.try($F)` runs `$F` at once and turns a throw into a rejection, as before; it needs a runtime that has `Promise.try`"
 fix: "Promise.try($F)"
 ```
 

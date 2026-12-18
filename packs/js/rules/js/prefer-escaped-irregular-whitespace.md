@@ -17,7 +17,10 @@ match:
   kind: string
   regex: '[\x{0B}\x{0C}\x{A0}\x{85}\x{1680}\x{180E}\x{2000}-\x{200B}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}]'
   not: { inside: { kind: jsx_attribute } }
-message: "Write the irregular whitespace as an escape"
+message:
+  what: "This string holds an irregular whitespace character as itself (line $$LINE)"
+  why: "A no-break space, zero-width space or similar looks like a plain space or like nothing, so the reader cannot see it, and it silently breaks equality checks, trimming and searches"
+  after_fix: "Each irregular character is replaced by its escape sequence; the string value is exactly the same and the character is now visible in the source"
 fix:
   - edit-text: { pattern: '\x{0B}', replace: '\v' }
   - edit-text: { pattern: '\x{0C}', replace: '\f' }

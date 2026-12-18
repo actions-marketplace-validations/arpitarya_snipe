@@ -17,8 +17,12 @@ A chai `expect(…)` statement ends in an assertion, not in a language chain suc
 ```snipe
 match:
   kind: expression_statement
+  has: { stopBy: end, kind: call_expression, regex: '^expect\(', pattern: $E }
   regex: '^expect\((?s:.*)\)(\.(to|be|been|is|that|which|and|has|have|with|at|of|same|but|does|still|also|not|deep|nested|own|ordered|any|all))+;?$'
-message: "This assertion asserts nothing"
+message:
+  what: "`$E` ends in a language chain such as `.to` or `.be`, with no assertion"
+  why: "Words like `.to`, `.be` and `.not` only read as English and check nothing, so the test always passes even when the value is wrong"
+  after_fix: "You finish the chain with the assertion you meant, such as `.true`, `.equal(…)` or `.empty`; the test then fails when the value is wrong"
 ```
 
 ## How to fix

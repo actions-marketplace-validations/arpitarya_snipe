@@ -21,7 +21,10 @@ match:
       all: [{ pattern: $RIGHT }]
 constraints:
   F: { regex: '^(min|max)$' }
-message: "Flatten the nested `Math.$F`"
+message:
+  what: "`Math.$F` is called inside another `Math.$F` call"
+  why: "Both calls take any number of arguments, so the inner call only adds a call and parentheses to compute the same value"
+  after_fix: "One `Math.$F` call receives all the arguments; the result is the same"
 fix:
   - replace: { target: $LEFT, with: "Math.$F($$$A, $B)" }
   - replace: { target: $RIGHT, with: "Math.$F($B, $$$A)" }

@@ -16,7 +16,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: "Array.from($X).map($F)"
-message: "Pass the mapper to `Array.from()`"
+message:
+  what: "`Array.from($X).map(...)` builds an intermediate array only to map it"
+  why: "`Array.from` creates a full array and `map` immediately creates a second one, so the first is allocated and thrown away"
+  after_fix: "The mapper moves into `Array.from($X, ...)`, which builds one array; the mapper still gets `(value, index)` but no longer gets the array as a third argument, so a callback that uses that argument needs review"
 fix: "Array.from($X, $F)"
 ```
 

@@ -21,3 +21,4 @@ built, its trigger is ported into the owning record and the doc moves to
 |-----|------|---------|----------------|
 | [ci-profiles-and-dated-exceptions](ci-profiles-and-dated-exceptions.compare.md) | CI vs local severity, per-glob remap, dated exceptions, React context | decided 2026-10-25 (Arpit) — builds as W-39, W-40, W-41 | `CI` unset in a pipeline ships a `console.log`; `git blame` breaks L8 |
 | [spell-checking](spell-checking.compare.md) | build or wrap CSpell; the typo list's source; packaging and defaults | decided 2026-10-27 (Arpit) — builds as W-103 (SR-SPELL) | the generated typo list catches under half of what `typos` finds on the pinned corpus |
+| [python-type-checker](python-type-checker.compare.md) | ask the project's Python type checker, or graph class facts | decided 2026-12-18 (Arpit) — graph facts, builds as W-205 | ty or pyright ships a structured, versioned type-at-position query |

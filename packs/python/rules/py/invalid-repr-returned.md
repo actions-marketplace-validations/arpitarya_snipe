@@ -17,12 +17,15 @@ since: 0.5.0
 ```snipe
 match:
   kind: return_statement
-  has: {nthChild: 1, any: [{kind: integer}, {kind: float}, {kind: 'true'}, {kind: 'false'}, {kind: none}, {kind: list}, {kind: dictionary}, {kind: tuple}, {kind: set}]}
+  has: {nthChild: 1, pattern: $R, any: [{kind: integer}, {kind: float}, {kind: 'true'}, {kind: 'false'}, {kind: none}, {kind: list}, {kind: dictionary}, {kind: tuple}, {kind: set}]}
   inside:
     kind: function_definition
     stopBy: {any: [{kind: function_definition}, {kind: lambda}]}
     has: {field: name, regex: '^__repr__$'}
-message: "`__repr__` must return a str"
+message:
+  what: "`__repr__` is made to return the literal `$R`, which is not a `str`"
+  why: "`repr(obj)`, the debugger, tracebacks and `%r` logging call `__repr__` and raise `TypeError` when the value is not a string, so printing the object for debugging fails"
+  after_fix: "Return a `str` from `__repr__`; the text is yours to decide, and the object can then be printed and logged"
 ```
 
 ## How to fix

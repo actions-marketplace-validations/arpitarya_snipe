@@ -24,7 +24,10 @@ match:
     - all:
         - regex: '\S[ \t]*\n\s*$'
         - precedes: { any: [{ kind: jsx_element, has: { field: open_tag, has: { field: name, regex: '^(a|abbr|b|bdo|cite|code|dfn|em|i|kbd|q|samp|small|span|strong|sub|sup|var)$' } } }] }
-message: "JSX drops this line break, so the text runs into the element"
+message:
+  what: "JSX drops this line break, so the text and the inline element beside it render glued together (line $$LINE)"
+  why: "`<b>Hi</b>` on one line and `there` on the next renders `Hithere`, which the source does not show"
+  after_fix: "You put `{\" \"}` where a space is meant, or join the lines if no space is; the rendered text then matches what the source suggests"
 ```
 
 ## How to fix

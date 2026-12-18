@@ -16,7 +16,10 @@ since: 0.5.0
 match:
   pattern: tuple([$$$A])
   has: {field: arguments, has: {kind: list, has: {nthChild: 2}}}
-message: "Write a tuple literal"
+message:
+  what: "`$$MATCH` builds a throwaway list to make a tuple"
+  why: "The list is built just so `tuple` can read it; a tuple literal builds the tuple directly"
+  after_fix: "It becomes a tuple literal with the same items; the tuple is the same"
 fix: "($$$A)"
 ```
 

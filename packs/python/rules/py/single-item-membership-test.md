@@ -19,7 +19,10 @@ match:
   any:
     - pattern: $X in ($Y,)
     - pattern: $X in [$Y]
-message: "Write `$X == $Y`"
+message:
+  what: "`$X` is tested for membership in a collection holding only `$Y`"
+  why: "A one-item collection is a roundabout equality test, and it builds a tuple or list just to compare against one value"
+  after_fix: "The test becomes `$X == $Y`; `in` also accepts an identical object that is not equal to itself (such as `nan`), which `==` does not, so check any such value"
 fix: "$X == $Y"
 ```
 

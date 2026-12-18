@@ -17,7 +17,10 @@ A stub does not import `annotations` from `__future__`.
 match:
   kind: future_import_statement
   regex: '^from\s+__future__\s+import\s+annotations$'
-message: "Remove the import"
+message:
+  what: "`$$MATCH` is in a stub file"
+  why: "Stubs are never executed, so the import does nothing and only suggests that the file runs"
+  after_fix: "The import line is deleted; a stub is read by type checkers only, so nothing changes"
 fix: [remove]
 ```
 

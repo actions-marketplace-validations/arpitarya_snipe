@@ -106,14 +106,17 @@ utils:
 match:
   kind: call_expression
   all:
-    - has: { field: function, regex: '(^|\.)find(All)?By(Role|LabelText|PlaceholderText|Text|DisplayValue|AltText|Title|TestId)$' }
+    - has: { field: function, pattern: $Q, regex: '(^|\.)find(All)?By(Role|LabelText|PlaceholderText|Text|DisplayValue|AltText|Title|TestId)$' }
     - any:
       - inside: { kind: expression_statement }
       - inside: { kind: variable_declarator, field: value }
     - any:
       - { pattern: $AW, inside: { stopBy: end, any: [{ kind: arrow_function }, { kind: function_expression }, { kind: function_declaration }], regex: '^async' } }
       - not: { inside: { stopBy: end, any: [{ kind: arrow_function }, { kind: function_expression }, { kind: function_declaration }], regex: '^async' } }
-message: "Await this `findBy` query"
+message:
+  what: "`$Q` returns a promise and is not awaited"
+  why: "An unawaited `findBy` is a pending promise: assigning it gives a promise instead of the element, and if the element never appears the failure is never reported"
+  after_fix: "`await` is added inside an `async` function, so you get the element and a missing one fails the test; outside an `async` function you make it `async` by hand"
 fix:
   - insert-before: { target: $AW, text: 'await ' }
 ```

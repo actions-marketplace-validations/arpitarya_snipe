@@ -16,7 +16,10 @@ The minor version is read from `sys.version_info[1]`, not `sys.version[2]`.
 ```snipe
 match:
   pattern: sys.version[2]
-message: "`sys.version[2]` breaks on 3.10; use `sys.version_info[1]`"
+message:
+  what: "`$$MATCH` reads the minor version as one character of a string"
+  why: "A single character is the wrong digit on Python 3.10 and later, where `sys.version[2]` is `\"1\"`, so the minor version is read wrongly"
+  after_fix: "`str(sys.version_info[1])` gives the same value on Python 3.0 to 3.9 and the right minor version from 3.10, where the index was wrong"
 fix: 'str(sys.version_info[1])'
 ```
 

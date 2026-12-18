@@ -36,7 +36,10 @@ auto_when:
               stopBy: end
               kind: array
               has: { stopBy: end, any: [{kind: arrow_function}, {kind: function_expression}, {kind: function}, {kind: class}] }
-message: "Spreading the accumulator on every step is quadratic; push onto it or assign to it instead"
+message:
+  what: "The `reduce` callback rebuilds its accumulator `$ACC` by spreading it on every step"
+  why: "Each step copies everything accumulated so far, which turns a linear pass over the array into a quadratic one"
+  after_fix: "The accumulator `$ACC` is mutated in place (`push`, or `Object.assign` for objects) instead of copied; the result is the same, but if the start value is shared with other code that code now sees the changes, which is why only a start value nothing else holds is fixed automatically"
 fix:
   - replace: { target: $W1, with: "$XS.reduce(($ACC, $$$P) => {\n  $ACC.push($$$R);\n  return $ACC;\n}, $$$I)" }
   - replace: { target: $W2, with: "$XS.reduce(($ACC, $$$P) => Object.assign($ACC, { $$$R }), $$$I)" }

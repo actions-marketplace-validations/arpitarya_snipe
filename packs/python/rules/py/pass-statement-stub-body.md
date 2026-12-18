@@ -17,7 +17,10 @@ A stub function's body is `...`, not `pass`.
 match:
   kind: pass_statement
   inside: {kind: block, not: {has: {nthChild: 2}}, inside: {kind: function_definition}}
-message: "Write `...`"
+message:
+  what: "A stub function's body is `$$MATCH` instead of `...`"
+  why: "`...` is the stub convention; `pass` reads as an implementation that does nothing"
+  after_fix: "`...` replaces it; a stub is never run, so nothing changes at run time"
 fix: "..."
 ```
 

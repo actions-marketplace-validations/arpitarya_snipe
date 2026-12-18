@@ -88,7 +88,10 @@ match:
         has:
           field: right
           all: *id001
-message: This generator yields values; add a `@yields` tag
+message:
+  what: "A JSDoc block on a generator that yields a value has no `@yields` tag (line $$LINE)"
+  why: "What a generator yields is its output; without `@yields` its consumers must read the body to find out what they will receive"
+  after_fix: "You add `@yields {type} description` saying what each yielded value is; documentation only, no behaviour changes, and the wording is yours to write"
 ```
 
 ## How to fix

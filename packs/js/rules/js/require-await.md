@@ -22,7 +22,10 @@ match:
     - has: { pattern: $$ASYNC, regex: '^async$' }
   has: { field: body, kind: statement_block, regex: "[^\\s{}]" }
   not: { has: { stopBy: { any: [{kind: function_declaration}, {kind: function_expression}, {kind: arrow_function}, {kind: method_definition}] }, any: [{kind: await_expression}, {kind: for_in_statement, regex: '^for\s+await'}] } }
-message: "This async function never awaits; drop `async`, or await what it calls"
+message:
+  what: "This `async` function has a body but never uses `await` (line $$LINE)"
+  why: "Without `await` the `async` keyword only wraps the return value in a promise, which usually means an `await` was forgotten and the function does not wait for what it starts"
+  after_fix: "Removing `async` makes the function return its value directly, so a caller that relies on a promise breaks; adding the missing `await` keeps the promise and makes the function wait. Check the callers and decide"
 fix:
   - remove: $$ASYNC
 ```

@@ -26,7 +26,10 @@ constraints:
       - not: { regex: 'httpOnly' }
       - not: { regex: 'secure' }
       - not: { regex: 'sameSite' }
-message: "This cookie is missing `httpOnly`, `secure` or `sameSite`"
+message:
+  what: "`$$MATCH` sets a cookie without all of `httpOnly`, `secure` and `sameSite`"
+  why: "Without `httpOnly` a script can read the cookie (XSS steals the session), without `secure` it travels over plain HTTP where it can be sniffed, and without `sameSite` the browser sends it on cross-site requests (CSRF)"
+  after_fix: "The call passes `{ httpOnly: true, secure: true, sameSite: \"lax\" }`; a cookie that a script must read, or one used cross-site, needs different flags, so check that before accepting"
 fix:
   - replace: "$C($N, $V, { httpOnly: true, secure: true, sameSite: \"lax\" })"
 ```

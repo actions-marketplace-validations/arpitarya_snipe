@@ -18,7 +18,10 @@ The conditional operator `? :` is not used (taste preset).
 
 match:
   kind: ternary_expression
-message: "Write the choice as an `if` statement"
+message:
+  what: "`$$MATCH` is a conditional expression"
+  why: "Some teams find an `if` statement easier to read and to set a breakpoint on than an expression, and a ternary's branches cannot hold statements"
+  after_fix: "Rewrite it as an `if`/`else` that assigns or returns the value; you choose the structure, and the result is the same"
 ```
 
 ## How to fix

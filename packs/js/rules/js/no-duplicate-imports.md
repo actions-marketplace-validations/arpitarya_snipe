@@ -33,7 +33,10 @@ match:
               - has: { field: source, pattern: $S }
               - has: { kind: import_clause, has: { kind: named_imports, pattern: $INTO } }
     - regex: ''
-message: "`$S` is imported again; merge the two imports"
+message:
+  what: "`$S` is imported by more than one `import` statement"
+  why: "Two imports of one module are noise and make it easy to import a name twice or to update only one of them"
+  after_fix: "Two imports of `{ … }` names are merged into the first with a repeated name kept once; an import with a default or namespace binding is merged by hand. Same names are bound, so behaviour does not change"
 fix:
   - merge-into: { target: $FROM, into: $INTO, unique: true }
   - remove: $DUP

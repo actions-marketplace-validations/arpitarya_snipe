@@ -17,12 +17,16 @@ A `let` or `var` declaration gives its variable a value (ESLint's default, `alwa
 ```snipe
 match:
   kind: variable_declarator
+  has: { field: name, pattern: $NAME }
   not:
     any:
       - has: { field: value, regex: '(?s).' }
       - inside: { kind: for_in_statement, stopBy: end }
       - inside: { kind: ambient_declaration, stopBy: end }
-message: "Give this variable its starting value here"
+message:
+  what: "`$NAME` is declared without a starting value"
+  why: "A variable that starts as `undefined` invites a read before the write, and the reader must hunt for where it is first assigned (a matter of taste)"
+  after_fix: "You assign the value at the declaration, moving the declaration down to where the value is known; the variable then never holds `undefined` by accident"
 ```
 
 ## How to fix

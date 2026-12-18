@@ -108,7 +108,10 @@ match:
   all:
     - has: { kind: call_expression, regex: '^test\.slow\(\)$' }
     - follows: { stopBy: end, has: { kind: call_expression, regex: '^test\.slow\(\)$' } }
-message: "`test.slow()` is already called here"
+message:
+  what: "`$$MATCH` repeats a `test.slow()` call that already applies"
+  why: "`test.slow()` triples the timeout once; a second call does nothing, yet it suggests the timeout is tripled again"
+  after_fix: "The repeated call is removed; the timeout stays tripled once, so behaviour is unchanged"
 fix: [remove]
 ```
 

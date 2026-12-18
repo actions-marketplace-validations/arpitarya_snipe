@@ -20,7 +20,10 @@ match:
     if $X < $Y:
         $X = $Y
   not: {has: {any: [{kind: else_clause}, {kind: elif_clause}]}}
-message: "Write `$X = max($X, $Y)`"
+message:
+  what: "`if $X < $Y: $X = $Y` keeps the larger of `$X` and `$Y` by hand"
+  why: "The branch spells out a comparison that `max` names and repeats both operands"
+  after_fix: "`$X = max($X, $Y)` replaces the branch; on equal values `max` keeps the first argument, so it differs only when equal values are not the same object"
 fix: "$X = max($X, $Y)"
 ```
 

@@ -33,7 +33,10 @@ match:
 constraints:
   V: { matches: plain }
   W: { matches: plain }
-message: "Use the static method"
+message:
+  what: "`$$MATCH` wraps a value already at hand in a `new Promise` executor"
+  why: "The executor and its callback add noise and an extra function call to produce a promise whose outcome is fixed, so a reader must read the callback to see it only settles with that value"
+  after_fix: "`Promise.resolve(value)` or `Promise.reject(reason)` replaces it; the promise settles the same way with the same value"
 fix:
   - replace: { target: $RES, with: "Promise.resolve($V)" }
   - replace: { target: $REJ, with: "Promise.reject($W)" }

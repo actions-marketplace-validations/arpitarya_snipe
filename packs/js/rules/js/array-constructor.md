@@ -29,7 +29,10 @@ constraints:
   C: { kind: identifier, regex: '^Array$' }
 where:
   $C: builtin
-message: "Use an array literal"
+message:
+  what: "`$$MATCH` builds an array with the `Array` constructor"
+  why: "The constructor means two different things depending on the argument count (`Array(3)` makes three empty slots, `Array(3, 4)` makes two items), so it is easy to misread, while a literal has one meaning"
+  after_fix: "The array literal `[...]` holds the same elements; layout only, with the same result at runtime"
 fix:
   - replace: { target: $EMPTY, with: "[]" }
   - replace: { target: $MANY, with: "[$A, $$$R]" }

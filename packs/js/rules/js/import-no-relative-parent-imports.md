@@ -29,7 +29,10 @@ utils:
 match:
   matches: source
   has: { kind: string_fragment, regex: '^\.\.(/|$)', pattern: $P }
-message: "`$P` reaches into a parent folder; pass the dependency in, move the module down, or import it as a package"
+message:
+  what: "`$P` climbs to a parent folder"
+  why: "Imports that reach up the tree tie a folder to its surroundings, so it cannot be moved or extracted and the dependency graph stops following the folder structure"
+  after_fix: "You move the module, pass the dependency in, or make it a package; this folder then depends only on what sits beside or below it"
 ```
 
 ## How to fix

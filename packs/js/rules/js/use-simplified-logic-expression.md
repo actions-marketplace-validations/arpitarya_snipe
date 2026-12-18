@@ -21,7 +21,10 @@ match:
     - all: [{ pattern: $D }, { pattern: "undefined ?? $X" }]
     - all: [{ pattern: $E }, { pattern: "!$X || !$Y" }]
     - all: [{ pattern: $F }, { pattern: "!$X && !$Y" }]
-message: "This logical expression can be written more simply"
+message:
+  what: "This logical expression involving `$X` can be written more simply"
+  why: "A literal operand such as `true &&` or `null ??` is dead code a reader has to evaluate, and two negations joined by `||` or `&&` read as two conditions where one negation over a group would do"
+  after_fix: "The dead operand is dropped or the two negations become one (`!a || !b` is `!(a && b)`); the result is the same for every value of the operands"
 fix:
   - replace: { target: $A, with: "$X" }
   - replace: { target: $B, with: "$X" }

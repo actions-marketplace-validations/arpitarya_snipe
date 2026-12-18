@@ -18,8 +18,12 @@ A function declaration sits at the top level of a file or of a function body, no
 
 match:
   kind: function_declaration
+  has: { field: name, pattern: $N }
   inside: { kind: statement_block, not: { inside: { any: [{kind: function_declaration}, {kind: function_expression}, {kind: arrow_function}, {kind: method_definition}, {kind: generator_function_declaration}, {kind: generator_function}, {kind: class_static_block}], stopBy: neighbor } } }
-message: "Declare the function at the top of the file or the function, not inside a block"
+message:
+  what: "Function `$N` is declared inside a nested block"
+  why: "Block-level function declarations behave differently between strict and sloppy mode and between engines, so where `$N` is visible depends on how the code runs"
+  after_fix: "You move the declaration to the top of the file or the enclosing function; it becomes visible to the whole scope, so check what it can now see and what can see it"
 ```
 
 ## How to fix

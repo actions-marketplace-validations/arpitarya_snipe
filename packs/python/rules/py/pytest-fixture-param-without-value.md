@@ -25,7 +25,10 @@ match:
     kind: parameters
     stopBy: end
     inside: {kind: function_definition, has: {field: name, regex: '^test'}}
-message: "Request the fixture with `@pytest.mark.usefixtures`"
+message:
+  what: "The parameter `$$MATCH` is a fixture the test requests only for its side effect"
+  why: "A parameter the test never reads looks like a mistake or a leftover, while `usefixtures` states that the fixture is wanted for its effect alone"
+  after_fix: "Remove `$$MATCH` from the signature and name it in `@pytest.mark.usefixtures` above the test; the fixture still runs before the test, and the signature lists only values the test uses"
 ```
 
 ## How to fix

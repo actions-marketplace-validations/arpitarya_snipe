@@ -22,7 +22,10 @@ match:
     field: key
     pattern: $K
     regex: '^(yes|Yes|YES|no|No|NO|on|On|ON|off|Off|OFF|true|True|TRUE|false|False|FALSE)$'
-message: "The key `$K` is a boolean to YAML 1.1 loaders; quote it"
+message:
+  what: "The key `$K` is a boolean to YAML 1.1 loaders"
+  why: "YAML 1.1 loaders such as PyYAML and Ruby's Psych turn an unquoted `no:` into the key `false`, so data keyed this way silently changes its keys"
+  after_fix: "`\"$K\"` keeps the key a string in every loader; a key that was meant as a boolean should be written `true` or `false` instead of accepting the fix"
 fix:
   - replace: { target: $K, with: '"$K"' }
 ```

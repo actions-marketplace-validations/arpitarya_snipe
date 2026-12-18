@@ -20,8 +20,12 @@ match:
   kind: if_statement
   has:
     field: condition
+    pattern: $C
     not: {kind: comparison_operator, has: {nthChild: 1, regex: '^sys\.(version_info|platform)'}}
-message: "Test only `sys.version_info` or `sys.platform` in a stub"
+message:
+  what: "The stub's `if $C:` is not a `sys.version_info` or `sys.platform` test"
+  why: "Type checkers evaluate only those comparisons in a stub; any other test is treated as unknown and both branches count, so the stub declares names that may not exist"
+  after_fix: "You rewrite the test as a `sys.version_info` or `sys.platform` comparison, or drop it and keep the declarations that hold everywhere; checkers then pick one branch"
 ```
 
 ## How to fix

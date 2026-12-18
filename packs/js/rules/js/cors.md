@@ -33,7 +33,10 @@ match:
   - has:
       field: value
       regex: ^.\*.$|^true$
-message: Any site can read responses from this server; list the allowed origins
+message:
+  what: "`$$MATCH` lets any website read this server's responses"
+  why: "A wildcard origin lets any page read the responses, including authenticated ones when credentials are allowed, so another site can read a logged-in user's data"
+  after_fix: "You list the origins you trust; browsers then block reads from all others, so a site that relied on the open setting must be added to the list"
 ```
 
 ## How to fix

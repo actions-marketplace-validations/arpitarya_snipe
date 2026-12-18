@@ -21,7 +21,10 @@ match:
     stopBy: { any: [{ kind: function_declaration }, { kind: function_expression }, { kind: arrow_function }, { kind: method_definition }] }
     kind: method_definition
     has: { field: name, regex: '^componentWillUpdate$' }
-message: "`this.setState` in `componentWillUpdate` renders twice"
+message:
+  what: "`this.setState` runs directly in `componentWillUpdate` (line $$LINE)"
+  why: "`componentWillUpdate` runs just before a render, so a state update there loops or is lost, and the component renders twice per change"
+  after_fix: "You compute the value in `render` or move the update into an event handler; the update then happens once, outside the render path"
 ```
 
 ## How to fix

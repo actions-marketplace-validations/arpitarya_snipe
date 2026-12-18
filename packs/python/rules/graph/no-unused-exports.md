@@ -26,7 +26,10 @@ graph:
   when:
     external_references: 0
   certainty_from: module.dynamic
-message: "`$SYMBOL` is exported but never used outside `$FILE`"
+message:
+  what: "`$SYMBOL` is exported from `$FILE` but nothing outside that file uses it"
+  why: "An export no module imports is dead code that still looks like public API, so readers keep it, refactors carry it, and it hides what the module is really for"
+  after_fix: "If the file itself still uses `$SYMBOL`, it only stops being exported; otherwise the declaration goes. Code outside the repo or loaded by name (reflection, a plugin entry) would break, so list such files under `[graph] entry` or tag the symbol `@public` first"
 fix:
   - when: { local_references: ">0" }
     do: [strip-export-keyword]

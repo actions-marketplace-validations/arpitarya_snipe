@@ -34,7 +34,10 @@ match:
 transform:
   U: { replace: { source: $N, replace: '^(_*).*$', by: '$1' } }
   S: { convert: { source: $N, toCase: snakeCase } }
-message: "Name the parameter in lowercase: `$U$S`"
+message:
+  what: "The parameter `$N` has a capital letter"
+  why: "PEP 8 names parameters in lowercase with underscores, like variables, so a mixed-case name reads as a class or constant and breaks the convention that tools and readers rely on"
+  after_fix: "The parameter is renamed in the signature and its uses; a caller that passes it by keyword must change to the new name too, so review call sites before accepting"
 fix:
   - rename-symbol-local: {target: $N, to: $U$S}
 ```

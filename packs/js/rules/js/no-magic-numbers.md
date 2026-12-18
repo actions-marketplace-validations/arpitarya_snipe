@@ -34,7 +34,10 @@ match:
       - inside:
           kind: arguments
           inside: { kind: call_expression, has: { field: function, regex: '^(Number\.)?parseInt$' } }
-message: "Name the number `$$MATCH` with a constant"
+message:
+  what: "The number `$$MATCH` is used unnamed in an expression"
+  why: "A bare number makes the reader guess its meaning: `timeout * 60000` hides what `60000` is, where `timeout * MS_PER_MINUTE` says it"
+  after_fix: "You declare a `const` that names `$$MATCH` and use the name here; the value is unchanged and the meaning is explicit, but you must choose the name"
 ```
 
 ## How to fix

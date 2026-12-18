@@ -19,7 +19,10 @@ match:
   inside: { kind: module, stopBy: end, has: { any: [{kind: import_statement}, {kind: import_from_statement}], regex: '^(import|from)\s+numpy\b' } }
 constraints:
   T: { regex: '^(bool|int|float|complex|object|str)$' }
-message: "`np.$T` was removed; use the builtin `$T`"
+message:
+  what: "`np.$T` is NumPy's old alias for the builtin `$T`"
+  why: "NumPy deprecated the alias in 1.20 and removed it in 1.24, so this line raises an AttributeError on a current NumPy"
+  after_fix: "The builtin `$T` replaces it with the same meaning; only code that relied on NumPy's own scalar type here needs a look"
 fix: "$T"
 ```
 

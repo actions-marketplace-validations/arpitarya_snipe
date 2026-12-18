@@ -18,7 +18,10 @@ Class components do not define `UNSAFE_componentWillMount`, `UNSAFE_componentWil
 match:
   kind: method_definition
   has: { field: name, regex: '^UNSAFE_component(WillMount|WillReceiveProps|WillUpdate)$', pattern: $N }
-message: "`$N` is unsafe under concurrent rendering"
+message:
+  what: "`$N` is a legacy `UNSAFE_` lifecycle method"
+  why: "These methods misbehave under concurrent rendering, where they can run more than once or on renders that are thrown away, which is why React renamed them"
+  after_fix: "You move the work to the lifecycle that replaces `$N` (constructor or `componentDidMount`, `getDerivedStateFromProps` or a key, `getSnapshotBeforeUpdate`); each has different timing, so the behaviour must be re-checked"
 ```
 
 ## How to fix

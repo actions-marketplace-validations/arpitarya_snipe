@@ -30,7 +30,10 @@ match:
         stopBy: end
         inside: {kind: decorated_definition, has: {kind: decorator, regex: '^@(dataclasses\.)?dataclass\b'}}
     - not: {inside: {kind: function_definition, stopBy: end}}
-message: "This call runs once when the class is defined; use `field(default_factory=...)` for a per-instance value"
+message:
+  what: "This dataclass field defaults to the result of a call (line $$LINE)"
+  why: "The call runs once, when the class is defined, so every instance shares the one value it returned; that surprises when it is mutable or time-dependent"
+  after_fix: "Each instance now builds its own value through `field(default_factory=...)`, which is usually what was meant; if one shared value was intended, move it to a module constant instead"
 fix:
   - replace: { target: $BARE, with: "field(default_factory=$FN)" }
   - replace: { target: $CALL, with: "field(default_factory=lambda: $CALL)" }

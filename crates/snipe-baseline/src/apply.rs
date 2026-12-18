@@ -65,7 +65,7 @@ pub struct Note {
     /// The rule whose baseline file holds the entry.
     pub baseline: String,
     pub line: u32,
-    pub message: String,
+    pub message: snipe_core::MessageParts,
 }
 
 /// A rule, a file and a symbol.
@@ -113,7 +113,7 @@ pub fn apply(occurrences: Vec<Occurrence>, baselines: &Baselines, ctx: &Context<
             // its rule's own severity (ESLint's bulk suppressions do the same).
             for o in group {
                 let mut d = o.diag;
-                d.message = format!("{} ({n} in this file; the baseline allows {})", d.message, e.count);
+                d.add_context(" ", &format!("({n} in this file; the baseline allows {})", e.count));
                 diagnostics.push(d);
             }
             continue;
@@ -135,11 +135,15 @@ pub fn apply(occurrences: Vec<Occurrence>, baselines: &Baselines, ctx: &Context<
                     rule: EXPIRED_RULE,
                     baseline: rule.clone(),
                     line: e.line,
-                    message: format!("{whose} expired on {expires}: its {} are reported again", uses(n)),
+                    message: snipe_core::MessageParts::new(
+                        format!("{whose} expired on {expires}"),
+                        format!("an expired entry covers nothing, so its {} are reported again", uses(n)),
+                        "Fixing the findings and removing the entry closes this; a later `expires` only hides them again",
+                    ),
                 });
                 for o in group {
                     let mut d = o.diag;
-                    d.message = format!("{}; its baseline entry expired on {expires}", d.message);
+                    d.add_context("; ", &format!("its baseline entry expired on {expires}"));
                     diagnostics.push(d);
                 }
                 continue;
@@ -148,7 +152,11 @@ pub fn apply(occurrences: Vec<Occurrence>, baselines: &Baselines, ctx: &Context<
                 rule: EXPIRING_RULE,
                 baseline: rule.clone(),
                 line: e.line,
-                message: format!("{whose} expires {}: then its {} fail", when(days, expires), uses(n)),
+                message: snipe_core::MessageParts::new(
+                    format!("{whose} expires {}", when(days, expires)),
+                    format!("when it does the entry covers nothing, and its {} fail", uses(n)),
+                    "Fixing the findings and removing the entry avoids that; extending `expires` only postpones it",
+                ),
             }),
             Expiry::Holds => {}
         }
@@ -166,7 +174,7 @@ pub fn apply(occurrences: Vec<Occurrence>, baselines: &Baselines, ctx: &Context<
         for o in group {
             let mut d = o.diag;
             d.severity = severity;
-            d.message = format!("{}; {status}", d.message);
+            d.add_context("; ", &status);
             diagnostics.push(d);
         }
     }

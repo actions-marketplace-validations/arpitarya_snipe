@@ -20,7 +20,10 @@ match:
   not: {has: {field: type, kind: type}}
 constraints:
   X: {any: [{kind: identifier}, {kind: attribute}]}
-message: "Write `$X += $Y`"
+message:
+  what: "`$X = $X + $Y` names the target `$X` twice"
+  why: "The augmented form states the target once, so the two sides cannot drift apart through a typo, and for a mutable object `+=` can update it in place where `x = x + y` builds a new one"
+  after_fix: "`$X += $Y` replaces it; for numbers and strings the result is the same, but for a list or similar mutable object `+=` changes it in place and every other reference to it sees the change"
 fix: "$X += $Y"
 ```
 

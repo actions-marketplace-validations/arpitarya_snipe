@@ -19,7 +19,10 @@ Guide, Priority B: Use Plain JavaScript Objects for State.*
 match:
   kind: import_statement
   has: { field: source, regex: "^['\"]immutable['\"]$" }
-message: "Keep state in plain objects and arrays, and update it with Redux Toolkit's Immer, not Immutable.js"
+message:
+  what: "This line imports from `immutable` (Immutable.js) (line $$LINE)"
+  why: "Immutable.js values spread through every piece of code that reads the state, need conversion at each boundary and do not serialize as plain data, which breaks the DevTools and persistence"
+  after_fix: "You store the state as plain objects and arrays and write updates with Redux Toolkit's Immer in `createSlice`; every read such as `state.get('a')` becomes property access, so the state code is rewritten"
 ```
 
 ## How to fix

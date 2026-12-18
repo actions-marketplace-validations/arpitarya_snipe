@@ -18,6 +18,9 @@ A controller with a login, register, reset or one-time-code route carries `@Thro
 match:
   all:
     - any:
+        - has: { field: name, pattern: $N }
+        - has: { kind: class_declaration, stopBy: end, has: { field: name, pattern: $N } }
+    - any:
         - kind: export_statement
         - kind: class_declaration
           not:
@@ -26,7 +29,10 @@ match:
     - regex: '@Post\(\s*["''](login|signin|sign-in|register|signup|reset|forgot|otp|verify|refresh)|@Controller\(\s*["'']auth'
     - not:
         regex: '@Throttle|ThrottlerGuard|@SkipThrottle|ThrottlerModule'
-message: "This sign-in controller has no `@Throttle`; guesses are not limited"
+message:
+  what: "Sign-in controller `$N` has no `@Throttle`"
+  why: "Without a limit an attacker tries passwords, codes and reset tokens as fast as the server answers (CWE-307, CWE-770)"
+  after_fix: "Add `ThrottlerGuard` and `@Throttle` with limits you pick; guessing is then slowed, and you can add a lock-out after repeated failures for one account"
 ```
 
 ## How to fix

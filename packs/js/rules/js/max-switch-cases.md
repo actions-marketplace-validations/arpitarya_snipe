@@ -17,10 +17,14 @@ A `switch` has at most 30 `case` clauses (SonarJS's default).
 ```snipe
 match:
   kind: switch_statement
+  all: [{has: {field: value, pattern: $V}}]
   has:
     field: body
     has: { kind: switch_case, nthChild: { position: 31, ofRule: { kind: switch_case } } }
-message: "This switch has more than 30 cases; use a lookup table"
+message:
+  what: "`switch $V` has more than 30 `case` clauses"
+  why: "A switch that long is a lookup table written as code; a map or object says so, is shorter, and is easier to extend"
+  after_fix: "You replace the cases with an object or `Map` from each value to its result and look `$V` up; the results can stay identical, but cases with side effects or fall-through need a hand-written equivalent"
 ```
 
 ## How to fix

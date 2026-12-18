@@ -25,9 +25,13 @@ match:
           kind: object
           has:
             kind: pair
+            pattern: $P
             has: { field: key, regex: '^["'']?ignoreMethods["'']?$' }
             regex: '["''](POST|PUT|PATCH|DELETE)["'']'
-message: "CSRF protection is turned off for a state-changing method"
+message:
+  what: "`$P` stops CSRF checks on a state-changing method"
+  why: "Skipping the check for POST, PUT, PATCH or DELETE leaves unprotected exactly the requests CSRF protection exists for, so a forged form from another site goes through"
+  after_fix: "You keep `ignoreMethods` to the safe methods (`GET`, `HEAD`, `OPTIONS`); requests with the other methods then need a valid token, so clients that never sent one will be rejected"
 ```
 
 ## How to fix

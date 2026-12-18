@@ -176,6 +176,13 @@ pub fn diagnostic_json(d: &Diagnostic) -> Value {
         },
         "source": d.source,
     });
+    // The message's three parts (SR-LAW-12 decision 5); `message` is their
+    // joined line. Absent while a rule is on the migration switch.
+    if let Some(p) = d.parts() {
+        v["what"] = json!(p.what);
+        v["why"] = json!(p.why);
+        v["after_fix"] = json!(p.after_fix);
+    }
     // Labelled alternatives (L4 decision 4) and a manual finding's exception
     // (decision 5), only when there are some.
     if !d.choices.is_empty() {
@@ -507,6 +514,9 @@ mod tests {
             start: Position { line: 1, column: 1 },
             end: Position { line: 1, column: 7 },
             message: "Use ===".into(),
+            what: None,
+            why: None,
+            after_fix: None,
             fix,
             edits: if fix == FixClass::Manual { vec![] } else { vec![TextEdit::new(2, 4, "===")] },
             steps: if fix == FixClass::Manual { vec!["Do it.".into()] } else { vec![] },

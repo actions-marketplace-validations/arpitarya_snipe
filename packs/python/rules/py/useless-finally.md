@@ -17,7 +17,10 @@ match:
   kind: finally_clause
   regex: '^finally\s*:\s*(pass|\.\.\.)\s*$'
   inside: {kind: try_statement, has: {kind: except_clause}}
-message: "This `finally` does nothing; remove it"
+message:
+  what: "This `finally:` block holds only `pass` or `...` (line $$LINE)"
+  why: "A `finally` whose body does nothing runs nothing, so it is clutter that suggests clean-up code that is not there"
+  after_fix: "The `finally` clause is removed and the `try` keeps its `except`; behaviour is the same because the block did nothing"
 fix: [remove]
 ```
 

@@ -22,7 +22,10 @@ match:
     - {kind: jsx_self_closing_element}
   - has: {field: name, regex: ^script$}
   - has: {kind: jsx_attribute, regex: (googletagmanager\.com/gtag/js|google-analytics\.com/analytics\.js)}
-message: Load Google Analytics with `@next/third-parties/google` or `next/script`
+message:
+  what: "`$$MATCH` loads Google Analytics with a raw `<script>` tag"
+  why: "A raw script tag blocks or races page loading, while `@next/third-parties/google` or `next/script` loads Analytics at the right time"
+  after_fix: "You replace the tag with `<GoogleAnalytics gaId=\"...\" />` or a `next/script` `<Script>`, and the inline `gtag` set-up moves with it; the page then loads Analytics without blocking rendering"
 ```
 
 ## How to fix

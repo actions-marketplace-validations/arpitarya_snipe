@@ -25,7 +25,10 @@ match:
       - inside: { kind: augmented_assignment_expression, field: left }
 constraints:
   S: { not: { kind: spread_element } }
-message: "Read with `slice`, which leaves the array alone"
+message:
+  what: "`$A.splice(...)` is used only to read an element, but it also cuts elements out of `$A`"
+  why: "`splice` mutates the array by removing its tail even though the code only reads, so later code sees a shorter array, a side effect that reads like an accident"
+  after_fix: "`slice` reads the same element and leaves `$A` unchanged; code that relied on `$A` being shortened by this line will now see the full array, so check later uses of `$A`"
 fix:
   - replace: { target: $P, with: slice }
 ```

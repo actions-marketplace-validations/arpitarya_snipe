@@ -16,7 +16,10 @@ The major version is read from `sys.version_info[0]`, not `sys.version[0]`.
 ```snipe
 match:
   pattern: sys.version[0]
-message: "Use `sys.version_info[0]`"
+message:
+  what: "`$$MATCH` reads the major version as one character of a string"
+  why: "One character stops being the major version once it has two digits, so Python 10 would read as `\"1\"`"
+  after_fix: "`str(sys.version_info[0])` gives the same string on every Python whose major version has one digit; if the value is only compared, the `str` can be dropped by hand"
 fix: 'str(sys.version_info[0])'
 ```
 

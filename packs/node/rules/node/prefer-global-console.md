@@ -22,7 +22,10 @@ match:
     - pattern: "import console from $M"
 constraints:
   M: { regex: '^.(node:)?console.$' }
-message: "`console` is a global; drop this import"
+message:
+  what: "`console` is imported from `$M` although it is a global"
+  why: "The global is the same object as the module's export, so the import is one more line that says nothing and invites the two to be confused"
+  after_fix: "The import is removed and the global `console` is used, the same object in Node; code bundled for the browser may have been getting a polyfill package that the global is not"
 fix:
   - remove
 ```

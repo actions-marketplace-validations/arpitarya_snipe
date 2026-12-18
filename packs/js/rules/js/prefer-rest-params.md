@@ -21,7 +21,10 @@ match:
   regex: ^arguments$
 where:
   $$MATCH: builtin
-message: "Use a rest parameter (`...args`) instead of `arguments`"
+message:
+  what: "`$$MATCH` is read inside a function instead of a named rest parameter"
+  why: "`arguments` is not a real array, so array methods are missing, it does not exist in arrow functions, and nothing in the signature shows how many arguments the function takes"
+  after_fix: "You add `...args` to the parameter list and replace each use of `arguments` with it; `args` is a true array, so uses that relied on the array-like shape or on `arguments` tracking named parameters may need rewriting"
 ```
 
 ## How to fix

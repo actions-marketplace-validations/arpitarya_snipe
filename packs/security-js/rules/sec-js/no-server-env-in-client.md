@@ -33,7 +33,10 @@ match:
     - all:
         - pattern: import.meta.env.$K2
         - regex: '^import\.meta\.env\.VITE_\w*(SECRET|PRIVATE|PASSWORD|TOKEN|SERVICE_ROLE)'
-message: "This variable is bundled into the browser, or should not be public"
+message:
+  what: "`$$MATCH` is bundled into the browser, or is a public variable named like a secret"
+  why: "Whatever a client file reads is bundled and sent to every browser: a server variable is `undefined` there, and a secret behind a public name is readable by every visitor"
+  after_fix: "You read secrets only in server code and pass the client the result, and rename or rotate a secret that was public; this changes how the code is split between server and client"
 ```
 
 ## How to fix

@@ -19,7 +19,10 @@ since: 0.5.0
 graph:
   import:
     default: missing
-message: "`$SOURCE` has no default export"
+message:
+  what: "The default import from `$SOURCE` has nothing to bind, since the module has no default export"
+  why: "A default import of a module without one is `undefined` (or a link error), so every use of the binding fails far from the import"
+  after_fix: "You either import a name the module does export, or give the module a default export; once the two agree the binding holds a real value"
 ```
 
 ## How to fix

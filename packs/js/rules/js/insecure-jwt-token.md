@@ -24,7 +24,10 @@ match:
   - has:
       field: value
       regex: .none.
-message: The `none` algorithm accepts tokens with no signature
+message:
+  what: "`$$MATCH` lets the JWT library use the `none` algorithm"
+  why: "A token with the `none` algorithm carries no signature, so anyone can forge one and have it accepted"
+  after_fix: "You name the real signing algorithm, or remove the option to take the library's secure default; unsigned tokens are then rejected, so confirm nothing issues them"
 ```
 
 ## How to fix

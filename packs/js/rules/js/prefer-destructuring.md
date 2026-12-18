@@ -19,7 +19,10 @@ match:
   kind: lexical_declaration
   any:
     - pattern: "const $X = $O.$X;"
-message: "Destructure the property: `{ $X } = $O`"
+message:
+  what: "`const $X = $O.$X` repeats the property name as the variable name"
+  why: "The name is written twice and the line reads as a copy, while destructuring names the property once and shows that the variable takes the property's own name"
+  after_fix: "`const { $X } = $O;` declares the same variable with the same value; a TypeScript type annotation on the variable is dropped and has to be added back if wanted"
 fix: "const { $X } = $O;"
 ```
 

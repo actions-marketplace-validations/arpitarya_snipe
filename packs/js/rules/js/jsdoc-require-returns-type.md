@@ -20,7 +20,10 @@ match:
   all:
   - regex: ^/\*\*[^*/]
   - regex: (?m)^[ \t]*(?:/\*\*|\*)[ \t]*@returns?(?:[ \t]+[^{\s]|[ \t]*(?:\*/|\r?\n[ \t]*\*(?:[ \t]*@|[ \t]*\r?\n|/)))
-message: Give the `@returns` tag a `{type}`
+message:
+  what: "A JavaScript JSDoc `@returns` tag has no `{type}` (line $$LINE)"
+  why: "In JavaScript the JSDoc type is the only declared return type, so without it editors and `checkJs` treat the result as `any` and cannot catch its misuse"
+  after_fix: "You write the return type in braces right after `@returns`; editors and `checkJs` then check callers against it, so some uses may be reported. The type is yours to name"
 ```
 
 ## How to fix

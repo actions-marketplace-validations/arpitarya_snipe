@@ -107,7 +107,10 @@ utils:
 match:
   kind: expression_statement
   has: { any: [{ kind: call_expression, has: { field: function, regex: '\.waitForTimeout$' } }, { kind: await_expression, has: { kind: call_expression, has: { field: function, regex: '\.waitForTimeout$' } } }] }
-message: "Wait for a state, not a time"
+message:
+  what: "`$$MATCH` sleeps for a fixed time"
+  why: "A fixed sleep is too short on a slow machine and wasted time on a fast one, which makes it the classic source of flaky tests"
+  after_fix: "The sleep is deleted and the next line runs at once; it may need a web-first assertion such as `expect(...).toBeVisible()` to wait for the state it relies on"
 fix: [remove]
 ```
 

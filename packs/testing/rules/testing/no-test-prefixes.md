@@ -115,7 +115,10 @@ match:
       - { regex: '^xdescribe$', pattern: $X2 }
       - { regex: '^fit$', pattern: $X3 }
       - { regex: '^fdescribe$', pattern: $X4 }
-message: "Use `$$MATCH`'s `.skip` or `.only` form"
+message:
+  what: "`$$MATCH` is Jasmine's prefix spelling of a skipped or focused test"
+  why: "A one-letter `x` or `f` prefix is easy to miss in review and in a search, so a focused `fit` or `fdescribe` can be committed and silently skip every other test in the file"
+  after_fix: "The name becomes the matching `.skip` or `.only` form; the same test is skipped or focused, so behaviour is unchanged"
 fix:
   - replace: { target: $X0, with: it.skip }
   - replace: { target: $X1, with: test.skip }

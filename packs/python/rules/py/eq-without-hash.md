@@ -40,7 +40,10 @@ match:
   - has:
       field: body
       has: {nthChild: 1, pattern: $FIRST}
-message: Define `__hash__` (or `__hash__ = None` if instances are unhashable on purpose)
+message:
+  what: "This class defines `__eq__` but not `__hash__` (line $$LINE)"
+  why: "Python sets `__hash__` to `None` when a class defines `__eq__` alone, so its instances silently stop working in sets and as dict keys"
+  after_fix: "The fix adds `__hash__ = None`, which only states what Python already does, so behaviour is unchanged; if instances must be hashable, write a real `__hash__` instead"
 fix:
 - insert-before: {target: $FIRST, text: "__hash__ = None\n    "}
 ```

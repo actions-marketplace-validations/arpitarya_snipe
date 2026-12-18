@@ -18,7 +18,10 @@ since: 0.5.0
 match:
   pattern: Object.assign({}, $$$A)
   not: { has: { field: arguments, has: { kind: spread_element } } }
-message: "Use an object spread: `{ ...$$$A }`"
+message:
+  what: "`Object.assign({}, $$$A)` copies into a fresh object with a call instead of a spread"
+  why: "The call form hides that the result is a new object and is harder for type checkers to follow than a spread, which says it directly"
+  after_fix: "`{ ...$$$A }` builds the same new object; it defines properties rather than running setters, so a source with a getter-only property would behave differently"
 fix: "{ ...$$$A }"
 ```
 

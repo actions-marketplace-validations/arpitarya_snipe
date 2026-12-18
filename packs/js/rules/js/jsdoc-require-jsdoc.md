@@ -19,11 +19,15 @@ match:
   any:
     - kind: function_declaration
     - kind: generator_function_declaration
+  has: {field: name, pattern: $NAME}
   not:
     any:
       - follows: {kind: comment, regex: '^/\*\*[^*/]'}
       - inside: {kind: export_statement, follows: {kind: comment, regex: '^/\*\*[^*/]'}}
-message: "Document this function with a `/** … */` block saying what it does"
+message:
+  what: "The function declaration `$NAME` has no JSDoc block directly above it"
+  why: "Function declarations are a module's named operations; without a JSDoc block, hovers and generated docs have nothing to show for `$NAME`"
+  after_fix: "You add a `/** … */` block saying what `$NAME` does, takes and returns; documentation only, no behaviour changes, and the wording is yours to write"
 ```
 
 ## How to fix

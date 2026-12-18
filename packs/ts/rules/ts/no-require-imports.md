@@ -30,7 +30,10 @@ match:
           not: { has: { kind: variable_declarator, nthChild: 2 } }
           inside: { kind: program, stopBy: neighbor }
     - pattern: require($$$ARGS)
-message: "Use `import` instead of `require()`"
+message:
+  what: "`$$MATCH` loads a module with `require`"
+  why: "`require()` is untyped and invisible to TypeScript's module checks, so a wrong path or a misused export is not caught before run time"
+  after_fix: "A top-level `const x = require(...)` becomes an `import`, as a default import, a namespace import or `import x = require()`; they differ in interop and hoisting, so pick one"
 fix:
   choices:
     - label: default import

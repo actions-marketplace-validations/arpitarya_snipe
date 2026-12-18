@@ -31,7 +31,10 @@ match:
         pattern: $F
         not:
           regex: ^(Boolean|String|Number|BigInt|Array|Object|Symbol)$
-message: Wrap `$F` in an arrow function so it gets only the arguments it expects
+message:
+  what: "`$F` is passed by name as an array method's callback"
+  why: "Array methods call the callback with `(element, index, array)`, so a function with optional parameters, like `parseInt`, silently takes the index as an argument and gives wrong results"
+  after_fix: "`(x) => $F(x)` is passed instead, so `$F` receives only the element; if `$F` used the index or the array, it no longer gets them and that code needs a change"
 fix:
 - replace:
     target: $F

@@ -20,7 +20,10 @@ match:
   has: {kind: identifier, pattern: $N}
   follows: {stopBy: end, has: {stopBy: end, kind: identifier, pattern: $N}}
   inside: {kind: block, inside: {kind: function_definition}}
-message: "`$N` is used before this `global` declaration"
+message:
+  what: "`$N` is used in this function before its `global $N` statement"
+  why: "Python forbids using a name before it is declared `global` in the same function, so this is a `SyntaxError` and the whole module fails to import"
+  after_fix: "Move the `global` statement to the top of the function so the declaration comes first; the function's statements are reordered, but the name then refers to the module-level one throughout"
 ```
 
 ## How to fix

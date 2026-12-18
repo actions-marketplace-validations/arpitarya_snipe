@@ -109,9 +109,12 @@ match:
   kind: call_expression
   matches: test-call
   all:
-    - has: { field: arguments, has: { nthChild: 1, kind: string, not: { regex: '@\w' } } }
+    - has: { field: arguments, has: { nthChild: 1, kind: string, pattern: $T, not: { regex: '@\w' } } }
     - not: { has: { field: arguments, has: { kind: object, has: { kind: pair, has: { field: key, regex: '^tag$' } } } } }
-message: "Tag this test"
+message:
+  what: "The test $T carries no tag"
+  why: "Tags select what CI runs (`--grep @smoke`), so a test without one is picked by none of the selections and may never run in a tagged pipeline"
+  after_fix: "Add a `{ tag: \"@name\" }` detail or an `@name` in the title; which tag it belongs under is yours to choose, and the test is then picked by that selection"
 ```
 
 ## How to fix

@@ -24,7 +24,10 @@ match:
     inside:
       any: [{kind: class_body}, {kind: object}]
       has: { kind: method_definition, regex: '^(static\s+)?get\s', has: { field: name, pattern: $N } }
-message: "`$N` can be set but not read; add a getter"
+message:
+  what: "`$N` has a setter but no getter"
+  why: "A property that can be written but not read gives back `undefined` on every read, so the stored value is unreachable and the author almost never meant that"
+  after_fix: "A getter named `$N` that returns the stored value makes the property readable; what it should return is your choice, and nothing else changes"
 ```
 
 ## How to fix

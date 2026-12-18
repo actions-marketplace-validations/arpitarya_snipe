@@ -21,7 +21,10 @@ match:
     kind: call
     nthChild: 1
     has: {field: function, regex: '^(asyncio\.)?(create_task|ensure_future)$'}
-message: "Store this task; a task nobody references can be collected before it runs"
+message:
+  what: "The task this call creates is dropped without being stored (line $$LINE)"
+  why: "The event loop holds only a weak reference to a task, so one nobody stores can be garbage-collected before it finishes and its work silently stops"
+  after_fix: "You keep the task under a name or in a set that lives as long as the work, and await it or discard it when done; the task then runs to completion"
 ```
 
 ## How to fix

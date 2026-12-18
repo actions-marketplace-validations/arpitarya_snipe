@@ -19,7 +19,10 @@ match:
   pattern: time.sleep($T)
   inside: {kind: function_definition, stopBy: {kind: function_definition}, regex: '^async\s'}
   not: {inside: {kind: await}}
-message: "This blocks the event loop; `await asyncio.sleep($T)`"
+message:
+  what: "`time.sleep($T)` in an `async def` blocks the whole event loop"
+  why: "`time.sleep` halts the thread, so for `$T` seconds no other task on the loop runs, while `asyncio.sleep` hands control back"
+  after_fix: "`await asyncio.sleep($T)` waits the same time but lets other tasks run, which changes scheduling; it needs `asyncio` imported"
 fix: "await asyncio.sleep($T)"
 ```
 

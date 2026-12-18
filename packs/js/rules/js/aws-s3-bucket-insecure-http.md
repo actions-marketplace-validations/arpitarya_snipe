@@ -30,7 +30,10 @@ match:
       field: value
       pattern: $V
       regex: ^false$
-message: 'This bucket accepts plain HTTP requests; set `enforceSSL: true`'
+message:
+  what: "`$$MATCH` lets this S3 bucket accept plain HTTP requests"
+  why: "Requests over HTTP are not encrypted, so they can be read and altered by anyone on the network path"
+  after_fix: "The value becomes `true`, adding a bucket policy that denies non-TLS requests; any client still using `http://` will start getting access-denied errors until it moves to HTTPS"
 fix:
 - replace:
     target: $V

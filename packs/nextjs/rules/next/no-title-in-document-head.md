@@ -23,7 +23,10 @@ match:
     stopBy: end
     kind: jsx_element
     has: { field: open_tag, has: { field: name, regex: '^Head$' } }
-message: "Set `<title>` in each page with `next/head`, not in `_document`"
+message:
+  what: "`$$MATCH` is set in `_document`'s `<Head>`"
+  why: "A title in the document applies to every page and cannot change per page, where `next/head` in each page sets its own"
+  after_fix: "You remove the `<title>` here and set it in each page with `next/head`; each page then carries its own title, which you write"
 ```
 
 ## How to fix

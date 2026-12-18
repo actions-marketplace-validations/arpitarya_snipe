@@ -214,6 +214,8 @@ Configuration keys were scattered across six records. The decider asked for one 
 - **Three homes mean three parsers,** and one well-tested resolution order.
 - **Strict validation breaks old configs on a key rename,** so renames ship with a deprecation alias for one minor release.
 
+- **Built 2026-12-16.** `ConfigError` has no constructor with fewer than three parts ([L12](0014_LAW-12-every-message-explains-itself.md) decision 9); config and scope errors say what failed, why and what the suggested action does. (W-200, closed 2026-12-16)
+
 ### Alternatives considered
 
 - **JavaScript config files** (`snipe.config.js`): rejected. They need Node to read (breaking [L6](0008_LAW-6-python-and-node-packages.md) completeness), and executable config isn't deterministic.

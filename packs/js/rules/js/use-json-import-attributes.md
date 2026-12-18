@@ -19,7 +19,10 @@ match:
   all:
     - has: { field: source, kind: string, regex: '\.json["'']$', pattern: $S }
     - not: { has: { kind: import_attribute } }
-message: "Add `with { type: \"json\" }` to this JSON import"
+message:
+  what: "The import of the JSON file `$S` has no `with { type: \"json\" }` attribute"
+  why: "Node.js and browsers refuse to load a JSON module without the attribute, which marks the file as data and not code so a server cannot swap in a script"
+  after_fix: "Adding `with { type: \"json\" }` lets the import load; it needs a runtime and bundler that read import attributes, which older toolchains do not, so check yours"
 fix:
   - insert-after: { target: $S, text: ' with { type: "json" }' }
 ```

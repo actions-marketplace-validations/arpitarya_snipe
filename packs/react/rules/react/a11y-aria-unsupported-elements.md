@@ -20,7 +20,10 @@ match:
   inside:
     any: [{kind: jsx_opening_element}, {kind: jsx_self_closing_element}]
     has: { field: name, regex: '^(base|col|colgroup|head|html|link|meta|noembed|noscript|param|picture|script|source|style|template|title|track)$' }
-message: "This element does not support ARIA; remove `$$MATCH`"
+message:
+  what: "`$$MATCH` sits on an element that cannot carry ARIA"
+  why: "Assistive technology ignores ARIA on elements that are never rendered or have no role, so the attribute does nothing while suggesting it does"
+  after_fix: "Removes the attribute; assistive technology already ignored it, so nothing changes"
 fix: [remove]
 ```
 

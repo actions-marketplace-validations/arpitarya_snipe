@@ -25,7 +25,10 @@ match:
       - kind: arrow_function
       - { kind: function_expression, not: { has: { field: name, regex: "." } } }
       - { kind: class, not: { has: { field: name, regex: "." } } }
-message: "Give the default-exported function or class a name"
+message:
+  what: "This `export default` exports an anonymous function or class (line $$LINE)"
+  why: "An anonymous export shows as `default` or `anonymous` in stack traces and cannot be found or imported by name in editors"
+  after_fix: "You give the function or class a name, such as the file's name in PascalCase; behaviour is unchanged, and importers can keep their own local name. The name is yours to choose"
 ```
 
 ## How to fix

@@ -19,7 +19,10 @@ match:
   inside: {any: [{kind: if_statement}, {kind: elif_clause}, {kind: while_statement}]}
 constraints:
   X: {kind: identifier}
-message: "This condition is always False"
+message:
+  what: "`$X and False` can never be true"
+  why: "The condition is always false, so its branch never runs; the `and False` is usually left over from turning code off while debugging"
+  after_fix: "The condition becomes `False`, which has the same truth value as the old one; `$X` is a plain name, so no call is lost"
 fix: "False"
 ```
 

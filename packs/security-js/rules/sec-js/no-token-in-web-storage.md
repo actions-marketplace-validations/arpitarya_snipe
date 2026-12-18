@@ -26,7 +26,10 @@ match:
     - all:
         - pattern: $S3[$K3] = $V3
         - regex: '(?i)^(window\.)?(localStorage|sessionStorage)\[\s*["''`][^"''`]*(token|jwt|secret|password|credential|auth|session_?id)'
-message: "A credential is kept in web storage, where every script on the page can read it"
+message:
+  what: "A credential is stored in `localStorage` or `sessionStorage` (line $$LINE)"
+  why: "Web storage is readable by every script on the origin, so one XSS bug or one compromised dependency reads the token and uses it from anywhere"
+  after_fix: "You move the token to a server-set `HttpOnly` cookie or keep it in memory; this changes the sign-in flow, and code that reads the token from storage must change with it"
 ```
 
 ## How to fix

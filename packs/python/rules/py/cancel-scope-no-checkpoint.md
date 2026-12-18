@@ -19,14 +19,17 @@ match:
   kind: with_statement
   has:
     kind: with_clause
-    has: {kind: with_item, has: {kind: call, has: {field: function, regex: '^(asyncio\.(timeout|timeout_at)|(trio|anyio)\.(fail_after|fail_at|move_on_after|move_on_at|CancelScope))$'}}}
+    has: {kind: with_item, has: {kind: call, has: {field: function, pattern: $F, regex: '^(asyncio\.(timeout|timeout_at)|(trio|anyio)\.(fail_after|fail_at|move_on_after|move_on_at|CancelScope))$'}}}
   not:
     has:
       field: body
       has:
         stopBy: {any: [{kind: function_definition}, {kind: lambda}]}
         any: [{kind: await}, {kind: for_statement, regex: '^async\s'}, {kind: with_statement, regex: '^async\s'}]
-message: "Nothing in this scope awaits, so its timeout never fires"
+message:
+  what: "The `$F` scope contains no `await`, `async for` or `async with`"
+  why: "A timeout or cancel scope can only cancel at an await point; with none inside, the timeout never fires and the block runs as long as it likes"
+  after_fix: "Moving the awaited calls the timeout should bound into the block makes it fire when they run too long, or you remove the scope; which calls to bound is your decision"
 ```
 
 ## How to fix

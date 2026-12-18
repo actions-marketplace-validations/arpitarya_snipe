@@ -17,9 +17,13 @@ A function is written as a `const` assigned a function expression or arrow, not 
 ```snipe
 match:
   kind: function_declaration
+  has: { field: name, pattern: $NAME }
   not:
     inside: { kind: export_statement }
-message: "Write this function as an expression assigned to a `const`"
+message:
+  what: "`function $NAME` is a declaration, not a `const` assigned a function expression"
+  why: "A declaration is hoisted and can be called above the line that defines it, while an expression exists only once execution reaches it; the mix hides ordering assumptions (a matter of taste)"
+  after_fix: "You write `const $NAME = …`; it is no longer hoisted, so any call above that line now fails and must move, and `this` and `arguments` change if you choose an arrow"
 ```
 
 ## How to fix

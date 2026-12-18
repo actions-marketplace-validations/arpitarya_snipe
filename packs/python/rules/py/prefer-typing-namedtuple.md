@@ -20,7 +20,10 @@ match:
   has: {field: function, regex: '^(collections\.)?namedtuple$'}
 where:
   $$MATCH: {imported-from: collections}
-message: "Declare this as a `typing.NamedTuple` class"
+message:
+  what: "This `namedtuple` call declares its fields without types (line $$LINE)"
+  why: "A class with annotated fields documents the tuple and lets a type checker see each field's type, which `collections.namedtuple` cannot give"
+  after_fix: "Write a `class Point(NamedTuple):` with one annotated attribute per field and import `NamedTuple` from `typing`; you choose each field's type, and the tuple is then checked by type checkers"
 ```
 
 ## How to fix

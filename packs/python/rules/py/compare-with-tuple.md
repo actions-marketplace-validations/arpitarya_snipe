@@ -18,7 +18,10 @@ match:
   pattern: $X == $A or $X == $B
 constraints:
   X: {kind: identifier}
-message: "Write `$X in ($A, $B)`"
+message:
+  what: "`$X` is compared with `$A` and `$B` in two separate `==` tests"
+  why: "The same name is tested twice and joined by `or`, so the accepted values are scattered across the condition instead of listed in one place"
+  after_fix: "`$X in ($A, $B)` lists the accepted values once and gives the same result, since `$X` is a plain name and is evaluated once either way"
 fix: "$X in ($A, $B)"
 ```
 

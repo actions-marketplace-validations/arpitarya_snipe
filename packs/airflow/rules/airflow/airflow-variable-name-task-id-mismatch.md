@@ -44,7 +44,10 @@ match:
         - {kind: import_statement}
         - {kind: import_from_statement}
         regex: ^(import|from)\s+airflow\b
-message: Name the task `"$N"`, like its variable
+message:
+  what: "The variable `$N` holds a task whose `task_id` is another name, `$S`"
+  why: "The Airflow UI, the logs and the run history show the `task_id`, so a reader who sees `$N` in the code cannot find that task by name without reading the call"
+  after_fix: "The `task_id` becomes `\"$N\"`; the task appears under the new name in the UI and its past run history stays under the old `task_id`, so look for anything that refers to it by name"
 fix:
 - replace: {target: $S, with: '"$N"'}
 ```

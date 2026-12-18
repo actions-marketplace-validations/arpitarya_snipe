@@ -34,7 +34,10 @@ match:
       any:
       - pattern: $I += $X
       - pattern: $I -= $X
-message: An equality test as the end condition can be stepped over; use `<` or `>`
+message:
+  what: "The loop ends on an equality test of `$I`, but steps `$I` by `$X`"
+  why: "A step larger than one can jump over the exact end value, so the equality is never true and the loop does not end"
+  after_fix: "You use `<`, `<=`, `>` or `>=` in the direction `$I` moves; the loop then stops at the first value past the end instead of running on"
 ```
 
 ## How to fix

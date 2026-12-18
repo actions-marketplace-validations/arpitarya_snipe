@@ -108,7 +108,10 @@ match:
   kind: expression_statement
   has: { kind: call_expression, has: { field: function, regex: '^jest\.setTimeout$' } }
   inside: { stopBy: end, any: [{ kind: arrow_function }, { kind: function_expression }, { kind: function_declaration }] }
-message: "`jest.setTimeout` applies to the whole file; call it at the top level"
+message:
+  what: "`$$MATCH` sits inside a function or block"
+  why: "`jest.setTimeout` sets the timeout for the whole file wherever it runs, so a call inside a block reads as scoped to that block when it is not"
+  after_fix: "The call moves after the imports, where its file-wide effect is visible; tests above its old position now get the new timeout too, which may change whether a slow test times out"
 fix:
   - move-to: after-imports
 ```

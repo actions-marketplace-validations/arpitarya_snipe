@@ -45,7 +45,10 @@ constraints:
         regex: '(?is)\b(select|insert|update|delete|drop|create|alter|truncate|where|union)\b.*\$\{|\$\{.*\b(select|insert|update|delete|drop|create|alter|truncate|where|union)\b'
       - kind: binary_expression
         regex: '(?is)^\s*["''`]\s*(select|insert|update|delete|drop|create|alter|truncate|with)\b'
-message: "SQL is built from a value here; send the value as a parameter"
+message:
+  what: "`$O` is given SQL built from a template or concatenation"
+  why: "A value spliced into SQL changes the statement itself, so an attacker can read, change or delete data (SQL injection); a placeholder sends the value apart from the statement"
+  after_fix: "You write the statement as a literal with placeholders and pass the values separately; the placeholder style depends on the driver, and a table or column name needs an allow-list instead"
 ```
 
 ## How to fix

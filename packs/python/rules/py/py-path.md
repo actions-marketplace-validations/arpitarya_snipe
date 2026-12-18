@@ -18,7 +18,10 @@ since: 0.5.0
 match:
   kind: call
   has: {field: function, regex: '^py\.path\.local$'}
-message: "Use `pathlib.Path`"
+message:
+  what: "`$$MATCH` builds a path with the `py` library's `py.path.local`"
+  why: "`py.path` belongs to the `py` package, which is no longer developed, while `pathlib` is in the standard library; keeping it ties the code to an extra dependency and a second path API"
+  after_fix: "A `pathlib.Path` replaces it and its methods differ from `py.path.local`'s, so each use of the path object has to be rewritten by hand; the paths it names stay the same"
 ```
 
 ## How to fix

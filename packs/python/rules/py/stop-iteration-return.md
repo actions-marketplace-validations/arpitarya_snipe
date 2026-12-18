@@ -23,7 +23,10 @@ match:
     kind: function_definition
     stopBy: {any: [{kind: function_definition}, {kind: lambda}]}
     has: {field: body, has: {kind: yield, stopBy: {any: [{kind: function_definition}, {kind: lambda}, {kind: class_definition}]}}}
-message: "Return from the generator"
+message:
+  what: "`$$MATCH` is raised inside a generator"
+  why: "Since Python 3.7 (PEP 479) a `StopIteration` raised in a generator is turned into a `RuntimeError`, so the generator crashes instead of ending"
+  after_fix: "The statement becomes `return` (or `return value`), which ends the generator normally; callers that saw the `RuntimeError` now see a clean end"
 fix:
   - replace: {target: $BARE, with: return}
   - replace: {target: $WITH, with: "return $V"}

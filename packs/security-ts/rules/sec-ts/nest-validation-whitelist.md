@@ -23,7 +23,10 @@ match:
             regex: 'whitelist'
 constraints:
   C: { regex: '^ValidationPipe$' }
-message: "`ValidationPipe` is not told to strip fields the DTO does not name"
+message:
+  what: "`$$MATCH` does not strip fields the DTO does not name"
+  why: "Without `whitelist` a request can carry extra fields such as `isAdmin` or `role` that no DTO declares and that the code copies into a model: mass assignment (CWE-915)"
+  after_fix: "It becomes `new $C({ whitelist: true })`; a client that sends fields no DTO names now has them stripped, which can change what an endpoint does"
 fix:
   - replace: "new $C({ whitelist: true })"
 ```

@@ -24,7 +24,10 @@ match:
     - {kind: jsx_self_closing_element}
   - has: {field: name, regex: ^link$}
   - has: {kind: jsx_attribute, regex: ^href=.*fonts\.googleapis\.com}
-message: Load custom fonts with `next/font` or in `_document`, not in a page
+message:
+  what: "`$$MATCH` links a Google Fonts stylesheet from a page"
+  why: "A font linked in one page is loaded only there and re-fetched on navigation, while `next/font` or the document loads it once"
+  after_fix: "You switch to `next/font/google`, or move the link to `pages/_document`; the font is then loaded once for the whole app, and the app's font setup changes"
 ```
 
 ## How to fix

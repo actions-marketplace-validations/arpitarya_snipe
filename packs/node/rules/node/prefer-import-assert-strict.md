@@ -25,7 +25,10 @@ match:
       - all:
           - nthChild: 1
           - inside: { kind: arguments, inside: { kind: call_expression, has: { field: function, regex: ^(require|import)$ } } }
-message: "Import `$$MATCH/strict`; the legacy assertions compare loosely"
+message:
+  what: "`$$MATCH` is the legacy `assert` module, which compares loosely"
+  why: "The legacy `assert.equal` compares with `==`, so `assert.equal(1, \"1\")` passes, while the strict module's assertions do not coerce"
+  after_fix: "`$$MATCH/strict` makes `equal` and `deepEqual` compare with `===` and stricter deep equality; a check that only passed through coercion will now fail, which shows a real mismatch"
 fix: "$$MATCH/strict"
 ```
 

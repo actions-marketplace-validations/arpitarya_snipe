@@ -23,7 +23,10 @@ match:
       not: {regex: '^sys\.platform\s*(==|!=)\s*["'']'}
     - kind: call
       has: {field: function, regex: '^sys\.platform\.\w+$'}
-message: "Test `sys.platform` with `==` or `!=`"
+message:
+  what: "`$$MATCH` tests `sys.platform` in a form type checkers do not evaluate"
+  why: "Type checkers read only `sys.platform == \"...\"` or `!=`; any other test, such as `startswith` or `in`, is not evaluated, so they consider both branches and the stub declares names for platforms that lack them"
+  after_fix: "You rewrite the test as one equality per platform; the checker then picks the right branch, and the run-time meaning stays the same as long as the platforms listed match the old test"
 ```
 
 ## How to fix

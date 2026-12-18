@@ -33,7 +33,10 @@ match:
           pattern: "Object.fromEntries($$$)"
         - kind: new_expression
           has: { field: constructor, regex: '^(Map|URLSearchParams)$' }
-message: "Parse the query with `URLSearchParams`"
+message:
+  what: "The query `$Q` is parsed by hand with `split('&')` and `split('=')`"
+  why: "The manual split does not decode percent escapes or `+`, and cuts a value that itself contains `=`, so it returns wrong keys and values for real query strings"
+  after_fix: "`new URLSearchParams($Q)` parses the query properly; values are now decoded and a value with `=` stays whole, so results differ from the split where it was wrong"
 fix:
   - replace: { target: $PIPE, with: "new URLSearchParams($Q)" }
 ```

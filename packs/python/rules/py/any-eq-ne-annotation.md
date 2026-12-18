@@ -17,7 +17,10 @@ match:
   kind: type
   regex: '^(typing\.)?Any$'
   inside: {kind: typed_parameter, inside: {kind: parameters, inside: {kind: function_definition, has: {field: name, regex: '^__(eq|ne)__$'}}}}
-message: "Annotate `object`"
+message:
+  what: "`$$MATCH` annotates the `other` argument of `__eq__` or `__ne__`"
+  why: "`object` is what the comparison protocol accepts, while `Any` turns type checking off for the argument so a wrong comparison goes unseen"
+  after_fix: "The annotation becomes `object`; runtime behaviour does not change, and the type checker now checks what the method does with `other`"
 fix: "object"
 ```
 

@@ -16,7 +16,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: datetime.datetime.utcnow()
-message: "Use `datetime.datetime.now(datetime.timezone.utc)`"
+message:
+  what: "`$$MATCH` returns a naive datetime holding UTC"
+  why: "The result carries no zone and most code then treats it as local time, so it is off by the machine's offset; the function is also deprecated"
+  after_fix: "`datetime.datetime.now(datetime.timezone.utc)` returns the same instant as an aware UTC datetime; comparisons with naive datetimes now raise `TypeError` and need updating"
 fix: "datetime.datetime.now(datetime.timezone.utc)"
 ```
 

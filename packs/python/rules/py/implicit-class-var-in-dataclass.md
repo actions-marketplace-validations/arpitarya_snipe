@@ -21,7 +21,10 @@ match:
     - not: {has: {field: type, kind: type}}
     - has: {field: left, kind: identifier, not: {regex: '^_'}}
     - inside: {kind: expression_statement, inside: {kind: block, inside: {kind: class_definition, inside: {kind: decorated_definition, has: {kind: decorator, regex: '^@(dataclasses\.)?dataclass\b'}}}}}
-message: "This is a class attribute, not a field; annotate it (or mark it `ClassVar`)"
+message:
+  what: "This unannotated assignment in a dataclass is a class attribute, not a field (line $$LINE)"
+  why: "Without an annotation it is missing from `__init__`, `__eq__` and `__repr__`, which is rarely what was meant"
+  after_fix: "You add a type annotation to make it a field, or `ClassVar[...]` if it is meant to be shared; as a field it joins `__init__`, comparison and `repr`"
 ```
 
 ## How to fix

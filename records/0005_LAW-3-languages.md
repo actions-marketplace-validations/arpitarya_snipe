@@ -122,6 +122,10 @@ Real repos mix a JS/TS front end, Python services, config files and docs. A lint
 
 - **The fix ladder over the L3 matrix (W-156, 2026-11-05).** The `fixtures/l3` rules that are `manual` name their exception (`fix_exception: value`), as [L4](0006_LAW-4-every-rule-has-a-fix.md) decision 5 now requires of every rule, and `crates/snipe-cli/tests/laws.rs` checks decision 8's fields — a `suggest` finding's edits or choices, a `manual` one's steps and exception — over the matrix; the text-config tests' rules carry one too.
 
+- **Built 2026-12-16.** `crates/snipe-cli/tests/laws.rs` gained the L12 and L13 cases; no language was added or removed. (W-200, W-202, 2026-12-16)
+
+- **Built 2026-12-18.** The `fixtures/l3` rules carry the three parts of [L12](0014_LAW-12-every-message-explains-itself.md); no language was added or removed. (W-201, 2026-12-18)
+
 ### Alternatives considered
 
 - **JS/TS only, with Python left to Ruff:** rejected. Two tools and two rule formats, and agents have to learn both.

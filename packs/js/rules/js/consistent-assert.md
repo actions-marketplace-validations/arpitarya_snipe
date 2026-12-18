@@ -19,7 +19,10 @@ match:
   has: { field: function, kind: identifier, regex: '^assert$', pattern: $F }
 where:
   $F: { imported-from: [assert, "node:assert", "assert/strict", "node:assert/strict"] }
-message: "Call `assert.ok(...)` rather than `assert(...)`"
+message:
+  what: "`$F(...)` calls the `assert` module as a bare function"
+  why: "A bare `assert(x)` checks the same thing as `assert.ok(x)` but hides which assertion it is, so the code reads less clearly than its siblings that name their method"
+  after_fix: "The call becomes `assert.ok(...)`; it does the same check with the same message, so behaviour is unchanged"
 fix:
   - replace: { target: $F, with: "assert.ok" }
 ```

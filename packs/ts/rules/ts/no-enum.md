@@ -17,8 +17,12 @@ An `enum` (a `const enum` too) is not declared; an object with `as const` and a 
 ```snipe
 match:
   kind: enum_declaration
+  has: { field: name, pattern: $N }
   not: { inside: { stopBy: end, kind: ambient_declaration } }
-message: "Use an object `as const` and a union type instead of an `enum`"
+message:
+  what: "`enum $N` emits runtime code TypeScript alone understands"
+  why: "An enum has a runtime shape: it emits code, cannot be erased, and does not work under `erasableSyntaxOnly` or in a runtime that strips types"
+  after_fix: "Rewrite `$N` as an object `as const` and a union of its values; it then erases cleanly, but every use of the enum changes with it"
 ```
 
 ## How to fix

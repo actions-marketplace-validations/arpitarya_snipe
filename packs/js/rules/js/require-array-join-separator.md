@@ -15,7 +15,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: "$A.join()"
-message: "Pass the separator to `.join()`"
+message:
+  what: "`$A.join()` relies on the default comma separator"
+  why: "The default comma is easy to forget and looks like a mistake, so a reader cannot tell whether a comma was meant"
+  after_fix: "`$A.join(\",\")` states the separator that was used all along; the result is identical"
 fix: "$A.join(\",\")"
 ```
 

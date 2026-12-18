@@ -38,7 +38,10 @@ match:
 transform:
   U: { replace: { source: $N, replace: '^(_*).*$', by: '$1' } }
   S: { convert: { source: $N, toCase: snakeCase } }
-message: "Name the variable in lowercase: `$U$S`"
+message:
+  what: "Local variable `$N` has a capital letter"
+  why: "PEP 8 names variables in lowercase; capitals inside a function read as a class or a module constant, which misleads anyone scanning the code"
+  after_fix: "The local and its uses in the function are renamed to `$U$S`; code that reaches the name through `locals()` or `eval` would not follow the rename"
 fix:
   - rename-symbol-local: {target: $N, to: $U$S}
 ```

@@ -31,7 +31,10 @@ match:
       has: { field: name, regex: ^constructor$ }
       stopBy: end
   inside: { kind: class_body, stopBy: end }
-message: "Assigning to `this.state` doesn't re-render; call `this.setState`"
+message:
+  what: "`this.state` is assigned to directly outside the constructor (line $$LINE)"
+  why: "A direct assignment does not tell React the state changed, so nothing re-renders, and a later `setState` may overwrite the silent change"
+  after_fix: "A plain `this.state.k = e` becomes `this.setState({ k: e })`, which re-renders; it is batched, so confirm nothing reads the new value on the very next line, and use the updater form when the value depends on the old state"
 fix: "this.setState({ $K: $E })"
 ```
 

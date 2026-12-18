@@ -18,7 +18,10 @@ match:
   all:
   - has: {field: function, regex: ^print$}
   - has: {field: arguments, regex: ^\(\s*(""|'')\s*\)$}
-message: Write `print()`
+message:
+  what: "`$$MATCH` passes an empty string to `print`"
+  why: "An empty string adds nothing to the newline `print()` already writes, so the argument is noise"
+  after_fix: "`print()` replaces it and writes the same blank line"
 fix: print()
 ```
 

@@ -18,7 +18,10 @@ match:
   pattern: "lambda $X: $X[$K]"
 constraints:
   K: {any: [{kind: integer}, {kind: string}]}
-message: "Use `operator.itemgetter($K)`"
+message:
+  what: "`lambda $X: $X[$K]` only indexes its argument with `$K`"
+  why: "`operator.itemgetter` says that this is all the function does, and it is implemented in C, so it runs faster than a Python lambda"
+  after_fix: "`operator.itemgetter($K)` returns the same item; `operator` has to be imported, and the function's name in tracebacks changes from `<lambda>`"
 fix: "operator.itemgetter($K)"
 ```
 

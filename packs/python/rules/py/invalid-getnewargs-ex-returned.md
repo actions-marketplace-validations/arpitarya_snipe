@@ -17,12 +17,15 @@ since: 0.5.0
 ```snipe
 match:
   kind: return_statement
-  has: {nthChild: 1, any: [{kind: string, not: {has: {kind: interpolation}}}, {kind: integer}, {kind: float}, {kind: none}, {kind: list}, {kind: dictionary}]}
+  has: {nthChild: 1, pattern: $R, any: [{kind: string, not: {has: {kind: interpolation}}}, {kind: integer}, {kind: float}, {kind: none}, {kind: list}, {kind: dictionary}]}
   inside:
     kind: function_definition
     stopBy: {any: [{kind: function_definition}, {kind: lambda}]}
     has: {field: name, regex: '^__getnewargs_ex__$'}
-message: "`__getnewargs_ex__` must return a (tuple, dict) pair"
+message:
+  what: "`__getnewargs_ex__` is made to return the literal `$R`, which is not a (tuple, dict) pair"
+  why: "`pickle` and `copy` call `__getnewargs_ex__` and raise `TypeError` unless it returns a (tuple, dict) pair, so the object cannot be pickled or copied"
+  after_fix: "Return a (tuple, dict) pair, positional arguments then keyword arguments; what they hold is yours to decide, and pickling then works"
 ```
 
 ## How to fix

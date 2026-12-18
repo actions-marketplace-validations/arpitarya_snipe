@@ -18,8 +18,11 @@ The result of a method that returns a new value without changing its receiver (`
 
 match:
   kind: expression_statement
-  has: { kind: call_expression, has: { field: function, kind: member_expression, has: { field: property, regex: '^(map|filter|slice|concat|flat|flatMap|toSorted|toReversed|toSpliced|with|trim|trimStart|trimEnd|toUpperCase|toLowerCase|padStart|padEnd|replace|replaceAll|substring|repeat|normalize|at|includes|indexOf|some|every|find|findIndex)$' } } }
-message: "This method changes nothing and its result is thrown away"
+  has: { kind: call_expression, has: { field: function, kind: member_expression, has: { field: property, pattern: $M, regex: '^(map|filter|slice|concat|flat|flatMap|toSorted|toReversed|toSpliced|with|trim|trimStart|trimEnd|toUpperCase|toLowerCase|padStart|padEnd|replace|replaceAll|substring|repeat|normalize|at|includes|indexOf|some|every|find|findIndex)$' } } }
+message:
+  what: "`.$M()` is called as a statement and its returned value is dropped"
+  why: "This method returns a new value and leaves the original unchanged, so the call has no effect; the author most likely expected it to change the value in place"
+  after_fix: "You decide where the result should go, such as a new variable or back into the original; the code then uses the changed value, which it did not before"
 ```
 
 ## How to fix

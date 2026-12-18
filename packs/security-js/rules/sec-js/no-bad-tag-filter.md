@@ -18,7 +18,10 @@ match:
   all:
     - pattern: $S.replace($RE, $R)
     - regex: '\.replace\(\s*/<\\?/?[A-Za-z\[(]'
-message: "A regular expression cannot reliably remove HTML tags"
+message:
+  what: "`$$MATCH` removes HTML tags with a regular expression"
+  why: "HTML is not regular: `<script >`, `<SCRIPT>`, `<scr<script>ipt>` and tags split across lines slip past the pattern and what is left still runs (XSS)"
+  after_fix: "You choose between escaping, which shows the markup as text, and a sanitizer such as `DOMPurify`, which keeps safe markup and needs an import; the output of either differs from the regex's"
 fix:
   choices:
     - label: escape

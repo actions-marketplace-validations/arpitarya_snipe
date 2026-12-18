@@ -19,8 +19,12 @@ match:
   kind: keyword_argument
   has: {field: name, regex: '^preexec_fn$'}
   not: {has: {field: value, kind: none}}
+  all: [{has: {field: value, pattern: $V}}]
   inside: {kind: argument_list, inside: {kind: call, has: {field: function, regex: '^subprocess\.(Popen|run|call|check_call|check_output)$'}}}
-message: "`preexec_fn` is not thread-safe; use `start_new_session`, `process_group` or `user`"
+message:
+  what: "`preexec_fn=$V` runs Python code in the child between fork and exec"
+  why: "It is not safe with threads and can deadlock the child process, which is why the newer keyword arguments exist"
+  after_fix: "You replace it with the keyword that does what the function did (`start_new_session`, `process_group`, `user` or `umask`); the child is started without running Python code in it, so what the function did has to map onto one of those"
 ```
 
 ## How to fix

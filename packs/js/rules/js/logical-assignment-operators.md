@@ -22,7 +22,10 @@ match:
     - pattern: $A = $A ?? $B
   has: { field: left, any: [{kind: identifier}, {kind: member_expression}] }
   all: [{ has: { field: right, has: { field: operator, pattern: $$OP } } }]
-message: "Use a logical assignment (`||=`, `&&=` or `??=`)"
+message:
+  what: "`$A = $A $OP …` reads and writes `$A` in full where a logical assignment would do"
+  why: "The long form names `$A` twice and always assigns it, even when the value does not change; the short form names it once and assigns only when needed"
+  after_fix: "`$A $OP= …` replaces it with the same result; the assignment now runs only when needed, so a setter or proxy on `$A` is no longer called when the value is already set"
 fix: "$A $OP= $B"
 ```
 

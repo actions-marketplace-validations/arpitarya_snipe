@@ -110,7 +110,10 @@ match:
   any:
     - inside: { kind: pair, field: value, has: { field: key, regex: '^timeout$' } }
     - inside: { kind: arguments, inside: { kind: call_expression, has: { field: function, regex: '(^test\.setTimeout|\.waitForTimeout|\.setDefaultTimeout|\.setDefaultNavigationTimeout)$' } } }
-message: "Name this timeout"
+message:
+  what: "`$$MATCH` is a bare number used as a timeout"
+  why: "A bare number says nothing about why that wait is the right length, and the same value repeated in several places drifts apart"
+  after_fix: "A named constant (`const SLOW_API_MS = 10_000`) holds the value in one place; the wait is unchanged, but you choose the name and where it lives"
 ```
 
 ## How to fix

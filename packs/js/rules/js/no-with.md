@@ -18,7 +18,11 @@ is an error in strict code.
 ```snipe
 match:
   kind: with_statement
-message: "`with` makes every name inside it ambiguous"
+  has: { field: object, pattern: $OBJ }
+message:
+  what: "`with $OBJ` makes every name inside the block ambiguous"
+  why: "With `with`, a reader cannot tell which names are properties and which are variables, and it is an error in strict mode"
+  after_fix: "You write each property used inside as `object.property` and remove the `with`; every name then has one clear meaning and the code runs in strict mode"
 ```
 
 ## How to fix

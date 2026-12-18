@@ -27,11 +27,15 @@ match:
             has:
               kind: dictionary_splat
               regex: '^\*\*\s*(self\.)?request\.(POST|GET|data|json|form|args|values|query_params)\b'
+              pattern: $SP
     - all:
         - { kind: assignment }
         - { has: { field: left, regex: '^fields$' } }
-        - { has: { field: right, regex: '^[''"]__all__[''"]$' } }
-message: 'The client chooses which fields are set; list the fields'
+        - { has: { field: right, regex: '^[''"]__all__[''"]$', pattern: $SP } }
+message:
+  what: "`$SP` lets the request choose which model fields are set"
+  why: "The client picks the columns, so it can set `is_staff`, `owner_id` or a price that it was never meant to touch (CWE-915)"
+  after_fix: "List the allowed fields or build the model from named values and mark server-only fields read-only; you decide the list, and any extra field a client sends is then ignored or refused"
 ```
 
 ## How to fix

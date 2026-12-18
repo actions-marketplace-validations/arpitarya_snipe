@@ -107,7 +107,10 @@ utils:
 match:
   kind: comment
   regex: '^(//|/\*)\s*(x|f)?(describe|it|test)(\.\w+)*\s*\('
-message: "A test is commented out"
+message:
+  what: "A test, `describe` or hook has been commented out (line $$LINE)"
+  why: "The runner and its reports never see a commented-out test, so the coverage it gave is lost without a trace and nothing reminds anyone it is missing"
+  after_fix: "The suggested edit deletes the comment, so the test is gone for good; restoring it instead (as `test.skip` if it cannot pass yet) keeps it in the report, but a restored test may fail"
 fix: [remove]
 ```
 

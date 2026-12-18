@@ -24,7 +24,10 @@ match:
     - all:
         - pattern: "new URLSearchParams($U.href)"
         - has: { field: arguments, has: { nthChild: 1, has: { field: property, pattern: $HREF } } }
-message: "`URLSearchParams` takes the query, not the whole URL"
+message:
+  what: "`$$MATCH` gives `URLSearchParams` a whole URL instead of a query string"
+  why: "`URLSearchParams` parses a query, so a full URL puts the scheme, host and path into the name of the first parameter, and that parameter is silently lost under a name nobody asks for"
+  after_fix: "A literal URL becomes `new URL(...).searchParams` and a `.href` becomes `.search`; the parameters are then the real query, but the result is no longer the same object, since `searchParams` is live and a copy from `.search` is not"
 fix:
   - replace: { target: $W1, with: "new URL($S).searchParams" }
   - replace: { target: $HREF, with: search }

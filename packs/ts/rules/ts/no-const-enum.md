@@ -15,7 +15,10 @@ An enum is declared without `const`.
 ```snipe
 match:
   pattern: "const enum $NAME { $$$BODY }"
-message: "Declare `$NAME` as a plain `enum`; a `const enum` breaks under isolated modules"
+message:
+  what: "`const enum $NAME` is erased at compile time"
+  why: "A `const enum` is inlined and erased, which breaks under `isolatedModules` (Babel, esbuild, SWC) and across package boundaries where the enum's source is not compiled together"
+  after_fix: "`$NAME` becomes a plain `enum` with the same members; it now exists at run time, so it adds a little emitted code but works under every compiler"
 fix: "enum $NAME { $$$BODY }"
 ```
 

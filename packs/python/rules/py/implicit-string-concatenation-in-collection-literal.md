@@ -16,7 +16,10 @@ Two adjacent string literals inside a list, tuple or set literal are wrapped in 
 match:
   kind: concatenated_string
   inside: {any: [{kind: list}, {kind: set}, {kind: tuple}]}
-message: "Parenthesize this, or add the missing comma"
+message:
+  what: "Two adjacent string literals sit inside a list, tuple or set literal (line $$LINE)"
+  why: "Unwrapped, they read like a missing comma, which they usually are, and the collection then has one item fewer than it looks"
+  after_fix: "Parentheses go around the pair, so the joined string is plainly one item and the value is the same; if a comma was missing, add it instead"
 fix: "($$MATCH)"
 ```
 

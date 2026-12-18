@@ -42,7 +42,10 @@ match:
         - has: { field: left, pattern: $NRX }
     - has: { field: left, regex: '^(Number\.)?NaN$' }
     - has: { field: right, regex: '^(Number\.)?NaN$' }
-message: "Nothing equals NaN, not even NaN; use Number.isNaN(x)"
+message:
+  what: "This comparison with `NaN` has a fixed result and cannot test for it (line $$LINE)"
+  why: "`NaN` is not equal to anything, itself included, so `x === NaN` is always false and `x !== NaN` always true, and the branch that depends on it never runs as intended"
+  after_fix: "`Number.isNaN(x)` (or `!Number.isNaN(x)`) really tests for `NaN`, so the branch that never ran can now run; that is a change of behaviour by design, so check that branch is the one meant"
 fix:
   - replace: { target: $PLN, with: "Number.isNaN($PLX)" }
   - replace: { target: $PRN, with: "Number.isNaN($PRX)" }

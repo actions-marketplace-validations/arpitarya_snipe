@@ -45,7 +45,10 @@ match:
       - all: [{ not: { regex: ^async } }, { not: { has: { kind: type_annotation } } }, { has: { field: parameters, pattern: $P } }, { has: { field: body, pattern: $B } }, { pattern: $PLAIN }]
       - all: [{ regex: ^async }, { not: { has: { kind: type_annotation } } }, { has: { field: parameters, pattern: $P } }, { has: { field: body, pattern: $B } }, { pattern: $ASYNC }]
       - regex: ''
-message: Use an arrow function for this callback
+message:
+  what: "This anonymous `function` callback does not use its own `this`, `arguments` or `super` (line $$LINE)"
+  why: "A `function` expression gets its own `this`, so a reader has to check the body to learn it is unused, and it can be called with `new`; an arrow function is shorter and cannot be rebound"
+  after_fix: "An arrow function with the same parameters and body replaces it; because an arrow has no `prototype` and cannot be called with `new`, check that the callee does not rely on either, and a function with type parameters has to be rewritten by hand"
 fix:
   - replace: { target: $TYPED, with: "$P$R => $B" }
   - replace: { target: $PLAIN, with: "$P => $B" }

@@ -23,7 +23,10 @@ match:
       inside:
         kind: call
         has: {field: function, regex: ^subprocess\.(run|Popen|call|check_call|check_output)$}
-message: Write `text=$V`
+message:
+  what: "`universal_newlines=$V` is the legacy name of the `text` option of `subprocess`"
+  why: "`text` was added in Python 3.7 as the clearer name for the same option; `universal_newlines` says nothing about decoding the output to `str`"
+  after_fix: "The keyword is renamed to `text=$V`; the option does the same thing, so behaviour does not change"
 fix: text=$V
 ```
 

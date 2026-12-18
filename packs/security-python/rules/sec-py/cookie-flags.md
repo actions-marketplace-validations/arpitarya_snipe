@@ -19,6 +19,7 @@ match:
   any:
     - all:
         - { pattern: '$R.set_cookie($$$A)' }
+        - { has: { field: function, pattern: $FN } }
         - not:
             has:
               field: arguments
@@ -33,7 +34,7 @@ match:
               has: { kind: keyword_argument, has: { field: name, regex: '^samesite$' } }
     - all:
         - { kind: call }
-        - { has: { field: function, regex: '\.set_cookie$' } }
+        - { has: { field: function, regex: '\.set_cookie$', pattern: $FN } }
         - any:
             - not:
                 has:
@@ -62,7 +63,10 @@ match:
                 has:
                   kind: keyword_argument
                   all: [{ has: { field: name, regex: '^httponly$' } }, { has: { field: value, kind: 'false' } }]
-message: 'This cookie is missing `Secure`, `HttpOnly` or `SameSite`'
+message:
+  what: "`$FN` sets a cookie without `Secure`, `HttpOnly` or `SameSite`, or with one of them switched off"
+  why: "Without `Secure` the cookie travels over plain HTTP, without `HttpOnly` a script on the page can read it, and without `SameSite` other sites can make the browser send it along (CWE-614, CWE-1004)"
+  after_fix: "Adds `secure=True, httponly=True, samesite=\"Lax\"`; the cookie is no longer set over plain HTTP in development, and a script that reads it on purpose stops seeing it"
 fix: '$R.set_cookie($$$A, secure=True, httponly=True, samesite="Lax")'
 ```
 

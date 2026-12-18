@@ -18,7 +18,10 @@ Components are not made with `createReactClass` or `React.createClass`.
 match:
   kind: call_expression
   has: { field: function, regex: '^(createReactClass|React\.createClass|createClass)$' }
-message: "Write this component as a function or a class"
+message:
+  what: "A component is made with `createReactClass` or `React.createClass` (line $$LINE)"
+  why: "`createReactClass` is a legacy package; classes and functions are what React documents and optimises, and the old factory brings mixins and autobinding that no longer exist"
+  after_fix: "You rewrite the component as a function or a `Component` class, replacing mixins and autobinding by hand; it renders the same once those are accounted for"
 ```
 
 ## How to fix

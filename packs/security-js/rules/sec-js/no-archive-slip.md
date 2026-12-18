@@ -37,7 +37,10 @@ match:
 constraints:
   FS: { regex: '^(fs|fsp|fsPromises|fs\.promises|fse|fsExtra)$' }
   P: { regex: '\b(entry|zipEntry|header|file|item|member)\.(path|fileName|entryName|name|filename)\b|\bentry\.entryName\b' }
-message: "An archive entry's own name chooses where this file is written"
+message:
+  what: "`$P` from the archive entry chooses where `$FS` writes the file"
+  why: "An entry named `../../etc/cron.d/x` or an absolute path writes outside the folder the code meant to unpack into (zip-slip), so a crafted archive can overwrite files anywhere the process can write"
+  after_fix: "You resolve the entry path against the target folder and reject entries that leave it, and decide whether to skip, stop or report; archives that rely on such paths no longer unpack"
 ```
 
 ## How to fix

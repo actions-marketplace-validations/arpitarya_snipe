@@ -40,7 +40,10 @@ match:
     kind: program
     stopBy: end
     has: {kind: import_statement, regex: 'from\s*["'']next/script["'']'}
-message: Give this inline `<Script>` an `id`
+message:
+  what: "An inline `<Script>` has no `id` attribute (line $$LINE)"
+  why: "Next.js uses the `id` to track and de-duplicate an inline script, so without it the script can run more than once"
+  after_fix: "You give the `<Script>` a unique `id` of your choosing; afterwards Next.js runs the inline script once however often the component renders"
 ```
 
 ## How to fix

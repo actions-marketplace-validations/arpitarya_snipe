@@ -17,7 +17,10 @@ match:
   kind: assignment
   pattern: '$N: Final[Literal[$V]] = $V'
   has: {field: type, pattern: $T}
-message: "Write `Final` alone"
+message:
+  what: "`$N` is annotated `$T` and assigned the same literal `$V`"
+  why: "`Final` with a literal value already gives the variable that literal type, so the annotation repeats the value and has to be edited together with it"
+  after_fix: "The annotation becomes `Final`, and type checkers infer the same literal type from the value"
 fix:
   - replace: {target: $T, with: Final}
 ```

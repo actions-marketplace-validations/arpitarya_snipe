@@ -21,7 +21,10 @@ match:
     - pattern: "cy.pause();"
     - pattern: "cy.debug();"
     - pattern: "await page.pause();"
-message: "Remove this debugging command"
+message:
+  what: "`$$MATCH` is a pause or debug command left in a UI test"
+  why: "`cy.pause()`, `cy.debug()` and `page.pause()` stop the run so a person can step through it, so a suite that still has one hangs in CI"
+  after_fix: "The line is deleted, so the test runs through unattended; layout only apart from no longer pausing, and nothing else in the test changes"
 fix:
   - remove
 ```

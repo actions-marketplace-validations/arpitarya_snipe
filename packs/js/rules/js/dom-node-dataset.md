@@ -39,7 +39,10 @@ match:
 transform:
   N: { substring: { source: $K, startChar: 6, endChar: -1 } }
   C: { convert: { source: $N, toCase: camelCase, separatedBy: [dash] } }
-message: Read and write `data-*` attributes through `.dataset`
+message:
+  what: "`$O` reads or writes the attribute `$K` with an attribute method"
+  why: "`dataset` maps `data-user-id` to `userId` and back and reads as plain property access, while the attribute methods repeat the full attribute name in a string"
+  after_fix: "The call becomes `$O.dataset` access, with `delete` or `in` for remove and has; a missing value is then `undefined` where `getAttribute` gave `null`, so check the code that tests the result"
 fix:
   - replace: { target: $SET, with: "$O.dataset.$C = $V" }
   - replace: { target: $GET, with: "$O.dataset.$C" }

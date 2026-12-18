@@ -22,7 +22,10 @@ match:
     - inside: {kind: typed_parameter, not: {has: {any: [{kind: list_splat_pattern}, {kind: dictionary_splat_pattern}]}}, inside: {kind: parameters, inside: {kind: function_definition}}}
     - inside: {kind: typed_default_parameter, inside: {kind: parameters, inside: {kind: function_definition}}}
     - inside: {kind: function_definition, field: return_type}
-message: "Name the type instead of `Any`"
+message:
+  what: "`$$MATCH` in a function signature switches off type checking for the value"
+  why: "Anything typed `Any` is accepted and returns anything, so every use of the value passes the type checker and mistakes surface only at runtime"
+  after_fix: "Name the real type, `object` if it can be anything, or a `TypeVar` if the value is passed through; the checker then flags wrong calls and uses, and runtime behaviour is unchanged"
 ```
 
 ## How to fix

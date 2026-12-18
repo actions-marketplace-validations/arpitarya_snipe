@@ -18,7 +18,10 @@ It needs every file's words at once, so it is a project rule: the engine reads e
 ```snipe
 graph:
   terms: inconsistent
-message: "a word the project spells another way more often"
+message:
+  what: "A word is spelled one way here and another way elsewhere in the project (line $$LINE)"
+  why: "One word written two ways reads as two voices, and a search for one spelling misses every use of the other"
+  after_fix: "`snipe fix --unsafe` writes the spelling the project uses most, in the word's case, and only that word changes; a quotation or a proper name may be right as it is, so review the diff"
 fix:
   do: [respell]
 ```

@@ -20,7 +20,10 @@ match:
   has: { field: arguments, has: { kind: template_string, has: { kind: template_substitution } } }
 constraints:
   M: { regex: '^(toMatchInlineSnapshot|toThrowErrorMatchingInlineSnapshot)$' }
-message: "An inline snapshot is literal text; remove the interpolation"
+message:
+  what: "The template given to `$M` contains `${…}`"
+  why: "The test runner writes and compares the snapshot as literal text, so an interpolation is overwritten or fails to match the next time snapshots are updated"
+  after_fix: "You write the value into the snapshot as plain text, or check the dynamic part with a separate assertion; the snapshot then stays stable across updates"
 ```
 
 ## How to fix

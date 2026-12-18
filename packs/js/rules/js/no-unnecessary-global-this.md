@@ -25,7 +25,10 @@ match:
       - inside: { kind: unary_expression, regex: '^(typeof|delete)\b' }
       - inside: { kind: parenthesized_expression, inside: { kind: if_statement } }
       - has: { kind: optional_chain }
-message: "Read `$G` directly"
+message:
+  what: "`globalThis.$G` reads the built-in `$G` through `globalThis`"
+  why: "Built-in globals such as `$G` always exist, so the prefix adds nothing to the read and makes the line longer than it needs to be"
+  after_fix: "`$G` is read directly; the value is the same unless a local variable named `$G` is in scope, which would then be read instead, so check for one before accepting"
 fix: "$G"
 ```
 

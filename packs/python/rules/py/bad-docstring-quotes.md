@@ -20,7 +20,10 @@ match:
   has: {kind: string_content, pattern: $C, not: {regex: '"'}}
   not: {has: {kind: escape_sequence}}
   inside: {kind: expression_statement, nthChild: 1, inside: {kind: block, inside: {any: [{kind: function_definition}, {kind: class_definition}]}}}
-message: "Use triple double quotes"
+message:
+  what: "This docstring is delimited with `'''` rather than `\"\"\"` (line $$LINE)"
+  why: "PEP 257 asks for `\"\"\"` on every docstring, so a mix of quoting styles makes docstrings harder to find and to search for"
+  after_fix: "The delimiters become `\"\"\"`; the text is unchanged, and the fix applies only when it holds no double quote that would end it early"
 fix: '"""$C"""'
 ```
 

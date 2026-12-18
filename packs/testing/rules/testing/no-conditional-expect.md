@@ -112,7 +112,10 @@ match:
     stopBy: end
     any: [{ kind: if_statement }, { kind: switch_statement }, { kind: catch_clause }, { kind: ternary_expression }, { kind: binary_expression, regex: '&&|\|\||\?\?' }]
     inside: { stopBy: end, matches: test-fn }
-message: "This `expect` may not run: it is inside a condition"
+message:
+  what: "`$$MATCH` is inside a condition, so it may never run"
+  why: "If the condition is false the `expect` never runs, so the test passes while checking nothing; an assertion inside a `catch` also passes when nothing is thrown"
+  after_fix: "Split the test or fix its setup so the assertion always runs, and for an expected error use `toThrow()` or `rejects`; the test then fails when the behaviour is wrong instead of passing silently"
 ```
 
 ## How to fix

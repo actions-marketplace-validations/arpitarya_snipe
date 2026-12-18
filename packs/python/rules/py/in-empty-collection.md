@@ -18,7 +18,10 @@ since: 0.5.0
 match:
   kind: comparison_operator
   regex: '\s(not\s+)?in\s+(\[\s*\]|\(\s*\)|\{\s*\}|""|''''|set\(\s*\)|list\(\s*\)|dict\(\s*\)|tuple\(\s*\))$'
-message: "Membership in an empty collection is constant"
+message:
+  what: "`$$MATCH` tests membership in an empty literal"
+  why: "Nothing is ever in an empty collection, so the test is always False (always True with `not in`) and the branch it guards either never runs or always runs; the collection was probably meant to hold something"
+  after_fix: "Fill in the collection that was meant, or delete the test; the condition then depends on real values instead of being fixed in advance"
 ```
 
 ## How to fix

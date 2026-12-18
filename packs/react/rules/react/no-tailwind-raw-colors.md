@@ -23,7 +23,10 @@ match:
         stopBy: end
         any: [{ kind: string }, { kind: template_string }]
         regex: "[\\s\\\"'`:!-](bg|text|border|border-[xytrblse]|ring|ring-offset|outline|fill|stroke|from|via|to|decoration|divide|accent|caret|shadow|placeholder)-(slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-(50|[1-9]00|950)(/[0-9]{1,3})?[\\s\\\"'`]"
-message: "Use a theme token instead of a raw palette colour"
+message:
+  what: "A class string uses a raw Tailwind palette colour with a shade (line $$LINE)"
+  why: "A raw palette colour bypasses the theme, so dark mode, branding and contrast changes have to be made at every use instead of once in the token"
+  after_fix: "You swap it for the project's token (such as `bg-primary`), which you choose; the colour then follows the theme and changes in one place"
 ```
 
 ## How to fix

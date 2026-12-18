@@ -25,13 +25,19 @@ utils:
         - has: { field: declaration, any: [{ kind: type_alias_declaration }, { kind: interface_declaration }] }
 match:
   matches: named
+  pattern: $E
   not:
     any:
       - follows: { stopBy: end, kind: export_statement }
       - precedes: { stopBy: end, kind: export_statement }
       - has: { field: declaration, kind: lexical_declaration, has: { kind: variable_declarator, nthChild: 2 } }
       - has: { kind: export_clause, has: { kind: export_specifier, nthChild: 2 } }
-message: "The module's only export can be its default"
+transform:
+  HEAD: { replace: { source: $E, replace: '(?s)^(export\s*\{[^}]*\}|[^{=;]*?)\s*(?:[{=;].*)?$', by: '$1' } }
+message:
+  what: "`$HEAD` is the module's only export, yet it is not the default"
+  why: "A one-export module reads most naturally with a default import, and a project that picks this style expects it"
+  after_fix: "You write `export default` and change `import { x }` to `import x` at each use; every importer must change with it"
 ```
 
 ## How to fix

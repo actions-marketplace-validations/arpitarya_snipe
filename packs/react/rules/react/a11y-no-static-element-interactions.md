@@ -20,13 +20,16 @@ match:
   - any:
     - {kind: jsx_opening_element}
     - {kind: jsx_self_closing_element}
-  - has: {field: name, regex: ^(div|span)$}
+  - has: {field: name, regex: ^(div|span)$, pattern: $EL}
   - has: {kind: jsx_attribute, regex: ^(onClick|onMouseDown|onMouseUp|onKeyPress|onKeyDown|onKeyUp)=}
   - not:
       has: {kind: jsx_attribute, regex: '^role\b|^aria-hidden(=(["'']true|\{\s*true)|$)'}
   - not:
       has: {kind: jsx_expression}
-message: Give this element a role, or use a `<button>`
+message:
+  what: "`<$EL>` handles click or key events but has no `role`"
+  why: "Without a role, assistive technology announces nothing usable about an element whose handler makes it interactive"
+  after_fix: "You switch to a `<button>` or link, or add a `role` with matching keyboard behaviour and a `tabIndex`; the element is then announced as something that can be used"
 ```
 
 ## How to fix

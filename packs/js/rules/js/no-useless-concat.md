@@ -20,7 +20,10 @@ match:
 constraints:
   A: { any: [{kind: string}, {kind: template_string}] }
   B: { any: [{kind: string}, {kind: template_string}] }
-message: "Join these literals into one"
+message:
+  what: "`$$MATCH` joins two literals with `+`"
+  why: "Two literals on the same line say what one literal says, and the `+` makes the reader do the joining"
+  after_fix: "One literal replaces the pair, applied only to two strings in the same quotes without a numeric escape at the join; the string value is the same"
 fix:
   - edit-text: { pattern: '^"((?:[^"\\\n]|\\[^0-9\n])*)"\s*\+\s*"((?:[^"\\\n]|\\[^\n])*)"$', replace: '"${1}${2}"' }
   - edit-text: { pattern: '^''((?:[^''\\\n]|\\[^0-9\n])*)''\s*\+\s*''((?:[^''\\\n]|\\[^\n])*)''$', replace: '''${1}${2}''' }

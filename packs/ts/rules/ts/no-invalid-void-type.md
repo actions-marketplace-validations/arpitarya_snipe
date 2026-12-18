@@ -20,7 +20,10 @@ match:
   any:
     - inside: { kind: union_type }
     - inside: { kind: type_annotation, inside: { any: [{kind: variable_declarator}, {kind: required_parameter}, {kind: optional_parameter}, {kind: public_field_definition}, {kind: property_signature}] } }
-message: "Use `undefined` here; `void` belongs in a return type"
+message:
+  what: "`$$MATCH` is used outside a return type"
+  why: "Outside a return type `void` is confusing: it means \"ignored\", not `undefined`, so a value of this type can hold anything a function returned"
+  after_fix: "It becomes `undefined`, which is what was usually meant; if this was really a return type, the change is wrong and should be dropped"
 fix: "undefined"
 ```
 

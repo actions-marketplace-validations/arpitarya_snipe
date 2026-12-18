@@ -1,7 +1,7 @@
 //! `snipe graph refs` and `snipe graph why-unused` (SR-MODULE-GRAPH
 //! decision 6): the project-rule debug commands.
 
-use crate::{Common, engine_options, fail, load};
+use crate::{Common, engine_options, fail, load, usage};
 use clap::{Args, Subcommand};
 use snipe_graph::DeclKind;
 use std::process::ExitCode;
@@ -57,6 +57,10 @@ pub fn graph(args: GraphArgs) -> ExitCode {
             print!("{s}");
             ExitCode::SUCCESS
         }
-        Err(e) => fail(e),
+        Err(e) => fail(usage(
+            e,
+            "the project graph holds no symbol with that name, so there is nothing to follow",
+            "the command prints where the symbol is used, or why it is unused",
+        )),
     }
 }

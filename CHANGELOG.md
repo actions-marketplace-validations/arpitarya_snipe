@@ -4,6 +4,27 @@ Every user-visible change, newest first. The format follows [Keep a Changelog](h
 
 ## Unreleased
 
+## 0.7.0 — 2026-12-18
+
+**Every message explains itself.** What is off, the actual issue, and what happens if you fix it — in the three parts [SR-LAW-12](records/0014_LAW-12-every-message-explains-itself.md) names — now holds for 1,952 pack rules and for the engine's own output; and a format finding flags only the region that differs ([SR-LAW-13](records/0015_LAW-13-flag-the-smallest-span.md)).
+
+```bash
+npx snipelint@0.7.0 init     # a Node repo: installs the @snipelint/rules-* it needs
+uvx snipelint@0.7.0 init     # a Python repo: installs the snipelint-rules-* it needs
+```
+
+**Before you upgrade:** a rule file whose `message:` is a plain string no longer loads — write `what`, `why` and `after_fix`. The 1,023 `native:` rules still build their message in Rust and are the next step (W-201).
+
+### Changed
+
+- **Every pack rule says what, why and what fixing it does (W-201):** the 1,952 pattern, graph and target rules of the 27 packs are rewritten from one plain `message:` into the three parts; `$$LINE`, the line a match starts on, is available in a message, and a rule with no capture to name the spot gets it appended. A plain-string `message:` is refused by the loader, and `templates/new-rule/rule.md` is converted.
+- **The engine's own output carries the three parts (W-200):** text, JSON, SARIF, CI fingerprints, MCP, the agent output and the editor's diagnostics show them; `snipe test` fails a `why` that only repeats the title; `format/unformatted`, config, load and usage errors, and every git, baseline and adapter message have all three parts.
+- **A format finding covers the region that differs (W-202):** `format/unformatted` reports one diagnostic per hunk with *Format this region* and *Format file*; a range over a whole file is `snipe/internal-error` unless the rule says `file_wide: true`, and `snipe test` warns on a `Don't` finding outside the lines that differ from its `Do`.
+- **Search names (W-203):** the editor extension's display name and keywords, the README title and the Action's listing now say `snipelint`, the name the registries carry.
+- **Research closed and ruled (W-167, W-177, W-189):** the graph pipeline's design (a cache and layout, then an incremental relink), Python class facts from the graph instead of a type checker, and a per-function flow walk for the JavaScript code-path graph; builds are W-204 to W-207. Records only; no behaviour changed.
+- **CI's `build linux-x64-gnu` becomes its own job (W-126):** ruled this session, not yet built; the release pipeline is unchanged.
+- **Pack names bound (W-142):** every pack name is live on its registry at 0.6.4; the four data packages are on neither and wait on W-208.
+
 ## 0.6.4 — 2026-12-12
 
 ### Fixed

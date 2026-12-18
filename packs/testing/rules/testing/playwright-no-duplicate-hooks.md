@@ -108,11 +108,14 @@ utils:
 match:
   kind: expression_statement
   any:
-    - { has: { pattern: 'beforeAll($$$A)' }, follows: { stopBy: end, has: { pattern: 'beforeAll($$$B)' } } }
-    - { has: { pattern: 'beforeEach($$$A)' }, follows: { stopBy: end, has: { pattern: 'beforeEach($$$B)' } } }
-    - { has: { pattern: 'afterAll($$$A)' }, follows: { stopBy: end, has: { pattern: 'afterAll($$$B)' } } }
-    - { has: { pattern: 'afterEach($$$A)' }, follows: { stopBy: end, has: { pattern: 'afterEach($$$B)' } } }
-message: "This block already has this hook; merge the two"
+    - { has: { pattern: 'beforeAll($$$A)', has: { field: function, pattern: $HOOK } }, follows: { stopBy: end, has: { pattern: 'beforeAll($$$B)' } } }
+    - { has: { pattern: 'beforeEach($$$A)', has: { field: function, pattern: $HOOK } }, follows: { stopBy: end, has: { pattern: 'beforeEach($$$B)' } } }
+    - { has: { pattern: 'afterAll($$$A)', has: { field: function, pattern: $HOOK } }, follows: { stopBy: end, has: { pattern: 'afterAll($$$B)' } } }
+    - { has: { pattern: 'afterEach($$$A)', has: { field: function, pattern: $HOOK } }, follows: { stopBy: end, has: { pattern: 'afterEach($$$B)' } } }
+message:
+  what: "This block already has a `$HOOK`; this is a second one"
+  why: "Two hooks of one kind run in declaration order, which is easy to miss, so setup or teardown is split across places and a change to one can silently depend on the other"
+  after_fix: "Merge the two into one hook, choosing the order of their statements; the setup then lives in one place and runs in that order"
 ```
 
 ## How to fix

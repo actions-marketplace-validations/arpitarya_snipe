@@ -41,7 +41,10 @@ match:
         all:
           - has: {nthChild: 1, kind: if_statement, all: [{has: {field: condition, pattern: $C}}, {has: {field: consequence, matches: append}}, {not: {has: {any: [{kind: elif_clause}, {kind: else_clause}]}}}]}
           - not: {has: {nthChild: 2}}
-message: "Write `$R.extend(...)` with a generator"
+message:
+  what: "This loop over `$Y` only appends to `$R` one item at a time"
+  why: "A `for` loop whose body is just `result.append(expr)` builds the list one statement at a time; the generator says what is built and runs faster"
+  after_fix: "The loop becomes `$R.extend(...)` over a generator; the list gets the same items, but the loop variable `$X` is no longer bound after it, so check it is not read later"
 fix:
   - replace: {target: $PLAIN, with: "$R.extend($E for $X in $Y)"}
   - replace: {target: $FILTERED, with: "$R.extend($E for $X in $Y if $C)"}

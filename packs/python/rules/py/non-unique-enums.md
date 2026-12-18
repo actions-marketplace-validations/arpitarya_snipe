@@ -20,7 +20,10 @@ match:
   has: {kind: assignment, has: {field: right, pattern: $V, any: [{kind: integer}, {kind: string}, {kind: float}]}}
   follows: {stopBy: end, kind: expression_statement, has: {kind: assignment, has: {field: right, pattern: $V}}}
   inside: {kind: block, inside: {kind: class_definition, has: {field: superclasses, regex: '\b(Enum|IntEnum|StrEnum|Flag|IntFlag)\b'}}}
-message: "This value is already used by another member"
+message:
+  what: "Enum member value `$V` is already used by an earlier member"
+  why: "The second member becomes an alias of the first, so lookups by value return the first name and iteration skips the second, which is rarely what was meant"
+  after_fix: "Give the member its own value, or make the alias explicit; you decide which, and the enum then has the members you intended"
 ```
 
 ## How to fix

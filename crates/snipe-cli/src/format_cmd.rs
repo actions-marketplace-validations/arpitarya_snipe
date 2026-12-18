@@ -1,11 +1,11 @@
 //! `snipe format [--check] [--diff] [--format text|json|github|gitlab|junit|checkstyle|bitbucket] [--import-config] <paths>`
 //! (SR-FORMATTER decision 1; SR-CLI-MCP decisions 3 and 4).
 
-use crate::{Common, Ctx, Output, engine_options_in, json_line, load, timings, with_timings};
+use crate::{Common, Ctx, Output, engine_options_in, json_line, load, timings, usage, with_timings};
 use snipe_report::Format;
 use clap::Args;
 use snipe_config::Home;
-use snipe_core::{Diagnostic, FixClass, Position, Severity, TextEdit};
+use snipe_core::Severity;
 use snipe_engine::{FormatReport, FormatRunOptions};
 use snipe_format::import::{Imported, PRETTIER_FILES, PRETTIER_PROGRAMS};
 use std::path::{Path, PathBuf};
@@ -169,25 +169,12 @@ fn ci_report(report: &FormatReport, check: bool) -> snipe_engine::CheckReport {
     let mut r = report.check.clone();
     if check {
         for f in &report.files {
-            r.diagnostics.push(Diagnostic {
-                rule: "format/unformatted".into(),
-                severity: Severity::Warn,
-                file: f.file.clone(),
-                start_byte: 0,
-                end_byte: 0,
-                start: Position { line: 1, column: 1 },
-                end: Position { line: 1, column: 1 },
-                message: "The file is not formatted; `snipe format` formats it".into(),
-                fix: FixClass::Auto,
-                edits: vec![TextEdit::new(0, f.original.len(), &f.formatted)],
-                steps: vec![],
-                source: "engine".into(),
-                note: None,
-                data: None,
-                choices: Vec::new(),
-                fix_exception: None,
-                files: Vec::new(),
-            });
+            // One finding per hunk (SR-LAW-13 decision 5), as `check` reports it.
+            let layers: Vec<snipe_config::Layer> = Vec::new();
+            r.diagnostics.extend(snipe_engine::unformatted_diagnostics(&f.file, &layers, &f.original, &f.formatted, |_, _| true).into_iter().map(|mut d| {
+                d.severity = Severity::Warn;
+                d
+            }));
         }
         r.diagnostics.sort_by(|a, b| a.sort_key().cmp(&b.sort_key()));
     }
@@ -203,11 +190,15 @@ impl FormatArgs {
 pub fn format(args: FormatArgs, ctx: &Ctx) -> Output {
     let fmt = match crate::format(&args.format) {
         Ok(f @ (Format::Text | Format::Json | Format::Github | Format::Gitlab | Format::Junit | Format::Checkstyle | Format::Bitbucket)) => f,
-        Ok(_) => return Output::fail(format!("`format` takes --format text, json, github, gitlab, junit, checkstyle or bitbucket, not `{}`", args.format)),
+        Ok(_) => return Output::fail(crate::bad_format("--format", &args.format, "text, json, github, gitlab, junit, checkstyle or bitbucket for `format`")),
         Err(e) => return Output::fail(e),
     };
     if args.diff && !matches!(fmt, Format::Text) {
-        return Output::fail(format!("--diff prints a diff; it takes no --format {}", args.format));
+        return Output::fail(usage(
+            format!("--diff prints a diff; it takes no --format {}", args.format),
+            "a diff is text a person reads, so it cannot also be laid out as JSON or a CI report",
+            "the diff is printed as text",
+        ));
     }
     let json = fmt == Format::Json;
     let options = match engine_options_in(&args.common, ctx.env.clone()) {
@@ -222,7 +213,11 @@ pub fn format(args: FormatArgs, ctx: &Ctx) -> Output {
         let config = project.config.files.first().map(|f| (f.path.as_path(), f.home));
         return match import_config(&project.config.root_dir, config) {
             Ok(r) => print_import(&r),
-            Err(e) => Output::fail(format!("--import-config: {e}")),
+            Err(e) => Output::fail(usage(
+                format!("--import-config: {e}"),
+                "the formatter settings are read from the config of another tool in the project, and that config could not be read",
+                "the settings are copied into your snipe config",
+            )),
         };
     }
     let check = args.check || args.diff;

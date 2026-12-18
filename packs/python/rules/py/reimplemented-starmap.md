@@ -20,7 +20,10 @@ match:
   not: {has: {kind: if_clause}}
 constraints:
   F: {any: [{kind: identifier}, {kind: attribute}]}
-message: "Write `itertools.starmap($F, $P)`"
+message:
+  what: "This generator unpacks each pair of `$P` only to call `$F` on it"
+  why: "`starmap` states that each item is unpacked into the call, where the generator spells the unpacking out with throwaway names"
+  after_fix: "`itertools.starmap($F, $P)` yields the same values; it is an iterator, so wrap it in `list()` where a list is needed, and `itertools` must be imported"
 fix: "itertools.starmap($F, $P)"
 ```
 

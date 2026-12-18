@@ -20,7 +20,10 @@ match:
 constraints:
   F: {regex: '^(bin|oct|hex)$'}
   X: {any: [{kind: identifier}, {kind: attribute}, {kind: integer}]}
-message: "Write `f\"{$X:…}\"`"
+message:
+  what: "`$F($X)[2:]` builds a string and slices off its prefix"
+  why: "The slice builds a second string only to drop `0b`, `0o` or `0x`, and the f-string format spec already says what is meant"
+  after_fix: "An f-string format spec replaces it and gives the same digits for non-negative numbers; for a negative number the old form gave `b101` and the format gives `-101`, so check that case"
 fix: 'f"{$X:$F|map(bin:b, oct:o, hex:x)}"'
 ```
 

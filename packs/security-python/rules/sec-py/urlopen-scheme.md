@@ -26,7 +26,10 @@ match:
     - { pattern: 'urllib.request.urlretrieve($X, $$$R)' }
     - { pattern: 'urlretrieve($X, $$$R)' }
 constraints: { X: { not: { kind: string, regex: '^[rbf]?[''\"]https?://' } } }
-message: '`$X` may be a `file://` URL; check the scheme first'
+message:
+  what: "`$X` may be a `file://` URL"
+  why: "`urlopen` also opens `file://` and `ftp://` URLs, so a value that is not checked can read local files or reach internal hosts (CWE-22, CWE-918)"
+  after_fix: "Parse the URL and check the scheme is `http` or `https` before opening it, or use `requests`; you set the allowed schemes and hosts, and other schemes are refused"
 ```
 
 ## How to fix

@@ -19,10 +19,13 @@ match:
   any:
     - kind: import_statement
       not: { has: { kind: import_clause } }
-      has: { field: source, kind: string }
+      has: { field: source, kind: string, pattern: $S }
     - kind: expression_statement
       pattern: "require($S);"
-message: "This import binds nothing; import what it provides"
+message:
+  what: "`$S` is loaded only for its side effects"
+  why: "An import that binds nothing hides what it changes, so a reader cannot see what depends on it"
+  after_fix: "You export a function from the module and call it here, or allow side-effect imports in the project's configuration; the side effect then happens at a visible call"
 ```
 
 ## How to fix

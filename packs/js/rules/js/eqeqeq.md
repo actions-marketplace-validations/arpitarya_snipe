@@ -20,7 +20,10 @@ match:
     - pattern: $A != $B
   not: { any: [{ has: { field: right, kind: "null" } }, { has: { field: left, kind: "null" } }] }
   has: { field: operator, pattern: $$OP }
-message: "Use `===` or `!==`; `==` and `!=` convert their operands"
+message:
+  what: "`$OP` compares its operands after converting their types"
+  why: "`==` coerces types before comparing, so `\"0\" == 0` and `[] == false` are true, which hides bugs where a value is not the type the code assumes"
+  after_fix: "Writes the strict operator; the result is the same when both sides already share a type, but a comparison that relied on coercion (`\"1\" == 1`) now gives false, so check the types"
 fix:
   - replace: { target: $OP, with: "$OP|map(==:===, !=:!==)" }
 ```

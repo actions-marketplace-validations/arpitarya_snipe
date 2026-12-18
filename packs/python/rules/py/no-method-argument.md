@@ -20,8 +20,12 @@ match:
   inside:
     kind: function_definition
     not: {inside: {kind: decorated_definition}}
+    has: {field: name, pattern: $NAME}
     inside: {kind: block, inside: {kind: class_definition}}
-message: "Add `self`"
+message:
+  what: "Method `$NAME` takes no parameters"
+  why: "Calling it on an instance passes the instance as the first argument, so the call raises TypeError"
+  after_fix: "`self` is added, so instance calls work; if the method was meant as a static method, mark it `@staticmethod` instead of adding `self`"
 fix: "(self)"
 ```
 

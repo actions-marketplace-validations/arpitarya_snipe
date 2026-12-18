@@ -17,7 +17,10 @@ since: 0.5.0
 match:
   pattern: "Promise.resolve().then($F)"
   inside: { kind: expression_statement }
-message: "Use `queueMicrotask()`"
+message:
+  what: "`Promise.resolve().then($F)` is used only to run `$F` in a microtask"
+  why: "It creates a promise nobody reads, and if `$F` throws the error becomes an unhandled rejection of that promise instead of an error reported where the task ran"
+  after_fix: "`queueMicrotask($F)` runs it at the same point and creates no promise; an error thrown by `$F` is now reported as an uncaught exception instead of an unhandled rejection"
 fix: "queueMicrotask($F)"
 ```
 

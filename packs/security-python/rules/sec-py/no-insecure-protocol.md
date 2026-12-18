@@ -18,13 +18,16 @@ since: 0.2.0
 ```snipe
 match:
   any:
-    - all: [{ kind: import_statement }, { has: { field: name, regex: '^(telnetlib|ftplib)$' } }]
+    - all: [{ kind: import_statement }, { has: { field: name, regex: '^(telnetlib|ftplib)$', pattern: $MOD } }]
     - all:
         - { kind: import_from_statement }
-        - { has: { field: module_name, regex: '^(telnetlib|ftplib)$' } }
+        - { has: { field: module_name, regex: '^(telnetlib|ftplib)$', pattern: $MOD } }
     - kind: call
-      all: [{ has: { field: function, regex: '^(pysnmp\.hlapi\.)?CommunityData$' } }]
-message: 'This protocol sends credentials in clear text'
+      all: [{ has: { field: function, regex: '^(pysnmp\.hlapi\.)?CommunityData$', pattern: $MOD } }]
+message:
+  what: "`$MOD` sends credentials and data in clear text"
+  why: "Telnet, FTP and SNMP v1/v2c carry passwords and payloads unencrypted, so anyone on the network path reads and changes them (CWE-319)"
+  after_fix: "Move to SSH or SFTP, FTPS or SNMPv3; each is a different client and the server has to support it, so this is a rewrite of the call and not a rename"
 ```
 
 ## How to fix

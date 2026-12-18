@@ -19,9 +19,12 @@ A type alias declared with `: TypeAlias` in a stub is named in CamelCase: `UserI
 match:
   kind: assignment
   all:
-    - has: {field: left, kind: identifier, regex: '^_*[a-z]+_[a-z0-9_]*$'}
+    - has: {field: left, kind: identifier, pattern: $N, regex: '^_*[a-z]+_[a-z0-9_]*$'}
     - has: {field: type, regex: '^(typing\.|typing_extensions\.)?TypeAlias$'}
-message: "Name the type alias in CamelCase"
+message:
+  what: "The type alias `$N` in a stub is not written in CamelCase"
+  why: "A type alias is a type, and types are CamelCase, so a snake_case name reads like a variable and breaks the stub's naming convention"
+  after_fix: "You rename the alias in CamelCase and update every use of it; the stub then names its types uniformly, and the rename reaches every module that imports the alias"
 ```
 
 ## How to fix

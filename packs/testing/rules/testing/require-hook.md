@@ -110,13 +110,17 @@ match:
   matches: block-level
   has:
     kind: call_expression
+    has: { field: function, pattern: $FN }
     not:
       any:
         - matches: test-call
         - matches: describe-call
         - matches: hook-call
         - has: { field: function, regex: '^(jest|vi|expect|test|require)\b' }
-message: "Run setup code in a hook"
+message:
+  what: "`$FN(...)` runs at collection time, outside a test, `describe` or hook"
+  why: "Code outside a hook runs while the tests are being collected, before any of them, even when the test that needs it is filtered out, so setup leaks across tests and runs when nothing uses it"
+  after_fix: "You move the call into a `beforeAll` or `beforeEach`, chosen by when it must run; it then runs only when the tests run, which changes its timing and how often it executes"
 ```
 
 ## How to fix

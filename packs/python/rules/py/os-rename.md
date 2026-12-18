@@ -16,7 +16,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: 'os.rename($P, $Q)'
-message: "Use pathlib: `Path.rename`"
+message:
+  what: "`os.rename($P, $Q)` moves `$P` to `$Q` through the `os` string API"
+  why: "Path work split between `os` and `pathlib` is harder to read, and the string form does not chain with other path operations"
+  after_fix: "`pathlib.Path($P).rename($Q)` renames the same way but returns the new `Path` instead of `None` (Python 3.8+); `pathlib` must be imported"
 fix: 'pathlib.Path($P).rename($Q)'
 ```
 

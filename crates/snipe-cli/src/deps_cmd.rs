@@ -14,7 +14,7 @@
 //! passed on curl's stdin, never on its command line or into the snapshot.
 
 use crate::deps_sources::{self, PypiCache, Reading, key as package_key, parallel};
-use crate::{Common, engine_options, fail, load};
+use crate::{Common, engine_options, fail, load, usage};
 use clap::{Args, Subcommand};
 use snipe_core::Language;
 use snipe_native::deps::advisory::{Ver, affects, merge};
@@ -77,14 +77,22 @@ pub fn deps(args: DepsArgs) -> ExitCode {
                 print!("{}", out.summary);
                 ExitCode::SUCCESS
             }
-            Err(e) => fail(e),
+            Err(e) => fail(usage(
+                e,
+                "`deps refresh` is the one networked command, and it could not read the registries or write the snapshot",
+                "the snapshot is refreshed and `deps check` reads it",
+            )),
         },
         DepsAction::Check(a) => match check(&a) {
             Ok(text) => {
                 print!("{text}");
                 ExitCode::SUCCESS
             }
-            Err(e) => fail(e),
+            Err(e) => fail(usage(
+                e,
+                "`deps check` judges a package from the snapshot, and the snapshot has no answer for what you asked",
+                "the package is judged and its verdict printed",
+            )),
         },
     }
 }
@@ -103,7 +111,7 @@ fn check(args: &CheckArgs) -> Result<String, String> {
 /// What the project's snapshot says of one package (SR-CLI-MCP decision 5,
 /// `check_dependency`): read from the project root, offline.
 pub fn dependency_report(eco: Ecosystem, name: &str, version: Option<&str>) -> Result<Value, String> {
-    let options = engine_options(&Common::default())?;
+    let options = engine_options(&Common::default()).map_err(|p| p.joined())?;
     let project = load(&[], options).map_err(|e| e.to_string())?;
     Ok(project.check_dependency(eco, name, version))
 }
@@ -148,7 +156,7 @@ fn refresh(args: &RefreshArgs) -> Result<Refreshed, String> {
         Some(d) => return Err(format!("`--as-of {d}` is not a date; write it as YYYY-MM-DD")),
         None => today(),
     };
-    let options = engine_options(&Common::default())?;
+    let options = engine_options(&Common::default()).map_err(|p| p.joined())?;
     let mut project = load(&[], options).map_err(|e| e.to_string())?;
     let root = project.root().to_path_buf();
     let settings = project.config.section_options("deps");

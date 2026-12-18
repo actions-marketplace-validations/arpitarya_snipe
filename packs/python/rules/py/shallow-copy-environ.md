@@ -16,7 +16,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: copy.copy(os.environ)
-message: "Use `os.environ.copy()`"
+message:
+  what: "`$$MATCH` copies `os.environ` with `copy.copy`"
+  why: "`copy.copy` of `os.environ` shares the underlying process environment, so a change to the supposed copy also changes the real environment and affects later child processes"
+  after_fix: "`os.environ.copy()` gives a plain `dict` that no longer writes through to the environment, which is what a copy is for; code that counted on the write-through must set `os.environ` itself"
 fix: "os.environ.copy()"
 ```
 

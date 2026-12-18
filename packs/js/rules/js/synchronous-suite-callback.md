@@ -19,7 +19,10 @@ match:
   regex: '^async\b'
   inside: { kind: arguments, inside: { kind: call_expression, has: { field: function, regex: '^(describe|suite|context)(\.(only|skip))?$' } } }
   not: { has: { stopBy: { any: [{ kind: arrow_function }, { kind: function_expression }, { kind: function_declaration }] }, kind: await_expression } }
-message: "Make the suite callback synchronous"
+message:
+  what: "The callback of this `describe` is `async` (line $$LINE)"
+  why: "`describe` collects tests synchronously, so with an `async` callback Jest warns or fails, Mocha ignores the returned promise, and tests declared after an `await` are never registered and silently go missing"
+  after_fix: "Removing `async` makes the callback synchronous, so every test in it is registered and the suite may now run tests that were skipped before; a callback that does await needs its set-up moved into a hook"
 fix:
   - edit-text: { pattern: '^async\s*', replace: '' }
 ```

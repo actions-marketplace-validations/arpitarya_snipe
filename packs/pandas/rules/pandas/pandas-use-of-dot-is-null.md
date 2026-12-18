@@ -17,7 +17,10 @@ since: 0.5.0
 match:
   pattern: $X.isnull($$$A)
   inside: { kind: module, stopBy: end, has: { any: [{kind: import_statement}, {kind: import_from_statement}], regex: '^(import|from)\s+pandas\b' } }
-message: "Use `.isna()` instead of `.isnull()`"
+message:
+  what: "`$X.isnull()` uses the alias `isnull` for `isna`"
+  why: "`isnull` and `isna` are the same operation, and pandas documents `isna`, so using both names in one code base makes readers wonder whether they differ"
+  after_fix: "`.isna()` gives the same result on a pandas object; if the receiver is not a pandas object and has its own `isnull`, the rename would break it, so confirm the receiver"
 fix: "$X.isna($$$A)"
 ```
 

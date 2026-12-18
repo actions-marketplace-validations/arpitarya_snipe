@@ -32,7 +32,10 @@ match:
             has:
               kind: string_content
               not: {pattern: $N}
-message: Name the TypeVar `"$N"`
+message:
+  what: "`$N` is declared as a type variable named `$S`"
+  why: "A type checker requires the name string to equal the variable it is assigned to; a mismatch is reported as an error and later messages show a name the code never uses"
+  after_fix: "The string becomes `\"$N\"`; the name appears in error messages and reprs, so anything that matched on the old text changes"
 fix:
 - replace: {target: $S, with: '"$N"'}
 ```

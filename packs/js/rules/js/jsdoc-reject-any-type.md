@@ -20,7 +20,10 @@ match:
   all:
     - regex: '^/\*\*[^*/]'
     - regex: '@[A-Za-z]+[ \t]*\{[^}\n]*(\bany\b|\*)[^}\n]*\}'
-message: "Name the real type instead of `any` or `*`; use `unknown` if it really can be anything"
+message:
+  what: "A JSDoc type is `any` or `*`, alone or inside a union or generic (line $$LINE)"
+  why: "`any` switches type checking off for the value and everything it flows into, so the documented API promises nothing to its callers"
+  after_fix: "You write the type the value really has, or `unknown` if it can be anything and is checked before use; callers are then checked against that type, so some may need fixing"
 ```
 
 ## How to fix

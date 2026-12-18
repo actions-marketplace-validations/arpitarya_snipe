@@ -18,7 +18,10 @@ since: 0.5.1
 match:
   kind: at_rule
   has: { kind: at_keyword, regex: '^@value$' }
-message: "Use a custom property instead of `@value`"
+message:
+  what: "`@value` is used here, an at-rule that only a CSS Modules loader understands (line $$LINE)"
+  why: "Outside a CSS Modules build, every other tool reads `@value` as an unknown at-rule and ignores or rejects it, so the value is missing and the file is not portable plain CSS"
+  after_fix: "A custom property such as `--primary`, or a Sass variable, does the same job and works anywhere; you change each file that imports the value, and the compiled styles stay the same"
 ```
 
 ## How to fix

@@ -21,7 +21,10 @@ match:
       has: { field: right, pattern: $R }
     - pattern: "$A.length > 0 && $A.some($$$F)"
       has: { field: right, pattern: $R }
-message: "The length check is redundant"
+message:
+  what: "`$$MATCH` checks the length before `every()` or `some()`"
+  why: "`every` already returns `true` and `some` already returns `false` for an empty array, so the check repeats what the method gives and adds a branch to read"
+  after_fix: "Only the `every` or `some` call is kept; it gives the same result for every array, including an empty one"
 fix: "$R"
 ```
 

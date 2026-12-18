@@ -20,7 +20,10 @@ match:
   kind: array
   inside: { kind: arguments, inside: { kind: new_expression, has: { field: constructor, regex: '^Set$' } } }
   has: { any: [{kind: string}, {kind: number}], pattern: $V, precedes: { stopBy: end, pattern: $V } }
-message: "`$V` is listed twice in the set's initial values"
+message:
+  what: "`$V` is listed more than once in the values this `Set` starts from"
+  why: "A set keeps a single copy of each value, so the repeat has no effect and is usually a typo for a different value that was meant"
+  after_fix: "You remove the repeat or replace it with the value that was meant; the set then holds either the same values or the one that was missing"
 ```
 
 ## How to fix

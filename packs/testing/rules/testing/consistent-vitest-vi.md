@@ -113,7 +113,10 @@ match:
       regex: '^vitest$'
       pattern: $I
       inside: { kind: import_specifier, inside: { stopBy: end, kind: import_statement, has: { field: source, regex: '^["'']vitest["'']$' } } }
-message: "Use `vi` instead of `vitest`"
+message:
+  what: "`$$MATCH` is the long alias of Vitest's `vi` utility object"
+  why: "`vitest` and `vi` are the same object, so the long name adds no meaning and a search for `vi.` misses these calls"
+  after_fix: "The name becomes `vi`, in the import as well as at the uses; it is the same object, so behaviour is unchanged"
 fix:
   - replace: { target: $U, with: vi }
   - replace: { target: $I, with: vi }

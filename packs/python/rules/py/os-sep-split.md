@@ -20,7 +20,10 @@ match:
   all:
     - has: {field: function, regex: '\.split$'}
     - has: {field: arguments, has: {nthChild: 1, regex: '^os\.sep$'}}
-message: "Use `Path(p).parts`"
+message:
+  what: "`$$MATCH` splits a path on the separator as a string"
+  why: "Splitting on `os.sep` mishandles repeated separators, a drive prefix and the other separator on Windows, where `pathlib` already knows the platform's rules"
+  after_fix: "Rewrite with `Path(p).parts`, importing `pathlib.Path`; it returns a tuple, not a list, and an absolute path starts with its root rather than an empty string"
 ```
 
 ## How to fix

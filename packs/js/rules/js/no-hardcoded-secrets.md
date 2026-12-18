@@ -21,6 +21,7 @@ match:
     has:
       field: name
       regex: (?i)(secret|token|api_?key|access_?key|private_?key|auth_?key)$
+      pattern: $N
     all:
     - has:
         field: value
@@ -30,12 +31,16 @@ match:
     has:
       field: key
       regex: (?i)(secret|token|api_?key|access_?key|private_?key|auth_?key).?$
+      pattern: $N
     all:
     - has:
         field: value
         kind: string
         regex: ^.[A-Za-z0-9+/=_\-]{16,}.$
-message: A secret is written in the code; read it from a secret store or the environment
+message:
+  what: "`$N` is given a secret value written in the code"
+  why: "A committed secret is readable by everyone with the repository and stays in its history after the line is removed"
+  after_fix: "The secret is read at runtime from a secret store or the environment; rotate the committed one too, since the old value remains in history"
 ```
 
 ## How to fix

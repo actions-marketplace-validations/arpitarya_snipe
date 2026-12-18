@@ -20,8 +20,11 @@ match:
   inside:
     kind: finally_clause
     stopBy: end
-    inside: {kind: try_statement, has: {field: body, has: {stopBy: end, kind: return_statement}}}
-message: "This return overrides the one in `try`"
+    inside: {kind: try_statement, has: {field: body, has: {stopBy: end, kind: return_statement}}, inside: {kind: function_definition, stopBy: end, has: {field: name, pattern: $F}}}
+message:
+  what: "The `finally` of `$F` returns while its `try` also returns"
+  why: "A `return` in `finally` always wins, so it silently replaces the value returned from `try` and swallows any exception that was in flight"
+  after_fix: "You choose which value is returned and move the `return` after the `try` statement or keep it in `try`/`except` only; the result is then the value you chose and exceptions propagate"
 ```
 
 ## How to fix

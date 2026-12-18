@@ -44,7 +44,10 @@ match:
     - has: { nthChild: 1, pattern: $L2 }
     - has: { nthChild: 2, pattern: $R2 }
   - matches: plain
-message: Unexpected comma operator; split it into statements
+message:
+  what: "`$$MATCH` uses the comma operator"
+  why: "`a, b` evaluates `a` and throws its value away, so a stray comma silently drops an expression and is easy to mistake for a separator"
+  after_fix: "A sequence that is a whole statement or a return value (two expressions) splits into separate statements with the same evaluation order; longer sequences carry no edit"
 fix:
   - replace: { target: $M1, with: "$L1; $R1" }
   - replace: { target: $RS, with: "$L2; return $R2;" }

@@ -6,7 +6,7 @@
 //! decision 9 alone, with no layout, so `scripts/tailwind-parity.py` can
 //! measure the sorter against prettier-plugin-tailwindcss on the same text.
 
-use crate::{Common, engine_options, fail, load};
+use crate::{Common, engine_options, fail, load, usage};
 use clap::{Args, Subcommand};
 use std::process::ExitCode;
 
@@ -46,18 +46,32 @@ fn sort_classes(files: Vec<std::path::PathBuf>, write: bool, common: Common) -> 
         Err(e) => return fail(e),
     };
     let Some(sort) = project.formatting.options.class_sort.clone() else {
-        return fail("no provider gave a class table here (the tailwind pack, its provider and node_modules/tailwindcss are needed)");
+        return fail(usage(
+            "no provider gave a class table here (the tailwind pack, its provider and node_modules/tailwindcss are needed)",
+            "sorting classes follows the order Tailwind itself gives, and without its table snipe would sort by guess",
+            "the classes are sorted in Tailwind's order",
+        ));
     };
     for f in files {
         let Some(language) = snipe_core::Language::from_path(&f) else { continue };
         let Ok(text) = std::fs::read_to_string(&f) else { continue };
         let out = match snipe_format::sort_class_lists(language, &text, &sort) {
             Ok(o) => o.unwrap_or(text),
-            Err(e) => return fail(format!("{}: {e}", f.display())),
+            Err(e) => {
+                return fail(usage(
+                    format!("{}: {e}", f.display()),
+                    "the file's classes could not be read as code, so snipe cannot tell which ones to sort",
+                    "the file's class lists are sorted",
+                ));
+            }
         };
         if write {
             if let Err(e) = std::fs::write(&f, out) {
-                return fail(format!("{}: {e}", f.display()));
+                return fail(usage(
+                    format!("{}: {e}", f.display()),
+                    "the sorted file could not be written, so it stays as it was",
+                    "the file is saved with its classes sorted",
+                ));
             }
         } else {
             print!("{out}");
@@ -72,7 +86,7 @@ pub fn debug(args: DebugArgs) -> ExitCode {
         DebugAction::SortClasses { files, write, common } => return sort_classes(files, write, common),
     };
     if !matches!(format.as_str(), "text" | "json") {
-        return fail(format!("unknown --format `{format}` (text or json)"));
+        return fail(crate::bad_format("--format", &format, "text or json"));
     }
     let options = match engine_options(&common) {
         Ok(o) => o,

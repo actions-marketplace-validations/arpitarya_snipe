@@ -19,7 +19,10 @@ tools.
 match:
   kind: comment
   regex: ^///\s*<reference\s+path=
-message: "Use an `import` instead of a `/// <reference path>` directive"
+message:
+  what: "`$$MATCH` pulls a file in with a reference directive"
+  why: "Reference directives predate ES modules and hide dependencies from bundlers and other tools, which only follow `import`"
+  after_fix: "Replace it with an `import` of the module it pointed to; a reference also brings a script's globals into scope, which an `import` does not, so the file may need to become a module"
 ```
 
 ## How to fix

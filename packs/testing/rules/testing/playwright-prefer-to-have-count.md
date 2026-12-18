@@ -110,7 +110,10 @@ match:
     - all: [{ pattern: "expect(await $L.count()).toBe($N)" }, { pattern: $W0 }]
     - all: [{ pattern: "expect(await $L.count()).toEqual($N)" }, { pattern: $W1 }]
     - all: [{ pattern: "expect(await $L.count()).not.toBe($N)" }, { pattern: $W2 }]
-message: "Use `toHaveCount`"
+message:
+  what: "The count of `$L` is read once and then compared"
+  why: "`count()` reads the number a single time, so it races the page and fails on a list that is still loading, where `toHaveCount` waits for it"
+  after_fix: "It becomes `await expect($L).toHaveCount(...)`; the assertion now retries until the count matches or times out, so a slow page no longer fails it early"
 fix:
   - replace: { target: $W0, with: 'await expect($L).toHaveCount($N)' }
   - replace: { target: $W1, with: 'await expect($L).toHaveCount($N)' }

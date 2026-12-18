@@ -26,7 +26,10 @@ match:
     - all:
         - pattern: "expect($L.length).toBe($N)"
         - pattern: $W3
-message: "Use the specific matcher"
+message:
+  what: "`$$MATCH` checks a value or a length with the generic `toBe`"
+  why: "`toBe(null)` and `toBe(list.length)` give a failure message about expected and received values only, where `toBeNull`, `toBeUndefined` and `toHaveLength` print the value or its length"
+  after_fix: "The matcher becomes `toBeNull()`, `toBeUndefined()` or `toHaveLength(n)` with the same check; those exist in Jest and Vitest, but Jasmine spells some differently, so confirm your framework"
 fix:
   - replace: { target: $W1, with: "expect($A).toBeNull()" }
   - replace: { target: $W2, with: "expect($A).toBeUndefined()" }

@@ -37,7 +37,10 @@ match:
               - pattern: $E
               - {kind: as_pattern, has: {nthChild: 1, any: [{regex: '^(builtins\.)?(Exception|BaseException)$'}, {pattern: $E}, {kind: tuple, has: {any: [{regex: '^(builtins\.)?(Exception|BaseException)$'}, {pattern: $E}]}}]}}
               - {kind: tuple, has: {any: [{regex: '^(builtins\.)?(Exception|BaseException)$'}, {pattern: $E}]}}
-message: "This `raise` is caught by its own `try`"
+message:
+  what: "`raise $E` is caught by an `except` of the `try` that contains it"
+  why: "The exception goes straight to its own handler, so the `raise` acts as a `goto` that hides the control flow; a reader expects a `raise` to leave the block"
+  after_fix: "Move the check out of the `try`, or into a function it calls, so the handler covers only what the protected code raises; the handler then runs only for real failures of that code"
 ```
 
 ## How to fix

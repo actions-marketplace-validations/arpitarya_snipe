@@ -24,7 +24,10 @@ match:
         - has: { field: attribute, regex: '^sometrue$', pattern: $F3 }
         - has: { field: attribute, regex: '^alltrue$', pattern: $F4 }
   inside: { kind: module, stopBy: end, has: { any: [{kind: import_statement}, {kind: import_from_statement}], regex: '^(import|from)\s+numpy\b' } }
-message: "`$$MATCH` is deprecated; use its current name"
+message:
+  what: "`$$MATCH` is a deprecated NumPy alias"
+  why: "NumPy keeps this name only as an alias of a newer one and removed it in NumPy 2, so the call fails after an upgrade"
+  after_fix: "The call uses the current name (`round`, `prod`, `cumprod`, `any` or `all`); the result is the same"
 fix:
   - replace: { target: $F0, with: "round" }
   - replace: { target: $F1, with: "prod" }

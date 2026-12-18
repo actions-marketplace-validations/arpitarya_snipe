@@ -19,8 +19,11 @@ match:
   kind: string
   nthChild: 1
   regex: '[^%]%["'']$|^["'']%["'']$'
-  inside: {kind: argument_list, inside: {kind: call, has: {field: function, regex: '^(logging|log|logger|_log|_logger|LOG|LOGGER)\.(debug|info|warning|warn|error|critical|exception)$'}}}
-message: "The format ends in a lone `%`"
+  inside: {kind: argument_list, inside: {kind: call, has: {field: function, pattern: $LOG, regex: '^(logging|log|logger|_log|_logger|LOG|LOGGER)\.(debug|info|warning|warn|error|critical|exception)$'}}}
+message:
+  what: "The format string of `$LOG` ends in a lone `%`"
+  why: "A trailing `%` starts a placeholder that never finishes, so `logging` prints a formatting error instead of the message"
+  after_fix: "Write `%%` for a literal percent sign, or complete the placeholder; which one was meant is yours to decide, and the message then logs as written"
 ```
 
 ## How to fix

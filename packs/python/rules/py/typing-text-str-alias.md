@@ -18,7 +18,10 @@ match:
   kind: identifier
   regex: '^Text$'
   inside: {kind: type, stopBy: end}
-message: "Write `str`"
+message:
+  what: "`$$MATCH` is the Python 2-era alias for `str` in this annotation"
+  why: "`typing.Text` was kept for Python 2 compatibility and is deprecated; it makes a reader wonder whether it differs from `str`, and it is not a distinct type"
+  after_fix: "`str` is the same type, so checking is unchanged; if `Text` was the last use of the `typing` import, that import becomes unused and should go too"
 fix: "str"
 ```
 

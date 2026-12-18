@@ -22,7 +22,10 @@ match:
     - all:
         - pattern: $A2! === $B2
         - pattern: $W2
-message: "`$A! ==` reads like `!==`; drop the `!` or add parentheses"
+message:
+  what: "`$$MATCH` reads like a not-equal test but is a non-null assertion"
+  why: "`a! == b` looks like `a !== b`, which means the opposite, so a reader can take the comparison to say the reverse of what it does"
+  after_fix: "The default drops the `!` and compares with `==` or `===`; the other choice writes `!=` or `!==`. Pick the one you meant, because the two give opposite results"
 fix:
   choices:
     - label: drop the !

@@ -22,7 +22,10 @@ match:
       has: {kind: escape_sequence}
   - not:
       has: {kind: interpolation}
-message: Make the string raw
+message:
+  what: "This non-raw string contains an invalid escape such as `\\d` (line $$LINE)"
+  why: "Python reads an unknown escape as a literal backslash but warns about it: a SyntaxWarning since 3.12, and it is slated to become a `SyntaxError`, so the file will stop loading"
+  after_fix: "The string gets an `r` prefix so every backslash is kept as written; the value is unchanged because the string had no valid escapes"
 fix: r$$MATCH
 ```
 

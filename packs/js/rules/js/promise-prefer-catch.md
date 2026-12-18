@@ -16,7 +16,10 @@ Rejections are handled with `.catch()`, not with `.then()`'s second argument.
 ```snipe
 match:
   pattern: $P.then($A, $B)
-message: "Handle the rejection with `.catch()` instead of `.then()`'s second argument"
+message:
+  what: "This `.then()` passes its rejection handler as a second argument (line $$LINE)"
+  why: "A reader looking for error handling looks for `.catch`, so a handler in `.then`'s second argument is easy to miss; it also does not catch an error thrown by the first callback"
+  after_fix: "`.catch(handler).then(callback)` makes the error path explicit, but a handled error now flows on into the `.then`, where the original skipped it; check the order before accepting"
 fix: "$P.catch($B).then($A)"
 ```
 

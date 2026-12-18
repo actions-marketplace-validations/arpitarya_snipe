@@ -18,8 +18,11 @@ A logging call's message is not built with `"...".format(...)`.
 match:
   kind: call
   has: {field: function, kind: attribute, regex: '\.format$', has: {field: object, kind: string}}
-  inside: {kind: argument_list, inside: {kind: call, has: {field: function, regex: '^(logging|logger|log|LOGGER|LOG|_logger|_log|self\.logger|self\.log)\.(debug|info|warning|warn|error|exception|critical|log)$'}}}
-message: "Pass the values as logging arguments instead of `.format()`"
+  inside: {kind: argument_list, inside: {kind: call, has: {field: function, pattern: $LOG, regex: '^(logging|logger|log|LOGGER|LOG|_logger|_log|self\.logger|self\.log)\.(debug|info|warning|warn|error|exception|critical|log)$'}}}
+message:
+  what: "The message passed to `$LOG` is built with `.format()`"
+  why: "`.format` runs on every call even when the level drops the message, and the finished text replaces the template that log tools group records by"
+  after_fix: "Write the message with `%s` placeholders and pass the values as arguments, as in `logger.info(\"user %s\", user)`; this rewrites the string by hand and makes the formatting lazy"
 ```
 
 ## How to fix

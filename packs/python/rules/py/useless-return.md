@@ -19,7 +19,10 @@ match:
   nthChild: {position: 1, reverse: true}
   follows: {regex: '.'}
   inside: {kind: block, inside: {kind: function_definition}}
-message: "This return does nothing"
+message:
+  what: "`$$MATCH` is the last statement of its function"
+  why: "A function that runs off its end already returns `None`, so a final `return` or `return None` adds nothing and may make a reader look for an early exit"
+  after_fix: "The statement is removed; the function still returns `None` at its end, so behaviour does not change"
 fix: [remove]
 ```
 

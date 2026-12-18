@@ -21,7 +21,10 @@ match:
     - has: {field: arguments, all: [{has: {nthChild: 1, kind: binary_operator, pattern: '$S % $A'}}, {not: {has: {nthChild: 2}}}]}
 constraints:
   S: {kind: string}
-message: "Translate the template, then format it"
+message:
+  what: "`$F` is given a string already filled in with `%`"
+  why: "Translators translate the template, but formatting first hands the catalogue a different string on every call, so it never matches an entry and the text stays untranslated"
+  after_fix: "`$F($S) % $A` translates the template, then fills it in; a catalogue entry made under the old filled-in text, if any, no longer matches"
 fix: "$F($S) % $A"
 ```
 

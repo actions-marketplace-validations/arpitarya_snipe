@@ -18,7 +18,10 @@ match:
   any:
     - all: [{ pattern: $A }, { pattern: new Response(JSON.stringify($X)) }]
     - all: [{ pattern: $B }, { pattern: "new Response(JSON.stringify($X), $INIT)" }]
-message: "Use `Response.json()` instead of `new Response(JSON.stringify())`"
+message:
+  what: "`new Response(JSON.stringify(...))` serialises the body by hand (line $$LINE)"
+  why: "The static method says what the response is, sets the JSON content type and drops the manual serialisation, so the manual form is longer and easy to get wrong"
+  after_fix: "`Response.json(...)` builds the same body and also sets `content-type: application/json`, which changes the headers of a response that set another type; check any `init` headers"
 fix:
   - replace: { target: $A, with: "Response.json($X)" }
   - replace: { target: $B, with: "Response.json($X, $INIT)" }

@@ -23,7 +23,10 @@ match:
     - has: {nthChild: 1, matches: lit}
     - has: {nthChild: 2, matches: lit}
     - not: {has: {nthChild: 3}}
-message: "Both sides are constants"
+message:
+  what: "`$$MATCH` compares two literal values"
+  why: "Both sides are constants, so the result is fixed when the code is written; the branch it guards always or never runs, which usually means a leftover or a typo"
+  after_fix: "You replace one side with the value that was meant, or the whole comparison with its result; which one is the intent is your decision"
 ```
 
 ## How to fix

@@ -19,10 +19,16 @@ match:
   kind: export_statement
   has:
     field: declaration
+    pattern: $DECL
     any:
       - { kind: variable_declaration }
       - { kind: lexical_declaration, regex: '^let\b' }
-message: "Export a `const`, not a mutable binding"
+transform:
+  HEAD: { replace: { source: $DECL, replace: '(?s)^([^=;]*?)\s*(?:[=;].*)?$', by: '$1' } }
+message:
+  what: "`$HEAD` is exported as a mutable binding"
+  why: "An exported `let` or `var` changes under every importer when the module reassigns it, which importers rarely expect"
+  after_fix: "You make it `const`, or export a function that returns the current value; importers then see a stable binding or an explicit getter, so code that reads the live value must change"
 ```
 
 ## How to fix

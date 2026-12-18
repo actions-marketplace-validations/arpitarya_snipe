@@ -28,7 +28,10 @@ match:
       has: { kind: identifier, pattern: $N }
 where:
   $N: unused
-message: "`$N` is imported but never used"
+message:
+  what: "`$N` is imported but never used in this file"
+  why: "An unused import is dead code that still loads the module, and hides what the file really depends on"
+  after_fix: "The import of `$N` is removed; the file runs the same, except that a module imported only for its side effects needs the whole statement kept, so review before accepting"
 fix:
   - remove
 ```

@@ -42,7 +42,10 @@ match:
             - kind: 'false'
             - kind: 'null'
           pattern: $A
-message: Pass the actual value first and the expected one second
+message:
+  what: "The assertion has the expected value `$E` first and the actual value `$A` second"
+  why: "The failure message labels the arguments actual and expected, so swapped ones make a failing test blame the wrong value"
+  after_fix: "Swaps the two arguments; equality is symmetric so the result is the same, and only the failure message changes to name each value correctly"
 fix:
 - replace:
     target: $E

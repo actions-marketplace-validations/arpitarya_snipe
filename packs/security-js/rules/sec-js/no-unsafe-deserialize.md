@@ -24,7 +24,10 @@ match:
     - pattern: $Y.loadAll($Z)
 constraints:
   Y: { regex: '^(yaml|jsyaml|jsYaml)$' }
-message: "This deserializer can build objects or run code from its input"
+message:
+  what: "`$$MATCH` can build objects or run code from its input"
+  why: "`unserialize` runs a function stored in the data, and js-yaml before version 4 builds JavaScript objects and functions from tags in the document, so crafted input gives code execution"
+  after_fix: "A js-yaml call gets `CORE_SCHEMA`, which loads plain data only, so a document with a custom tag stops loading; an `unserialize` call has no automatic fix and needs a safe format such as JSON"
 fix:
   - replace: { target: $Z, with: "$Z, { schema: $Y.CORE_SCHEMA }" }
 ```

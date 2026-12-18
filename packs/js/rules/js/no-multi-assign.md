@@ -28,9 +28,16 @@ match:
               - has: { field: right, pattern: $E }
     - kind: assignment_expression
       has: { field: right, kind: assignment_expression }
+      all:
+        - has: { field: left, pattern: $A }
     - kind: variable_declarator
       has: { field: value, kind: assignment_expression }
-message: "Split this chained assignment into separate statements"
+      all:
+        - has: { field: name, pattern: $A }
+message:
+  what: "`$A` is assigned inside a chained assignment"
+  why: "A chain reads left to right but runs right to left, and `const a = b = 1` also creates an implicit global for `b`"
+  after_fix: "The chain is split into one assignment per statement with the same evaluation order; with a `const` chain the extra variable is now declared on purpose"
 fix: "$B = $E;\n$A = $B"
 ```
 

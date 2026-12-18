@@ -19,7 +19,10 @@ A single- or double-quoted string does not contain `${…}`.
 match:
   kind: string
   regex: '\$\{[^}]+\}'
-message: "`${…}` only interpolates in a template literal; use backticks"
+message:
+  what: "The quoted string `$$MATCH` contains `${…}`"
+  why: "Interpolation works only in a template literal, so this string prints the text `${…}` as it is instead of the value"
+  after_fix: "Backticks replace the quotes and the value is inserted; if the text holds backticks or quotes you may need to re-escape them"
 ```
 
 ## How to fix

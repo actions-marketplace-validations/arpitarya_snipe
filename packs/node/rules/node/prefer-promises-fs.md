@@ -22,10 +22,13 @@ match:
     kind: member_expression
     all:
       - has: { field: object, kind: identifier, pattern: $MOD }
-      - has: { field: property, regex: ^(access|appendFile|chmod|chown|copyFile|cp|lchmod|lchown|link|lstat|lutimes|mkdir|mkdtemp|open|opendir|readdir|readFile|readlink|realpath|rename|rm|rmdir|stat|statfs|symlink|truncate|unlink|utimes|writeFile)$ }
+      - has: { field: property, regex: ^(access|appendFile|chmod|chown|copyFile|cp|lchmod|lchown|link|lstat|lutimes|mkdir|mkdtemp|open|opendir|readdir|readFile|readlink|realpath|rename|rm|rmdir|stat|statfs|symlink|truncate|unlink|utimes|writeFile)$, pattern: $M }
 where:
   $MOD: { imported-from: [fs, "node:fs"] }
-message: "Use the promise form of `fs` (`fs/promises`)"
+message:
+  what: "`$MOD.$M` uses the callback form of `fs`"
+  why: "Callback APIs compose badly with async code: errors escape `try`/`catch`, and running steps in sequence needs nested callbacks"
+  after_fix: "You switch to `fs/promises` (or `fs.promises`) and `await` the call, moving the callback body below it and its error branch into a `catch`; the caller has to become async"
 ```
 
 ## How to fix

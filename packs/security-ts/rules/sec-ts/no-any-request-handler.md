@@ -21,7 +21,10 @@ match:
       regex: '^(req|request)\s*:\s*any$'
     - kind: required_parameter
       regex: '^@(Body|Query|Param|Headers)\([^)]*\)\s*[\w$]+\s*:\s*any$'
-message: "A request is typed `any`; the compiler cannot check what the client sent"
+message:
+  what: "`$$MATCH` types a client request as `any`"
+  why: "`any` turns off the type checker for everything that came from the client, so a wrong or hostile shape is not caught where it enters (CWE-20)"
+  after_fix: "Type the request, with `Request<Params, ResBody, ReqBody, Query>` in Express or a DTO class in NestJS, and validate it at run time; you know the real shape"
 ```
 
 ## How to fix

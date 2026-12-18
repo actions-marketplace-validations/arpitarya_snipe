@@ -88,7 +88,10 @@ match:
         has:
           field: right
           all: *id001
-message: The docs promise yielded values but the generator yields none
+message:
+  what: "A JSDoc `@yields` tag sits on a generator whose body yields no value (line $$LINE)"
+  why: "A `@yields` on a generator that yields nothing promises its consumers values they never get, so they iterate expecting data and receive `undefined`"
+  after_fix: "You either make the generator yield the documented values, which changes what consumers receive, or remove the tag, which only corrects the comment. Which is right is your call"
 ```
 
 ## How to fix

@@ -34,7 +34,10 @@ match:
           all:
             - has: {nthChild: 1, any: [{matches: number}, {kind: unary_operator, has: {matches: number}}, {kind: string}, {kind: "true"}, {kind: "false"}, {kind: none}]}
             - has: {nthChild: 2, any: [{matches: number}, {kind: unary_operator, has: {matches: number}}, {kind: string}, {kind: "true"}, {kind: "false"}, {kind: none}]}
-message: "Name this number as a constant"
+message:
+  what: "`$$MATCH` is an unnamed number in a comparison"
+  why: "A bare number in a test says nothing about why that value was chosen, and the same number repeated elsewhere has to be found and changed by hand"
+  after_fix: "A named constant says what the number means once and is changed in one place; you pick the name, the comparison itself is unchanged"
 ```
 
 ## How to fix

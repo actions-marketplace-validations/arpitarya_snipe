@@ -132,7 +132,11 @@ impl Project {
     pub(crate) fn locate(&self, file: &Path) -> Result<(PathBuf, String, Language), EngineError> {
         let (abs, rel) = self.locate_path(file);
         let Some(language) = Language::from_path(&abs) else {
-            return Err(EngineError::Usage(format!("`{}` is not a file snipe checks (no known extension)", snipe_core::normalize_path(file))));
+            return Err(EngineError::usage(
+                format!("`{}` is not a file snipe checks (no known extension)", snipe_core::normalize_path(file)),
+                "snipe picks a language from a file's extension, and this one is not among the nine it supports",
+                "the command runs on a file snipe can read",
+            ));
         };
         Ok((abs, rel, language))
     }
@@ -229,7 +233,11 @@ impl Project {
             let near = snipe_config::did_you_mean(id, self.rules.rules.iter().map(|r| r.rule.id.as_str()))
                 .map(|n| format!("; did you mean `{n}`?"))
                 .unwrap_or_default();
-            EngineError::Usage(format!("unknown rule `{id}`{near}"))
+            EngineError::usage(
+                format!("unknown rule `{id}`{near}"),
+                "no pack in `extends` and no local rule has this id, so there is nothing to run, explain or change",
+                "the command runs on the rule you meant",
+            )
         })
     }
 
@@ -317,7 +325,7 @@ impl Project {
         let (abs, rel, language) = self.locate(file)?;
         let mut diagnostics = self.check_source(&rel, language, code);
         // `check` reports an unformatted file too (SR-FORMATTER decision 1).
-        diagnostics.extend(crate::format::check_diagnostic(self, &crate::FileEntry { abs, rel: rel.clone(), language }, code));
+        diagnostics.extend(crate::format::check_diagnostics(self, &crate::FileEntry { abs, rel: rel.clone(), language }, code));
         let mut report = crate::CheckReport { diagnostics, skipped: Vec::new(), files_checked: 1, warnings: self.warnings.clone(), as_of: None, profile: None, new_code: None, types: self.types.report() };
         // The file's own rules ran, on this text: the baseline applies to
         // them as `check` applies it (SR-BASELINE).

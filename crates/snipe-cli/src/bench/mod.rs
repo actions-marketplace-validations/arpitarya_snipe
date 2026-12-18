@@ -169,7 +169,11 @@ fn find_packs() -> Option<PathBuf> {
 pub fn bench(args: BenchArgs) -> ExitCode {
     match run(args) {
         Ok(code) => code,
-        Err(e) => crate::fail(e),
+        Err(e) => crate::fail(crate::usage(
+            e,
+            "the benchmark needs its flags, its workload and the `packs/` folder of a snipe checkout, and one of them is missing or wrong",
+            "the benchmark runs and prints its timings",
+        )),
     }
 }
 

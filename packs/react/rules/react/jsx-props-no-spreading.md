@@ -19,7 +19,10 @@ match:
   kind: jsx_expression
   inside: { any: [{ kind: jsx_opening_element }, { kind: jsx_self_closing_element }] }
   has: { kind: spread_element }
-message: "Name the props instead of spreading them"
+message:
+  what: "`$$MATCH` spreads an object into the element's props"
+  why: "A spread hides which props reach the element, so a reader cannot tell what it receives, and it passes along props the element should not see, such as unknown attributes sent to a DOM node"
+  after_fix: "You list each prop by name; the element then receives only the set you wrote, so any prop that arrived through the spread and is not listed stops reaching it"
 ```
 
 ## How to fix

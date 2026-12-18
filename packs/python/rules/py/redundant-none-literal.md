@@ -17,7 +17,10 @@ since: 0.5.0
 match:
   kind: generic_type
   regex: '^(typing\.)?Literal\[\s*None\s*\]$'
-message: "Write `None`"
+message:
+  what: "`$$MATCH` spells `None` as a literal type"
+  why: "`None` is already its own type, so the `Literal` wrapper adds length and no meaning"
+  after_fix: "The annotation text becomes `None`; the type is the same"
 fix: "None"
 ```
 

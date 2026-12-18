@@ -27,7 +27,10 @@ match:
     - pattern: setInterval($CODE, $$$REST)
 constraints:
   CODE: { any: [ { kind: string }, { kind: template_string } ] }
-message: "Code is built from a string here and run with the program's privileges"
+message:
+  what: "`$$MATCH` builds code from a string at run time"
+  why: "Whatever reaches the string runs with the program's full privileges, so a single untrusted byte in it is remote code execution"
+  after_fix: "You replace the string with a function, `JSON.parse`, a lookup table of allowed operations or a parser; what the string stood for is a design choice, so the replacement is yours to write"
 ```
 
 ## How to fix

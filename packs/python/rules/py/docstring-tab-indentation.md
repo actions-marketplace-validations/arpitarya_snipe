@@ -28,7 +28,10 @@ utils:
 match:
   matches: docstring
   regex: '\n[ ]*\t'
-message: "Indent the docstring with spaces"
+message:
+  what: "A line of this docstring is indented with a tab (line $$LINE)"
+  why: "`inspect.cleandoc` expands tabs to eight columns, so a tab-indented docstring renders out of line with the code and the stripped indentation is wrong"
+  after_fix: "You replace the leading tabs with the spaces the code uses, deciding how many a tab stood for; the docstring then renders aligned"
 ```
 
 ## How to fix

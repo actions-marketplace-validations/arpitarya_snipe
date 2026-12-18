@@ -17,6 +17,7 @@ A class is not empty and does not hold only static members.
 ```snipe
 match:
   kind: class_declaration
+  has: {field: name, pattern: $N}
   all:
   - not:
       has: {kind: class_heritage}
@@ -40,7 +41,10 @@ match:
               - {kind: abstract_method_signature}
               - {kind: method_signature}
               not: {regex: '^((public|private|protected)\s+)?static\b'}
-message: This class is empty or only static; use plain functions and values
+message:
+  what: "Class `$N` is empty or holds only static members"
+  why: "A class that is never instantiated is a module in disguise; plain exports are simpler and let bundlers drop what is unused"
+  after_fix: "Export the static members of `$N` as module-level functions and constants; every caller that wrote `$N.member` changes to import it"
 ```
 
 ## How to fix

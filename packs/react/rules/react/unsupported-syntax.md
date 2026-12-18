@@ -27,7 +27,10 @@ match:
     - { kind: new_expression, has: { field: constructor, regex: '^Function$' } }
     - { kind: with_statement }
   inside: { stopBy: end, matches: comp-or-hook }
-message: "React can't reason about `$$MATCH`; write the code out"
+message:
+  what: "This component or hook uses `eval`, `new Function` or a `with` statement (line $$LINE)"
+  why: "Code built at run time can read and change any variable, so neither a reader nor the React Compiler can tell what a render depends on, and it can run attacker-influenced strings"
+  after_fix: "You write what the evaluated string or `with` block does as ordinary code; the render then has visible inputs the compiler can optimise, and the same output with no dynamic code"
 ```
 
 ## How to fix

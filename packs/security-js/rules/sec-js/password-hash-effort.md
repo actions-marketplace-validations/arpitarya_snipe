@@ -30,7 +30,10 @@ match:
 constraints:
   IT: { regex: '^([0-9]{1,5}|[1-5][0-9]{5}|[0-9]{1,3}_[0-9]{3})$' }
   COST: { regex: '^[0-9]$' }
-message: "This password hash is too fast: an attacker with the table can try guesses quickly"
+message:
+  what: "A password is hashed with a fast hash, too few `pbkdf2` iterations or a low `bcrypt` cost (line $$LINE)"
+  why: "A fast hash lets an attacker who steals the table try billions of passwords a second; the work factor is what makes each guess cost something"
+  after_fix: "You choose `argon2id`, `bcrypt` with cost 12 or `pbkdf2` with 600 000 iterations or more; the parameters that fit your hardware are your decision, and stored hashes must be re-made at the next sign-in"
 ```
 
 ## How to fix

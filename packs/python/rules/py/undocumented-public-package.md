@@ -20,7 +20,10 @@ match:
   kind: module
   not: {has: {nthChild: 1, kind: expression_statement, has: {nthChild: 1, any: [{kind: string}, {kind: concatenated_string}]}}}
   has: {nthChild: 1}
-message: "Add a docstring"
+message:
+  what: "This package's `__init__.py` starts with code, not a docstring (line $$LINE)"
+  why: "`help()` on the package, editors and generated docs show this docstring; without one the package's purpose is a guess"
+  after_fix: "Write a docstring as the first statement of `__init__.py`: one line on what the package provides; the code is unchanged"
 ```
 
 ## How to fix

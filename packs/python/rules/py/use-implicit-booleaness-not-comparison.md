@@ -21,7 +21,10 @@ match:
 constraints:
   E: {regex: '^(\[\s*\]|\{\s*\}|\(\s*\))$'}
   X: {any: [{kind: identifier}, {kind: attribute}]}
-message: "Write `not $X`"
+message:
+  what: "`$X == $E` compares `$X` with an empty literal in a condition"
+  why: "Empty containers are already falsy, so the comparison with `$E` is a long way of writing a truth test"
+  after_fix: "`not $X` replaces it; it is true for any empty or falsy value, such as `None` or `0`, not only for `$E`, so check that `$X` is always a container here"
 fix: "not $X"
 ```
 

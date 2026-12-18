@@ -28,7 +28,10 @@ match:
         any: [{kind: identifier}, {kind: required_parameter}]
         nthChild: 1
         regex: '^err(or)?\b'
-message: "Avoid promises inside a node-style callback; promisify the callback API instead"
+message:
+  what: "A `.then()` or `.catch()` chain is started inside a callback whose first parameter is `err` or `error` (line $$LINE)"
+  why: "Mixing callback and promise styles splits error handling between the `err` argument and the chain, and a rejection inside the callback goes nowhere because the callback's caller does not wait for it"
+  after_fix: "Promisifying the callback API (for example with `util.promisify`) leaves one style and one place for errors; every caller of the changed function has to be updated, so this is a refactor you do by hand"
 ```
 
 ## How to fix

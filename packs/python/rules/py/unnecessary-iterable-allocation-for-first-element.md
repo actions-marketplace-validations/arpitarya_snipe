@@ -19,7 +19,10 @@ match:
   all:
     - has: {field: value, pattern: list($X)}
     - has: {field: subscript, regex: '^0$'}
-message: "Use `next(iter($X))` instead of building a list"
+message:
+  what: "`list($X)[0]` builds a whole list to read one element"
+  why: "`list($X)` copies every element of `$X` only to take the first, which costs time and memory proportional to its length"
+  after_fix: "It becomes `next(iter($X))`, which stops after the first element; on an empty `$X` it raises `StopIteration` instead of `IndexError`, so callers that catch the old error need changing"
 fix: "next(iter($X))"
 ```
 

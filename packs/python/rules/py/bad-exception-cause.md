@@ -18,7 +18,10 @@ since: 0.5.0
 match:
   kind: raise_statement
   has: {field: cause, any: [{kind: string}, {kind: integer}, {kind: float}, {kind: 'true'}, {kind: 'false'}, {kind: list}, {kind: dictionary}, {kind: tuple}]}
-message: "The cause must be an exception or `None`"
+message:
+  what: "This `raise ... from` names a literal as its cause (line $$LINE)"
+  why: "The cause must be an exception or `None`; Python raises `TypeError` at the `raise` for anything else, hiding the error you meant to report"
+  after_fix: "You chain from the caught exception (`from err`) or `from None`; the original error is then raised with the right cause shown in its traceback"
 ```
 
 ## How to fix

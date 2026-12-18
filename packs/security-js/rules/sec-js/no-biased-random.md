@@ -24,7 +24,10 @@ match:
     - pattern: crypto.randomBytes($N).readUInt32LE($I) % $K
 constraints:
   K: { not: { regex: '^(2|4|8|16|32|64|128|256|512|1024)$' } }
-message: "A random value reduced with `%` is biased"
+message:
+  what: "`$$MATCH` reduces random bytes with `% $K`, which favours some results"
+  why: "A byte has 256 values, which `$K` does not divide evenly, so some results are more likely than others; that skews a token, a die roll or a shuffle and makes guessing easier"
+  after_fix: "`crypto.randomInt($K)` gives each value from 0 up to `$K` (exclusive) the same chance; it needs Node 14.10 or later, and a range starting above zero needs its bounds written"
 fix:
   - replace: "crypto.randomInt($K)"
 ```

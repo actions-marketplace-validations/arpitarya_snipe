@@ -32,7 +32,10 @@ match:
             - pattern: $STR != $S.charAt($I)
 constraints:
   STR: { kind: string, regex: '^("((?:[^"\\]|\\x[0-9a-fA-F]{2}|\\u[0-9a-fA-F]{4}|\\u\{[0-9a-fA-F]+\}|\\[^ux])){2,}"|''((?:[^''\\]|\\x[0-9a-fA-F]{2}|\\u[0-9a-fA-F]{4}|\\u\{[0-9a-fA-F]+\}|\\[^ux])){2,}'')$' }
-message: "`charAt()` returns one character and is never equal to $STR"
+message:
+  what: "`$S.charAt($I)` is compared with `$STR`, which is longer than one character"
+  why: "`charAt()` returns exactly one character, so it can never equal a longer string: the test is always false, or always true with `!==`, and the branch is dead or always taken"
+  after_fix: "`$S.startsWith($STR, $I)` tests the text at that position and finally gives a meaningful answer; if a single character was meant, compare with that one character instead"
 fix:
   - replace: { target: $POS, with: "$S.startsWith($STR, $I)" }
   - replace: { target: $NEG, with: "!$S.startsWith($STR, $I)" }

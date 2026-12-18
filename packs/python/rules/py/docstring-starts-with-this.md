@@ -28,7 +28,10 @@ utils:
 match:
   matches: docstring
   regex: '^[rRuU]?(?:"""|'''''')\s*This\b'
-message: "Start the docstring with what it does, not \"This\""
+message:
+  what: "This docstring opens with \"This\" (line $$LINE)"
+  why: "\"This function\" restates what the reader already knows and delays the summary, so lists of docstrings all begin with the same word"
+  after_fix: "You reword the summary to start with its verb (`Return the user.`); only the text changes, and the meaning is yours to keep"
 ```
 
 ## How to fix

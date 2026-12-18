@@ -29,7 +29,10 @@ utils:
 match:
   matches: source
   has: { kind: string_fragment, regex: ^/, pattern: $P }
-message: "`$P` is an absolute path; name the module by a path relative to this file"
+message:
+  what: "`$P` is an absolute file-system path"
+  why: "An absolute path works only on the machine where it was written; on any other checkout the module is not found"
+  after_fix: "You write the path relative to this file, or the package name for a dependency; the same module then loads on every checkout"
 ```
 
 ## How to fix

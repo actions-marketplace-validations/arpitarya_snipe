@@ -17,11 +17,17 @@ A `function` expression is given a name, as ESLint's default (`always`) asks.
 ```snipe
 match:
   kind: function_expression
+  pattern: $F
   not:
     any:
       - has: { field: name, kind: identifier }
       - inside: { kind: export_statement }
-message: "Give this function expression a name"
+transform:
+  HEAD: { replace: { source: $F, replace: '(?s)^([^{]*?)\s*\{.*$', by: '$1' } }
+message:
+  what: "`$HEAD` is a function expression with no name"
+  why: "An anonymous function shows up as `<anonymous>` in stack traces and cannot call itself by name, so errors in it are harder to trace"
+  after_fix: "You pick a name that says what the function does; traces then show it, and behaviour is unchanged"
 ```
 
 ## How to fix

@@ -28,7 +28,10 @@ match:
 constraints:
   Q: { not: { any: [ { kind: string }, { regex: '^`[^`$]*`$' } ] } }
   Q3: { not: { any: [ { kind: string }, { regex: '^`[^`$]*`$' } ] } }
-message: "SQL is passed to Prisma as a plain string; a value in it changes the statement"
+message:
+  what: "A raw `Unsafe` Prisma call is given a SQL string that is built or not a literal (line $$LINE)"
+  why: "The `Unsafe` calls take a plain string, so a value spliced into it changes the statement: SQL injection (CWE-89); the tagged templates send each `${…}` as a parameter"
+  after_fix: "A single template argument becomes the tagged `$queryRaw`, so each `${…}` is a bound parameter; that cannot bind a table or column name, which must come from an allow-list"
 fix:
   - replace: "$P.$queryRaw$T"
 ```

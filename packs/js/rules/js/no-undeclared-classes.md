@@ -22,7 +22,10 @@ Only a word that can be a class is read: a name made of letters, digits, `-` and
 graph:
   sheets:
     classes: undeclared
-message: "`$CLASS` is not declared by any stylesheet that loads with `$FILE`"
+message:
+  what: "`$CLASS` is not declared by any stylesheet that loads with `$FILE`"
+  why: "A class no stylesheet declares styles nothing, so a typo or a rename that missed one use shows up only on screen as missing styling"
+  after_fix: "Correct the name, or add the class to the stylesheet the component imports (an empty rule is enough if a library adds it at run time); you choose, and the class then matches a declared rule"
 ```
 
 ## How to fix

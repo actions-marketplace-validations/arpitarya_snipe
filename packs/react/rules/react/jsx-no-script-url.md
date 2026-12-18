@@ -18,7 +18,10 @@ No JSX attribute is set to a `javascript:` URL.
 match:
   kind: jsx_attribute
   has: { kind: string, regex: '^["'']\s*javascript:' }
-message: "No `javascript:` URLs; use an event handler"
+message:
+  what: "`$$MATCH` sets a `javascript:` URL"
+  why: "A `javascript:` URL runs a string as code when clicked, which is an injection path for any attacker-influenced value, and React 19 blocks these URLs so the link stops working"
+  after_fix: "The code moves into an `onClick` handler and the link gets a real `href` or becomes a `<button>`; you decide which, and the click still does the same job without evaluating a URL string"
 ```
 
 ## How to fix

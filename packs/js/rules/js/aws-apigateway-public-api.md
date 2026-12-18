@@ -24,7 +24,10 @@ match:
   - has:
       field: value
       regex: AuthorizationType\.NONE$|^.NONE.$
-message: This API method needs no authorisation; anyone can call it
+message:
+  what: "`$$MATCH` leaves this API Gateway method open to anyone"
+  why: "With `AuthorizationType.NONE` the method needs no credentials, so anyone who finds the URL can call it and reach whatever sits behind it"
+  after_fix: "You must choose an authorizer (IAM, Cognito, a Lambda authorizer) or confirm the endpoint is meant to be public; after that, unauthenticated calls are rejected"
 ```
 
 ## How to fix

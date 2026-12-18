@@ -23,8 +23,11 @@ match:
     - any:
         - { regex: '^except\s*:' }
         - { has: { kind: identifier, regex: '^(Exception|BaseException)$' } }
-    - { has: { kind: block, regex: '^(pass|continue)$' } }
-message: 'This `except` drops the error; handle it or log it'
+    - { has: { kind: block, regex: '^(pass|continue)$', pattern: $BODY } }
+message:
+  what: "`except` catches everything and only runs `$BODY`"
+  why: "A failure that is dropped hides a broken check or a failed login step, and the code goes on as though it had worked (CWE-703)"
+  after_fix: "Catch the specific exceptions you expect and log the rest with `logger.exception` or re-raise; you decide the handling, and failures then show up instead of vanishing"
 ```
 
 ## How to fix

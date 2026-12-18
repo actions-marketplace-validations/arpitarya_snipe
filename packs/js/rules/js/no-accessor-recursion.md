@@ -38,7 +38,10 @@ match:
         - has:
             field: property
             pattern: $N
-message: '`this.$N` inside its own accessor calls the accessor again, forever'
+message:
+  what: "The accessor `$N` reads or writes `this.$N` inside its own body"
+  why: "The access calls the same getter or setter again, which recurses without end and throws a stack overflow"
+  after_fix: "You store the value in a separate private field (`#$N` or `_$N`) and use that from the accessor; the property then works instead of overflowing, and the field name is yours to choose"
 ```
 
 ## How to fix

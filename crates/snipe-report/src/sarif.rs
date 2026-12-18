@@ -59,6 +59,11 @@ fn result(d: &Diagnostic, rule_index: Option<usize>) -> Value {
             "source": d.source,
         },
     });
+    if let Some(p) = d.parts() {
+        r["properties"]["what"] = json!(p.what);
+        r["properties"]["why"] = json!(p.why);
+        r["properties"]["afterFix"] = json!(p.after_fix);
+    }
     if let Some(data) = &d.data {
         r["properties"]["data"] = data.clone();
     }

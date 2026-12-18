@@ -18,7 +18,10 @@ For `import * as ns from "./m"`, each `ns.x`, `ns["x"]` and `const { x } = ns` t
 graph:
   import:
     namespace: unexported
-message: "`$NAME` is not exported by `$SOURCE`"
+message:
+  what: "`$NAME` is read from a namespace import of `$SOURCE`, which does not export it"
+  why: "A member the module does not export is `undefined`, and the misspelled read looks like any other until it runs"
+  after_fix: "Reads the export nearest in spelling instead; that is a guess, so check it is the one you meant, otherwise add the export or read another name"
 fix:
   do: [nearest-export]
 ```

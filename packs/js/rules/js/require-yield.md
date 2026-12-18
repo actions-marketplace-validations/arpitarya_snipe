@@ -26,7 +26,10 @@ match:
           kind: yield_expression
           stopBy:
             any: [{kind: function_declaration}, {kind: function_expression}, {kind: arrow_function}, {kind: method_definition}, {kind: generator_function_declaration}, {kind: generator_function}]
-message: "A generator that never yields is a plain function"
+message:
+  what: "This generator function has a body but no `yield` (line $$LINE)"
+  why: "A generator that never yields produces an empty sequence and runs its body only when iterated, so it is either unfinished or should have been a plain function"
+  after_fix: "Removing the `*` makes it a plain function that runs when called and returns its value, which is right only if it was never meant to yield; if a `yield` was forgotten, add that instead"
 fix:
   - remove: $$STAR
 ```

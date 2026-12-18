@@ -23,7 +23,10 @@ match:
     kind: import_statement
     has: { field: source, regex: "^['\"]react-redux['\"]$" }
     stopBy: end
-message: "Read the store with `useSelector` and `useDispatch` instead of wrapping the component in `connect`"
+message:
+  what: "`connect` is imported from `react-redux` to wrap a component (line $$LINE)"
+  why: "`connect`'s wrapper with its `mapState` and `mapDispatch` props is harder to read and to type than hooks, and it adds a layer of wrapper components around each component"
+  after_fix: "You call `useSelector` for each value `mapState` gave and `useDispatch` for each action, and export the component itself; the component then reads the store directly, so its props and its tests change"
 ```
 
 ## How to fix

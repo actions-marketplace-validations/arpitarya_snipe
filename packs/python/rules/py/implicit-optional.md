@@ -21,7 +21,10 @@ match:
     - has: {field: type, pattern: $T}
 constraints:
   T: {not: {regex: '(None|Optional|Any|object)\b'}}
-message: "Annotate `$T | None`; a `None` default does not make the type optional"
+message:
+  what: "A parameter annotated `$T` defaults to `None`"
+  why: "PEP 484 removed implicit Optional, so type checkers treat the type as not allowing `None` and report every call that passes it"
+  after_fix: "The annotation becomes `$T | None`, so the type states that `None` is allowed; check any place that reads the annotation at run time"
 fix:
   - replace: {target: $T, with: "$T | None"}
 ```

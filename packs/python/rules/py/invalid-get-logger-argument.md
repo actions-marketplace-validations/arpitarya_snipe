@@ -18,7 +18,10 @@ match:
   kind: identifier
   regex: '^(__file__|__cached__)$'
   inside: {kind: argument_list, inside: {kind: call, has: {field: function, regex: '^logging\.getLogger$'}}}
-message: "Use `__name__`"
+message:
+  what: "`getLogger` is given `$$MATCH`, a file path, as the logger name"
+  why: "Logger names are dotted module names, and a file path does not fit that hierarchy, so logger configuration set for a package never reaches this logger"
+  after_fix: "`__name__` replaces it, giving the logger the module's dotted name; handlers and levels configured by name now apply to it, which changes where its records go"
 fix: "__name__"
 ```
 

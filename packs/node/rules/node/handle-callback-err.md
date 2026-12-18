@@ -30,7 +30,10 @@ match:
                 - { kind: optional_parameter, has: { field: pattern, kind: identifier, regex: ^err$, pattern: $E } }
 where:
   $E: unused
-message: "`err` is never read; handle the error or pass it on"
+message:
+  what: "`$E` is the error parameter of this function and is never read"
+  why: "A callback that never looks at `err` carries on with `undefined` results when the operation fails, and the failure is lost"
+  after_fix: "You decide whether to pass the error on, throw it, log it or retry; afterwards a failed operation is no longer silently treated as success"
 ```
 
 ## How to fix

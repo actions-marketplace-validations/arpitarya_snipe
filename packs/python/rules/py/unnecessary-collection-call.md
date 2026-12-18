@@ -15,7 +15,10 @@ An empty dict is written `{}`, not `dict()`. (Ruff also rewrites `list()`, `tupl
 ```snipe
 match:
   pattern: dict()
-message: "Write `{}`"
+message:
+  what: "`$$MATCH` builds an empty dict by calling the type"
+  why: "The `{}` literal is faster, since it skips the name lookup and the call, and reads as the value it is"
+  after_fix: "The call becomes `{}`, an equal empty dict; behaviour does not change"
 fix: "{}"
 ```
 

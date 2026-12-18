@@ -44,7 +44,10 @@ match:
     - pattern: $A > $A
     - pattern: $A <= $A
     - pattern: $A >= $A
-message: "Comparing `$A` with itself"
+message:
+  what: "`$$MATCH` compares a value with itself"
+  why: "`x === x` is true except for `NaN` (and `x !== x` the reverse), so the test is either constant or a hidden `NaN` check; otherwise it is a typo for another operand"
+  after_fix: "A plain variable compared with itself by equality becomes `Number.isNaN(x)` or `!Number.isNaN(x)`, the same result written clearly; other comparisons carry no edit"
 fix:
   - replace: { target: $M1, with: "Number.isNaN($A1)" }
   - replace: { target: $M2, with: "Number.isNaN($A2)" }

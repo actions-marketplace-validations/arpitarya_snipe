@@ -17,7 +17,10 @@ Inside an `except` block, `logger.error(..., exc_info=True)` is written `logger.
 match:
   pattern: $L.error($M, exc_info=True)
   inside: {kind: except_clause, stopBy: end}
-message: "Use `$L.exception($M)`"
+message:
+  what: "`$L.error(..., exc_info=True)` is used inside an `except` block"
+  why: "`exception` is the call whose name says the traceback is attached, so the keyword spells out what the method already means and hides that the logging is about an exception"
+  after_fix: "`$L.exception(...)` replaces the call and logs the same traceback; it must be called from a handler, which the old keyword quietly allowed from anywhere"
 fix: "$L.exception($M)"
 ```
 

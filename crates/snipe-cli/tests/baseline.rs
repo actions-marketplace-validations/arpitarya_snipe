@@ -243,7 +243,7 @@ fn deprecate_and_the_engine_rule() {
     fs::write(d.join("src/cart.ts"), "import { formatDate } from \"./utils\";\n\nexport const t = formatDate(new Date());\n").unwrap();
     let (code, out, _) = snipe(&d, &["check", "--as-of", "2026-10-18"]);
     assert_eq!(code, 1, "{out}");
-    assert!(out.contains("src/cart.ts") && out.contains("`formatDate` is deprecated; use `formatISO` (expires 2027-04-01)"), "{out}");
+    assert!(out.contains("src/cart.ts") && out.contains("`formatDate` is deprecated and this line uses it — the symbol is on the project's deprecation list, so new code should not depend on it (expires 2027-04-01). Fixing: Replacing it with `formatISO`"), "{out}");
     assert!(!out.contains("src/own.ts"), "a local function of the same name is not it: {out}");
     // After the deadline every use fails.
     let v = json(&d, &["check", "--as-of", "2027-04-01", "--format", "json"]);
@@ -265,7 +265,7 @@ fn an_in_code_marker_takes_the_deprecation_defaults() {
     fs::write(d.join("app.py"), "from legacy import old_tax as ot\n\not(1)\n").unwrap();
     let (code, out, _) = snipe(&d, &["check", "--as-of", "2026-10-18"]);
     assert_eq!(code, 1, "{out}");
-    assert!(out.contains("`old_tax` is deprecated (expires 2027-02-01)") && out.contains("Why: use new_tax"), "{out}");
+    assert!(out.contains("`old_tax` is deprecated and this line uses it — the symbol is on the project's deprecation list, so new code should not depend on it (expires 2027-02-01)") && out.contains("Why: use new_tax"), "{out}");
     // A bad key in `[deprecation]` is a config error.
     fs::write(d.join("snipe.toml"), "[deprecation]\nuntill = \"2027-01-31\"\n").unwrap();
     let (code, _, err) = snipe(&d, &["check"]);
@@ -421,7 +421,7 @@ fn added_by_is_checked_against_git_and_expires_only_moves_earlier() {
     git(&d, &["add", "a.py"]);
     let (code, out, _) = snipe(&d, &["check", "--staged", "--as-of", "2026-11-01"]);
     assert_eq!(code, 1, "{out}");
-    assert!(out.contains("names `other@example.com` as its author, but git names `me@example.com`"), "{out}");
+    assert!(out.contains("names `other@example.com` as its author — git names `me@example.com`"), "{out}");
     let (code, out, _) = snipe(&d, &["check", "--as-of", "2026-11-01"]);
     assert_eq!(code, 0, "a plain check only checks the format: {out}");
     fs::write(d.join("a.py"), "print(1)  # snipe-ignore fixture/py-no-print by=ME@example.com: legacy\n").unwrap();
@@ -434,7 +434,7 @@ fn added_by_is_checked_against_git_and_expires_only_moves_earlier() {
     git(&d, &["commit", "-q", "-m", "feat: topic"]);
     let (code, out, _) = snipe(&d, &["check", "--changed-since", "main", "--as-of", "2026-11-01"]);
     assert_eq!(code, 1, "{out}");
-    assert!(out.contains("names `ME@example.com` as its author, but git names `t@example.com`"), "{out}");
+    assert!(out.contains("names `ME@example.com` as its author — git names `t@example.com`"), "{out}");
     fs::write(d.join("a.py"), "print(1)  # snipe-ignore fixture/py-no-print by=t@example.com: legacy\n").unwrap();
     git(&d, &["commit", "-q", "-am", "fix: author"]);
     let (code, out, _) = snipe(&d, &["check", "--changed-since", "main", "--as-of", "2026-11-01"]);

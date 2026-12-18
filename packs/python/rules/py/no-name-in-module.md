@@ -19,7 +19,10 @@ since: 0.5.0
 graph:
   python:
     imports: unexported
-message: "No name `$NAME` in module `$SOURCE`"
+message:
+  what: "`$NAME` is imported from `$SOURCE`, which does not define it"
+  why: "The import raises ImportError when it runs, because the project's own module has no such name and no submodule of that name"
+  after_fix: "You import the name the module really defines, fix the spelling, or define `$NAME` in `$SOURCE`; the import then succeeds"
 ```
 
 ## How to fix

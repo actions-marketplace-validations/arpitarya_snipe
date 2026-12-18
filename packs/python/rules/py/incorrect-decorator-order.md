@@ -48,7 +48,10 @@ match:
     - all:
         - matches: classmethod
         - precedes: {stopBy: neighbor, pattern: $B, matches: cachedproperty}
-message: "Put `$$MATCH` below `$B`"
+message:
+  what: "`$$MATCH` is written above `$B`, an order that does not work"
+  why: "Decorators apply bottom-up, so in this order the method may not be abstract, the cache may be shared across instances, or Python may raise when the class is created"
+  after_fix: "Swapping the two decorators puts `$$MATCH` below `$B`, which changes what the function becomes to what was meant; check that the swapped result is the intended one"
 fix:
   - replace: { target: $B, with: "$$MATCH" }
   - replace: "$B"

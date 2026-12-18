@@ -18,7 +18,10 @@ Strings and comments contain no Unicode bidirectional control characters (U+202A
 match:
   any: [{kind: string_content}, {kind: comment}]
   regex: '[\x{202A}-\x{202E}\x{2066}-\x{2069}]'
-message: "This contains a bidirectional control character"
+message:
+  what: "This string or comment contains a Unicode bidirectional control character (line $$LINE)"
+  why: "Bidirectional controls make code display in a different order from how it runs, so a reviewer can read one thing while the interpreter does another (the Trojan Source attack)"
+  after_fix: "You remove the character and check the code does what it looks like; if it was hiding behaviour, the displayed order and the real order now agree"
 ```
 
 ## How to fix

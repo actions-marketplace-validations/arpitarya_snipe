@@ -34,7 +34,10 @@ match:
     - pattern: redirect($S, $U)
 where:
   $U: { from_source: { tables: [sources/express, sources/koa, sources/nextjs] } }
-message: "`$U` comes from the request and chooses where the visitor is sent"
+message:
+  what: "`$U` comes from the request and chooses where the visitor is sent"
+  why: "A link that carries `?next=https://evil.example` sends a visitor who trusts your site to a page of the attacker's (open redirect), which is used for phishing"
+  after_fix: "The target is cut down to a same-origin path, with `/` as the fallback; you confirm that no cross-origin target was meant, since those now go to `/`"
 fix:
   - replace: {target: $U, with: '(u => u.origin === "http://x.invalid" ? u.pathname + u.search : "/")(new URL(String($U), "http://x.invalid"))'}
 ```

@@ -19,7 +19,10 @@ match:
   inside: {any: [{kind: if_statement}, {kind: elif_clause}, {kind: while_statement}]}
 constraints:
   X: {kind: identifier}
-message: "This condition is always True"
+message:
+  what: "`$X or True` can never be false"
+  why: "The condition is always true, so the test decides nothing; the `or True` is usually left over from forcing a branch on while debugging"
+  after_fix: "The condition becomes `True`, the same truth value; `$X` is a plain name, so no call is lost"
 fix: "True"
 ```
 

@@ -1332,7 +1332,7 @@ def render_llms(ctx, engine):
             by_pack.setdefault(p, []).append(rid)
     o = []
     w = o.append
-    w("# snipe")
+    w("# snipe (snipelint)")
     w("")
     w("> The linter and formatter for code written by people and by AI: one Rust engine, rules as Markdown files, "
       "for JavaScript, TypeScript, Python, JSON, YAML, TOML, Markdown, CSS (and SCSS) and HTML. "

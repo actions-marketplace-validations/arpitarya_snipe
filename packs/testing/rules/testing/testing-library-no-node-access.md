@@ -111,7 +111,10 @@ match:
   all:
     - inside: { kind: member_expression, field: property }
     - inside: { stopBy: end, kind: program, has: { kind: import_statement, has: { field: source, regex: '@testing-library/' } } }
-message: "Query the element instead of walking the DOM"
+message:
+  what: "`.$$MATCH` walks the DOM instead of querying for the element"
+  why: "Walking the DOM ties the test to markup structure, so a harmless wrapper `div` breaks it, and it checks nothing the user perceives"
+  after_fix: "You replace the traversal with a query by role, label or text, which needs knowing what the user sees; the test then survives markup changes that do not affect the user"
 ```
 
 ## How to fix

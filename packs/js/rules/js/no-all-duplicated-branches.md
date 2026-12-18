@@ -30,7 +30,10 @@ match:
         has:
           pattern: $B
           kind: statement_block
-message: Both branches do the same thing; the condition has no effect
+message:
+  what: "Both branches of this ternary or `if … else` hold the same code (line $$LINE)"
+  why: "The condition is evaluated for nothing, which usually means one branch was copied and never changed, so the intended behaviour for one case is missing"
+  after_fix: "You change the branch that was meant to differ, which alters behaviour for that case, or drop the condition and keep one copy. Which branch is wrong is yours to say"
 ```
 
 ## How to fix

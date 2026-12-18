@@ -22,7 +22,10 @@ match:
     - kind: dotted_name
       regex: '^ByteString$'
       inside: {kind: import_from_statement, field: name, has: {field: module_name, regex: '^(typing|collections\.abc)$'}}
-message: "`ByteString` is deprecated; name the types"
+message:
+  what: "`$$MATCH` is the deprecated `ByteString`"
+  why: "`ByteString` never matched what its name says (`memoryview` was not one), it is deprecated, and Python 3.14 removes it so the name stops importing"
+  after_fix: "You name the types the code accepts, such as `bytes | bytearray | memoryview`, or use `collections.abc.Buffer`; the annotation then says exactly what is allowed, which is yours to choose"
 ```
 
 ## How to fix

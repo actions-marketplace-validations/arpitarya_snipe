@@ -16,7 +16,10 @@ since: 0.5.0
 match:
   kind: future_import_statement
   regex: '^from\s+__future__\s+import\s+\(?\s*(print_function|division|absolute_import|unicode_literals|generators|nested_scopes|with_statement|generator_stop)(\s*,\s*(print_function|division|absolute_import|unicode_literals|generators|nested_scopes|with_statement|generator_stop))*\s*\)?$'
-message: "This feature is always on in Python 3"
+message:
+  what: "`$$MATCH` turns on features Python 3 always has on"
+  why: "These features are always enabled in Python 3, so the import does nothing and suggests the file still runs on Python 2"
+  after_fix: "The import line is removed; behaviour does not change on Python 3"
 fix: [remove]
 ```
 

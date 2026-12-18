@@ -16,7 +16,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: "$A - $B > 0"
-message: "Compare directly"
+message:
+  what: "`$A - $B > 0` is a roundabout `$A > $B`"
+  why: "The subtraction can overflow or produce `NaN` (for example `Infinity - Infinity`), so the test can be false where the direct comparison is true, and it hides what is being compared"
+  after_fix: "`$A > $B` says the same for numbers; for non-numbers the subtraction converts them to numbers while the comparison may compare strings, so the result can differ"
 fix: "$A > $B"
 ```
 

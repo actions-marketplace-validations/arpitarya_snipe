@@ -19,7 +19,10 @@ match:
   kind: image
   not:
     has: { kind: image_description }
-message: "Describe the image in its alt text: `![what it shows](…)`"
+message:
+  what: "`$$MATCH` is an image with no alt text"
+  why: "Screen readers read the alt text in place of the image, and it shows when the image fails to load"
+  after_fix: "You write a few words on what the image shows between the brackets (a purely decorative image uses HTML with `alt=\"\"`); readers then get a description in its place"
 ```
 
 ## How to fix

@@ -28,7 +28,10 @@ match:
         has:
           field: arguments
           has: { kind: comment, regex: 'webpackChunkName' }
-message: "`import(\"$P\")` has no `webpackChunkName` comment; name the chunk"
+message:
+  what: "`import(\"$P\")` has no `webpackChunkName` comment"
+  why: "Without a name webpack numbers the chunk, so bundle reports, network panels and cache keys show `123.js` instead of what was loaded"
+  after_fix: "Adds `/* webpackChunkName: \"$P\" */` before the path; the code behaves the same, but the chunk's file name becomes `$P`, which changes bundle file names and cache keys and may be longer than you want"
 fix:
   - insert-before: { target: $SRC, text: "/* webpackChunkName: \"$P\" */ " }
 ```

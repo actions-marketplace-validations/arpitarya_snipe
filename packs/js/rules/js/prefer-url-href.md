@@ -15,7 +15,10 @@ A URL's text is read from `.href`, not by calling `.toString()` on it. Upstream 
 ```snipe
 match:
   pattern: "new URL($$$A).toString()"
-message: "Read `.href`"
+message:
+  what: "`new URL($$$A)` is turned to text with `.toString()`"
+  why: "`toString()` returns exactly `href`, so the call adds a step and hides that the URL's text is a property you can read and also assign"
+  after_fix: "`new URL($$$A).href` gives the same string"
 fix: "new URL($$$A).href"
 ```
 

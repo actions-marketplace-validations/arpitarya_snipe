@@ -25,7 +25,10 @@ constraints:
   R: { regex: '^(-.*|[01]|3[7-9]|[4-9][0-9]|[0-9]{3,})$', any: [{kind: number}, {kind: unary_expression}] }
   D: { regex: '^(-.*|10[1-9]|1[1-9][0-9]|[2-9][0-9]{2}|[0-9]{4,})$', any: [{kind: number}, {kind: unary_expression}] }
   P: { regex: '^(-.*|0|10[1-9]|1[1-9][0-9]|[2-9][0-9]{2}|[0-9]{4,})$', any: [{kind: number}, {kind: unary_expression}] }
-message: "This argument is out of range and throws a RangeError"
+message:
+  what: "`$$MATCH` passes an argument outside the allowed range"
+  why: "The radix of `toString` must be 2 to 36, `toFixed` and `toExponential` take 0 to 100 digits and `toPrecision` 1 to 100, and anything else throws a RangeError when the line runs"
+  after_fix: "You pass the radix or digit count you meant, within the range; the call then returns a string instead of throwing"
 ```
 
 ## How to fix

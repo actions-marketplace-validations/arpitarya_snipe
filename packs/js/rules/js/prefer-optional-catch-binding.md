@@ -25,7 +25,10 @@ match:
       pattern: $B
 where:
   $E: unused
-message: '`$E` is not used; write `catch {`'
+message:
+  what: "The catch parameter `$E` is never used"
+  why: "A named but unused error looks like it was meant to be handled, so a reader hunts for where it is used and cannot tell if ignoring it was deliberate"
+  after_fix: "`catch {` drops the name and says the error is ignored on purpose; behaviour is the same"
 fix: catch $B
 ```
 

@@ -24,7 +24,10 @@ match:
   all:
     - has: {field: function, kind: attribute, regex: '\.exception$'}
     - has: {field: arguments, has: {kind: identifier, pattern: $N, stopBy: {any: [{kind: lambda}, {kind: call}]}}}
-message: "`$N` is already logged by `.exception`"
+message:
+  what: "`.exception(...)` is passed `$N`, the exception it already logs"
+  why: "`.exception` records the active exception and its traceback on its own, so passing `$N` as well prints the exception's text twice in the log line"
+  after_fix: "You drop `$N` from the arguments and from the message's format string; the log then shows the exception once, and the wording of the message is yours to choose"
 ```
 
 ## How to fix

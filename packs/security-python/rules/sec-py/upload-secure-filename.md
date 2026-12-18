@@ -25,7 +25,10 @@ match:
             - { kind: attribute, regex: '\.filename$', pattern: $NAME }
             - kind: call
               has: { field: arguments, has: { kind: attribute, regex: '\.filename$', pattern: $NAME } }
-message: 'The upload is saved under the client''s file name; wrap it in `secure_filename`'
+message:
+  what: "`$NAME` is the client's own file name used to save an upload"
+  why: "The name can be `../../app.py` or an absolute path, so the upload overwrites a file outside the upload folder (CWE-434, CWE-22)"
+  after_fix: "Wraps the name in `secure_filename`, which strips path parts and odd characters; a name may be changed, or become empty, so handle that case"
 fix:
   - { replace: { target: $NAME, with: 'secure_filename($NAME)' } }
 ```

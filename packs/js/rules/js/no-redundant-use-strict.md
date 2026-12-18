@@ -28,7 +28,10 @@ match:
     - inside: { kind: class_body, stopBy: end }
     - inside: { kind: program, has: { any: [{kind: import_statement}, {kind: export_statement}] } }
     - inside: { kind: statement_block, inside: { stopBy: end, matches: strict_file } }
-message: "This code is already strict; remove the directive"
+message:
+  what: "`$$MATCH` repeats a strictness the code already has"
+  why: "Modules, classes and files already marked strict are strict anyway, so the directive changes nothing and suggests the code around it is not strict"
+  after_fix: "The directive is deleted; behaviour is unchanged because the code is strict already"
 fix:
   - remove
 ```

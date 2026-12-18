@@ -113,7 +113,10 @@ match:
     - { regex: '^(gm|mg)$', pattern: $G2 }
     - { regex: '^(gu|ug)$', pattern: $G3 }
     - { not: { regex: '^(g|gi|ig|gm|mg|gu|ug)$' } }
-message: "Drop the `g` flag"
+message:
+  what: "The query's regular expression has the global flag in `$$MATCH`"
+  why: "A global regular expression keeps `lastIndex` between calls, so the same query alternately matches and fails"
+  after_fix: "The `g` is dropped from the flags; the pattern is otherwise the same, and the query now gives the same answer on every call. Flag sets other than `g`, `gi`, `gm` and `gu` are a hand edit"
 fix:
   - remove: $G0
   - replace: { target: $G1, with: i }

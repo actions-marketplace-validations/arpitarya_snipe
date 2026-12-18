@@ -21,7 +21,10 @@ match:
   follows:
     stopBy: end
     pattern: "$APP.use(session($$$));"
-message: "Register static files before the session middleware"
+message:
+  what: "`$APP.use(express.static(...))` comes after `$APP.use(session(...))`"
+  why: "The session middleware runs for every image, script and stylesheet, sending a session cookie and costing a store write per file, and a shared cache may store that cookie and serve it to another user"
+  after_fix: "Move the `express.static` line above the `session` line so assets are served before a session starts; this changes the order every request passes through, so check nothing needs the session for static files"
 ```
 
 ## How to fix

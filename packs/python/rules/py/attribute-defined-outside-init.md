@@ -65,7 +65,10 @@ match:
           stopBy: end
           kind: decorated_definition
           has: {kind: decorator, regex: '\.(setter|deleter)$'}
-message: "`self.$X` is first set outside `__init__`"
+message:
+  what: "`self.$X` is first set in `$M`, not in `__init__`"
+  why: "An attribute that exists only after some method has run makes the object's shape depend on call order, and an `AttributeError` waits for the code path that reads it first"
+  after_fix: "You give `$X` a starting value in `__init__` (often `None`) and keep the assignment here; every instance then has the attribute from construction"
 ```
 
 ## How to fix

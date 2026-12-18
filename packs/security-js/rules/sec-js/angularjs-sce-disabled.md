@@ -49,7 +49,10 @@ constraints:
   V: { not: { any: [ { kind: string }, { regex: '^`[^`$]*`$' } ] } }
 where:
   $V: { not: { calls: sanitizers } }
-message: "AngularJS's strict contextual escaping is weakened here"
+message:
+  what: "`$$MATCH` weakens AngularJS's strict contextual escaping"
+  why: "`$sce` is AngularJS's defence against script injection through bindings; with it off, a match-everything whitelist, or an unsanitized value passed to `trustAs*`, attacker-controlled markup or URLs load as trusted and run in the page (XSS)"
+  after_fix: "`$sce` is switched back on and the resource whitelist narrowed to `self`; templates that load from other hosts then fail until those hosts are added to the whitelist"
 fix:
   - replace: {target: $OFF, with: "true"}
   - replace: {target: $A, with: '["self"]'}

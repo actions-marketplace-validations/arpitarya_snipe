@@ -19,7 +19,10 @@ match:
   not: {has: {any: [{kind: if_clause}, {kind: for_in_clause, nthChild: 3}, {kind: for_in_clause, regex: '^async\s'}]}}
 constraints:
   X: {kind: identifier}
-message: "Write `list($Y)`"
+message:
+  what: "The comprehension only copies `$Y` item by item"
+  why: "A comprehension that applies nothing to each item looks like it transforms something and hides that it is a plain copy"
+  after_fix: "It becomes `list($Y)`, which builds the same list; behaviour does not change"
 fix: "list($Y)"
 ```
 

@@ -26,8 +26,12 @@ match:
       has:
         nthChild: 1
         kind: string
+        pattern: $ALG
         regex: ^.(?i:md2|md4|md5|sha1|sha-1|ripemd160).$
-message: MD5 and SHA-1 are broken; use SHA-256 or better (and a password hash such as scrypt for passwords)
+message:
+  what: "`$ALG` selects a hash algorithm that is broken"
+  why: "Collisions can be computed for MD5, SHA-1 and the like, so a signature or integrity check built on them can be forged"
+  after_fix: "You switch to SHA-256 or stronger (scrypt or argon2 for passwords); every digest already stored with the old algorithm stops matching and must be recomputed"
 ```
 
 ## How to fix

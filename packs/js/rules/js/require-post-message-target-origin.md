@@ -28,7 +28,10 @@ match:
       not:
         has:
           nthChild: 2
-message: Pass the target origin to `postMessage`
+message:
+  what: "This `postMessage` call has no target-origin argument (line $$LINE)"
+  why: "Without a target origin some engines send as if it were `\"*\"`, so the message can reach a page from any origin, including one that navigated the window away"
+  after_fix: "Passing the exact origin (such as `location.origin`) delivers the message only to that origin; you choose the origin to trust, and a message to any other origin is dropped"
 ```
 
 ## How to fix

@@ -26,7 +26,10 @@ match:
     - all:
         - pattern: RegExp($$$B)
         - regex: '\b(req|request)\.(params|query|body|headers)\b|\bctx\.(query|params|request\.(query|body))\b'
-message: "This regular expression can take exponential time, or is written by the client"
+message:
+  what: "`$$MATCH` can take exponential time or is written by the client"
+  why: "A nested quantifier gives the engine exponentially many ways to match a near-miss, so a short string freezes the process (ReDoS); a pattern the client writes does the same on purpose"
+  after_fix: "You rewrite the pattern so no two parts match the same text, escape request data, or cap the input length; what the pattern should accept is your decision, and the new pattern may match differently"
 ```
 
 ## How to fix

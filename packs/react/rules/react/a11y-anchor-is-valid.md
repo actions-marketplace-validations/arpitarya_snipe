@@ -35,7 +35,10 @@ match:
     - not:
         has: {kind: jsx_attribute, regex: ^href\b}
       has: {kind: jsx_attribute, regex: ^onClick\b}
-message: This link goes nowhere; give it a real `href`, or use a `<button>`
+message:
+  what: "`<$N>` is used as a link but its `href` goes nowhere"
+  why: "A link whose `href` is `#`, `javascript:` or missing does not navigate, so it cannot be opened in a new tab and is announced as a link when it acts as a button"
+  after_fix: "Turns the `<a>` into `<button type=\"button\">` and drops the `href`, keeping the click handler; check its styling, or give it a real URL instead if it should navigate"
 fix:
   - replace: { target: $N, with: 'button type="button"' }
   - remove: $H

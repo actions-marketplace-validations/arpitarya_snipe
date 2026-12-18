@@ -20,7 +20,10 @@ match:
   - has: {field: name, pattern: $N}
   - has: {field: type, pattern: $T}
   - has: {field: value, kind: call, regex: '^(fastapi\.)?(Depends|Query|Path|Body|Header|Cookie|Form|File|Security)\(', pattern: $V}
-message: 'Write `$N: Annotated[$T, …]` instead of a `$V` default'
+message:
+  what: "The parameter `$N: $T` gets its FastAPI marker `$V` as a default value"
+  why: "Writing the marker as the default means the parameter has no real default, so the function cannot be called outside FastAPI and the dependency cannot be reused as a type"
+  after_fix: "The marker moves into `Annotated[$T, $V]`, with the same request handling; the file needs `Annotated` imported from `typing`, and the parameter can then take a real default"
 fix: '$N: Annotated[$T, $V]'
 ```
 

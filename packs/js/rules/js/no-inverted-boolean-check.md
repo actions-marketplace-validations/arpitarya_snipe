@@ -19,8 +19,11 @@ A comparison is not wrapped in `!( … )`; the opposite operator is used.
 match:
   kind: unary_expression
   regex: '^!\s*\('
-  has: { kind: parenthesized_expression, has: { kind: binary_expression, has: { field: operator, regex: '^(===|!==|==|!=|<|>|<=|>=)$' } } }
-message: "Use the opposite operator instead of negating the comparison"
+  has: { kind: parenthesized_expression, has: { kind: binary_expression, pattern: $C, has: { field: operator, regex: '^(===|!==|==|!=|<|>|<=|>=)$' } } }
+message:
+  what: "The comparison `$C` is negated with `!( … )`"
+  why: "The leading `!` is easy to miss when reading, where the opposite operator says the same thing in place"
+  after_fix: "You rewrite it with the opposite operator, such as `!==` for `===`; `!(a < b)` is not `a >= b` when a value is NaN, so choose the operator with that in mind"
 ```
 
 ## How to fix

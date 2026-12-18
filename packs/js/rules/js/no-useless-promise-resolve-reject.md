@@ -19,7 +19,10 @@ match:
     stopBy: { any: [{kind: function_declaration}, {kind: function_expression}, {kind: arrow_function}, {kind: method_definition}] }
     any: [{kind: function_declaration}, {kind: function_expression}, {kind: arrow_function}, {kind: method_definition}]
     regex: '^(export\s+)?(static\s+)?async\b'
-message: "Return the value; `async` wraps it"
+message:
+  what: "`return Promise.resolve($X);` in an `async` function"
+  why: "An `async` function already wraps its return value in a promise, so `Promise.resolve` creates a second wrapper for no gain"
+  after_fix: "`return $X;` returns the value, and the `async` function wraps it as before; callers get the same promise result"
 fix: "return $X;"
 ```
 

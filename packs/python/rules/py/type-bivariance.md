@@ -19,9 +19,13 @@ match:
   kind: call
   all:
     - has: {field: function, regex: '^(typing\.|typing_extensions\.)?TypeVar$'}
+    - has: {field: arguments, has: {nthChild: 1, pattern: $T}}
     - has: {field: arguments, has: {kind: keyword_argument, regex: '^covariant\s*=\s*True$'}}
     - has: {field: arguments, has: {kind: keyword_argument, regex: '^contravariant\s*=\s*True$'}}
-message: "A TypeVar is covariant, contravariant or neither"
+message:
+  what: "The `TypeVar` $T is both covariant and contravariant"
+  why: "No type can be both, so type checkers report the declaration as an error and the generic that uses it cannot be checked"
+  after_fix: "You keep the variance the type parameter really has and drop the other keyword; the declaration then type-checks, and any `_co` or `_contra` name must match the variance you keep"
 ```
 
 ## How to fix

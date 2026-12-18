@@ -18,7 +18,10 @@ A regular-expression literal has the `u` or `v` flag.
 match:
   kind: regex
   not: { has: { kind: regex_flags, regex: '[uv]' } }
-message: "Add the `u` (or `v`) flag"
+message:
+  what: "The regular expression `$$MATCH` has neither the `u` nor the `v` flag"
+  why: "Without either flag a character outside the Basic Multilingual Plane counts as two units, so `.` and character classes split emoji and other symbols in half"
+  after_fix: "Adding `u` makes the pattern match whole characters, but it also makes the syntax stricter: an escape that was ignored before becomes a syntax error, so check the pattern still compiles"
 fix:
   - insert-after: "u"
 ```

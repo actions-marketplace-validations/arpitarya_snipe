@@ -17,7 +17,10 @@ A typed parameter's default in a stub is `...` unless it is a short literal (a n
 match:
   kind: typed_default_parameter
   has: {field: value, pattern: $V, not: {any: [{kind: integer}, {kind: float}, {kind: none}, {kind: 'true'}, {kind: 'false'}, {kind: ellipsis}, {kind: string, regex: '^.{0,52}$'}, {kind: unary_operator, regex: '^-\d'}]}}
-message: "Write the default as `...`"
+message:
+  what: "The stub spells out the default `$V` instead of `...`"
+  why: "A stub's default value is not part of the interface type checkers read, so writing it out only adds noise and can drift from the real implementation"
+  after_fix: "The default becomes `...`; the parameter's type and the signature a checker sees are unchanged"
 fix:
   - replace: {target: $V, with: "..."}
 ```

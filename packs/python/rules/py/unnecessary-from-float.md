@@ -18,7 +18,10 @@ match:
   pattern: $C.from_float($X)
 constraints:
   C: {regex: '^(Decimal|Fraction)$'}
-message: "Write `$C($X)`"
+message:
+  what: "`$C.from_float($X)` calls the alternate constructor"
+  why: "The `$C` constructor accepts a float and does the same conversion, so the named constructor only adds length"
+  after_fix: "The call becomes `$C($X)`; the result for a float is the same, but the constructor also accepts ints and strings, so a bad type no longer raises from `from_float`"
 fix: "$C($X)"
 ```
 

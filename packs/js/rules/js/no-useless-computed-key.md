@@ -18,7 +18,10 @@ match:
   has: { any: [{kind: string}, {kind: number}], pattern: $K }
   not: { has: { kind: string, regex: '^["'']__proto__["'']$' } }
   inside: { any: [{kind: pair}, {kind: method_definition}, {kind: field_definition}, {kind: public_field_definition}, {kind: pair_pattern}] }
-message: "This computed key is a literal; drop the brackets"
+message:
+  what: "The computed key `[$K]` is a literal"
+  why: "The brackets suggest a key worked out at run time where there is none, so a reader looks for an expression that is not there"
+  after_fix: "The key is written as `$K` without brackets; it names the same property"
 fix: "$K"
 ```
 

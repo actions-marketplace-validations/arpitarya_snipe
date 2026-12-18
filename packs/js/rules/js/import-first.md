@@ -15,6 +15,7 @@ Every `import` sits at the top of the module, before any other statement (direct
 ```snipe
 match:
   kind: import_statement
+  has: { field: source, pattern: $SRC }
   inside: { kind: program }
   follows:
     stopBy: end
@@ -27,7 +28,10 @@ match:
         - kind: expression_statement
           has: { kind: string, nthChild: 1 }
           not: { has: { nthChild: 2 } }
-message: "This import comes after other code; move it up with the other imports"
+message:
+  what: "The `import` of `$SRC` comes after other code"
+  why: "Imports run before the module body wherever they are written, so one placed after code misleads the reader about what runs first"
+  after_fix: "Moves the import up above the first non-import statement; it already ran first, so behaviour is unchanged and only its position in the file changes"
 fix:
   - remove
   - insert-before: { target: $FIRST, text: "$$MATCH\n" }

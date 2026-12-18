@@ -19,7 +19,10 @@ match:
   regex: '^exc_info\s*=\s*True$'
   inside: {kind: argument_list, inside: {kind: call, has: {field: function, regex: '^(logging|logger|log|LOGGER|LOG|_logger|_log)\.(debug|info|warning|error|critical|log)$'}}}
   not: {inside: {stopBy: end, any: [{kind: except_clause}, {kind: function_definition}]}}
-message: "No active exception here; drop `exc_info=True`"
+message:
+  what: "`$$MATCH` is passed where no exception is being handled"
+  why: "Outside an `except` block there is no active exception, so the log call records `NoneType: None` instead of a traceback"
+  after_fix: "The `exc_info=True` argument is dropped; the call logs the same message and the same text, because there was no traceback to attach"
 fix: [remove]
 ```
 

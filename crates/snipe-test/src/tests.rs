@@ -25,7 +25,7 @@ fn loaded(text: &str, cases: Option<&str>) -> LoadedRule {
 
 fn rule(dont: &str, do_: &str) -> String {
     format!(
-        "---\nid: acme/eqeqeq\ntitle: Use ===\nlanguages: [javascript]\nfix: auto\nfiles: [\"src/**\"]\n---\n\nUse `===`.\n\n**Why:** `==` coerces.\n\n```snipe\nmatch:\n  pattern: $A == $B\nmessage: \"Use ===\"\nfix: \"$A === $B\"\n```\n\n## Examples\n\n### JavaScript\n\n#### Don't\n\n```js\n{dont}\n```\n\n#### Do\n\n```js\n{do_}\n```\n"
+        "---\nid: acme/eqeqeq\ntitle: Use ===\nlanguages: [javascript]\nfix: auto\nfiles: [\"src/**\"]\n---\n\nUse `===`.\n\n**Why:** `==` coerces.\n\n```snipe\nmatch:\n  pattern: $A == $B\nmessage:\n  what: \"Use ===\"\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"\nfix: \"$A === $B\"\n```\n\n## Examples\n\n### JavaScript\n\n#### Don't\n\n```js\n{dont}\n```\n\n#### Do\n\n```js\n{do_}\n```\n"
     )
 }
 
@@ -43,7 +43,7 @@ fn a_good_rule_passes() {
 #[test]
 fn a_dont_that_does_not_fire() {
     let r = test_rule(&loaded(&rule("a === b;", "a === b;"), None), None);
-    assert_eq!(failures(&r), ["examples · JavaScript Don't (line 26): does not fire"]);
+    assert_eq!(failures(&r), ["examples · JavaScript Don't (line 29): does not fire"]);
 }
 
 #[test]
@@ -51,10 +51,10 @@ fn a_fix_that_differs_from_do() {
     let r = test_rule(&loaded(&rule("a == b;", "a !== b;"), None), None);
     assert_eq!(
         failures(&r),
-        ["examples · JavaScript Don't (line 26): the fix does not give the expected output (line 32): line 1: expected `a !== b;`, got `a === b;`"]
+        ["examples · JavaScript Don't (line 29): the fix does not give the expected output (line 35): line 1: expected `a !== b;`, got `a === b;`"]
     );
     let r = test_rule(&loaded(&rule("a == b;", "a == b;"), None), None);
-    assert!(failures(&r).contains(&"examples · JavaScript Do (line 32): fires at 1:1 acme/eqeqeq".to_string()), "{:?}", failures(&r));
+    assert!(failures(&r).contains(&"examples · JavaScript Do (line 35): fires at 1:1 acme/eqeqeq".to_string()), "{:?}", failures(&r));
 }
 
 /// SR-FORMATTER decision 3: a `Don't` with the same tokens as its `Do` is
@@ -64,7 +64,7 @@ fn a_layout_rule_is_refused() {
     let r = test_rule(&loaded(&rule("if (a==b) {}", "if (a == b) {\n}"), None), None);
     let f = failures(&r);
     assert!(
-        f.contains(&"examples · JavaScript Don't (line 26): a layout rule: it has the same tokens as the Do (line 32), so the two differ only in layout, and layout belongs to the formatter (SR-FORMATTER decision 3)".to_string()),
+        f.contains(&"examples · JavaScript Don't (line 29): a layout rule: it has the same tokens as the Do (line 35), so the two differ only in layout, and layout belongs to the formatter (SR-FORMATTER decision 3)".to_string()),
         "{f:?}"
     );
     // A Do with another token is not a layout rule.
@@ -78,7 +78,7 @@ fn a_layout_rule_is_refused() {
 fn string_rule(id: &str, regex: &str, from: &str, to: &str) -> String {
     let fix = to.replace('\'', "''");
     format!(
-        "---\nid: acme/{id}\ntitle: Write the string right\nlanguages: [javascript]\nfix: auto\n---\n\nWrite the string right.\n\n**Why:** because.\n\n```snipe\nmatch:\n  kind: string\n  regex: '{regex}'\nmessage: \"Write the string right\"\nfix: '{fix}'\n```\n\n## Examples\n\n### JavaScript\n\n#### Don't\n\n```js\nfoo({from});\n```\n\n#### Do\n\n```js\nfoo({to});\n```\n"
+        "---\nid: acme/{id}\ntitle: Write the string right\nlanguages: [javascript]\nfix: auto\n---\n\nWrite the string right.\n\n**Why:** because.\n\n```snipe\nmatch:\n  kind: string\n  regex: '{regex}'\nmessage:\n  what: \"Write the string right\"\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"\nfix: '{fix}'\n```\n\n## Examples\n\n### JavaScript\n\n#### Don't\n\n```js\nfoo({from});\n```\n\n#### Do\n\n```js\nfoo({to});\n```\n"
     )
 }
 

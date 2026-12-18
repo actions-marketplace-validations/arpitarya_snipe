@@ -24,7 +24,10 @@ match:
         any:
           - has: { kind: template_string, has: { kind: template_substitution } }
           - has: { kind: binary_expression, regex: '^[^+]*\+' }
-message: "Write the class names out in full; Tailwind cannot see a name built at run time"
+message:
+  what: "A `className` is built at run time with a `${…}` or a `+`"
+  why: "Tailwind finds class names by scanning the source for whole names, so a name like `bg-${color}` never appears in it and the style is not generated, leaving the element unstyled"
+  after_fix: "You write the complete class names in a map or a conditional; Tailwind then sees every name, so the styles are generated and the element looks as you meant"
 ```
 
 ## How to fix

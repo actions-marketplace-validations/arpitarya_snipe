@@ -57,7 +57,14 @@ impl Project {
     pub(crate) fn graph_config(&self) -> Result<GraphConfig, EngineError> {
         let table = self.config.files.first().and_then(|f| f.raw.graph.as_ref());
         let mut config =
-            GraphConfig::from_table(table).map_err(|e| EngineError::Config(snipe_config::ConfigError::new(self.config.root_file().map(Path::to_path_buf), e)))?;
+            GraphConfig::from_table(table).map_err(|e| {
+            EngineError::Config(snipe_config::ConfigError::new(
+                self.config.root_file().map(Path::to_path_buf),
+                e,
+                "the project rules read `[graph]` to know what to follow, and an option that does not parse would make them follow the wrong things",
+                "the project rules follow what `[graph]` says",
+            ))
+        })?;
         config.css_modules = self.config.css_module_globs();
         config.css_modules_convention = self.config.css_modules_convention();
         Ok(config)
@@ -203,7 +210,7 @@ impl Project {
         for (_, rule) in rules {
             let Matcher::Graph(g) = &rule.matcher else { continue };
             let languages = &rule.loaded.rule.languages;
-            let template = rule.loaded.rule.block.message.clone().unwrap_or_else(|| rule.loaded.rule.title.clone());
+            let template = rule.loaded.rule.block.message.clone().unwrap_or_else(|| snipe_rules::Message::Plain(rule.loaded.rule.title.clone()));
             let found: Vec<(GraphFinding, Option<Severity>)> = match g.query {
                 Query::InconsistentTerms => self.term_findings(rule, sources).into_iter().map(|f| (f, None)).collect(),
                 Query::Flags(check) => self.flag_findings(rule, check, graph, sources, &mut flag_reports),
@@ -223,13 +230,21 @@ impl Project {
                     severity = g;
                 }
                 let index = LineIndex::new(&src.text);
-                let mut message = f.render(&template);
+                // A finding that brings its own text (a native's) is plain.
+                let (mut message, mut parts) = if f.message.is_some() { (f.render(""), None) } else { template.render(|t| f.render(t)) };
                 let mut note = None;
                 if let Some(why) = &f.uncertain {
                     severity = Severity::Info;
-                    message = format!("{message} (uncertain: {why})");
+                    match &mut parts {
+                        Some(p) => {
+                            p.why = format!("{} (uncertain: {why})", p.why);
+                            message = p.joined();
+                        }
+                        None => message = format!("{message} (uncertain: {why})"),
+                    }
                     note = Some("certainty: uncertain".to_owned());
                 }
+                let (what, why, after_fix) = snipe_core::MessageParts::into_fields(parts);
                 let declared = rule.loaded.rule.fix;
                 let mut choices = Vec::new();
                 let (mut class, edits) = if declared == FixClass::Manual {
@@ -288,6 +303,9 @@ impl Project {
                     start: index.position(f.span.0),
                     end: index.position(f.span.1),
                     message,
+                    what,
+                    why,
+                    after_fix,
                     fix: class,
                     edits,
                     steps,

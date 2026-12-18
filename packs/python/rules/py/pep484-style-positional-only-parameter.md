@@ -24,7 +24,10 @@ match:
     - inside: {kind: typed_parameter, inside: {kind: parameters}}
     - inside: {kind: typed_default_parameter, field: name, inside: {kind: parameters}}
   not: {inside: {kind: parameters, has: {kind: positional_separator}}}
-message: "Mark positional-only parameters with `/`"
+message:
+  what: "Parameter `$$MATCH` is positional-only through a double-underscore prefix"
+  why: "`/` has been the syntax for positional-only parameters since Python 3.8; the prefix is a convention only type checkers understand, and the interpreter still lets callers pass it by keyword"
+  after_fix: "Rename the parameter without the `__` prefix and put `/` after the last positional-only one; every use of the name in the body changes, and callers now truly cannot pass it by keyword"
 ```
 
 ## How to fix

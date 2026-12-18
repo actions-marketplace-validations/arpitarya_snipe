@@ -20,7 +20,10 @@ match:
     - any:
         - regex: '^/\*\*[ \t]*[^\s*][^\n]*\n'
         - regex: '\n[ \t]*(\*[ \t]*)?[^\s*][^\n]*\*/$'
-message: "In a multi-line JSDoc block, keep `/**` and `*/` on lines of their own"
+message:
+  what: "A multi-line JSDoc block has text on its `/**` line or its `*/` line (line $$LINE)"
+  why: "Text on the delimiter lines is easy to miss and is parsed inconsistently by documentation tools"
+  after_fix: "The text moves onto its own ` * ` line and `/**` and `*/` stand alone; layout inside the comment only, the words and the code are unchanged"
 fix:
   - edit-text: { pattern: '\A/\*\*[ \t]*([^\s*][^\n]*?)[ \t]*\n([ \t]*)\*', replace: "/**\n${2}* ${1}\n${2}*" }
   - edit-text: { pattern: '\n([ \t]*)(\*[ \t]*)?([^\s*][^\n]*?)[ \t]*\*/\z', replace: "\n${1}* ${3}\n${1}*/" }

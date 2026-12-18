@@ -20,7 +20,10 @@ constraints:
   A: {not: {any: [{kind: keyword_argument}, {kind: list_splat}]}}
   B: {not: {any: [{kind: keyword_argument}, {kind: list_splat}]}}
   C: {not: {any: [{kind: keyword_argument}, {kind: list_splat}]}}
-message: "Merge into one `$F($A, $B, $C)`"
+message:
+  what: "`$F($A, $F($B, $C))` nests a `$F` call inside another"
+  why: "Both calls take any number of arguments, so the nesting does in two steps what one call does and reads as if the inner call were special"
+  after_fix: "`$F($A, $B, $C)` returns the same value; only the layout of the call changes"
 fix: "$F($A, $B, $C)"
 ```
 

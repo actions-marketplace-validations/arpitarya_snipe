@@ -28,7 +28,10 @@ match:
   matches: docstring
   regex: '^[rRuU]?(?:"""|'''''')[ \t]*\S[^\n]*\n[ \t]*\S'
   not: {regex: '^[rRuU]?(?:"""|'''''')[ \t]*\S[^\n]*\n[ \t]*(?:"""|'''''')$'}
-message: "Put a blank line after the summary"
+message:
+  what: "A docstring's summary line is followed directly by more text (line $$LINE)"
+  why: "Tools that show only a docstring's summary take everything up to the first blank line, so the details run into the summary"
+  after_fix: "A blank line is added after the summary inside the docstring; the docstring's text changes by that one line and code behaviour does not"
 fix:
   - edit-text: {pattern: '^([^\n]*\n)', replace: "$1\n"}
 ```

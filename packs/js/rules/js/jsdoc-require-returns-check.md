@@ -111,7 +111,10 @@ match:
         has:
           field: right
           all: *id002
-message: The docs promise a return value but the function returns none
+message:
+  what: "A JSDoc `@returns` tag with a value type sits on a function whose body returns nothing (line $$LINE)"
+  why: "A `@returns` on a function that returns nothing promises callers a value they never get, so they use `undefined` as if it were data"
+  after_fix: "You either return the documented value, which changes what callers receive, or remove the tag or make it `@returns {void}`, which only corrects the comment. Which is right is your call"
 ```
 
 ## How to fix

@@ -19,7 +19,10 @@ match:
   inside: {any: [{kind: if_statement}, {kind: elif_clause}, {kind: while_statement}, {kind: not_operator}]}
 constraints:
   F: {regex: '^(False|None|0|""|''''|\[\]|\{\}|\(\))$'}
-message: "The fallback is falsy like `None`; write `$D.get($K)`"
+message:
+  what: "`$D.get($K, $F)` has a falsy fallback inside a condition"
+  why: "`get` already returns `None`, which is falsy, so the fallback `$F` changes nothing in a truth test and adds noise"
+  after_fix: "The call becomes `$D.get($K)`; the condition is true and false in the same cases as before"
 fix: "$D.get($K)"
 ```
 

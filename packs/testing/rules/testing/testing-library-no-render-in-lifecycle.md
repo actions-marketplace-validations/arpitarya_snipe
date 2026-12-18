@@ -108,9 +108,12 @@ utils:
 match:
   kind: call_expression
   all:
-    - has: { field: function, regex: '^(render|renderHook)$' }
-    - inside: { stopBy: end, kind: call_expression, has: { field: function, regex: '^(beforeEach|beforeAll)$' } }
-message: "Render in the test, not in a hook"
+    - has: { field: function, pattern: $R, regex: '^(render|renderHook)$' }
+    - inside: { stopBy: end, kind: call_expression, has: { field: function, pattern: $HOOK, regex: '^(beforeEach|beforeAll)$' } }
+message:
+  what: "`$R` is called inside `$HOOK`"
+  why: "Rendering in a hook shares one setup across tests and hides what each test renders; Testing Library cleans up after every test, so a `beforeAll` render is already gone by the second test"
+  after_fix: "You move the render into each test, or into a helper the tests call; each test then renders its own tree and states what it renders"
 ```
 
 ## How to fix

@@ -19,8 +19,11 @@ match:
   kind: assignment
   all:
     - has: {field: left, kind: attribute, regex: '\.__class__$'}
-    - has: {field: right, any: [{kind: integer}, {kind: float}, {kind: string}, {kind: none}, {kind: 'true'}, {kind: 'false'}, {kind: list}, {kind: dictionary}, {kind: tuple}]}
-message: "`__class__` must be a class"
+    - has: {field: right, pattern: $V, any: [{kind: integer}, {kind: float}, {kind: string}, {kind: none}, {kind: 'true'}, {kind: 'false'}, {kind: list}, {kind: dictionary}, {kind: tuple}]}
+message:
+  what: "`__class__` is assigned the literal `$V`, which is not a class"
+  why: "`__class__` must be a class, so Python raises `TypeError` when this assignment runs"
+  after_fix: "Assign the class object itself; which class the object should become is yours to decide, and the assignment then changes the object's type"
 ```
 
 ## How to fix

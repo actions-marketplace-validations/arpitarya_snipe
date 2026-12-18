@@ -21,7 +21,10 @@ match:
         - has: { field: property, pattern: $PROP }
         - inside: { kind: binary_expression, all: [{ has: { field: operator, regex: '^(===?|!==?)$' } }, { has: { kind: number, pattern: $N } }] }
     - regex: ''
-message: "Use `.key`"
+message:
+  what: "`$E.keyCode` reads a deprecated numeric key code"
+  why: "`keyCode` is deprecated and its numbers differ between keyboard layouts and browsers, so a comparison with a number can match the wrong key"
+  after_fix: "`$E.key` names the key as typed; a number compared against it becomes a name (13 becomes `\"Enter\"`) only for named keys such as Enter, Escape and the arrows, so any other numeric code needs a manual translation"
 fix:
   - replace: { target: $PROP, with: key }
   - replace: { target: $N, with: '"$N|map(8:Backspace, 9:Tab, 13:Enter, 16:Shift, 17:Control, 18:Alt, 27:Escape, 32: , 33:PageUp, 34:PageDown, 35:End, 36:Home, 37:ArrowLeft, 38:ArrowUp, 39:ArrowRight, 40:ArrowDown, 45:Insert, 46:Delete)"' }

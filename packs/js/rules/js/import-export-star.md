@@ -19,7 +19,10 @@ The half of `import/export` that needs other modules: a name that two `export * 
 graph:
   export:
     star: conflicts
-message: "More than one export of `$NAME` reaches this module's exports"
+message:
+  what: "`$NAME` reaches this module's exports more than once"
+  why: "The language drops a name that two `export *` statements (or a star and a named export) supply, so importers get a link error or `undefined` instead of either"
+  after_fix: "You name the export you mean with an explicit `export { … } from`, which wins over the stars, or rename one at its source; importers then get exactly that one"
 ```
 
 ## How to fix

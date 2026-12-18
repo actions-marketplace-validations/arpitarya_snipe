@@ -26,6 +26,7 @@ id: <namespace>/<name>                 # required; matches the path
 title: <one line>                      # required
 languages: [typescript, tsx]           # required; L3 names
 scope: file                            # file | project        (default file)
+# file_wide: true                      # optional: the finding is of the whole file; drawn as an empty range on line 1 (SR-LAW-13 decision 3)
 files: ["src/**/*.{ts,tsx}"]           # optional glob filter
 exclude: ["**/*.d.ts"]                 # optional
 severity: error                        # error | warn | info   (default error)
@@ -52,7 +53,10 @@ match: …            # scope: file  → an ast-grep rule
 # graph: …          # scope: project → a graph query (SR-MODULE-GRAPH)
 # target/assert: …  # structured files → path assertions
 # native: <id>      # first-party packs only → a Rust implementation in the engine
-message: "…$NAME…"
+message:            # SR-LAW-12: all three, each with $NAME interpolation
+  what: "…$NAME…"       # what is off, and where
+  why: "…"              # the actual issue
+  after_fix: "…"        # what fixing it does, and what it does not change
 fix: [ … ]          # edit primitives, or { external: "…" }
 ```
 
@@ -144,7 +148,7 @@ The decider asked for a record of the rule-file template. The format so far exis
    - `target:` + `assert:` (path assertions on JSON, YAML or TOML);
    - `native: <id>` (a Rust implementation in the engine, [SR-ARCHITECTURE](0108_architecture.md) decision 15b; accepted only in first-party packs and in an ejected copy of one of their rules).
 
-   Then `message:` (with `$CAPTURE` interpolation) and `fix:` (edit primitives, conditional `when`/`else` branches, or `{ external: "<command>" }`, whose stdin/stdout contract is [SR-ARCHITECTURE](0108_architecture.md) decision 18).
+   Then `message:` (a mapping of `what`, `why` and `after_fix`, each with `$CAPTURE` interpolation, [L12](0014_LAW-12-every-message-explains-itself.md); a plain string is refused since 2026-12-18, W-201; the migration switch is off) and `fix:` (edit primitives, conditional `when`/`else` branches, or `{ external: "<command>" }`, whose stdin/stdout contract is [SR-ARCHITECTURE](0108_architecture.md) decision 18).
 3a. **What goes with `match:`.** Only beside `match:`: ast-grep's own `constraints:`, `utils:` and `transform:` (decision 3b), `where:`, the semantic-model predicates, and `type:`, the type questions (decision 3f).
    - **`where:` maps a capture to a predicate.** The key is a capture (`$NAME`) or the matched node itself (`$$MATCH`); a key `match:` doesn't capture is a load error, and so is a list capture (`$$$NAME`), since a predicate is about one node. Only JavaScript, TypeScript and Python have a semantic model, so `where:` in a rule for any other language is a load error rather than a rule that silently matches nothing.
    - **The predicates:** `unused`; `undeclared` (optionally `{ globals: [<name>…], tables: [<data table>…] }`); `shadowed` (optionally `{ builtins: true }`); `reassigned`; `imported-from` (a module, a list of modules, or `{ module, name }`); `write` (assigned to here); `declaration` (declares a name); `redeclared` (declares a name its scope already declared); `binding` (names a symbol declared as one of the given kinds: `var`, `let`, `const`, `function`, `class`, `param`, `import`, `catch-param`, `interface`, `type-alias`, `enum`, `namespace`, `type-param`, `variable`); `builtin` (one of the language's own globals, undeclared in the file); `trailing` (code shares the node's line before it — a comment after a statement, not one on its own line; W-169); `from_source` (below).
@@ -155,7 +159,7 @@ The decider asked for a record of the rule-file template. The format so far exis
    - **`function_calls: <option>`** (W-73, 2026-10-27) holds when the captured node is a function, or sits in one, and that function or any function enclosing it contains a call to one of the entries of that rule's `call[]` option — anywhere in its body, nested callbacks included, before or after the node. A call is matched exactly as `calls` matches one, and the same load errors apply. A node in no function does not hold. It is the validator test of a rule like `sec-ts/no-unchecked-cast-of-input`: *this function checks its input somewhere*. It does not follow a call: a validator run by a helper the function calls, or by another function, does not count.
    - **Combining them:** a list means all of them; `not`, `all` and `any` take predicates.
    - **Node kinds across languages:** a rule object whose `kind` a grammar doesn't have matches nothing in that grammar, so one rule can span JavaScript and TypeScript. A `kind` that none of the rule's grammars has is a load error.
-3b. **Interpolation.** A message or template replaces `$NAME` with the capture's text, `$$$NAME` with the source a multi-capture spans, and `$$MATCH` with the matched text. A single capture may carry text filters written right after it (W-139, 2026-10-31): `$NAME|trim` drops leading and trailing whitespace and `$NAME|lower-first` lowers its first character; they chain (`$T|trim|lower-first`), and a `|` followed by anything else is plain text. **Computed edits (W-162, 2026-11-05; [`fix-capabilities.md`](../work/proposals/fix-capabilities.md) §2.1 tiers 1 and 2).** Two ways to compute new text from the captures, cheapest first:
+3b. **Interpolation.** A message or template replaces `$NAME` with the capture's text, `$$$NAME` with the source a multi-capture spans, and `$$MATCH` with the matched text, `$$LINE` with the line the match starts on (L12: the spot, for a rule whose match must not be printed, such as a secret). A single capture may carry text filters written right after it (W-139, 2026-10-31): `$NAME|trim` drops leading and trailing whitespace and `$NAME|lower-first` lowers its first character; they chain (`$T|trim|lower-first`), and a `|` followed by anything else is plain text. **Computed edits (W-162, 2026-11-05; [`fix-capabilities.md`](../work/proposals/fix-capabilities.md) §2.1 tiers 1 and 2).** Two ways to compute new text from the captures, cheapest first:
    - **`transform:`**, ast-grep's own, beside `match:`: each key is a new capture computed from another by `replace` (a regular expression and its `by`), `substring` (`startChar`/`endChar`, negative from the end) or `convert` (`toCase`: camelCase, snake_case, kebab-case, upper, lower, …). A transformed capture has text and no span: a template reads it as `$NAME`, a step's `target:` cannot name it. An invalid transformation is a load error.
    - **A closed set of filters**, each a pure function in `crates/snipe-match/src/filters.rs`: `|trim`, `|lower-first`, `|upper-first`, `|lower`, `|upper`; `|map(k:v, …)` (the value for the entry whose key is the whole text; `\` escapes `,`, `:` and `)`); `|number(strip-zero-fraction | group-digits | decimal)` on a number literal; `|escape(template | js-string | css-ident)`; `|unescape-octal` (each octal escape of a string literal as `\u00XX`); `|count(<text>)`; `|nearest(a, b, …)` (the one entry within two edits of the text, and nearer than every other; a quoted string keeps its quotes); `|arrow-body` (an object literal wrapped in parentheses, to be an arrow's body); `|style-object` (a quoted CSS declaration list as a React style object; refuses quotes and `!important`). A filter may follow `$$MATCH` and a transformed capture too.
    - **A filter that can't produce a value refuses**: `|map` with no entry for the text, `|number` on a literal it doesn't rewrite. In a fix template that step's fix is not offered (the finding carries `fix-unavailable` and drops a rung, [L4](0006_LAW-4-every-rule-has-a-fix.md) decision 2); nothing is half-written. In a message the capture is shown unfiltered.
@@ -195,6 +199,8 @@ The decider asked for a record of the rule-file template. The format so far exis
    - **Fix forms of a `match:` block (W-156).** `fix: { choices: [{ label, default?, fix }] }` — two or more labelled edits, at most one `default: true`, each `fix` a template or primitive list — is a `fix: suggest` rule's labelled alternatives (L4 decision 4); a label is a few words without `)`. `auto_when:`, an ast-grep rule object (with the block's `utils`), says where an `auto` rule's findings stay `auto`: a match outside it is reported as `suggest` (L4 decision 2), and `auto_when:` on a rule that is not `auto` is a load error. A native rule gives the same two per finding through `NativeRule::rung_of` and `choices_of`.
 
    - **A config entry's `fix` (W-156, 2026-11-05).** The rule set refuses a rule entry whose `fix` is above the rule's own `fix:` ([SR-CONFIG](0110_config.md) decision 11d), an engine rule's too; a lower one becomes the rule's `RuleConfig.fix` for the files the entry covers.
+
+3g. **`at: $CAPTURE`** (W-202; **ruled by Arpit, 2026-12-18**, voice docket: *"Yes to both."*; **ruled, not yet built**). Beside `match:` only, `at:` names one capture of the match; the finding's range is that capture's span ([SR-LAW-13](0015_LAW-13-flag-the-smallest-span.md) decision 1). The match, the message and the fix are unchanged: the fix still replaces the match, or its targets. A capture the match does not bind is a load error; a multi-capture (`$$$NAME`) gives the span it covers.
 
 4. **Body sections, in this order:**
    1. One summary paragraph.

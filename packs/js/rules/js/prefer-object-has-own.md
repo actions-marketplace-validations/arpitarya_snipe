@@ -17,7 +17,10 @@ match:
   any:
     - pattern: Object.prototype.hasOwnProperty.call($O, $K)
     - pattern: "{}.hasOwnProperty.call($O, $K)"
-message: "Use `Object.hasOwn`"
+message:
+  what: "`$K` is checked on `$O` through `hasOwnProperty.call`"
+  why: "The `.call` form exists only to dodge an object that shadows or lacks `hasOwnProperty`; it is long to write and easy to get wrong, and `Object.hasOwn` does it directly"
+  after_fix: "`Object.hasOwn($O, $K)` gives the same answer, including for objects with no prototype; layout of the call only"
 fix: "Object.hasOwn($O, $K)"
 ```
 

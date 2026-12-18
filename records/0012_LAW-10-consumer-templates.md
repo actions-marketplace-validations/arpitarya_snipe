@@ -72,6 +72,8 @@ snipe writes a dozen kinds of files into a consumer's repo. Their text is the pr
 
 - **`new-rule/fix-exception.md` (W-156, 2026-11-05).** `snipe new-rule --fix manual` writes the `fix_exception:` line [L4](0006_LAW-4-every-rule-has-a-fix.md) decision 5 requires, from this template (`value`, with the four choices in a comment); `new-rule/rule.md` gains its `{{fix_exception}}` slot.
 
+- **Built 2026-12-18.** `templates/new-rule/rule.md`, the scaffold of `snipe rules new`, writes a three-part `message:` with TODO placeholders, since a plain string no longer loads ([L12](0014_LAW-12-every-message-explains-itself.md)). (W-201, 2026-12-18)
+
 ### Alternatives considered
 
 - **A template engine with logic** (Handlebars, Tera) — rejected: logic in templates is code nobody tests as code, and a dependency.

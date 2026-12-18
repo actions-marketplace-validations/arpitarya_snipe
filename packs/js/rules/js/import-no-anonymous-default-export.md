@@ -19,6 +19,7 @@ match:
   kind: export_statement
   has:
     field: value
+    pattern: $V
     any:
       - kind: arrow_function
       - kind: function_expression
@@ -34,7 +35,12 @@ match:
       - kind: "true"
       - kind: "false"
       - kind: "null"
-message: "This default export has no name; declare it under a name and export that"
+transform:
+  L: { replace: { source: $V, replace: '(?s)^([^\n]*).*$', by: '$1' } }
+message:
+  what: "`export default $L` has no name"
+  why: "An anonymous default export has no name to search for, auto-import has to guess one, and stack traces and dev tools show it as `default` or `anonymous`"
+  after_fix: "You declare the value under a name and export that name; importers are unaffected, and the value now appears by name in tools and traces"
 ```
 
 ## How to fix

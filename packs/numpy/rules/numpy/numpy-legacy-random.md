@@ -20,7 +20,10 @@ match:
   inside: { kind: module, stopBy: end, has: { any: [{kind: import_statement}, {kind: import_from_statement}], regex: '^(import|from)\s+numpy\b' } }
 constraints:
   F: { regex: '^(beta|binomial|bytes|chisquare|choice|dirichlet|exponential|f|gamma|geometric|get_state|gumbel|hypergeometric|laplace|logistic|lognormal|logseries|multinomial|multivariate_normal|negative_binomial|noncentral_chisquare|noncentral_f|normal|pareto|permutation|poisson|power|rand|randint|randn|random|random_integers|random_sample|ranf|rayleigh|sample|seed|set_state|shuffle|standard_cauchy|standard_exponential|standard_gamma|standard_normal|standard_t|triangular|uniform|vonmises|wald|weibull|zipf)$' }
-message: "Use a `np.random.Generator` instead of `np.random.$F`"
+message:
+  what: "`np.random.$F` draws from NumPy's hidden global random state"
+  why: "The legacy functions share one global state, so a result depends on the order of unrelated calls and cannot be reproduced from a seed alone"
+  after_fix: "A `Generator` from `np.random.default_rng(seed)` makes the draws explicit and reproducible; the numbers differ from the legacy stream, so tests that pin values need new ones"
 ```
 
 ## How to fix

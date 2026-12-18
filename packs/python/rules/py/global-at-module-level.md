@@ -16,7 +16,10 @@ A `global` statement does not appear at module level.
 match:
   kind: global_statement
   inside: {kind: module}
-message: "`global` at module level does nothing"
+message:
+  what: "`$$MATCH` is written at module level"
+  why: "Every module-level name is already global, so the statement does nothing and suggests a function scope that is not there"
+  after_fix: "The statement is deleted; the name is global either way, so behaviour does not change"
 fix: [remove]
 ```
 

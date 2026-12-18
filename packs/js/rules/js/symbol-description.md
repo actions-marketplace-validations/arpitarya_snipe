@@ -22,7 +22,10 @@ match:
     - inside: { kind: pair, has: { field: key, kind: property_identifier, pattern: $N } }
       has: { field: arguments, pattern: $ARGS }
     - kind: call_expression
-message: "Give the symbol a description"
+message:
+  what: "This `Symbol()` is created without a description (line $$LINE)"
+  why: "The description is what a debugger and `String(symbol)` show, so without it every symbol looks the same and cannot be told apart in a log"
+  after_fix: "The fix adds the variable or property name as the description; symbols stay unique and behave the same, only their printed form changes, and you may prefer a clearer text"
 fix:
   - replace: { target: $ARGS, with: "('$N')" }
 ```

@@ -28,7 +28,10 @@ match:
         - pattern: $EXT
         - inside: {kind: expression_statement}
     - regex: '^__all__\.(append|extend|remove)'
-message: "Change `__all__` with `+=` so static tools can read it"
+message:
+  what: "`$$MATCH` changes `__all__` with a method call"
+  why: "A name added this way is exported at run time but not to type checkers and other tools that read `__all__` without running the module, so they report it as not exported"
+  after_fix: "An `append` or `extend` statement becomes `__all__ += [...]`, which static tools read and which exports the same names; a `remove` call is reported only, and you must rewrite it yourself"
 fix:
   - replace: { target: $APP, with: "__all__ += [$A]" }
   - replace: { target: $EXT, with: "__all__ += $E" }

@@ -31,7 +31,10 @@ transform:
   I: { substring: { source: $DQ, startChar: 1, endChar: -1 } }
   Q: { replace: { source: $I, replace: '\s*,\s*', by: '", "' } }
   LI: { substring: { source: $L, startChar: 1, endChar: -1 } }
-message: "Name the parameters as a tuple of strings"
+message:
+  what: "`$$MATCH` names several `parametrize` arguments as a string or a list, not a tuple"
+  why: "A comma-separated string hides typos, because a stray comma or space changes the names pytest sees, while a tuple of strings is one spelling for the whole suite"
+  after_fix: "It is rewritten as a tuple of strings, which pytest reads as the same argument names; a single-quoted string is not rewritten and you change it by hand"
 fix:
   - replace: {target: $DQ, with: '("$Q")'}
   - replace: {target: $L, with: '($LI)'}

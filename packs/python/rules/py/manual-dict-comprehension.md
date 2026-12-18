@@ -41,7 +41,10 @@ match:
         all:
           - has: {nthChild: 1, kind: if_statement, all: [{has: {field: condition, pattern: $C}}, {has: {field: consequence, matches: setitem}}, {not: {has: {any: [{kind: elif_clause}, {kind: else_clause}]}}}]}
           - not: {has: {nthChild: 2}}
-message: "Write `$D.update({...})` with a comprehension"
+message:
+  what: "This loop over `$Y` only sets `$D[...]` keys one at a time"
+  why: "A `for` loop whose body is just `d[key] = value` builds the dict one statement at a time; the comprehension says what the loop builds and runs faster"
+  after_fix: "The loop becomes `$D.update({...})` with a comprehension; the dict gets the same keys, but the loop variable `$X` is no longer bound after it, so check it is not read later"
 fix:
   - replace: {target: $PLAIN, with: "$D.update({$K: $V for $X in $Y})"}
   - replace: {target: $FILTERED, with: "$D.update({$K: $V for $X in $Y if $C})"}

@@ -32,7 +32,10 @@ match:
               any:
               - {kind: if_clause}
               - {kind: for_in_clause, nthChild: 3}
-message: Write a dict comprehension
+message:
+  what: "`dict()` is given a list comprehension of `($KEY, $VAL)` pairs"
+  why: "The list of pair tuples is built in full and then thrown away once `dict` has read it; a dict comprehension builds the dict directly"
+  after_fix: "It becomes `{$KEY: $VAL ...}`, which builds the same dict without the intermediate list"
 fix: '{$KEY: $VAL $F}'
 ```
 

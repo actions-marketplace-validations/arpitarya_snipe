@@ -12,7 +12,7 @@
 # that snipe, because scripts/version.py writes `version`'s default below at
 # every bump. It uses no other action (L11): the install is npm or pip, the
 # upload is GitHub's code-scanning REST API.
-name: snipe check
+name: snipelint check
 description: Lint and format-check JS, TS, Python, CSS, HTML, JSON, YAML, TOML and Markdown; findings annotate the pull request.
 author: arpitarya
 branding:
@@ -21,7 +21,7 @@ branding:
 inputs:
   version:
     description: The snipe version to install, exact. The default is the version of this Action's tag.
-    default: '0.6.4' # scripts/version.py writes this line
+    default: '0.7.0' # scripts/version.py writes this line
   registry:
     description: Where to install snipe from — `npm` (needs Node, on every hosted runner) or `pypi` (into a venv of its own).
     default: npm

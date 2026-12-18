@@ -119,7 +119,10 @@ match:
     - kind: string_fragment
       regex: '^(describe|it|test)\b'
       inside: { kind: string, nthChild: 1, inside: { kind: arguments, inside: { kind: call_expression, has: { field: function, regex: '^(describe|it|test)$' } } } }
-message: "Fix this title"
+message:
+  what: "The title `$$MATCH` is empty, not a string, padded with spaces or repeats the function name"
+  why: "The title is how a test is found in a report and selected with `-t`; an empty, padded or non-string one breaks both"
+  after_fix: "Padding spaces are trimmed with no change in behaviour; an empty, non-string or repeated-prefix title is a hand edit, and a renamed test changes its name in reports and any stored snapshot key"
 fix:
   - replace: { target: $T, with: '$T|trim' }
 ```

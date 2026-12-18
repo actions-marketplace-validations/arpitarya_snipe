@@ -372,6 +372,8 @@ packages/legacy/src/plugins.py:14:1  info  graph/no-unused-exports  `register` l
   - **Fixed during the run.** On `main` at `68b5c2c` the same corpus gave 149 findings, 27 false (18%). Defaults: unittest's `test*.py` (Django's `tests.py`, 9) and Django's template-library decorators (4) are now entries and registrars (decision 3). Engine: module augmentation now counts as a use (zustand's `StoreMutators`); a stylesheet linked from HTML was an entry and so never checked; and the `python` copy of `graph/no-unused-exports` listed fewer kinds, so a TypeScript repo lost its `interface` and `enum` findings (10 here) when it loaded last ([SR-RULE-PACKS](0101_rule-packs.md) decision 2).
   - **What it does not measure.** Missed findings: a published package whose `exports` point at a build folder is kept whole (excalidraw's six packages), a file nothing imports is not judged, and SCSS is not read. The CSS sample is three findings.
 
+- **Built 2026-12-16.** `graph/untested-function`, `graph/function-coverage` and the new-code coverage finding carry the three parts of [L12](0014_LAW-12-every-message-explains-itself.md) (`what` names the function and its coverage, `why` the minimum, `after_fix` the effect of adding a test); the graph's behaviour did not change. (W-200, closed 2026-12-16)
+
 ### Alternatives considered
 
 - **Knip and Vulture as the core:** rejected. Two tools and two output formats, and no shared symbol identity for deprecations. Both are permissive, so they remain possible adapters.

@@ -22,7 +22,10 @@ match:
   - regex: (?m)^[ \t]*(?:/\*\*|\*)[ \t]*@returns?\b[ \t]*(?:\{(?:[^{}\n]|\{(?:[^{}\n]|\{[^{}\n]*\})*\})*\}[ \t]*)?[ \t]*(?:\*/|\r?\n[ \t]*\*(?:[ \t]*@|[ \t]*\r?\n|/))
   - not:
       regex: '@returns?[ \t]*\{(?:void|undefined|Promise<void>)\}'
-message: Describe the return value after the `@returns` type
+message:
+  what: "A JSDoc `@returns` tag has a type but no description of the returned value (line $$LINE)"
+  why: "A type alone rarely says what the returned value means, so callers must read the function body to find out"
+  after_fix: "You write what the returned value is after the type; documentation only, and the wording is yours to decide"
 ```
 
 ## How to fix

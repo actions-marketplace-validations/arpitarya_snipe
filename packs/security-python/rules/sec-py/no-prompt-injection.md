@@ -36,7 +36,10 @@ match:
         - { has: { field: name, regex: '^(system|system_prompt|instructions)$' } }
         - { has: { field: value, pattern: $V } }
 where: { $V: { from_source: { tables: [sources/django, sources/flask, sources/fastapi] } } }
-message: '`$V` comes from the request and is part of the system prompt'
+message:
+  what: "`$V` comes from the request and is part of the system prompt"
+  why: "The model cannot tell your instructions from the user's text, so a user can rewrite the rules the system prompt sets (CWE-1427)"
+  after_fix: "Keep the system prompt a constant and send the user's text as a separate `user` message; this is a design change, and the model then treats the text as a request, not as instructions"
 ```
 
 ## How to fix

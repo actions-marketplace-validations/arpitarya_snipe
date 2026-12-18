@@ -18,7 +18,10 @@ match:
   pattern: open($P)
 constraints:
   P: {kind: string}
-message: "Use `pathlib.Path($P).open()`"
+message:
+  what: "`open($P)` opens the path literal `$P` as a plain string"
+  why: "`pathlib` keeps paths as objects with joining, checking and reading methods, while a string path is easy to mangle by concatenation"
+  after_fix: "`pathlib.Path($P).open()` opens the same file the same way; it needs `pathlib` imported"
 fix: 'pathlib.Path($P).open()'
 ```
 

@@ -40,7 +40,10 @@ match:
         - regex: '^/\*\*[ \t]*(\n[ \t]*\*[ \t]*)*[a-z]'
         - regex: '^/\*\*([^@]|\{@)*[^.?!\s*][ \t]*((\n[ \t]*\*?[ \t]*)*\*/$|(\n[ \t]*\*?[ \t]*)+@)'
     - precedes: {matches: fn}
-message: "Write the description as complete sentences: a capital letter at the start and a full stop at the end"
+message:
+  what: "A function's JSDoc description starts with a lowercase letter or does not end with `.`, `?` or `!` (line $$LINE)"
+  why: "A description in fragments reads as an unfinished note in hovers and generated docs"
+  after_fix: "You capitalise the first word and end the description with punctuation; only comment text changes, and how the sentence is completed is yours to word"
 ```
 
 ## How to fix

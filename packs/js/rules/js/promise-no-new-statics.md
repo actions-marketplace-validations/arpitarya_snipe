@@ -17,7 +17,10 @@ match:
   pattern: new Promise.$M($$$ARGS)
 constraints:
   M: { regex: '^(resolve|reject|all|allSettled|race|any|withResolvers|try)$' }
-message: "`Promise.$M` is not a constructor; call it without `new`"
+message:
+  what: "`new Promise.$M(...)` uses the static method `Promise.$M` as a constructor"
+  why: "The static methods are plain functions, not constructors, so `new Promise.$M(...)` throws a `TypeError` as soon as the line runs"
+  after_fix: "Dropping `new` calls `Promise.$M(...)` as intended, with the same arguments; the line stops throwing and returns the promise"
 fix: "Promise.$M($$$ARGS)"
 ```
 

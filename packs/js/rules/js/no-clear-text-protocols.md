@@ -23,7 +23,10 @@ match:
   all:
   - not:
       regex: ^http://(www\.)?w3\.org/
-message: This URL is sent in clear text; use https:// (or sftp, ssh)
+message:
+  what: "The URL `$$MATCH` is sent over a clear-text protocol"
+  why: "`http`, `ftp` and `telnet` carry data unencrypted, so anyone on the network path can read it, including credentials, or change it before it arrives"
+  after_fix: "You switch to `https://` (or `sftp` or `ssh`) after checking that the host supports TLS; the traffic is then encrypted and checked for tampering"
 ```
 
 ## How to fix

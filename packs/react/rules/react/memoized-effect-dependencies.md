@@ -41,7 +41,10 @@ match:
               all:
                 - has: { field: name, pattern: $D }
                 - has: { field: value, any: [{ kind: object }, { kind: array }, { kind: arrow_function }, { kind: function_expression }, { kind: new_expression }] }
-message: "`$D` is a new value on every render, so this effect always runs"
+message:
+  what: "`$D` is rebuilt on every render and is listed as an effect dependency"
+  why: "A new object, array or function is a different value each render, so React sees the dependency change every time and re-runs the effect, which can mean repeated subscriptions, fetches or a render loop"
+  after_fix: "Wrapping `$D` in `useMemo` or `useCallback`, or moving it inside the effect, keeps its identity stable so the effect runs only when its real inputs change; you choose which, and decide its own dependencies"
 ```
 
 ## How to fix

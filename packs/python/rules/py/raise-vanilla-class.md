@@ -20,7 +20,10 @@ match:
   any:
     - regex: '^raise\s+(builtins\.)?(Exception|BaseException)\s*$'
     - has: {kind: call, has: {field: function, regex: '^(builtins\.)?(Exception|BaseException)$'}}
-message: "Raise a specific exception class"
+message:
+  what: "This `raise` uses `Exception` or `BaseException` itself (line $$LINE)"
+  why: "A caller can catch it only with a broad `except Exception`, which also swallows every unrelated bug along the way"
+  after_fix: "A specific class, builtin or your own, lets callers catch just this failure; which class fits is yours to decide, and handlers that caught `Exception` keep catching it"
 ```
 
 ## How to fix

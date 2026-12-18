@@ -27,7 +27,10 @@ match:
         - regex: '(?i)\b\w*(token|hmac|signature|digest|secret|password|apikey|csrf)\w*\b'
         - not:
             regex: '(===?|!==?)\s*(null|undefined|""|\x27\x27|true|false|0)\b|^typeof\b|\btypeof\b|(?i)confirm|repeat|retype'
-message: "This comparison takes longer the more leading bytes match, which leaks the secret"
+message:
+  what: "`$$MATCH` compares a secret value with `===` or `!==`"
+  why: "`===` stops at the first byte that differs, so the time it takes tells an attacker how many leading bytes they got right, and they can guess a secret byte by byte"
+  after_fix: "`crypto.timingSafeEqual` compares in constant time; it throws when the two buffers differ in length, so compare the lengths first, and the comparison now needs `Buffer` inputs"
 fix:
   - replace: "crypto.timingSafeEqual(Buffer.from($A), Buffer.from($B))"
 ```

@@ -25,7 +25,10 @@ match:
       - regex: 'http://(localhost|\d{1,3}(\.\d{1,3}){3}|\[)'
       - regex: 'http://([A-Za-z0-9-]+\.)*[A-Za-z0-9-]+\.(test|example|invalid|local|internal|localhost)([/:"''`\s)]|$)'
       - regex: 'http://(www\.w3\.org|schemas\.|purl\.org|ns\.adobe\.com|xmlns\.com|www\.example\.)'
-message: "Use `https://` for this address"
+message:
+  what: "This string, template or comment holds a plain `http://` address (line $$LINE)"
+  why: "Plain HTTP sends the request and the response unencrypted, so anyone on the network path can read or change them"
+  after_fix: "The scheme becomes `https://` so the address goes over TLS; a host that does not serve HTTPS stops answering, so check that the site supports it before accepting"
 fix:
   - edit-text: { pattern: 'http://((?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,})', replace: 'https://${1}' }
 ```

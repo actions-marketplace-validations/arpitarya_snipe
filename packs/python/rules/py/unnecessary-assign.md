@@ -20,7 +20,10 @@ match:
   not: {inside: {kind: function_definition, stopBy: end, has: {stopBy: end, any: [{kind: global_statement}, {kind: nonlocal_statement}]}}}
 constraints:
   X: {kind: identifier}
-message: "Return the value directly"
+message:
+  what: "`$X` is assigned `$V` and only returned on the next line"
+  why: "The name holds the value for one line and is never used again, so it adds a variable for a reader to track without adding meaning"
+  after_fix: "The assignment is removed and the line becomes `return $V`; the same value is returned, so behaviour does not change"
 fix:
   - remove: $ASSIGN
   - replace: "return $V"

@@ -15,7 +15,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: "$A.map($F).flat()"
-message: "Use `.flatMap()`"
+message:
+  what: "`$A.map(...).flat()` builds an intermediate array before flattening it"
+  why: "The `map` pass builds a full array of arrays that `flat` then walks a second time, so the work and the memory are doubled"
+  after_fix: "`$A.flatMap(...)` with the same callback gives the same flattened result in one pass"
 fix: "$A.flatMap($F)"
 ```
 

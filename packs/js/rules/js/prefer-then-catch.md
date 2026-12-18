@@ -28,7 +28,11 @@ match:
       field: arguments
       has:
         nthChild: 2
-message: Handle rejections with `.catch()`; a second `then` argument misses errors thrown by the first
+        pattern: $H
+message:
+  what: "`.then()` is given the rejection handler `$H` as its second argument"
+  why: "A second argument to `then` does not catch an error thrown by the first callback, so a failure inside the success handler is lost as an unhandled rejection"
+  after_fix: "You move `$H` to a `.catch()` after the `then`; it then also catches errors from the success callback, so behaviour changes for failures there and the handler may now run for them"
 ```
 
 ## How to fix

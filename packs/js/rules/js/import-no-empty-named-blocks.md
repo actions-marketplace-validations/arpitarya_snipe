@@ -23,7 +23,10 @@ match:
   - has:
       kind: import_clause
       regex: ^\{\s*\}$
-message: The braces import nothing; write `import $S` if the side effect is meant
+message:
+  what: "`import {} from $S` imports no names"
+  why: "Empty braces read like a half-finished import, while a bare `import \"x\"` says the module is loaded only for its side effects"
+  after_fix: "Writes `import $S;`, which loads the module for its side effects exactly as the braces did; if no side effect was meant, delete the whole import instead"
 fix: import $S;
 ```
 

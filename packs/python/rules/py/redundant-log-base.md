@@ -16,7 +16,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: math.log($X, 2)
-message: "Write `math.log2($X)`"
+message:
+  what: "`math.log($X, 2)` computes a base-2 logarithm with the general function"
+  why: "`math.log2` is exact for powers of two, while `math.log(x, 2)` divides two natural logarithms and can come out off in the last digits"
+  after_fix: "`math.log2($X)` gives the exact result; values can change in the last digits, so a test that pins an exact float may need updating"
 fix: "math.log2($X)"
 ```
 

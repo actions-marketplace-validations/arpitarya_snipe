@@ -112,7 +112,10 @@ match:
     - all: [{ pattern: "$O.$P = vi.fn($F)" }, { pattern: $W3 }]
 constraints:
   P: { kind: property_identifier }
-message: "Use `spyOn` to mock a method"
+message:
+  what: "`$O.$P` is overwritten with a mock by assignment instead of being spied on"
+  why: "An assigned mock replaces the method for every later test in the file and cannot be undone with `mockRestore()` or `restoreAllMocks`, so one test leaks its fake into the next"
+  after_fix: "`spyOn($O, \"$P\")` installs the same mock but can be restored by the test framework; the mock is the same during this test and no longer leaks into later ones"
 fix:
   - replace: { target: $W0, with: 'jest.spyOn($O, "$P").mockImplementation()' }
   - replace: { target: $W1, with: 'jest.spyOn($O, "$P").mockImplementation($F)' }

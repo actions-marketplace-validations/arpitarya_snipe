@@ -19,7 +19,10 @@ match:
   kind: identifier
 where:
   $$MATCH: [write, { binding: const }]
-message: "`$$MATCH` is a const; assigning to it throws"
+message:
+  what: "`$$MATCH` is declared `const`, and a new value is assigned to it"
+  why: "Assigning to a `const` binding throws a TypeError when the line runs, so the code fails at run time instead of updating the value"
+  after_fix: "You declare `$$MATCH` with `let` if it is meant to change, or assign to a new variable instead; the line then runs without throwing"
 ```
 
 ## How to fix

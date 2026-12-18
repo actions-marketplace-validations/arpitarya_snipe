@@ -17,7 +17,10 @@ match:
   kind: comment
   regex: '(^|[^.\w/@`-])(javascript|Javascript|javaScript|JAVASCRIPT|typescript|Typescript|typeScript|TYPESCRIPT|nodejs|NodeJS|Nodejs|NODEJS|node\.JS|github|Github|GITHUB|gitlab|Gitlab|GITLAB|ecmascript|Ecmascript|ECMAscript|webassembly|Webassembly|WebAssmebly|graphql|Graphql|GraphQl|postgresql|Postgresql|PostgresQL|mongodb|Mongodb|MongoDb|macos|MacOS|MacOs|Macos|youtube|Youtube|YOUTUBE)([^.\w/@-]|$)'
   not: { any: [{ regex: '`' }, { regex: '://' }] }
-message: "Spell this name the way its owner does"
+message:
+  what: "This comment spells a product or language name in a way its owner does not (line $$LINE)"
+  why: "A lowercase or oddly cased brand such as `javascript` or `Github` in prose reads as a typo and makes the same name appear in several spellings across a codebase"
+  after_fix: "Only the name's spelling changes inside the comment text (`JavaScript`, `GitHub`, ...); code and behaviour are untouched"
 fix:
   - edit-text: { pattern: '(^|[^.\w/@`-])(?:javascript|Javascript|javaScript|JAVASCRIPT)([^.\w/@-]|$)', replace: '${1}JavaScript${2}' }
   - edit-text: { pattern: '(^|[^.\w/@`-])(?:typescript|Typescript|typeScript|TYPESCRIPT)([^.\w/@-]|$)', replace: '${1}TypeScript${2}' }

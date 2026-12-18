@@ -31,7 +31,10 @@ match:
       any: [{matches: none}, {matches: three}]
     - has: { field: function, kind: member_expression, has: { field: property, regex: '^(catch|finally)$' } }
       any: [{matches: none}, {matches: two}]
-message: "This promise method is called with the wrong number of arguments"
+message:
+  what: "This promise method call has an argument count the method does not take (line $$LINE)"
+  why: "An extra argument is silently ignored and a missing one makes the call do nothing useful, so the code does not do what it appears to"
+  after_fix: "Passing what the method takes (one value to `resolve` or `reject`, one iterable to `all` or `race`, one or two handlers to `then`, one to `catch` or `finally`) makes the call do what it says; which argument was meant cannot be known from the call, so you choose"
 ```
 
 ## How to fix

@@ -22,7 +22,10 @@ match:
   any:
     - inside: {kind: argument_list, has: {nthChild: 2, kind: string, pattern: $$MATCH}, inside: {kind: call, has: {field: function, regex: '^(open|io\.open)$'}}}
     - inside: {kind: keyword_argument, has: {field: name, regex: '^mode$'}, inside: {kind: argument_list, inside: {kind: call, has: {field: function, regex: '^(open|io\.open)$'}}}}
-message: "This is not a valid file mode"
+message:
+  what: "`$$MATCH` is not a valid mode for `open()`"
+  why: "`open()` accepts `r`, `w`, `x` or `a`, optionally with `+`, `b` or `t`, and any other mode raises `ValueError` when the line runs"
+  after_fix: "You pick the mode you meant, such as `\"r\"`, `\"rb\"` or `\"a+\"`; the call then opens the file instead of raising, in that mode"
 ```
 
 ## How to fix

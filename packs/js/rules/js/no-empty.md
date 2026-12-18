@@ -31,7 +31,10 @@ match:
           any: [{kind: function_declaration}, {kind: function_expression}, {kind: arrow_function}, {kind: method_definition}, {kind: generator_function_declaration}, {kind: generator_function}, { kind: class_static_block }]
     - kind: switch_statement
       has: { field: body, regex: '^\{\s*\}$' }
-message: "Empty block; remove it or say why it's empty"
+message:
+  what: "`$$MATCH` is an empty block with no statement and no comment"
+  why: "An empty block is usually unfinished code, and an empty `catch` swallows errors without a trace, so a reader cannot tell whether it is intended"
+  after_fix: "A block standing alone is removed, with no effect on the code; an empty `catch`, `if`, loop or `switch` body you fill or give a comment saying why it is empty"
 fix:
   - remove: $B
 ```

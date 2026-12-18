@@ -36,7 +36,10 @@ match:
         - regex: ''
 transform:
   KW: { replace: { source: $DECL, replace: '^(const|let|var)[\s\S]*$', by: '$1' } }
-message: "Put the `require()` in a declaration of its own"
+message:
+  what: "One declaration holds both a `require()` and another value: `$D1` and `$D2`"
+  why: "A `require()` hidden among other declarators is easy to miss when reading a file's dependencies"
+  after_fix: "The two declarators become two statements in the same order, so the values are the same; a comment between them or a type on the declaration would not survive unchanged"
 fix:
   - replace: { target: $DECL, with: "$KW $D1;" }
   - insert-after: { target: $DECL, text: "$KW $D2;", line: true }

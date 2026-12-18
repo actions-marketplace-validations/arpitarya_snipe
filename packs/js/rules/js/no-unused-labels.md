@@ -25,7 +25,10 @@ match:
     has:
       stopBy: end
       any: [{ pattern: "break $L;" }, { pattern: "continue $L;" }]
-message: "The label `$L` is never used"
+message:
+  what: "The label `$L` is not the target of any `break` or `continue`"
+  why: "An unused label is left over from a refactor and makes the reader look for a jump that is not there"
+  after_fix: "The label is removed and its statement kept; behaviour is the same, but a name a draft is about to use is deleted, so this is left for `snipe fix`"
 fix: "$BODY"
 ```
 

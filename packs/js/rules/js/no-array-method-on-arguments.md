@@ -19,7 +19,10 @@ match:
 constraints:
   ARGS: { regex: ^arguments$ }
   M: { regex: ^(at|concat|copyWithin|entries|every|fill|filter|find|findIndex|findLast|findLastIndex|flat|flatMap|forEach|includes|indexOf|join|keys|lastIndexOf|map|pop|push|reduce|reduceRight|reverse|shift|slice|some|sort|splice|toReversed|toSorted|toSpliced|unshift|values|with)$ }
-message: "`arguments` has no `$M`; call it on `Array.from(arguments)`, or use a rest parameter"
+message:
+  what: "`arguments.$M` calls an array method on `arguments`, which is not an array"
+  why: "`arguments` is array-like but has no `$M`, so the call throws a TypeError when the function runs"
+  after_fix: "`Array.from(arguments).$M(…)` makes the call run on a copy; a method that mutates (`push`, `sort`, …) no longer changes `arguments`, so a rest parameter may be a cleaner fix"
 fix: "Array.from(arguments).$M($$$A)"
 ```
 

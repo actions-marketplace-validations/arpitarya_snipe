@@ -21,7 +21,10 @@ match:
   - has:
       field: arguments
       has: {kind: call, pattern: '$S.replace("Z", "+00:00")'}
-message: '`fromisoformat` reads `Z` itself; drop the replace'
+message:
+  what: "`$S.replace(\"Z\", \"+00:00\")` is passed to `$F`"
+  why: "Since Python 3.11 `fromisoformat` accepts the `Z` suffix itself, so the replace is a needless extra step; on older versions it is what makes `Z` parse"
+  after_fix: "The `replace` is dropped and `$F` reads `$S` directly; same result on 3.11 and later, but on 3.10 and earlier a `Z` string raises `ValueError`"
 fix: $F($S)
 ```
 

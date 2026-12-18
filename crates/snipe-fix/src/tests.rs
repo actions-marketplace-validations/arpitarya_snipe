@@ -54,7 +54,7 @@ fn apply_and_overlap() {
 
 #[test]
 fn exports_at_end() {
-    let block = "match:\n  kind: export_statement\n  has: { field: declaration, pattern: $DECL }\n  not: { has: { regex: ^default$ } }\nmessage: \"export at the end\"\nfix:\n  - strip-export-keyword: $DECL\n  - collect-into-block:\n      target: $DECL\n      block: \"export { $$$NAMES };\"\n      type_block: \"export type { $$$TYPE_NAMES };\"\n      position: end-of-file";
+    let block = "match:\n  kind: export_statement\n  has: { field: declaration, pattern: $DECL }\n  not: { has: { regex: ^default$ } }\nmessage:\n  what: \"export at the end\"\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"\nfix:\n  - strip-export-keyword: $DECL\n  - collect-into-block:\n      target: $DECL\n      block: \"export { $$$NAMES };\"\n      type_block: \"export type { $$$TYPE_NAMES };\"\n      position: end-of-file";
     let src = "/** Adds. */\nexport function add(a: number, b: number) { return a + b; }\nexport interface Point { x: number }\nexport const a = 1, b = 2;\n";
     let out = fix(Language::Typescript, block, src);
     assert_eq!(
@@ -67,16 +67,16 @@ fn exports_at_end() {
 
 #[test]
 fn remove_takes_the_comma_and_the_line() {
-    let block = "match:\n  kind: number\n  regex: ^2$\nmessage: two\nfix: [remove]";
+    let block = "match:\n  kind: number\n  regex: ^2$\nmessage:\n  what: two\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"\nfix: [remove]";
     assert_eq!(fix(Language::Javascript, block, "f(1, 2, 3);\n").text, "f(1, 3);\n");
     assert_eq!(fix(Language::Javascript, block, "f(1, 2);\n").text, "f(1);\n");
-    let stmt = "match:\n  kind: expression_statement\n  has: { kind: call_expression, regex: ^debug }\nmessage: debug\nfix: [remove]";
+    let stmt = "match:\n  kind: expression_statement\n  has: { kind: call_expression, regex: ^debug }\nmessage:\n  what: debug\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"\nfix: [remove]";
     assert_eq!(fix(Language::Javascript, stmt, "a();\n  debug(x);\nb();\n").text, "a();\nb();\n");
 }
 
 #[test]
 fn a_fix_that_breaks_the_parse_is_refused() {
-    let block = "match:\n  kind: number\nmessage: n\nfix: \"(\"";
+    let block = "match:\n  kind: number\nmessage:\n  what: n\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"\nfix: \"(\"";
     let out = fix(Language::Javascript, block, "const a = 1;\n");
     assert_eq!(out.text, "const a = 1;\n");
     assert_eq!(out.failed, BTreeSet::from([("t/r".to_string(), Failure::VerifyFailed)]));
@@ -85,7 +85,7 @@ fn a_fix_that_breaks_the_parse_is_refused() {
 #[test]
 fn alternating_fixes_are_a_conflict() {
     // a -> b and b -> a in one rule: the file comes back to where it was.
-    let block = "match:\n  kind: identifier\n  regex: ^[ab]$\nmessage: flip\nfix: \"x\"";
+    let block = "match:\n  kind: identifier\n  regex: ^[ab]$\nmessage:\n  what: flip\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"\nfix: \"x\"";
     let (rule, compiled) = matcher(Language::Javascript, block);
     let _ = rule;
     let out = fix_loop(Language::Javascript, "a;\n", |text, _| {
@@ -101,7 +101,7 @@ fn alternating_fixes_are_a_conflict() {
 
 #[test]
 fn rename_symbol_local() {
-    let block = "match:\n  kind: variable_declarator\n  has: { field: name, regex: ^tmp$, pattern: $N }\nmessage: rename\nfix:\n  - rename-symbol-local: { target: $N, to: total }";
+    let block = "match:\n  kind: variable_declarator\n  has: { field: name, regex: ^tmp$, pattern: $N }\nmessage:\n  what: rename\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"\nfix:\n  - rename-symbol-local: { target: $N, to: total }";
     assert_eq!(fix(Language::Javascript, block, "let tmp = 1;\ntmp += 2;\nlog(tmp, o.tmp);\n").text, "let total = 1;\ntotal += 2;\nlog(total, o.tmp);\n");
     let (rule, compiled) = matcher(Language::Javascript, block);
     let spec = parse_fix(rule.block.fix.as_ref().unwrap()).unwrap();
@@ -127,7 +127,7 @@ fn bad_fix_specs() {
 #[cfg(unix)]
 #[test]
 fn external_fixer_contract() {
-    let (_, compiled) = matcher(Language::Javascript, "match:\n  kind: number\nmessage: n\nfix: { external: x }");
+    let (_, compiled) = matcher(Language::Javascript, "match:\n  kind: number\nmessage:\n  what: n\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"\nfix: { external: x }");
     let src = "f(1);\n";
     let root = snipe_lang::parse(Language::Javascript, src);
     let matches = find(Language::Javascript, &compiled, &root, src);
@@ -165,7 +165,7 @@ fn external_fixer_contract() {
 
 #[test]
 fn the_trace_names_every_step() {
-    let block = "match:\n  kind: identifier\n  regex: ^[ab]$\nmessage: flip\nfix: \"x\"";
+    let block = "match:\n  kind: identifier\n  regex: ^[ab]$\nmessage:\n  what: flip\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"\nfix: \"x\"";
     let (_, compiled) = matcher(Language::Javascript, block);
     let mut trace = Some(crate::LoopTrace::default());
     let out = crate::fix_loop_traced(
@@ -198,7 +198,7 @@ fn the_trace_names_every_step() {
 fn each_branch_of_an_any_gets_the_steps_on_its_own_captures() {
     // W-139: a step whose capture the matched branch did not bind is skipped,
     // so one rule can map each alias to its own replacement.
-    let block = "match:\n  kind: property_identifier\n  any:\n    - { regex: ^toBeCalled$, pattern: $A }\n    - { regex: ^toThrowError$, pattern: $B }\nmessage: alias\nfix:\n  - replace: { target: $A, with: toHaveBeenCalled }\n  - replace: { target: $B, with: toThrow }";
+    let block = "match:\n  kind: property_identifier\n  any:\n    - { regex: ^toBeCalled$, pattern: $A }\n    - { regex: ^toThrowError$, pattern: $B }\nmessage:\n  what: alias\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"\nfix:\n  - replace: { target: $A, with: toHaveBeenCalled }\n  - replace: { target: $B, with: toThrow }";
     let out = fix(Language::Javascript, block, "expect(f).toBeCalled();\nexpect(g).toThrowError();\n");
     assert_eq!(out.text, "expect(f).toHaveBeenCalled();\nexpect(g).toThrow();\n");
 }
@@ -206,7 +206,7 @@ fn each_branch_of_an_any_gets_the_steps_on_its_own_captures() {
 #[test]
 fn a_filter_computes_the_replacement() {
     // W-162: `|map` on an operator captured with `$$OP` (SR-RULE-FORMAT 3b).
-    let block = "match:\n  any:\n    - pattern: $A == $B\n    - pattern: $A != $B\n  has: { field: operator, pattern: $$OP }\nmessage: m\nfix:\n  - replace: { target: $OP, with: \"$OP|map(==:===, !=:!==)\" }";
+    let block = "match:\n  any:\n    - pattern: $A == $B\n    - pattern: $A != $B\n  has: { field: operator, pattern: $$OP }\nmessage:\n  what: m\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"\nfix:\n  - replace: { target: $OP, with: \"$OP|map(==:===, !=:!==)\" }";
     let out = fix(Language::Javascript, block, "if (a == b || c != d) {}\n");
     assert_eq!(out.text, "if (a === b || c !== d) {}\n");
 }
@@ -214,14 +214,14 @@ fn a_filter_computes_the_replacement() {
 #[test]
 fn a_transform_gives_the_template_a_new_capture() {
     // W-162: ast-grep's own `transform:` beside `match:`.
-    let block = "match:\n  pattern: el.getAttribute($S)\ntransform:\n  K:\n    substring: { source: $S, startChar: 6, endChar: -1 }\n  C:\n    convert: { source: $K, toCase: camelCase }\nmessage: m\nfix: \"el.dataset.$C\"";
+    let block = "match:\n  pattern: el.getAttribute($S)\ntransform:\n  K:\n    substring: { source: $S, startChar: 6, endChar: -1 }\n  C:\n    convert: { source: $K, toCase: camelCase }\nmessage:\n  what: m\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"\nfix: \"el.dataset.$C\"";
     let out = fix(Language::Javascript, block, "el.getAttribute('data-foo-bar');\n");
     assert_eq!(out.text, "el.dataset.fooBar;\n");
 }
 
 #[test]
 fn a_filter_that_cannot_produce_a_value_offers_no_fix() {
-    let (rule, compiled) = matcher(Language::Javascript, "match:\n  pattern: $A < $B\n  has: { field: operator, pattern: $$OP }\nmessage: m\nfix:\n  - replace: { target: $OP, with: \"$OP|map(==:===)\" }");
+    let (rule, compiled) = matcher(Language::Javascript, "match:\n  pattern: $A < $B\n  has: { field: operator, pattern: $$OP }\nmessage:\n  what: m\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"\nfix:\n  - replace: { target: $OP, with: \"$OP|map(==:===)\" }");
     let spec = parse_fix(rule.block.fix.as_ref().unwrap()).unwrap();
     let src = "a < b;\n";
     let root = snipe_lang::parse(Language::Javascript, src);
@@ -233,14 +233,14 @@ fn a_filter_that_cannot_produce_a_value_offers_no_fix() {
 #[test]
 fn edit_text_edits_inside_a_comment_in_order() {
     // W-162: `edit-text` (SR-RULE-FORMAT 3c), two steps chained on one node.
-    let block = "match:\n  kind: comment\n  regex: '^/\\*\\*[ \\t]*[^\\s*]'\nmessage: m\nfix:\n  - edit-text: { pattern: '\\A/\\*\\*[ \\t]*([^\\s*][^\\n]*)\\n([ \\t]*)\\*', replace: \"/**\\n${2}* ${1}\\n${2}*\" }\n  - edit-text: { pattern: '\\n([ \\t]*)(\\*[ \\t]*)?([^\\s*][^\\n]*?)[ \\t]*\\*/\\z', replace: \"\\n${1}* ${3}\\n${1}*/\" }";
+    let block = "match:\n  kind: comment\n  regex: '^/\\*\\*[ \\t]*[^\\s*]'\nmessage:\n  what: m\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"\nfix:\n  - edit-text: { pattern: '\\A/\\*\\*[ \\t]*([^\\s*][^\\n]*)\\n([ \\t]*)\\*', replace: \"/**\\n${2}* ${1}\\n${2}*\" }\n  - edit-text: { pattern: '\\n([ \\t]*)(\\*[ \\t]*)?([^\\s*][^\\n]*?)[ \\t]*\\*/\\z', replace: \"\\n${1}* ${3}\\n${1}*/\" }";
     let out = fix(Language::Javascript, block, "/** a\n * b */\nf();\n");
     assert_eq!(out.text, "/**\n * a\n * b\n */\nf();\n");
 }
 
 #[test]
 fn edit_text_that_finds_nothing_offers_no_fix() {
-    let (rule, compiled) = matcher(Language::Javascript, "match:\n  kind: comment\nmessage: m\nfix:\n  - edit-text: { pattern: 'zzz', replace: 'y' }");
+    let (rule, compiled) = matcher(Language::Javascript, "match:\n  kind: comment\nmessage:\n  what: m\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"\nfix:\n  - edit-text: { pattern: 'zzz', replace: 'y' }");
     let spec = parse_fix(rule.block.fix.as_ref().unwrap()).unwrap();
     let src = "// a\n";
     let root = snipe_lang::parse(Language::Javascript, src);
@@ -253,7 +253,7 @@ fn edit_text_that_finds_nothing_offers_no_fix() {
 #[test]
 fn unwrap_block_replaces_the_else_with_its_statements() {
     // W-162: `unwrap-block` (SR-RULE-FORMAT 3c).
-    let block = "match:\n  kind: if_statement\n  has: { field: alternative, kind: else_clause, pattern: $E, has: { kind: statement_block, pattern: $B } }\nmessage: m\nfix:\n  - unwrap-block: { target: $B, within: $E }";
+    let block = "match:\n  kind: if_statement\n  has: { field: alternative, kind: else_clause, pattern: $E, has: { kind: statement_block, pattern: $B } }\nmessage:\n  what: m\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"\nfix:\n  - unwrap-block: { target: $B, within: $E }";
     let src = "function f(n) {\n  if (n) {\n    return 1;\n  } else {\n    // two\n    g();\n    return 2;\n  }\n}\n";
     let out = fix(Language::Javascript, block, src);
     assert_eq!(out.text, "function f(n) {\n  if (n) {\n    return 1;\n  }\n  // two\n  g();\n  return 2;\n}\n");
@@ -261,7 +261,7 @@ fn unwrap_block_replaces_the_else_with_its_statements() {
 
 #[test]
 fn move_puts_the_target_on_its_own_line_above() {
-    let block = "match:\n  kind: comment\n  follows: { regex: '.', pattern: $P }\nmessage: m\nfix:\n  - move: { before: $P }";
+    let block = "match:\n  kind: comment\n  follows: { regex: '.', pattern: $P }\nmessage:\n  what: m\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"\nfix:\n  - move: { before: $P }";
     let out = fix(Language::Javascript, block, "if (a) {\n  const max = 3; // retries\n}\n");
     assert_eq!(out.text, "if (a) {\n  // retries\n  const max = 3;\n}\n");
 }
@@ -269,14 +269,14 @@ fn move_puts_the_target_on_its_own_line_above() {
 #[test]
 fn merge_into_writes_the_items_into_the_earlier_list() {
     // W-162: `merge-into` (SR-RULE-FORMAT 3c), with `unique` for imports.
-    let block = "match:\n  kind: import_statement\n  regex: '^import\\s*\\{'\n  pattern: $DUP\n  all:\n    - has: { field: source, pattern: $S }\n    - has: { kind: import_clause, has: { kind: named_imports, pattern: $FROM } }\n    - follows: { stopBy: end, kind: import_statement, regex: '^import\\s*\\{', has: { field: source, pattern: $S }, all: [{ has: { kind: import_clause, has: { kind: named_imports, pattern: $INTO } } }] }\nmessage: m\nfix:\n  - merge-into: { target: $FROM, into: $INTO, unique: true }\n  - remove: $DUP";
+    let block = "match:\n  kind: import_statement\n  regex: '^import\\s*\\{'\n  pattern: $DUP\n  all:\n    - has: { field: source, pattern: $S }\n    - has: { kind: import_clause, has: { kind: named_imports, pattern: $FROM } }\n    - follows: { stopBy: end, kind: import_statement, regex: '^import\\s*\\{', has: { field: source, pattern: $S }, all: [{ has: { kind: import_clause, has: { kind: named_imports, pattern: $INTO } } }] }\nmessage:\n  what: m\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"\nfix:\n  - merge-into: { target: $FROM, into: $INTO, unique: true }\n  - remove: $DUP";
     let out = fix(Language::Javascript, block, "import { a } from \"./u\";\nimport x from \"./v\";\nimport { a, b } from \"./u\";\n");
     assert_eq!(out.text, "import { a, b } from \"./u\";\nimport x from \"./v\";\n");
 }
 
 #[test]
 fn merge_into_keeps_repeated_items_unless_unique() {
-    let block = "match:\n  kind: expression_statement\n  pattern: $A.push($$$X);\n  has: { kind: call_expression, has: { field: arguments, pattern: $INTO } }\n  precedes: { all: [{ pattern: $A.push($$$Y); }, { pattern: $NEXT }, { has: { kind: call_expression, has: { field: arguments, pattern: $FROM } } }] }\nmessage: m\nfix:\n  - merge-into: { target: $FROM, into: $INTO }\n  - remove: $NEXT";
+    let block = "match:\n  kind: expression_statement\n  pattern: $A.push($$$X);\n  has: { kind: call_expression, has: { field: arguments, pattern: $INTO } }\n  precedes: { all: [{ pattern: $A.push($$$Y); }, { pattern: $NEXT }, { has: { kind: call_expression, has: { field: arguments, pattern: $FROM } } }] }\nmessage:\n  what: m\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"\nfix:\n  - merge-into: { target: $FROM, into: $INTO }\n  - remove: $NEXT";
     let out = fix(Language::Javascript, block, "a.push(1);\na.push(1);\na.push();\nb.push(2);\n");
     assert_eq!(out.text, "a.push(1, 1);\nb.push(2);\n");
     assert!(parse_fix(&serde_json::json!([{ "merge-into": { "target": "$A", "into": "$B", "unique": "yes" } }])).unwrap_err().contains("`unique`"));
@@ -287,7 +287,7 @@ fn a_choice_with_nothing_to_edit_is_left_out() {
     // W-162: a choice whose steps act on a capture another branch binds.
     let (rule, compiled) = matcher(
         Language::Javascript,
-        "match:\n  kind: identifier\n  any:\n    - { regex: '^a$', pattern: $A }\n    - { regex: '^b$' }\nmessage: m\nfix:\n  choices:\n    - label: one\n      fix:\n        - replace: { target: $A, with: one }\n    - label: two\n      fix:\n        - replace: { target: $A, with: two }",
+        "match:\n  kind: identifier\n  any:\n    - { regex: '^a$', pattern: $A }\n    - { regex: '^b$' }\nmessage:\n  what: m\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"\nfix:\n  choices:\n    - label: one\n      fix:\n        - replace: { target: $A, with: one }\n    - label: two\n      fix:\n        - replace: { target: $A, with: two }",
     );
     let spec = parse_fix(rule.block.fix.as_ref().unwrap()).unwrap();
     let src = "a; b;\n";
@@ -301,7 +301,7 @@ fn a_choice_with_nothing_to_edit_is_left_out() {
 #[test]
 fn insert_with_line_writes_a_line_of_its_own() {
     // W-162: `insert-before` / `insert-after` with `line: true`.
-    let block = "match:\n  kind: expression_statement\n  pattern: f();\nmessage: m\nfix:\n  - insert-before: { text: \"a();\", line: true }\n  - insert-after: { text: \"b();\", line: true }\n  - replace: g();";
+    let block = "match:\n  kind: expression_statement\n  pattern: f();\nmessage:\n  what: m\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"\nfix:\n  - insert-before: { text: \"a();\", line: true }\n  - insert-after: { text: \"b();\", line: true }\n  - replace: g();";
     let out = fix(Language::Javascript, block, "if (x) {\n  f();\n}\n");
     assert_eq!(out.text, "if (x) {\n  a();\n  g();\n  b();\n}\n");
 }
@@ -309,11 +309,11 @@ fn insert_with_line_writes_a_line_of_its_own() {
 #[test]
 fn move_after_takes_the_targets_lines() {
     // W-162: `move: { after }`; a target alone on its lines takes them.
-    let block = "match:\n  kind: switch_default\n  precedes: { stopBy: end, kind: switch_case, not: { precedes: { kind: switch_case } }, pattern: $LAST }\nmessage: m\nfix:\n  - move: { after: $LAST }";
+    let block = "match:\n  kind: switch_default\n  precedes: { stopBy: end, kind: switch_case, not: { precedes: { kind: switch_case } }, pattern: $LAST }\nmessage:\n  what: m\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"\nfix:\n  - move: { after: $LAST }";
     let src = "switch (x) {\n  default:\n    b();\n    break;\n  case 1:\n    a();\n    break;\n}\n";
     let out = fix(Language::Javascript, block, src);
     assert_eq!(out.text, "switch (x) {\n  case 1:\n    a();\n    break;\n  default:\n    b();\n    break;\n}\n");
-    let block = "match:\n  kind: lexical_declaration\n  follows: { stopBy: end, kind: function_declaration, pattern: $F }\nmessage: m\nfix:\n  - move: { before: $F }";
+    let block = "match:\n  kind: lexical_declaration\n  follows: { stopBy: end, kind: function_declaration, pattern: $F }\nmessage:\n  what: m\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"\nfix:\n  - move: { before: $F }";
     let out = fix(Language::Javascript, block, "function f() {}\n\nconst a = 1;\n");
     assert_eq!(out.text, "const a = 1;\n\nfunction f() {}\n");
     assert!(parse_fix(&serde_json::json!([{ "move": { "before": "$A", "after": "$B" } }])).unwrap_err().contains("one of"));
@@ -322,14 +322,14 @@ fn move_after_takes_the_targets_lines() {
 #[test]
 fn rename_symbol_renames_one_binding_to_a_fresh_name() {
     // W-162: `rename-symbol` and `$FRESH` (SR-RULE-FORMAT 3c).
-    let block = "match:\n  kind: identifier\n  regex: ^NaN$\nwhere:\n  $$MATCH: declaration\nmessage: m\nfix:\n  - rename-symbol: { target: $$MATCH, to: \"$FRESH(_$$MATCH)\", scope: binding }";
+    let block = "match:\n  kind: identifier\n  regex: ^NaN$\nwhere:\n  $$MATCH: declaration\nmessage:\n  what: m\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"\nfix:\n  - rename-symbol: { target: $$MATCH, to: \"$FRESH(_$$MATCH)\", scope: binding }";
     let out = fix(Language::Javascript, block, "function f(NaN) {\n  const _NaN = 1;\n  return NaN;\n}\nconst n = NaN;\n");
     assert_eq!(out.text, "function f(_NaN2) {\n  const _NaN = 1;\n  return _NaN2;\n}\nconst n = NaN;\n");
 }
 
 #[test]
 fn rename_symbol_refuses_a_taken_name_and_a_shorthand() {
-    let block = "match:\n  kind: identifier\n  regex: ^ok$\nwhere:\n  $$MATCH: declaration\nmessage: m\nfix:\n  - rename-symbol: { target: $$MATCH, to: resolve }";
+    let block = "match:\n  kind: identifier\n  regex: ^ok$\nwhere:\n  $$MATCH: declaration\nmessage:\n  what: m\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"\nfix:\n  - rename-symbol: { target: $$MATCH, to: resolve }";
     let (rule, compiled) = matcher(Language::Javascript, block);
     let spec = parse_fix(rule.block.fix.as_ref().unwrap()).unwrap();
     for src in ["new Promise((ok) => resolve(ok));\n", "function f(ok) { return { ok }; }\n"] {
@@ -343,7 +343,7 @@ fn rename_symbol_refuses_a_taken_name_and_a_shorthand() {
 
 #[test]
 fn edit_text_patterns_name_captures_escaped() {
-    let block = "match:\n  kind: for_statement\n  all:\n    - has: { field: condition, pattern: '$I < $A.length' }\n    - has: { stopBy: end, pattern: '$A[$I]' }\nmessage: m\nfix:\n  - edit-text: { pattern: '$A\\[$I\\]', replace: \"$FRESH(item)\" }";
+    let block = "match:\n  kind: for_statement\n  all:\n    - has: { field: condition, pattern: '$I < $A.length' }\n    - has: { stopBy: end, pattern: '$A[$I]' }\nmessage:\n  what: m\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"\nfix:\n  - edit-text: { pattern: '$A\\[$I\\]', replace: \"$FRESH(item)\" }";
     let out = fix(Language::Javascript, block, "for (let i = 0; i < a.b.length; i++) f(a.b[i], axb[i]);\nconst item = 1;\n");
     assert_eq!(out.text, "for (let i = 0; i < a.b.length; i++) f(item2, axb[i]);\nconst item = 1;\n");
 }
@@ -352,20 +352,20 @@ fn edit_text_patterns_name_captures_escaped() {
 #[test]
 fn ensure_import_reuses_or_adds_an_import() {
     // W-162: `ensure-import` (SR-RULE-FORMAT 3c).
-    let block = "match:\n  kind: call\n  pattern: isclose($A, $B)\nmessage: m\nfix:\n  - replace: \"math.isclose($A, $B)\"\n  - ensure-import: { module: math }";
+    let block = "match:\n  kind: call\n  pattern: isclose($A, $B)\nmessage:\n  what: m\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"\nfix:\n  - replace: \"math.isclose($A, $B)\"\n  - ensure-import: { module: math }";
     let out = fix(Language::Python, block, "\"\"\"Doc.\"\"\"\nimport os\n\nx = isclose(a, 0.1)\n");
     assert_eq!(out.text, "\"\"\"Doc.\"\"\"\nimport os\nimport math\n\nx = math.isclose(a, 0.1)\n");
-    let block = "match:\n  kind: call\n  pattern: make($A)\nmessage: m\nfix:\n  - replace: \"field($A)\"\n  - ensure-import: { module: dataclasses, name: field }";
+    let block = "match:\n  kind: call\n  pattern: make($A)\nmessage:\n  what: m\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"\nfix:\n  - replace: \"field($A)\"\n  - ensure-import: { module: dataclasses, name: field }";
     let out = fix(Language::Python, block, "from dataclasses import dataclass\n\nx = make(1)\n");
     assert_eq!(out.text, "from dataclasses import dataclass, field\n\nx = field(1)\n");
-    let block = "match:\n  kind: jsx_self_closing_element\n  has: { field: name, regex: ^a$, pattern: $N }\nmessage: m\nfix:\n  - replace: { target: $N, with: Link }\n  - ensure-import: { module: next/link, name: default, as: Link }";
+    let block = "match:\n  kind: jsx_self_closing_element\n  has: { field: name, regex: ^a$, pattern: $N }\nmessage:\n  what: m\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"\nfix:\n  - replace: { target: $N, with: Link }\n  - ensure-import: { module: next/link, name: default, as: Link }";
     let out = fix(Language::Jsx, block, "\"use client\";\nconst a = <a href=\"/x\" />;\n");
     assert_eq!(out.text, "\"use client\";\nimport Link from \"next/link\";\nconst a = <Link href=\"/x\" />;\n");
 }
 
 #[test]
 fn ensure_import_refuses_a_name_taken_by_something_else() {
-    let (rule, compiled) = matcher(Language::Python, "match:\n  kind: call\n  pattern: make($A)\nmessage: m\nfix:\n  - ensure-import: { module: dataclasses, name: field }");
+    let (rule, compiled) = matcher(Language::Python, "match:\n  kind: call\n  pattern: make($A)\nmessage:\n  what: m\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"\nfix:\n  - ensure-import: { module: dataclasses, name: field }");
     let spec = parse_fix(rule.block.fix.as_ref().unwrap()).unwrap();
     let src = "field = 1\nx = make(1)\n";
     let root = snipe_lang::parse(Language::Python, src);
@@ -377,7 +377,7 @@ fn ensure_import_refuses_a_name_taken_by_something_else() {
 #[test]
 fn unwrap_block_dedents_a_python_block() {
     // W-162: `unwrap-block` on a Python `block`.
-    let block = "match:\n  kind: else_clause\n  has: { field: body, pattern: $B }\nmessage: m\nfix:\n  - unwrap-block: { target: $B, within: $$MATCH }";
+    let block = "match:\n  kind: else_clause\n  has: { field: body, pattern: $B }\nmessage:\n  what: m\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"\nfix:\n  - unwrap-block: { target: $B, within: $$MATCH }";
     let out = fix(Language::Python, block, "def f(x):\n    if x:\n        return 1\n    else:\n        # two\n        y = 2\n        return y\n");
     assert_eq!(out.text, "def f(x):\n    if x:\n        return 1\n    # two\n    y = 2\n    return y\n");
 }

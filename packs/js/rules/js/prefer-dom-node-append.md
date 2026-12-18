@@ -17,7 +17,10 @@ since: 0.5.0
 match:
   pattern: "$P.appendChild($N)"
   inside: { kind: expression_statement }
-message: "Use `.append()`"
+message:
+  what: "`$P.appendChild(...)` is a statement that ignores the node it returns"
+  why: "`appendChild` takes exactly one node, so adding text or several nodes needs extra calls or manual text nodes, which `append` accepts directly"
+  after_fix: "`$P.append(...)` adds the same node; it returns nothing where `appendChild` returned the node, which this statement does not use"
 fix: "$P.append($N)"
 ```
 

@@ -15,7 +15,10 @@ A non-null assertion `!` is not repeated.
 ```snipe
 match:
   pattern: $X!!
-message: "One `!` is enough"
+message:
+  what: "`$X!!` asserts non-null twice"
+  why: "`x!!` means the same as `x!`, so the second `!` does nothing and is most likely a typo"
+  after_fix: "It becomes `$X!`; the assertion and the behaviour are the same"
 fix: "$X!"
 ```
 

@@ -39,7 +39,10 @@ match:
   pattern: $N
 transform:
   PASCAL: { convert: { source: $N, toCase: pascalCase } }
-message: "Name the boolean `$N` with a prefix such as `is`"
+message:
+  what: "`$N` holds a boolean but has no `is`/`has`/`can`-style prefix"
+  why: "A prefix such as `is` tells the reader the name is a yes-or-no without looking at its value; a bare name like `completed` could be a flag, a count or a date"
+  after_fix: "`$N` is renamed `is$PASCAL` here and at every use in this file; `is` may not be the best prefix and the new name could collide with one declared elsewhere, so review it"
 fix:
   - rename-symbol-local: { target: $N, to: "is$PASCAL" }
 ```

@@ -22,7 +22,10 @@ match:
     - all:
         - pattern: "$A.with($I, $V)"
         - has: { field: arguments, has: { nthChild: 1, kind: unary_expression, regex: '^-\s*\d' } }
-message: "`with()` throws for this index on some arrays"
+message:
+  what: "`$$MATCH` uses an index that is out of range on some arrays, which `with()` rejects"
+  why: "`Array#with()` throws a `RangeError` for an index outside the array, so `array.length` as the index always throws and a negative literal throws on an array shorter than it"
+  after_fix: "You choose the intended element: `[...array, value]` to append, or a guarded `with` on the last element; the code then no longer throws, but you decide what an empty array should do"
 ```
 
 ## How to fix

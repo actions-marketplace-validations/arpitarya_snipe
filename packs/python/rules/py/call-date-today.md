@@ -17,7 +17,10 @@ since: 0.5.0
 match:
   kind: call
   has: {field: function, regex: '^datetime\.date\.today$'}
-message: "Use `datetime.now(tz=...).date()`"
+message:
+  what: "`$$MATCH` returns the date in the machine's local time zone"
+  why: "`today()` uses the local zone, so the date depends on where the code runs and can differ by a day between servers"
+  after_fix: "`datetime.datetime.now(tz=datetime.timezone.utc).date()` gives the UTC date, which may differ from the old local one; check that UTC was meant"
 fix: 'datetime.datetime.now(tz=datetime.timezone.utc).date()'
 ```
 

@@ -24,7 +24,10 @@ match:
     - any:
         - { pattern: $A & $B, all: [{ pattern: $AND }] }
         - { pattern: $A | $B, all: [{ pattern: $OR }] }
-message: "`&` and `|` are bitwise; use `&&` or `||` in a condition"
+message:
+  what: "The condition `$$MATCH` uses a bitwise `&` or `|`"
+  why: "In an `if`, `while` or `do … while` condition `&` and `|` are almost always a typo for `&&` and `||`; they evaluate both sides and give a number, not a short-circuited truth value"
+  after_fix: "The default fix writes `&&` or `||`, which short-circuits so the right side may no longer run; if a bit test was meant, pick the other option, which keeps the bitwise operator and adds `!== 0`"
 fix:
   choices:
     - label: logical operator

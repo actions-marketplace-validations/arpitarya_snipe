@@ -16,7 +16,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: "$A.indexOf($X) !== -1"
-message: "Use `.includes()`"
+message:
+  what: "`$A.indexOf($X) !== -1` asks for a position when it only needs presence"
+  why: "The `-1` sentinel is easy to get wrong, and `indexOf` never finds `NaN`, so the test is false for an array that holds `NaN`"
+  after_fix: "`$A.includes($X)` returns true or false directly; it also finds `NaN`, which `indexOf` never did, so a search for `NaN` now answers differently"
 fix: "$A.includes($X)"
 ```
 

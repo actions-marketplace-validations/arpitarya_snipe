@@ -30,7 +30,10 @@ match:
         any:
           - kind: as_pattern
           - kind: call
-message: "The item after `as` is a second context manager, not part of the target"
+message:
+  what: "`$$MATCH` is followed by an item that reads like part of its target"
+  why: "In `with a as x, b:` the `b` is a second context manager, but a reader can take `x, b` for one unpacked target; `b` is in fact entered and exited too"
+  after_fix: "Giving the second item its own `as`, or nesting the `with`, shows two managers; parentheses `with a as (x, b):` show one target. Which was meant is your decision"
 ```
 
 ## How to fix

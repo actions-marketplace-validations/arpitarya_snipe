@@ -19,7 +19,10 @@ match:
 constraints:
   A: { kind: number, regex: '^(2|10)$' }
   B: { kind: number }
-message: "`^` is XOR; write a power as `$A ** $B`"
+message:
+  what: "`$A ^ $B` is bitwise XOR, not a power"
+  why: "In JavaScript `^` is XOR, so `2 ^ 8` is 10 rather than 256, and the XOR of two small constants is almost never wanted while the power almost always is"
+  after_fix: "`$A ** $B` computes the power; the value changes from the XOR result to the power, which is the intent, and only code that really wanted XOR would be affected"
 fix: "$A ** $B"
 ```
 

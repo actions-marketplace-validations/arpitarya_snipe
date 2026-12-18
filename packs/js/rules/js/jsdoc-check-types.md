@@ -18,8 +18,14 @@ match:
   kind: comment
   all:
     - regex: '^/\*\*[^*/]'
+    - pattern: $BLOCK
     - regex: '@[A-Za-z]+[ \t]*\{[^}\n]*(\b(String|Number|Boolean|Symbol|BigInt)\b|\bObject[^<.\w]|\.<)'
-message: "Use the primitive type names in JSDoc (`string`, `number`, `boolean`, `object`) and `Array<T>` rather than `Array.<T>`"
+transform:
+  TAG: { replace: { source: $BLOCK, replace: '(?s)^.*?(@[A-Za-z]+[ \t]*\{[^}\n]*(?:\b(?:String|Number|Boolean|Symbol|BigInt)\b|\bObject[^<.\w]|\.<)[^}\n]*\}).*$', by: '$1' } }
+message:
+  what: "`$TAG` names a wrapper object or the dotted array form in its JSDoc type"
+  why: "`String` is the wrapper object, not the primitive a function takes; TypeScript reads `{String}` as that object type, so checked JavaScript gets the wrong types"
+  after_fix: "Lower-cases the primitive names and drops the dot in `Array.<T>`; the types now mean the primitives, so check that no wrapper object such as `new String` was meant"
 fix:
   - edit-text: { pattern: '(@[A-Za-z]+[ \t]*\{[^}\n]*)\bString\b', replace: '${1}string' }
   - edit-text: { pattern: '(@[A-Za-z]+[ \t]*\{[^}\n]*)\bNumber\b', replace: '${1}number' }

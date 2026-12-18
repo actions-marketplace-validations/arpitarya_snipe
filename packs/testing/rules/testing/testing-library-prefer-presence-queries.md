@@ -138,7 +138,10 @@ match:
     - all: [{ pattern: "expect(screen.getAllByAltText($$$A)).not.toBeInTheDocument()" }, { pattern: $W29 }]
     - all: [{ pattern: "expect(screen.getAllByTitle($$$A)).not.toBeInTheDocument()" }, { pattern: $W30 }]
     - all: [{ pattern: "expect(screen.getAllByTestId($$$A)).not.toBeInTheDocument()" }, { pattern: $W31 }]
-message: "Use `getBy` to assert presence and `queryBy` to assert absence"
+message:
+  what: "`$$MATCH` pairs the presence check with the wrong query"
+  why: "`getBy` throws with a helpful message when the element is missing, while `queryBy` returns `null`, which is what an absence check needs; the mismatched pair gives a poor error or throws instead of asserting"
+  after_fix: "The query is swapped to `getBy` for a presence check, or `queryBy` for an absence check, with the same arguments; the assertion means the same and fails with a clearer message"
 fix:
   - replace: { target: $W0, with: 'expect(screen.getByRole($$$A)).toBeInTheDocument()' }
   - replace: { target: $W1, with: 'expect(screen.getByLabelText($$$A)).toBeInTheDocument()' }

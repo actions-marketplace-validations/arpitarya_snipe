@@ -18,7 +18,10 @@ match:
   has: {kind: parenthesized_expression, pattern: ($X), not: {has: {any: [{kind: generator_expression}, {kind: yield}, {kind: named_expression}]}}}
   not: {has: {nthChild: 2}}
   regex: '^\(\(.*\)\)$'
-message: "Remove the extra parentheses"
+message:
+  what: "The argument `$X` is wrapped in a second pair of parentheses"
+  why: "The inner pair groups nothing, and `print((x))` can be mistaken for a tuple or a call to something else"
+  after_fix: "One pair is removed, so the call is `($X)`; the arguments are the same, layout only"
 fix: "($X)"
 ```
 

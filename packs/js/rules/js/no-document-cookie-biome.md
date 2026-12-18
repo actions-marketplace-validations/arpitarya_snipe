@@ -19,7 +19,10 @@ match:
   any:
     - pattern: document.cookie = $V
     - pattern: document.cookie += $V
-message: "Do not assign to `document.cookie`; use the Cookie Store API or a cookie helper"
+message:
+  what: "`document.cookie` is assigned directly with `$V`"
+  why: "The cookie string format is easy to get wrong (encoding, attributes), and each assignment silently sets or replaces exactly one cookie, with no error when it is malformed"
+  after_fix: "You move to `cookieStore.set(name, value)` or a cookie helper; the Cookie Store API is asynchronous, so the code that follows must handle a promise"
 ```
 
 ## How to fix

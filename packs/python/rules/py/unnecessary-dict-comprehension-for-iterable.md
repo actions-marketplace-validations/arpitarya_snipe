@@ -21,7 +21,10 @@ match:
 constraints:
   K: {kind: identifier}
   V: {any: [{kind: none}, {kind: integer}, {kind: string}, {kind: 'true'}, {kind: 'false'}, {kind: float}]}
-message: "Write `dict.fromkeys($Y, $V)`"
+message:
+  what: "The comprehension gives every key of `$Y` the same value `$V`"
+  why: "A comprehension that never uses its key in the value hides that every key gets one constant; `dict.fromkeys` says so directly"
+  after_fix: "It becomes `dict.fromkeys($Y, $V)`; the dict is equal, and it only fires on constants so no mutable value ends up shared across keys"
 fix: "dict.fromkeys($Y, $V)"
 ```
 

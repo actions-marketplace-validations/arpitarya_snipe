@@ -33,7 +33,10 @@ match:
 constraints:
   A: {not: {any: [{kind: call}, {has: {stopBy: end, kind: call}}]}}
   B: {not: {any: [{kind: call}, {has: {stopBy: end, kind: call}}]}}
-message: "These comparisons contradict each other; the condition is always false"
+message:
+  what: "`$A` and `$B` are compared in opposite directions inside one `and`"
+  why: "One half says `$A` is larger than `$B` and the other says it is smaller, so no values satisfy both; the condition is always false, hides a typo in one half, and the branch it guards never runs"
+  after_fix: "Correcting the wrong operator or operand makes the condition able to be true, so the guarded branch can start running; which half is the typo is yours to decide"
 ```
 
 ## How to fix

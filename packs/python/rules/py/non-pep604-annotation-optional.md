@@ -18,7 +18,10 @@ match:
   kind: generic_type
   regex: '^(typing\.)?Optional\['
   has: {kind: type_parameter, has: {kind: type, nthChild: 1, pattern: $X}, not: {has: {kind: type, nthChild: 2}}}
-message: "Write `$X | None`"
+message:
+  what: "`Optional[$X]` is the long form of `$X | None`"
+  why: "The `|` operator is shorter and needs no `typing` import, so `Optional[...]` adds noise and an import to every annotation"
+  after_fix: "`$X | None` means the same type; the `|` form in annotations needs Python 3.10, or `from __future__ import annotations` on older versions"
 fix: "$X | None"
 ```
 

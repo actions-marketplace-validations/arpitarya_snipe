@@ -19,7 +19,10 @@ match:
   pattern: del $X[:]
 constraints:
   X: {any: [{kind: identifier}, {kind: attribute}]}
-message: "Write `$X.clear()`"
+message:
+  what: "`del $X[:]` empties `$X` by deleting a full slice"
+  why: "The slice form hides that the whole container is being emptied, so a reader has to recognise the idiom"
+  after_fix: "`$X.clear()` names the operation and gives the same result for a list or dict; a type without a `clear` method would raise an AttributeError"
 fix: "$X.clear()"
 ```
 

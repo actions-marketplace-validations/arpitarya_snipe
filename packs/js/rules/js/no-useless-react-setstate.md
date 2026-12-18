@@ -24,7 +24,10 @@ match:
       any:
         - pattern: "const [$V, $SET] = useState($$$I);"
         - pattern: "const [$V, $SET] = React.useState($$$I);"
-message: "`$SET($V)` sets the state to what it already is"
+message:
+  what: "`$SET($V)` sets the state `$V` to the value it already has"
+  why: "React bails out when the new value equals the old one, so the call does nothing; it is usually a slip for another value, such as one computed from `$V`"
+  after_fix: "You pass the value the state should become, often computed from the current one such as `$SET(c => c + 1)`; the state then actually changes and the component re-renders"
 ```
 
 ## How to fix

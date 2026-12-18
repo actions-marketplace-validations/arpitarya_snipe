@@ -22,7 +22,10 @@ match:
     kind: jsx_element
     has: { field: open_tag, has: { field: name, regex: '^Head$' } }
     pattern: $HEAD
-message: "Move `<Script>` out of `<Head>`"
+message:
+  what: "`$$MATCH` is placed inside `<Head>`"
+  why: "`next/script` manages where a script goes, so inside `next/head` the script is not loaded the way its strategy intends"
+  after_fix: "The `<Script />` moves out of `<Head>` into a fragment beside it; check that is where it belongs, since its load order relative to the head tags changes (a `<Script>` with children is not moved automatically)"
 fix:
   - insert-before: { target: $HEAD, text: "<>" }
   - remove

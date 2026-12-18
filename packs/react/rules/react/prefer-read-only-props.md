@@ -23,7 +23,10 @@ match:
         any:
           - inside: { kind: type_alias_declaration, has: { field: name, regex: 'Props$' } }
           - inside: { kind: type_annotation, inside: { kind: required_parameter, inside: { kind: formal_parameters, inside: { kind: function_declaration, has: { field: name, regex: '^[A-Z]' } } } } }
-message: "Make this prop `readonly`"
+message:
+  what: "The prop `$$MATCH` in a props type is not `readonly`"
+  why: "Props are read-only at run time, but without `readonly` the compiler lets code assign one, which silently has no effect or corrupts the caller's data"
+  after_fix: "`readonly` is added before the member; types only, no run-time change, but code that assigns the prop will now fail to compile and shows where it was mutating"
 fix:
   - insert-before: "readonly "
 ```

@@ -21,7 +21,10 @@ constraints:
     regex: '^(logger|logging|log|self\.logger|self\.log|app\.logger|_logger|_log)\.(debug|info|warning|warn|error|exception|critical|log)$'
   A: { regex: '^[rbf]?[''\"]' }
 where: { $V: { from_source: { tables: [sources/django, sources/flask, sources/fastapi] } } }
-message: '`$V` comes from the request and is logged as it is'
+message:
+  what: "`$V` comes from the request and is logged as it is"
+  why: "A CR or LF in the value writes a line that looks like another log entry, so an attacker can forge audit records (CWE-117)"
+  after_fix: "Line breaks are removed from the value before it is logged; confirm they are only noise here, since the logged text changes"
 fix:
   - replace: { target: $V, with: 'str($V).replace("\r", "").replace("\n", " ")' }
 ```

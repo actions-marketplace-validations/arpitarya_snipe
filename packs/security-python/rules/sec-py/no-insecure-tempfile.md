@@ -23,7 +23,10 @@ match:
     - kind: string
       regex: '^[''"]/(var/)?tmp/[^''"{}]*[''"]$'
       inside: { kind: call, stopBy: end }
-message: 'A predictable temporary file name; use `tempfile.mkstemp` or `NamedTemporaryFile`'
+message:
+  what: "`$$MATCH` makes a predictable temporary file name"
+  why: "`mktemp` returns a name without creating the file, so another user can create it first and the program then writes into a file they control (CWE-377)"
+  after_fix: "`tempfile.mkstemp(...)[1]` creates the file safely and returns its path, but it also leaves an open file descriptor, so close it or switch to `NamedTemporaryFile`; a fixed `/tmp` path gets no edit"
 fix: 'tempfile.mkstemp($$$A)[1]'
 ```
 

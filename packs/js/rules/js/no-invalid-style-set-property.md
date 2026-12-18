@@ -30,7 +30,10 @@ match:
 transform:
   KEBAB: { convert: { source: $NAME, toCase: kebabCase } }
   BARE: { replace: { source: $VALUE, replace: '\s*!important$', by: '' } }
-message: "`setProperty` ignores this argument as written"
+message:
+  what: "`$$MATCH` passes `setProperty` a name or priority in a form it ignores"
+  why: "`setProperty` needs the CSS name (`background-color`) and `'important'` as a separate third argument; anything else is dropped without an error, so the style never applies"
+  after_fix: "The name becomes kebab-case and `!important` moves to the third argument, so the style applies; a custom name that only looks camelCase may be altered, so review it"
 fix:
   - replace: { target: $NAME, with: $KEBAB }
   - replace: { target: $VALSTR, with: "\"$BARE\", \"important\"" }

@@ -25,7 +25,10 @@ match:
       stopBy: { any: [{kind: function_declaration}, {kind: function_expression}, {kind: arrow_function}, {kind: method_definition}] }
       kind: return_statement
       regex: '^return\s*[^\s;]'
-message: "This function returns a value elsewhere; say what this `return` gives back"
+message:
+  what: "This bare `return;` is in a function that returns a value elsewhere (line $$LINE)"
+  why: "A bare `return` beside valued ones looks like a forgotten value, so a reader cannot tell whether the empty result is intended or a bug"
+  after_fix: "It becomes `return undefined;`, which does exactly what `return;` did; check that `undefined` really is the right result for this path"
 fix: "return undefined;"
 ```
 

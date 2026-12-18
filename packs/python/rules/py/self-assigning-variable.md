@@ -19,7 +19,10 @@ match:
   has: {kind: assignment, pattern: $X = $X, not: {has: {field: type, kind: type}}}
 constraints:
   X: {kind: identifier}
-message: "`$X` is assigned to itself"
+message:
+  what: "`$X = $X` assigns the name to itself"
+  why: "The statement does nothing, and it often hides a typo where a different name was meant, so the real assignment is missing"
+  after_fix: "The statement is removed and nothing else changes; at module level it could have been the only thing raising a NameError, and if a different name was meant the right assignment is still to be written"
 fix: [remove]
 ```
 

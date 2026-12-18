@@ -36,7 +36,10 @@ match:
 constraints:
   A: { matches: operand }
   B: { matches: operand }
-message: "This branch repeats the one before it; join the conditions"
+message:
+  what: "The `else if ($B)` branch has exactly the same body as the `if ($A)` branch before it"
+  why: "Two copies of one body have to be kept in step by hand, and when only one is edited the two conditions quietly start to behave differently"
+  after_fix: "The conditions are joined as `$A || $B` over a single copy of the body; the body runs in the same cases, but comments in the dropped copy are lost"
 fix:
   - replace: { target: $ELSE, with: "if ($A || $B) {\n  $$$X\n} else $E" }
   - replace: { target: $END, with: "if ($A || $B) {\n  $$$X\n}" }

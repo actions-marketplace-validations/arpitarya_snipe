@@ -19,7 +19,10 @@ match:
   kind: call
   has: {field: arguments, all: [{has: {nthChild: 1, kind: string, regex: '%[-#0 +]*\d*(\.\d+)?[sdirfgx]'}}, {has: {nthChild: 2, not: {kind: keyword_argument}}}]}
   inside: {kind: raise_statement}
-message: "Format the message before passing it"
+message:
+  what: "`$$MATCH` passes `%` format arguments to an exception, which does not format them"
+  why: "Exceptions do not format their arguments, so the message shows the raw tuple, such as `('bad %s', 'x')`, and not the formatted text"
+  after_fix: "Format the string first, with an f-string, and pass the one message; the message then reads as plain text, and the wording is yours to choose"
 ```
 
 ## How to fix

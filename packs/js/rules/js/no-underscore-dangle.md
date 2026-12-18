@@ -22,7 +22,10 @@ match:
   any:
     - inside: { kind: variable_declarator, field: name }
     - inside: { kind: function_declaration, field: name }
-message: "Drop the dangling underscore from `$$MATCH`"
+message:
+  what: "`$$MATCH` starts or ends with an underscore"
+  why: "The underscore suggests a privacy JavaScript does not enforce, so anyone can still read or write the name, whereas `#private` fields and module scope really hide it"
+  after_fix: "Rename it without the underscore and update its uses; you choose the new name and must check it does not collide with another in scope"
 ```
 
 ## How to fix

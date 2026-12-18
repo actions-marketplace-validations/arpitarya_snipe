@@ -26,7 +26,10 @@ match:
 transform:
   QTO: { substring: { source: $QN, startChar: 8 } }
   BTO: { substring: { source: $B, startChar: 8 } }
-message: "Use `@property`, `@classmethod` or `@staticmethod` over `@abstractmethod`"
+message:
+  what: "`$$MATCH` is a combined abstract decorator deprecated since Python 3.3"
+  why: "`abstractclassmethod`, `abstractstaticmethod` and `abstractproperty` are deprecated and may be removed, so code that uses them can break on a later Python"
+  after_fix: "The plain decorator (`@property`, `@classmethod` or `@staticmethod`) goes over `@abstractmethod`, which has worked since 3.3 and behaves the same; a bare name gets an `abstractmethod` import added"
 fix:
   - insert-before: { target: $DQ, text: "@$QTO", line: true }
   - replace: { target: $Q, with: "abc.abstractmethod" }

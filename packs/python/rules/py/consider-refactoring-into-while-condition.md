@@ -20,6 +20,7 @@ match:
   all:
     - has:
         field: condition
+        pattern: $C
         any:
           - kind: "true"
           - {kind: integer, not: {regex: '^0+$'}}
@@ -32,7 +33,10 @@ match:
           has:
             field: consequence
             has: {nthChild: 1, kind: break_statement}
-message: "Move the first `if … break` into the `while` condition"
+message:
+  what: "The `while $C` loop opens with an `if ... break`"
+  why: "The loop's exit condition is hidden in its first statement; a reader looking at the header sees a loop that never ends"
+  after_fix: "You negate the `if` test and make it the `while` condition, then remove the `if ... break`; re-read the loop's other exits first, since the negated test now runs before every pass"
 ```
 
 ## How to fix

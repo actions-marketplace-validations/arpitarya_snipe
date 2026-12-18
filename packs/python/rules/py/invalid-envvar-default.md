@@ -26,7 +26,10 @@ match:
         - {kind: integer}
         - {kind: float}
         pattern: $D
-message: Give a string default; environment values are strings
+message:
+  what: "The default `$D` given to `os.getenv` is a number, not a string"
+  why: "Environment values are always strings, so a numeric default makes the result an `int` when the variable is unset and a `str` when it is set, and later code breaks on one of the two"
+  after_fix: "The default becomes the string `\"$D\"`, so the result is always a `str`; code that used the value as a number now needs an explicit `int(...)` or `float(...)`"
 fix:
 - replace: {target: $D, with: '"$D"'}
 ```

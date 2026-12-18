@@ -16,7 +16,10 @@ A deep copy is made with `structuredClone`, not `JSON.parse(JSON.stringify(x))`.
 ```snipe
 match:
   pattern: "JSON.parse(JSON.stringify($X))"
-message: "Use `structuredClone()`"
+message:
+  what: "`$X` is deep-copied through `JSON.parse(JSON.stringify(…))`"
+  why: "The round trip through JSON turns dates into strings, drops `undefined` values, maps and sets, and throws on a cycle, so the copy is not the same as the original"
+  after_fix: "`structuredClone($X)` keeps dates, maps, sets and cycles; dates stay `Date` objects, `undefined` keys are kept, and a function inside now throws instead of being dropped, so check the data has none"
 fix: "structuredClone($X)"
 ```
 

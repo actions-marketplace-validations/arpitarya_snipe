@@ -21,7 +21,10 @@ match:
 constraints:
   N: { not: { any: [{kind: string}, {kind: template_string}, {kind: spread_element}] } }
   M: { regex: ^(map|forEach|filter|every|some|flatMap|reduce|reduceRight)$ }
-message: "`$M` skips the empty slots of `Array($N)`; use `Array.from({ length: $N })`"
+message:
+  what: "`$M` is called on `Array($N)`, whose slots are empty"
+  why: "`Array(n)` has `n` empty slots, not `n` undefined values, and the iterating methods skip empty slots, so the callback never runs and the result is empty or unchanged"
+  after_fix: "`Array.from({ length: $N })` fills the slots with `undefined`, so the callback now runs once per index where it never ran before; check that the extra calls are wanted"
 fix: "Array.from({ length: $N }).$M($$$A)"
 ```
 

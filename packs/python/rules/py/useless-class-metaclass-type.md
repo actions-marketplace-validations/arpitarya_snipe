@@ -17,7 +17,10 @@ match:
   kind: keyword_argument
   regex: '^metaclass\s*=\s*type$'
   inside: {kind: argument_list, inside: {kind: class_definition}}
-message: "`metaclass=type` is the default"
+message:
+  what: "`metaclass=type` is passed in a class definition (line $$LINE)"
+  why: "`type` is already the metaclass of every class, so the argument changes nothing and suggests a custom metaclass that is not there"
+  after_fix: "The argument is removed; the class keeps `type` as its metaclass, so behaviour does not change"
 fix: [remove]
 ```
 

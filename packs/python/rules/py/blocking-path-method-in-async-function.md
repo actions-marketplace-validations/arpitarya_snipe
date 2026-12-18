@@ -22,6 +22,7 @@ match:
   inside: {kind: function_definition, regex: '^async\s', stopBy: {any: [{kind: function_definition}, {kind: lambda}, {kind: class_definition}]}}
   has:
     field: function
+    pattern: $F
     any:
       - kind: attribute
         regex: '^os\.path\.\w+$'
@@ -33,7 +34,10 @@ match:
               field: object
               kind: call
               has: {field: function, regex: '^(pathlib\.)?(Path|PosixPath|PurePath|PurePosixPath|PureWindowsPath|WindowsPath)$'}
-message: "This call blocks the event loop on the file system"
+message:
+  what: "`$F` reaches the file system with a blocking call inside an `async def`"
+  why: "While the call waits on the file system, no other task on the event loop runs, so every other request or timer in the program stalls with it"
+  after_fix: "You run it in a worker thread (`await asyncio.to_thread(os.path.exists, p)`) or use an async path library such as `anyio.Path`; which one the project uses is yours to choose, and the loop then stays free during the call"
 ```
 
 ## How to fix

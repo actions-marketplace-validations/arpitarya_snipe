@@ -107,9 +107,12 @@ utils:
       - inside: { kind: statement_block, inside: { matches: describe-fn } }
 match:
   kind: call_expression
-  has: { field: function, regex: '^(fireEvent|userEvent|render)\b' }
+  has: { field: function, pattern: $SE, regex: '^(fireEvent|userEvent|render)\b' }
   inside: { stopBy: end, kind: call_expression, has: { field: function, regex: '^waitFor$' } }
-message: "Move side effects out of `waitFor`"
+message:
+  what: "`$SE` runs inside a `waitFor` callback"
+  why: "`waitFor` runs its callback many times, so an event or render in it fires many times and the test sees repeated side effects"
+  after_fix: "You move the event or render before the `waitFor`, so it runs once and the callback only waits for an assertion; the number of times it fires changes from many to one"
 ```
 
 ## How to fix

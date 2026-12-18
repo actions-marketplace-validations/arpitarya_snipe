@@ -27,7 +27,10 @@ match:
         - {kind: import_statement}
         - {kind: import_from_statement}
         regex: ^(import|from)\s+pandas\b
-message: Use `.iloc` instead of `.iat`
+message:
+  what: "`$O.iat` reads a value with the narrow `.iat` accessor"
+  why: "`.iat` reads a single cell by position and fails on anything else, while `.iloc` does the same and more, so two accessors for one job make the code harder to read"
+  after_fix: "`.iloc` returns the same value for a single position; an index that selected more than one position would now return several values and not fail, so confirm the lookup"
 fix: "$O.iloc"
 ```
 

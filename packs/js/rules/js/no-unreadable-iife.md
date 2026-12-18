@@ -21,7 +21,10 @@ match:
     field: function
     kind: parenthesized_expression
     has: { kind: arrow_function, has: { field: body, kind: parenthesized_expression } }
-message: "Name this function or compute the value in a statement"
+message:
+  what: "An arrow function with a parenthesized body is called at once, wrapped in parentheses (line $$LINE)"
+  why: "The reader has to pair the parentheses around the function, the body and the call before knowing what is called with what, and the logic hides in one dense expression"
+  after_fix: "You choose between a named function and a plain statement that computes the value; either reads in order, and the result of the code stays the same if you move it faithfully"
 ```
 
 ## How to fix

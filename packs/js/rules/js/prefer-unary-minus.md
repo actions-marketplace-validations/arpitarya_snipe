@@ -27,7 +27,10 @@ match:
     - pattern: "-1 * $X"
 constraints:
   X: { matches: simple }
-message: "Negate with `-$X`"
+message:
+  what: "`$X` is negated by multiplying by `-1`"
+  why: "The reader has to do the arithmetic to see that the product is just the negation, and `x * -1` is easy to take for a scale rather than a sign flip"
+  after_fix: "`-$X` gives the same value; layout only"
 fix: "-$X"
 ```
 

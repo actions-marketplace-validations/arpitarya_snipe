@@ -18,7 +18,10 @@ since: 0.5.0
 match:
   pattern: "vi.mock($$$A)"
   not: { inside: { kind: expression_statement, inside: { kind: program } } }
-message: "`vi.mock` is hoisted; write it at the top level"
+message:
+  what: "This `vi.mock()` call is not at the top level of the file (line $$LINE)"
+  why: "Vitest hoists `vi.mock` to the top of the file wherever it is written, so one inside a function, `describe` or hook misleads: it applies to every test in the file, not just the block it sits in"
+  after_fix: "Writing it at the top level shows what it really does; `vi.doMock` is the call to use for a mock that applies to some tests only, and moving the mock may change which tests see it"
 ```
 
 ## How to fix

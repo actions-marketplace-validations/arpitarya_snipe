@@ -32,7 +32,10 @@ match:
       any:
         - has: { kind: pair, all: [{ has: { field: key, regex: '^days$' } }, { has: { field: value, pattern: $D } }], pattern: $PD }
         - has: { kind: pair, all: [{ has: { field: key, regex: '^weeks$' } }, { has: { field: value, pattern: $WK } }], pattern: $PW }
-message: "An instant can't add calendar units; use hours"
+message:
+  what: "`$$MATCH` adds days or weeks to a `Temporal.Instant`"
+  why: "An instant has no calendar or time zone to count days or weeks in, so `add` and `subtract` throw a `RangeError` every time the call runs"
+  after_fix: "`days: n` becomes `hours: 24 * n` and `weeks: n` becomes `hours: 168 * n`; a calendar day is not always 24 hours, so confirm that fixed hours are what you want"
 fix:
   - replace: { target: $PD, with: "hours: 24 * $D" }
   - replace: { target: $PW, with: "hours: 168 * $WK" }

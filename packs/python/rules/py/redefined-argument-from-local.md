@@ -25,7 +25,10 @@ match:
     kind: function_definition
     stopBy: {any: [{kind: function_definition}, {kind: lambda}]}
     has: {field: parameters, has: {kind: identifier, pattern: $P}}
-message: "`$P` replaces the parameter of that name"
+message:
+  what: "This `for`, `with` or `except` target `$P` has the name of a parameter"
+  why: "The parameter's value is silently replaced, and code after the block reads the loop's value and not what the caller passed"
+  after_fix: "Renaming the target keeps the parameter's value intact for the code after the block; you choose the new name, and uses of the target inside the block follow it"
 ```
 
 ## How to fix

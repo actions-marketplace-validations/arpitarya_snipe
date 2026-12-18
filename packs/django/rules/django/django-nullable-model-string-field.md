@@ -26,7 +26,10 @@ match:
       has:
         field: arguments
         has: {kind: keyword_argument, regex: ^unique\s*=\s*True$}
-message: Avoid `null=True` on a string field; use `blank=True` and the empty string
+message:
+  what: "A Django string field is declared with `null=True` (line $$LINE)"
+  why: "The column can then hold two empty values, `NULL` and `''`, so a check for empty text has to test both and queries on it give surprising results"
+  after_fix: "Dropping `null=True` (keep `blank=True` if the field is optional) leaves only `''` as the empty value; this needs a migration, and existing `NULL` rows must be set to `''` first"
 ```
 
 ## How to fix

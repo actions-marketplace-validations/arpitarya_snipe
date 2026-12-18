@@ -20,7 +20,10 @@ match:
       all: [{ pattern: $ENC }]
     - pattern: "Uint8Array.from(atob($T), ($C) => $C.charCodeAt(0))"
       all: [{ pattern: $DEC }]
-message: "Use the Uint8Array base64 methods"
+message:
+  what: "`$$MATCH` converts bytes to or from base64 through a binary string"
+  why: "The binary string in the middle is an extra copy, and spreading a large array into `String.fromCharCode` can overflow the call stack"
+  after_fix: "`bytes.toBase64()` or `Uint8Array.fromBase64(text)` replaces it; it works only when the bytes really are a `Uint8Array` and needs a runtime that has the methods, so confirm both"
 fix:
   - replace: { target: $ENC, with: "$B.toBase64()" }
   - replace: { target: $DEC, with: "Uint8Array.fromBase64($T)" }

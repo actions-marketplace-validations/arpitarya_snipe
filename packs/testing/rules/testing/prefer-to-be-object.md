@@ -108,7 +108,10 @@ match:
   any:
     - all: [{ pattern: "expect($X instanceof Object).toBe(true)" }, { pattern: $W0 }]
     - all: [{ pattern: "expect($X instanceof Object).toBe(false)" }, { pattern: $W1 }]
-message: "Use `toBeInstanceOf(Object)`"
+message:
+  what: "`$X instanceof Object` is wrapped in a boolean assertion"
+  why: "On failure the boolean form prints only `expected true, received false`, while `toBeInstanceOf` prints the value that was checked, so the cause takes longer to find"
+  after_fix: "`expect($X).toBeInstanceOf(Object)` (or `not.toBeInstanceOf`) asserts the same thing and prints the value on failure; the test passes or fails exactly as before"
 fix:
   - replace: { target: $W0, with: 'expect($X).toBeInstanceOf(Object)' }
   - replace: { target: $W1, with: 'expect($X).not.toBeInstanceOf(Object)' }

@@ -19,7 +19,10 @@ match:
     - pattern: "[...$A].reverse().find($F)"
     - pattern: "$A.slice().reverse().find($F)"
     - pattern: "$A.toReversed().find($F)"
-message: "Use `$A.findLast(...)`"
+message:
+  what: "`$A` is copied and reversed only to find the last match"
+  why: "Reversing allocates a copy of the whole array just to search it from the end, which `findLast` does without the copy"
+  after_fix: "`$A.findLast(...)` returns the same element; the callback's index and array arguments now refer to the original array instead of the reversed copy, so a callback that uses them needs review"
 fix: "$A.findLast($F)"
 ```
 

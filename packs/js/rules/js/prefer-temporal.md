@@ -15,7 +15,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: "Date.now()"
-message: "Read the time through `Temporal.Now`"
+message:
+  what: "`$$MATCH` reads the time through the old `Date` object"
+  why: "`Date` is the legacy API, with mutable objects and no time zone type, and new code is meant to read time through `Temporal`"
+  after_fix: "`Temporal.Now.instant().epochMilliseconds` gives the same number of milliseconds since the epoch; it needs a runtime or polyfill that has `Temporal`"
 fix: "Temporal.Now.instant().epochMilliseconds"
 ```
 

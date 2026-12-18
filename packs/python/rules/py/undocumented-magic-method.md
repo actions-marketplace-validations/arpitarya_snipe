@@ -18,14 +18,17 @@ A dunder method of a public class (`__eq__`, `__len__`, …), other than `__init
 ```snipe
 match:
   kind: function_definition
-  has: {field: name, regex: '^__\w+__$', not: {regex: '^__(init|new|call)__$'}}
+  has: {field: name, pattern: $N, regex: '^__\w+__$', not: {regex: '^__(init|new|call)__$'}}
   any:
     - inside: {kind: block, inside: {kind: class_definition, has: {field: name, regex: '^[^_]'}, any: [{inside: {kind: module}}, {inside: {kind: decorated_definition, inside: {kind: module}}}]}}
     - inside: {kind: decorated_definition, inside: {kind: block, inside: {kind: class_definition, has: {field: name, regex: '^[^_]'}, any: [{inside: {kind: module}}, {inside: {kind: decorated_definition, inside: {kind: module}}}]}}}
   all:
     - not: {has: {field: body, has: {nthChild: 1, kind: expression_statement, has: {nthChild: 1, any: [{kind: string}, {kind: concatenated_string}]}}}}
     - not: {inside: {kind: decorated_definition, has: {kind: decorator, regex: '^@((typing\.)?(overload|override)|\w+\.(setter|deleter))$'}}}
-message: "Add a docstring"
+message:
+  what: "The magic method `$N` of a public class has no docstring"
+  why: "`help()`, editors and generated docs show the docstring; without one a reader must read the body to learn what the operator or hook does for this class"
+  after_fix: "Write a docstring as the first statement of `$N` saying what it does for this class; the code is unchanged and `help()` and editors then show the text"
 ```
 
 ## How to fix

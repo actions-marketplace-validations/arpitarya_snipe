@@ -23,7 +23,10 @@ match:
     - {kind: jsx_self_closing_element}
   - has: {field: name, regex: ^Script$}
   - has: {kind: jsx_attribute, regex: '^strategy=["'']beforeInteractive["'']'}
-message: Move this `beforeInteractive` script to `pages/_document` or the root layout
+message:
+  what: "`$$MATCH` uses `beforeInteractive` outside the document"
+  why: "Outside `pages/_document` or the root layout the `beforeInteractive` strategy is not honoured, and the script loads as an ordinary one"
+  after_fix: "You move the `<Script>` into `pages/_document` or `app/layout`; afterwards it loads before the page becomes interactive, as the strategy asks"
 ```
 
 ## How to fix

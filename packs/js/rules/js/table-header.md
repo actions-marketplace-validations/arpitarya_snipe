@@ -27,7 +27,10 @@ match:
         - { kind: jsx_opening_element, has: { field: name, regex: '^th$' } }
         - { kind: jsx_self_closing_element, has: { field: name, regex: '^th$' } }
         - { kind: jsx_attribute, regex: '^role=["''](columnheader|rowheader)["'']$' }
-message: "Mark the header cells with `<th>`"
+message:
+  what: "This `<table>` has rows but no `<th>` or header role cell (line $$LINE)"
+  why: "Screen readers announce each cell together with its header, so without one the table reads as a stream of values with no labels"
+  after_fix: "Using `<th>` (with `scope` where it helps) for the cells that label a column or a row lets assistive technology announce them; you choose which cells are headers, and the visual result may change with the browser's `<th>` styling"
 ```
 
 ## How to fix

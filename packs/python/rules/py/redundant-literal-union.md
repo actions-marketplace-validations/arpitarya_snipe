@@ -41,7 +41,10 @@ match:
         - all:
             - {any: [{kind: "true"}, {kind: "false"}]}
             - inside: {stopBy: end, any: [{kind: binary_operator}, {kind: subscript, has: {field: value, regex: '^((typing|typing_extensions)\.)?Union$'}}, {kind: generic_type, has: {nthChild: 1, regex: '^((typing|typing_extensions)\.)?Union$'}}], has: {stopBy: end, matches: member-bool}}
-message: "The union already holds this literal's type"
+message:
+  what: "The literal `$$MATCH` sits in a union that already holds its type"
+  why: "The literal reads as a special value the code treats differently, while the type beside it already accepts any value, so the literal adds nothing and misleads"
+  after_fix: "Drop the literal, or the type if only the literal was meant; removing it may leave an empty `Literal[]` or a one-member union to rewrite, and the accepted values follow what you keep"
 ```
 
 ## How to fix

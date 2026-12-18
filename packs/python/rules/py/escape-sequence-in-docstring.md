@@ -27,7 +27,10 @@ utils:
 match:
   matches: docstring
   regex: '^(?:"""|'''''')[\s\S]*\\[^\n]'
-message: "Make the docstring raw: `r\"\"\"…\"\"\"`"
+message:
+  what: "This docstring has a backslash in a plain string (line $$LINE)"
+  why: "In a plain string `\\d` is an invalid escape, a warning today and an error later, and `\\n` silently becomes a newline in the docstring"
+  after_fix: "An `r` prefix keeps every backslash as written; an escape such as `\\n` that was meant as a newline becomes two characters"
 fix:
   - insert-before: {target: match, text: r}
 ```

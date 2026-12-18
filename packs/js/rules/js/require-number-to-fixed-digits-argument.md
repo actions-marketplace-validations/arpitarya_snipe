@@ -15,7 +15,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: "$N.toFixed()"
-message: "Pass the number of digits to `.toFixed()`"
+message:
+  what: "`$N.toFixed()` is called without a digits argument"
+  why: "The default of 0 digits rounds to a whole number, and with no argument it reads as a forgotten one, so a reader cannot tell whether 0 digits was meant"
+  after_fix: "`$N.toFixed(0)` states the 0 digits already used; the output is identical"
 fix: "$N.toFixed(0)"
 ```
 

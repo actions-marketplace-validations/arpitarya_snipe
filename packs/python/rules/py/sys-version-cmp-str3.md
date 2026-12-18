@@ -21,7 +21,10 @@ match:
   - has: {regex: ^sys\.version$}
   - has: {kind: string, regex: '^["'']\d\.'}
   - has: {field: operators, regex: '^[<>]=?$'}
-message: String comparison of versions breaks on 3.10; compare `sys.version_info`
+message:
+  what: "`$$MATCH` compares `sys.version` with a version string"
+  why: "Strings compare by character, so `\"3.10\" < \"3.6\"` is true and the test picks the wrong branch on Python 3.10 and later"
+  after_fix: "You compare `sys.version_info` with a tuple such as `(3, 6)`; the comparison then works on numbers and is correct for every version, but the string in the test has to be rewritten by hand"
 ```
 
 ## How to fix

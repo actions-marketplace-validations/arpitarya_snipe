@@ -23,6 +23,7 @@ match:
     has:
       field: property
       regex: ^(reduce|reduceRight)$
+      pattern: $M
   all:
   - has:
       field: arguments
@@ -34,7 +35,10 @@ match:
         has:
           field: body
           kind: statement_block
-message: A `reduce` with a block body is harder to follow than a loop
+message:
+  what: "`$M` is given a callback with a block body, which hides a loop and its accumulator inside a call"
+  why: "A reducer made of statements buries the accumulator, the loop and the early exits in one call, so a reader has to simulate it to know what the result is"
+  after_fix: "A `for … of` loop with a `let` accumulator does the same work in the same order; you declare the accumulator yourself, and the result is unchanged"
 ```
 
 ## How to fix

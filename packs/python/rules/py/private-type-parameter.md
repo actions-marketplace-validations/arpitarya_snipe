@@ -28,7 +28,10 @@ match:
         - regex: ''
 transform:
   NEW: { replace: { source: $T, replace: '^_+', by: '' } }
-message: "Name the type parameter `$NEW`"
+message:
+  what: "Type parameter `$T` has a leading underscore"
+  why: "A PEP 695 type parameter is already scoped to its class or function, so the underscore promises a privacy it cannot add and makes the signature harder to read"
+  after_fix: "The parameter and every use of it are renamed to `$NEW`; layout only, since the name is local to the generic, and a name clash or a `*_Ts` or `**_P` is left for you to rename"
 fix:
   - rename-symbol: { target: $FIX, to: $NEW, scope: binding }
 ```

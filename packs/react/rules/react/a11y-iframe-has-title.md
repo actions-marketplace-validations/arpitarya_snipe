@@ -27,7 +27,10 @@ match:
     - not:
         has: {kind: jsx_attribute, regex: ^title\b}
     - has: {kind: jsx_attribute, regex: '^title=(["''])\s*["'']$'}
-message: Give this `<iframe>` a `title` that says what it shows
+message:
+  what: "This `<iframe>` has no `title`, or an empty one (line $$LINE)"
+  why: "The title is how a screen-reader user learns what a frame holds before deciding whether to enter it"
+  after_fix: "You write a `title` that says what the frame shows; the frame is then announced with that name"
 ```
 
 ## How to fix

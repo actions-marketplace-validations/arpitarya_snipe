@@ -16,7 +16,10 @@ since: 0.5.0
 match:
   kind: lambda
   regex: '^lambda\s*:\s*\[\s*\]$'
-message: "Use `list`"
+message:
+  what: "`$$MATCH` spells out the factory that `list` already is"
+  why: "`list()` returns a new empty list on every call, which is all the lambda does, so the lambda only adds a function layer"
+  after_fix: "`list` replaces it and returns a fresh empty list on each call, so behaviour is unchanged"
 fix: "list"
 ```
 

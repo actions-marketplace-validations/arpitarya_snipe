@@ -22,7 +22,10 @@ match:
     - all:
         - inside: { kind: pair, field: key, inside: { kind: object, inside: { kind: import_attribute } } }
   has: { kind: string_fragment, pattern: $NAME }
-message: "Write `$NAME` without quotes"
+message:
+  what: "`$NAME` is written as a string where a plain identifier works"
+  why: "The string form exists for names an identifier cannot spell, so using it for a valid identifier makes the reader look for a reason that is not there"
+  after_fix: "`$NAME` without quotes names the same import, export or attribute key; only the quotes go"
 fix: "$NAME"
 ```
 

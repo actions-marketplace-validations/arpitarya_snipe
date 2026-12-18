@@ -20,7 +20,10 @@ match:
   has: {field: left, has: {nthChild: 1}}
 constraints:
   B: {kind: identifier}
-message: "Unpack `$B` into the literal instead of concatenating"
+message:
+  what: "A list literal is joined to `$B` with `+`"
+  why: "`+` builds the literal and then a second list, and it raises a TypeError if `$B` is not a list; one literal with unpacking builds the result in one step"
+  after_fix: "`[..., *$B]` builds one list and accepts any iterable for `$B`, where `+` raised on another type; a non-list `$B` now works instead of failing"
 fix: "[$$$A, *$B]"
 ```
 

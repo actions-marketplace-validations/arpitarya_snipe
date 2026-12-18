@@ -17,7 +17,10 @@ match:
   kind: call
   pattern: pytest.fixture()
   inside: {kind: decorator}
-message: "Drop the empty parentheses"
+message:
+  what: "`$$MATCH` has empty parentheses that add nothing"
+  why: "`@pytest.fixture` and `@pytest.fixture()` define the same fixture, so mixing the two spellings makes the suite inconsistent for no benefit"
+  after_fix: "The decorator is written `@pytest.fixture`; the fixture is the same and only the spelling changes"
 fix: "pytest.fixture"
 ```
 

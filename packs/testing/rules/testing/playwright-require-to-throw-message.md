@@ -110,9 +110,12 @@ match:
   matches: matcher-call
   has: { field: arguments, not: { has: { nthChild: 1 } } }
   all:
-    - has: { field: function, has: { field: property, regex: '^(toThrow|toThrowError)$' } }
+    - has: { field: function, has: { field: property, regex: '^(toThrow|toThrowError)$', pattern: $M } }
     - has: { field: function, not: { regex: '\.not\.' } }
-message: "Say which error is expected"
+message:
+  what: "`$M()` is given no expected error"
+  why: "An empty `toThrow()` passes on any error, including a `TypeError` from a typo, so the test cannot tell the intended failure from a bug"
+  after_fix: "Give it the message, a pattern or the error class you expect; the test then fails when something else is thrown, and which error is expected is yours to say"
 ```
 
 ## How to fix

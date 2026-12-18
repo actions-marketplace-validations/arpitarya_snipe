@@ -25,7 +25,10 @@ match:
         - all: [{ any: [{ pattern: "$A.sort(($P, $Q) => $P - $Q)[0]" }, { pattern: "$A.toSorted(($P, $Q) => $P - $Q)[0]" }] }, { pattern: $MIN }]
         - all: [{ any: [{ pattern: "$A.sort(($P, $Q) => $Q - $P)[0]" }, { pattern: "$A.toSorted(($P, $Q) => $Q - $P)[0]" }] }, { pattern: $MAX }]
         - regex: ''
-message: "Sorting to read one end is O(n log n); use `Math.min`/`Math.max` or a loop"
+message:
+  what: "The first element of a sorted `$A` is read just to get its smallest or largest value"
+  why: "Sorting does O(n log n) work to find one value that a single pass finds in O(n), and `.sort()` also reorders `$A` in place as a side effect"
+  after_fix: "`Math.min(...$A)` or `Math.max(...$A)` finds the value in one pass and leaves `$A` alone; on an empty array it gives `Infinity` where the sort gave `undefined`, and a non-number element yields `NaN`"
 fix:
   - replace: { target: $MIN, with: "Math.min(...$A)" }
   - replace: { target: $MAX, with: "Math.max(...$A)" }

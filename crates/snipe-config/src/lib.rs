@@ -38,24 +38,34 @@ use std::fmt;
 use std::path::PathBuf;
 
 /// A configuration error: exit 2, naming the file, the key and the nearest
-/// valid key.
+/// valid key. In three parts (SR-LAW-12 decision 9): what is off, the
+/// actual issue, and what happens once it is fixed. There is no
+/// constructor with fewer.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ConfigError {
     pub file: Option<PathBuf>,
+    /// What is off (the `what` part).
     pub message: String,
+    pub why: String,
+    pub after_fix: String,
 }
 
 impl ConfigError {
-    pub fn new(file: Option<PathBuf>, message: impl Into<String>) -> Self {
-        ConfigError { file, message: message.into() }
+    pub fn new(file: Option<PathBuf>, what: impl Into<String>, why: impl Into<String>, after_fix: impl Into<String>) -> Self {
+        ConfigError { file, message: what.into(), why: why.into(), after_fix: after_fix.into() }
+    }
+
+    /// The three parts (SR-LAW-12 decision 5).
+    pub fn parts(&self) -> snipe_core::MessageParts {
+        snipe_core::MessageParts::new(&self.message, &self.why, &self.after_fix)
     }
 }
 
 impl fmt::Display for ConfigError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match &self.file {
-            Some(file) => write!(f, "{}: {}", snipe_core::normalize_path(file), self.message),
-            None => f.write_str(&self.message),
+            Some(file) => write!(f, "{}: {}", snipe_core::normalize_path(file), self.parts().joined()),
+            None => f.write_str(&self.parts().joined()),
         }
     }
 }

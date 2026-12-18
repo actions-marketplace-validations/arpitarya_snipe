@@ -27,13 +27,13 @@ fn matches(language: Language, block: &str, src: &str) -> Vec<String> {
         .dfs()
         .filter(|n| kinds.as_ref().is_none_or(|k| k.contains(&n.kind_id())))
         .filter_map(|n| compiled.try_match(n, model.as_ref()))
-        .map(|m| interpolate(r.block.message.as_deref().unwrap(), &m, src))
+        .map(|m| interpolate(r.block.message.as_ref().unwrap().parts().unwrap()[0], &m, src))
         .collect()
 }
 
 #[test]
 fn kind_filter_and_relational_clauses() {
-    let block = "match:\n  kind: export_statement\n  has: { field: declaration, pattern: $DECL }\nmessage: \"inline export: $DECL\"";
+    let block = "match:\n  kind: export_statement\n  has: { field: declaration, pattern: $DECL }\nmessage:\n  what: \"inline export: $DECL\"\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"";
     let src = "export function a() {}\nconst b = 1;\nexport { b };\nexport const c = 2;\n";
     assert_eq!(matches(Language::Typescript, block, src), ["inline export: function a() {}", "inline export: const c = 2;"]);
     let r = rule(Language::Typescript, block);
@@ -43,14 +43,14 @@ fn kind_filter_and_relational_clauses() {
 
 #[test]
 fn unused_predicate_on_a_capture() {
-    let block = "match:\n  kind: variable_declarator\n  has: { field: name, pattern: $NAME }\nwhere:\n  $NAME: unused\nmessage: \"`$NAME` is never used\"";
+    let block = "match:\n  kind: variable_declarator\n  has: { field: name, pattern: $NAME }\nwhere:\n  $NAME: unused\nmessage:\n  what: \"`$NAME` is never used\"\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"";
     let src = "const a = 1;\nconst b = 2;\nconsole.log(b);\n";
     assert_eq!(matches(Language::Javascript, block, src), ["`a` is never used"]);
 }
 
 #[test]
 fn undeclared_with_globals_and_match_key() {
-    let block = "match:\n  kind: identifier\nwhere:\n  $$MATCH: { undeclared: { globals: [window] } }\nmessage: \"`$$MATCH` undeclared\"";
+    let block = "match:\n  kind: identifier\nwhere:\n  $$MATCH: { undeclared: { globals: [window] } }\nmessage:\n  what: \"`$$MATCH` undeclared\"\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"";
     let r = rule(Language::Javascript, block);
     let compiled = compile(&r, Grammar::JavaScript, &BTreeMap::new()).unwrap();
     let src = "window.x; document.y; let z; z;\n";
@@ -62,61 +62,63 @@ fn undeclared_with_globals_and_match_key() {
 
 #[test]
 fn imported_from_and_combinators() {
-    let block = "match:\n  kind: call_expression\n  has: { field: function, pattern: $F }\nwhere:\n  $F: [{ imported-from: { module: react, name: useState } }, { not: reassigned }]\nmessage: \"hook $F\"";
+    let block = "match:\n  kind: call_expression\n  has: { field: function, pattern: $F }\nwhere:\n  $F: [{ imported-from: { module: react, name: useState } }, { not: reassigned }]\nmessage:\n  what: \"hook $F\"\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"";
     let src = "import { useState as us, useEffect } from 'react';\nus(1);\nuseEffect(f);\nlocal(2);\n";
     assert_eq!(matches(Language::Jsx, block, src), ["hook us"]);
 }
 
 #[test]
 fn an_empty_multi_capture_interpolates_as_nothing() {
-    let block = "match:\n  pattern: new Symbol($$$ARGS)\nmessage: \"Symbol($$$ARGS)\"";
+    let block = "match:\n  pattern: new Symbol($$$ARGS)\nmessage:\n  what: \"Symbol($$$ARGS)\"\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"";
     assert_eq!(matches(Language::Javascript, block, "new Symbol();\nnew Symbol('a', b);\n"), ["Symbol()", "Symbol('a', b)"]);
 }
 
 #[test]
 fn python_patterns_use_the_expando() {
-    let block = "match:\n  pattern: print($$$ARGS)\nmessage: \"print of $$$ARGS\"";
+    let block = "match:\n  pattern: print($$$ARGS)\nmessage:\n  what: \"print of $$$ARGS\"\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"";
     assert_eq!(matches(Language::Python, block, "print(a, b)\nlog(c)\n"), ["print of a, b"]);
 }
 
 #[test]
 fn toml_and_yaml_and_css_match() {
-    assert_eq!(matches(Language::Toml, "match:\n  kind: bare_key\n  regex: ^name$\nmessage: key $$MATCH", "[project]\nname = \"x\"\n"), ["key name"]);
-    assert_eq!(matches(Language::Css, "match:\n  kind: important\nmessage: important", "a { color: red !important; }\n"), ["important"]);
+    assert_eq!(matches(Language::Toml, "match:\n  kind: bare_key\n  regex: ^name$\nmessage:\n  what: key $$MATCH\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"", "[project]\nname = \"x\"\n"), ["key name"]);
+    // `$$LINE` is the line the match starts on (L12: the spot, where the match itself must not be printed).
+    assert_eq!(matches(Language::Toml, "match:\n  kind: bare_key\n  regex: ^name$\nmessage:\n  what: line $$LINE\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"", "[project]\nname = \"x\"\n"), ["line 2"]);
+    assert_eq!(matches(Language::Css, "match:\n  kind: important\nmessage:\n  what: important\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"", "a { color: red !important; }\n"), ["important"]);
     assert_eq!(
-        matches(Language::Yaml, "match:\n  kind: block_mapping_pair\n  has: { field: key, regex: ^on$ }\nmessage: trigger", "on: push\njobs: {}\n"),
+        matches(Language::Yaml, "match:\n  kind: block_mapping_pair\n  has: { field: key, regex: ^on$ }\nmessage:\n  what: trigger\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"", "on: push\njobs: {}\n"),
         ["trigger"]
     );
 }
 
 #[test]
 fn where_on_a_list_capture_or_a_language_without_a_model_is_refused() {
-    let r = rule(Language::Javascript, "match:\n  pattern: f($$$ARGS)\nwhere:\n  $ARGS: unused\nmessage: x");
+    let r = rule(Language::Javascript, "match:\n  pattern: f($$$ARGS)\nwhere:\n  $ARGS: unused\nmessage:\n  what: x\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"");
     assert!(compile(&r, Grammar::JavaScript, &Default::default()).err().unwrap().contains("captures a list"));
-    let r = rule(Language::Javascript, "match:\n  pattern: f($$$ARGS)\nwhere:\n  $$$ARGS: unused\nmessage: x");
+    let r = rule(Language::Javascript, "match:\n  pattern: f($$$ARGS)\nwhere:\n  $$$ARGS: unused\nmessage:\n  what: x\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"");
     assert!(compile(&r, Grammar::JavaScript, &Default::default()).is_err());
-    let r = rule(Language::Css, "match:\n  kind: identifier\nwhere:\n  $$MATCH: unused\nmessage: x");
+    let r = rule(Language::Css, "match:\n  kind: identifier\nwhere:\n  $$MATCH: unused\nmessage:\n  what: x\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"");
     assert!(compile(&r, Grammar::Css, &Default::default()).err().unwrap().contains("semantic model"));
 }
 
 #[test]
 fn bad_where_is_a_compile_error() {
-    let r = rule(Language::Javascript, "match:\n  kind: identifier\nwhere:\n  $NAME: unusd\nmessage: x");
+    let r = rule(Language::Javascript, "match:\n  kind: identifier\nwhere:\n  $NAME: unusd\nmessage:\n  what: x\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"");
     let e = compile(&r, Grammar::JavaScript, &BTreeMap::new()).err().unwrap();
     assert!(e.contains("did you mean `unused`"), "{e}");
-    let r = rule(Language::Javascript, "match:\n  kind: identifier\nwhere:\n  $NAME: unused\nmessage: x");
+    let r = rule(Language::Javascript, "match:\n  kind: identifier\nwhere:\n  $NAME: unused\nmessage:\n  what: x\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"");
     let e = compile(&r, Grammar::JavaScript, &BTreeMap::new()).err().unwrap();
     assert!(e.contains("does not capture"), "{e}");
     // A kind no grammar has compiles to nothing here; the engine refuses it
     // when no grammar of the rule has it.
-    let r = rule(Language::Javascript, "match:\n  kind: no_such_kind\nmessage: x");
+    let r = rule(Language::Javascript, "match:\n  kind: no_such_kind\nmessage:\n  what: x\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"");
     assert!(compile(&r, Grammar::JavaScript, &BTreeMap::new()).is_ok());
     assert_eq!(kinds_named(&r), ["no_such_kind"]);
 }
 
 #[test]
 fn a_kind_missing_from_a_grammar_matches_nothing_there() {
-    let block = "match:\n  kind: variable_declarator\n  not:\n    inside: { kind: ambient_declaration, stopBy: end }\nmessage: x";
+    let block = "match:\n  kind: variable_declarator\n  not:\n    inside: { kind: ambient_declaration, stopBy: end }\nmessage:\n  what: x\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"";
     assert_eq!(matches(Language::Javascript, block, "let a = 1;\n").len(), 1);
     assert_eq!(matches(Language::Typescript, block, "let a = 1;\ndeclare const b: number;\n").len(), 1);
 }
@@ -125,12 +127,12 @@ fn a_kind_missing_from_a_grammar_matches_nothing_there() {
 fn data_tables_feed_undeclared() {
     let mut data = BTreeMap::new();
     data.insert("globals/browser".to_owned(), Arc::new(serde_json::json!(["document", "window"])));
-    let r = rule(Language::Javascript, "match:\n  kind: identifier\nwhere:\n  $$MATCH: { undeclared: { tables: [globals/browser] } }\nmessage: x");
+    let r = rule(Language::Javascript, "match:\n  kind: identifier\nwhere:\n  $$MATCH: { undeclared: { tables: [globals/browser] } }\nmessage:\n  what: x\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"");
     assert!(compile(&r, Grammar::JavaScript, &data).is_ok());
     assert!(compile(&r, Grammar::JavaScript, &BTreeMap::new()).err().unwrap().contains("no data table"));
 }
 
-const REDIRECT_JS: &str = "match:\n  pattern: res.redirect($URL)\nwhere:\n  $URL: { from_source: { sources: [req.query, req.params, req.body] } }\nmessage: \"redirect to $URL\"";
+const REDIRECT_JS: &str = "match:\n  pattern: res.redirect($URL)\nwhere:\n  $URL: { from_source: { sources: [req.query, req.params, req.body] } }\nmessage:\n  what: \"redirect to $URL\"\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"";
 
 #[test]
 fn from_source_matches_a_source_and_what_is_built_from_it() {
@@ -161,7 +163,7 @@ fn from_source_does_not_cross_functions() {
 
 #[test]
 fn from_source_in_python() {
-    let block = "match:\n  pattern: redirect($URL)\nwhere:\n  $URL: { from_source: [request.args, request.form] }\nmessage: \"redirect to $URL\"";
+    let block = "match:\n  pattern: redirect($URL)\nwhere:\n  $URL: { from_source: [request.args, request.form] }\nmessage:\n  what: \"redirect to $URL\"\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"";
     let src = "def view():\n    nxt = request.args.get('next')\n    redirect(nxt)\n    redirect(f\"/x?{request.form['n']}\")\n    redirect('/x?%s' % request.args['y'])\n    redirect('/x?{}'.format(request.args['z']))\n    redirect('/home')\n\ndef get_next():\n    return request.args.get('next')\n\ndef other():\n    redirect(get_next())\n    held = request.args['h']\n    def inner():\n        redirect(held)\n";
     assert_eq!(
         matches(Language::Python, block, src),
@@ -173,12 +175,12 @@ fn from_source_in_python() {
 fn from_source_reads_its_tables_and_refuses_bad_sources() {
     let mut data = BTreeMap::new();
     data.insert("sources/express".to_owned(), Arc::new(serde_json::json!({ "req.query": "query string", "req.params": "route params" })));
-    let r = rule(Language::Javascript, "match:\n  pattern: res.redirect($URL)\nwhere:\n  $URL: { from_source: { tables: [sources/express] } }\nmessage: x");
+    let r = rule(Language::Javascript, "match:\n  pattern: res.redirect($URL)\nwhere:\n  $URL: { from_source: { tables: [sources/express] } }\nmessage:\n  what: x\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"");
     assert!(compile(&r, Grammar::JavaScript, &data).is_ok());
     assert!(compile(&r, Grammar::JavaScript, &BTreeMap::new()).err().unwrap().contains("no data table"));
-    let r = rule(Language::Javascript, "match:\n  pattern: res.redirect($URL)\nwhere:\n  $URL: { from_source: { sources: [\"req..query\"] } }\nmessage: x");
+    let r = rule(Language::Javascript, "match:\n  pattern: res.redirect($URL)\nwhere:\n  $URL: { from_source: { sources: [\"req..query\"] } }\nmessage:\n  what: x\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"");
     assert!(compile(&r, Grammar::JavaScript, &data).err().unwrap().contains("dotted access path"));
-    let r = rule(Language::Javascript, "match:\n  pattern: res.redirect($URL)\nwhere:\n  $URL: from_source\nmessage: x");
+    let r = rule(Language::Javascript, "match:\n  pattern: res.redirect($URL)\nwhere:\n  $URL: from_source\nmessage:\n  what: x\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"");
     assert!(compile(&r, Grammar::JavaScript, &data).err().unwrap().contains("names its sources"));
 }
 
@@ -188,7 +190,7 @@ fn call_rule(options: &str, language: Language, src: &str, opts: serde_json::Val
 
 fn predicate_rule(pattern: &str, predicate: &str, options: &str, language: Language, src: &str, opts: serde_json::Value) -> usize {
     let text = format!(
-        "---\nid: t/r\ntitle: \"t\"\nlanguages: [{lang}]\nfix: manual\nfix_reason: \"x\"\nfix_exception: value\noptions:\n  ok:\n    type: \"call[]\"\n    default: {options}\n---\n\nT.\n\n**Why:** W.\n\n```snipe\nmatch:\n  pattern: {pattern}\nwhere:\n  $$MATCH: {{ {predicate}: ok }}\nmessage: \"m $OPTION.ok\"\n```\n\n## How to fix\n\n1. x\n\n## Examples\n\n### {title}\n\n#### Don't\n\n```{lang}\nx\n```\n\n#### Do\n\n```{lang}\ny\n```\n",
+        "---\nid: t/r\ntitle: \"t\"\nlanguages: [{lang}]\nfix: manual\nfix_reason: \"x\"\nfix_exception: value\noptions:\n  ok:\n    type: \"call[]\"\n    default: {options}\n---\n\nT.\n\n**Why:** W.\n\n```snipe\nmatch:\n  pattern: {pattern}\nwhere:\n  $$MATCH: {{ {predicate}: ok }}\nmessage:\n  what: \"m $OPTION.ok\"\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"\n```\n\n## How to fix\n\n1. x\n\n## Examples\n\n### {title}\n\n#### Don't\n\n```{lang}\nx\n```\n\n#### Do\n\n```{lang}\ny\n```\n",
         lang = language.name(),
         title = if language == Language::Python { "Python" } else { "JavaScript" }
     );
@@ -272,7 +274,7 @@ fn function_calls_looks_through_the_enclosing_functions() {
 
 #[test]
 fn calls_must_name_a_call_option() {
-    let text = "---\nid: t/r\ntitle: \"t\"\nlanguages: [javascript]\nfix: manual\nfix_reason: \"x\"\nfix_exception: value\n---\n\nT.\n\n**Why:** W.\n\n```snipe\nmatch:\n  pattern: $F($$$A)\nwhere:\n  $$MATCH: { calls: nope }\nmessage: \"m\"\n```\n\n## How to fix\n\n1. x\n\n## Examples\n\n### JavaScript\n\n#### Don't\n\n```js\nx\n```\n\n#### Do\n\n```js\ny\n```\n";
+    let text = "---\nid: t/r\ntitle: \"t\"\nlanguages: [javascript]\nfix: manual\nfix_reason: \"x\"\nfix_exception: value\n---\n\nT.\n\n**Why:** W.\n\n```snipe\nmatch:\n  pattern: $F($$$A)\nwhere:\n  $$MATCH: { calls: nope }\nmessage:\n  what: \"m\"\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"\n```\n\n## How to fix\n\n1. x\n\n## Examples\n\n### JavaScript\n\n#### Don't\n\n```js\nx\n```\n\n#### Do\n\n```js\ny\n```\n";
     let r = parse_rule_ok(text);
     let err = compile(&r, Grammar::JavaScript, &BTreeMap::new()).err().expect("an error");
     assert!(err.contains("names no `call[]` option"), "{err}");
@@ -298,14 +300,14 @@ fn option_references_in_a_message_name_the_resolved_list() {
 #[test]
 fn a_capture_takes_trim_and_lower_first_filters() {
     // W-139: `$NAME|trim` and `$NAME|lower-first` (SR-RULE-FORMAT decision 3b).
-    let block = "match:\n  kind: string_fragment\n  pattern: $T\nmessage: \"[$T|trim] [$T|lower-first] [$T|trim|lower-first] [$T|trimmed] [$T || x]\"";
+    let block = "match:\n  kind: string_fragment\n  pattern: $T\nmessage:\n  what: \"[$T|trim] [$T|lower-first] [$T|trim|lower-first] [$T|trimmed] [$T || x]\"\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"";
     assert_eq!(matches(Language::Javascript, block, "f(\" Adds \");\n"), ["[Adds] [ Adds ] [adds] [ Adds |trimmed] [ Adds  || x]"]);
 }
 
 #[test]
 fn in_checks_a_capture_against_a_string_list_option() {
     // W-139: `in: <string[] option>`, a string compared without its quotes.
-    let text = "---\nid: t/r\ntitle: \"t\"\nlanguages: [javascript]\nfix: manual\nfix_reason: \"x\"\nfix_exception: value\noptions:\n  names:\n    type: \"string[]\"\n    default: [toBeFalsy]\n---\n\nT.\n\n**Why:** W.\n\n```snipe\nmatch:\n  kind: call_expression\n  has: { field: function, has: { field: property, pattern: $M } }\nwhere:\n  $M: { in: names }\nmessage: m\n```\n\n## How to fix\n\n1. x\n\n## Examples\n\n### JavaScript\n\n#### Don't\n\n```js\nx\n```\n\n#### Do\n\n```js\ny\n```\n";
+    let text = "---\nid: t/r\ntitle: \"t\"\nlanguages: [javascript]\nfix: manual\nfix_reason: \"x\"\nfix_exception: value\noptions:\n  names:\n    type: \"string[]\"\n    default: [toBeFalsy]\n---\n\nT.\n\n**Why:** W.\n\n```snipe\nmatch:\n  kind: call_expression\n  has: { field: function, has: { field: property, pattern: $M } }\nwhere:\n  $M: { in: names }\nmessage:\n  what: m\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"\n```\n\n## How to fix\n\n1. x\n\n## Examples\n\n### JavaScript\n\n#### Don't\n\n```js\nx\n```\n\n#### Do\n\n```js\ny\n```\n";
     let r = parse_rule_ok(text);
     let compiled = compile(&r, Grammar::JavaScript, &BTreeMap::new()).unwrap();
     let count = |src: &str, opts: serde_json::Value| {

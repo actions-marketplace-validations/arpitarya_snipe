@@ -17,7 +17,10 @@ match:
   kind: argument_list
   regex: '^\(\s*["'']\.["'']\s*\)$'
   inside: {kind: call, has: {field: function, regex: '^(pathlib\.)?(Path|PurePath)$'}}
-message: "Write `Path()`"
+message:
+  what: "`Path$$MATCH` spells out the current directory the constructor already defaults to"
+  why: "With no argument `Path()` is the current directory, so the `\".\"` only adds noise"
+  after_fix: "`Path()` replaces it and means the same path"
 fix: '()'
 ```
 

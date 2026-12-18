@@ -20,7 +20,10 @@ match:
   all:
     - has: {field: body, has: {kind: return_statement, regex: '^return\s*\S', stopBy: {any: [{kind: function_definition}, {kind: lambda}, {kind: class_definition}]}}}
     - has: {field: body, has: {kind: return_statement, regex: '^return\s*$', stopBy: {any: [{kind: function_definition}, {kind: lambda}, {kind: class_definition}]}}}
-message: "Return a value on every path, or on none"
+message:
+  what: "This function returns a value on one path and a bare `return` on another (line $$LINE)"
+  why: "A bare `return` hands back `None`, so callers get a value on some paths and `None` on others, which reads like a forgotten return value and breaks code that uses the result without checking"
+  after_fix: "Writing `return None`, or the value that was meant, on the bare paths makes every exit explicit; which value those paths should give is yours to decide, and callers may need to handle it"
 ```
 
 ## How to fix

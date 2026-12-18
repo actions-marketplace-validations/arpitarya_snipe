@@ -1388,7 +1388,7 @@ pub fn to_text(r: &Report) -> String {
 
 pub fn migrate(args: MigrateArgs) -> ExitCode {
     if !matches!(args.format.as_str(), "text" | "json") {
-        return crate::fail(format!("`--format {}`: migrate prints text or json", args.format));
+        return crate::fail(crate::bad_format("--format", &args.format, "text or json"));
     }
     let root = args.dir.clone().unwrap_or_else(|| PathBuf::from("."));
     match migrate_in(&root, args.tool, args.write) {
@@ -1400,7 +1400,11 @@ pub fn migrate(args: MigrateArgs) -> ExitCode {
             }
             ExitCode::SUCCESS
         }
-        Err(e) => crate::fail(e),
+        Err(e) => crate::fail(crate::usage(
+            e,
+            "the other tool's config could not be read or translated, so no snipe config can be written from it",
+            "snipe writes a config that does what the other tool's did",
+        )),
     }
 }
 

@@ -24,7 +24,10 @@ match:
         kind: module
         stopBy: end
         has: {kind: future_import_statement, regex: '\bannotations\b'}
-message: "Drop the quotes around the annotation"
+message:
+  what: "The annotation `$S` is quoted although this module postpones annotation evaluation"
+  why: "With `from __future__ import annotations` every annotation is already kept as a string, so the quotes add nothing and hide the name from tools that read annotations as code"
+  after_fix: "The quotes are dropped; annotations stay unevaluated strings, so behaviour is unchanged"
 fix:
   - replace: {target: $S, with: $C}
 ```

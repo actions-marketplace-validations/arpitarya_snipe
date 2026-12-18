@@ -33,7 +33,10 @@ match:
         - {kind: unary_operator, regex: ^-\d}
   - not:
       has: {field: type, regex: TypeAlias}
-message: Write the value as `...`
+message:
+  what: "The stub assignment gives the value `$V` instead of `...`"
+  why: "Type checkers read the annotation and ignore the value, so a real value in a stub only adds noise and can drift from the implementation"
+  after_fix: "The value becomes `...`; the annotation still says the attribute exists, and a stub is never run, so behaviour is the same"
 fix:
 - replace: {target: $V, with: '...'}
 ```

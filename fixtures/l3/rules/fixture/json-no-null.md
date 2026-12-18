@@ -15,7 +15,10 @@ A fixture rule for the L3 language matrix (SR-LAW-3); it checks nothing real.
 ```snipe
 match:
   kind: "null"
-message: "null value"
+message:
+  what: "null value"
+  why: "the fixture rule flags this spot as a problem"
+  after_fix: "fixing it removes the flagged spot"
 ```
 
 ## How to fix

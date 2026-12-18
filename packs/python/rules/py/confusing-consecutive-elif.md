@@ -17,6 +17,7 @@ The block of an `if` (or of an earlier `elif`) ends with a nested `if` chain tha
 ```snipe
 match:
   kind: elif_clause
+  has: {field: condition, pattern: $C}
   follows:
     stopBy: {any: [{kind: block}, {kind: elif_clause}]}
     any:
@@ -32,7 +33,10 @@ match:
             nthChild: {position: 1, reverse: true}
             kind: if_statement
             not: {has: {kind: else_clause}}
-message: "This `elif` follows a nested `if` without `else`; make the nesting explicit"
+message:
+  what: "`elif $C:` follows a nested `if` that has no `else`"
+  why: "Indentation is the only thing telling the reader which `if` the `elif` belongs to, and it sits one level from the inner `if`, so it reads as that `if`'s continuation"
+  after_fix: "You give the inner `if` an `else` or move it out of the block, so the `elif` clearly belongs to the outer `if`; which one it was meant for is your call"
 ```
 
 ## How to fix

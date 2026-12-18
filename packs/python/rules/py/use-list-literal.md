@@ -15,7 +15,10 @@ An empty list is written `[]`, not `list()`.
 ```snipe
 match:
   pattern: list()
-message: "Write `[]`"
+message:
+  what: "`list()` builds an empty list through a function call (line $$LINE)"
+  why: "The call looks up the name `list` and calls it, which is slower than the `[]` literal, and the literal reads as the value it is"
+  after_fix: "`[]` replaces it and produces the same empty list; only the spelling changes"
 fix: "[]"
 ```
 

@@ -40,7 +40,10 @@ match:
     - pattern: var TextEncoder = require($M).TextEncoder
 constraints:
   M: { regex: '^.(node:)?util.$' }
-message: "`TextEncoder` is a global; drop this import"
+message:
+  what: "`TextEncoder` is imported from `$M` although it is a global"
+  why: "The global is the same object as the module's export, so the import is one more line that says nothing and invites the two to be confused"
+  after_fix: "The import is removed and the global `TextEncoder` is used, the same object in Node; code bundled for the browser may have been getting a polyfill package that the global is not"
 fix:
   - remove
 ```

@@ -53,7 +53,10 @@ constraints:
   V: { not: { any: [ { kind: string }, { regex: '^`[^`$]*`$' } ] } }
 where:
   $V: { not: { calls: sanitizers } }
-message: "`$V` is written as HTML here without one of: $OPTION.sanitizers (add yours to `sanitizers`); markup in it runs in the page"
+message:
+  what: "`$V` is written as HTML here without passing through a sanitizer"
+  why: "The value is parsed as markup, so a script tag or event handler inside it runs in the page for every visitor (XSS)"
+  after_fix: "The `innerHTML` target becomes `textContent`, so the value is shown as text and any markup in it is no longer rendered; a value that carries markup on purpose needs a sanitizer instead"
 fix:
   - replace: { target: $P, with: textContent }
 ```

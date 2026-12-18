@@ -28,7 +28,10 @@ match:
         has:
           field: function
           regex: '^(random\.)?(random|randint|randrange|choice|choices|getrandbits|sample|randbytes|uniform)$'
-message: 'This secret comes from `random`; use `secrets`'
+message:
+  what: "`$R` makes a secret with the `random` module"
+  why: "`random` is a predictable generator, so a few observed outputs let an attacker work out the rest of the tokens or codes (CWE-338)"
+  after_fix: "Replaces the call with `secrets.token_hex(16)`, which is unpredictable but a hex string, so check that the value's length and alphabet still suit its use; `secrets.choice` or `randbelow` fit other shapes"
 fix:
   - { replace: { target: $R, with: 'secrets.token_hex(16)' } }
 ```

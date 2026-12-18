@@ -19,7 +19,10 @@ match:
 constraints:
   L: {regex: '^(trio|anyio)$'}
   N: {kind: integer, regex: '^([1-9]\d{6,}|[2-9]\d{5}|1[0-9]\d{4}|9\d{4}|8[7-9]\d{3}|86[5-9]\d{2}|864[1-9]\d|8640[1-9])$'}
-message: "Write `$L.sleep_forever()`"
+message:
+  what: "`$L.sleep($N)` waits more than a day"
+  why: "A delay of over 86,400 seconds is never meant to elapse; the literal hides that the task is parked on purpose and reads like a timing value someone tuned"
+  after_fix: "`$L.sleep_forever()` says the task is parked; it never wakes on its own, where the long sleep would end after $N seconds, so check that nothing relied on that wake-up"
 fix: "$L.sleep_forever()"
 ```
 

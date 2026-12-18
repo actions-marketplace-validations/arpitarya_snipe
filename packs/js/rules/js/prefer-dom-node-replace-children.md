@@ -15,7 +15,10 @@ An element is emptied with `replaceChildren()`, not by assigning `""` to `innerH
 ```snipe
 match:
   pattern: "$E.innerHTML = \"\""
-message: "Use `.replaceChildren()`"
+message:
+  what: "`$E.innerHTML = \"\"` empties `$E` by sending an empty string through the HTML parser"
+  why: "The intent, removing every child, is only implied, and the assignment goes through the HTML parser to do it, where `replaceChildren()` states the intent and skips the parser"
+  after_fix: "`$E.replaceChildren()` removes all child nodes of `$E` just the same, leaving it empty"
 fix: "$E.replaceChildren()"
 ```
 

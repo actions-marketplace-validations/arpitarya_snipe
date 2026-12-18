@@ -106,7 +106,10 @@ utils:
 match:
   kind: await_expression
   has: { pattern: $C, kind: call_expression, has: { field: function, kind: member_expression, has: { field: property, regex: '^(locator|getByRole|getByText|getByLabel|getByPlaceholder|getByAltText|getByTitle|getByTestId|frameLocator|first|last|nth|filter|and|or)$' } } }
-message: "Creating a locator is synchronous; do not await it"
+message:
+  what: "`await` on `$C`, which only builds a locator"
+  why: "Creating a locator is synchronous and does not wait for the element, so the `await` only suggests that it does and hides that nothing is being waited on"
+  after_fix: "The `await` is dropped and the locator stays; behaviour is the same, because awaiting it never waited for anything"
 fix: '$C'
 ```
 

@@ -22,7 +22,10 @@ match:
     - pattern: "jest.retryTimes($N)"
 constraints:
   N: { not: { kind: number, regex: '^0$' } }
-message: "Make the test stable instead of retrying it"
+message:
+  what: "`$$MATCH` re-runs a failing test until it passes"
+  why: "A retried test passes on luck, so the race, shared state or timing problem behind the failure is hidden and ships to users"
+  after_fix: "Finding and removing the source of the flakiness, then deleting the retry, makes the test fail when the bug is real; this takes investigating the test, and no edit does it for you"
 ```
 
 ## How to fix

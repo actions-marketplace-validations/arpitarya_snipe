@@ -119,7 +119,10 @@ match:
 where:
   $G: { in: get_matchers }
   $P: { in: query_matchers }
-message: "Use the query this matcher is meant for"
+message:
+  what: "`$$MATCH` uses a query that does not match its matcher list"
+  why: "`getBy` fails with the DOM printed when the element is missing, while `queryBy` returns `null` for absence; pairing a matcher with the other query gives a poor failure or throws instead of asserting"
+  after_fix: "You switch the query to `getBy` or `queryBy` to match the configured matcher list; the failure message then shows the DOM or a plain assertion, and you decide which pairing the project wants"
 ```
 
 ## How to fix

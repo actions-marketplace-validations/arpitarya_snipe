@@ -54,7 +54,10 @@ transform:
   T28: { replace: { source: $T27, replace: '([wW])ebSite', by: '${1}ebsite' } }
   T29: { replace: { source: $T28, replace: '([wW])orkFlow', by: '${1}orkflow' } }
   T30: { replace: { source: $T29, replace: '([wW])orkSpace', by: '${1}orkspace' } }
-message: "Write the compound word in `$N` as one word: `$T30`"
+message:
+  what: "`$N` splits a word English writes as one"
+  why: "When one concept is spelled two ways (`passWord` here, `password` elsewhere), searching for it misses uses and readers have to wonder whether they differ"
+  after_fix: "`$N` is renamed to `$T30` at its declaration and every use in this file; names in other files are not touched, and the new name could collide with one declared elsewhere"
 fix:
   - rename-symbol-local: { target: $N, to: $T30 }
 ```

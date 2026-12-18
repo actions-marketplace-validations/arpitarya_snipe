@@ -21,14 +21,17 @@ match:
   - has:
       field: open_tag
       has: {field: name, regex: ^a$}
-  - has: {kind: jsx_text, regex: '^\s*(?i:click here|here|link|a link|learn more)[.!?,:;]*\s*$'}
+  - has: {kind: jsx_text, regex: '^\s*(?i:click here|here|link|a link|learn more)[.!?,:;]*\s*$', pattern: $T}
   - not:
       has:
         any:
         - {kind: jsx_element}
         - {kind: jsx_self_closing_element}
         - {kind: jsx_expression}
-message: Ambiguous link text; say where the link goes
+message:
+  what: "Link text `$T|trim` does not say where the link goes"
+  why: "Screen-reader users often list a page's links out of context, and a list of \"click here\" entries tells them nothing about any destination"
+  after_fix: "You pick text that names the destination, such as \"Read the pricing guide\"; the link then makes sense on its own in a list of links"
 ```
 
 ## How to fix

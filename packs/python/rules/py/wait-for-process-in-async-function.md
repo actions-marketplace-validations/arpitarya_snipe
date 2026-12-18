@@ -20,7 +20,10 @@ match:
   has: {field: function, regex: '^os\.(wait|wait3|wait4|waitid|waitpid)$'}
   inside: {kind: function_definition, regex: '^async\s', stopBy: {any: [{kind: function_definition}, {kind: lambda}]}}
 
-message: "This call blocks the event loop"
+message:
+  what: "`$$MATCH` waits for a process inside an `async def`"
+  why: "The call blocks the whole event loop until the process changes state, so while it waits no other task on the loop runs and the program stalls"
+  after_fix: "You use an asyncio subprocess and `await proc.wait()`, or run the call with `await asyncio.to_thread(...)`; the loop then keeps serving other tasks, and the code around the call must await the result"
 ```
 
 ## How to fix

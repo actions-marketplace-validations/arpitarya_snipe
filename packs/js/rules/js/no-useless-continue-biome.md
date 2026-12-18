@@ -22,7 +22,10 @@ match:
     inside:
       any: [{kind: for_statement}, {kind: for_in_statement}, {kind: while_statement}, {kind: do_statement}]
       field: body
-message: "This `continue` is the loop body's last statement and does nothing"
+message:
+  what: "A bare `continue;` is the last statement of a loop body (line $$LINE)"
+  why: "The loop goes to its next pass at the end of its body anyway, so the statement is dead weight and makes the reader wonder what it skips"
+  after_fix: "The `continue;` is removed; the loop runs the same"
 fix:
   - remove
 ```

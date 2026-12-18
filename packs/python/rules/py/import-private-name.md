@@ -19,7 +19,10 @@ A `from m import _name`, or an import whose module path has a part that starts w
 graph:
   python:
     imports: private
-message: "Private name import `$NAME` from external module `$SOURCE`"
+message:
+  what: "`$NAME` is a private name imported from `$SOURCE`, a package other than this one"
+  why: "A leading underscore marks a name the package may rename, move or remove in any release without notice, so this import can break on a routine upgrade of `$SOURCE`"
+  after_fix: "Importing the public name the package offers, or asking the package to publish one, ties the code to a stable interface; there may be no public equivalent, in which case you decide whether to copy the few lines instead"
 ```
 
 ## How to fix

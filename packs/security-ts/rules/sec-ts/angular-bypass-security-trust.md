@@ -24,7 +24,10 @@ match:
     - pattern: $S.bypassSecurityTrustResourceUrl($V)
 constraints:
   V: { not: { any: [ { kind: string }, { regex: '^`[^`$]*`$' } ] } }
-message: "`$V` is marked as trusted, so Angular no longer sanitizes it"
+message:
+  what: "`$V` is marked as trusted, so Angular stops sanitizing it"
+  why: "Angular sanitizes what it binds and this call tells it to stop, so markup, a script or a `javascript:` URL in the value runs in the page (cross-site scripting, CWE-79)"
+  after_fix: "Bind the value in the template and let Angular sanitize it, or pass a literal, or sanitize it with a library first; you decide whether it needs trust at all, and the XSS route closes"
 ```
 
 ## How to fix

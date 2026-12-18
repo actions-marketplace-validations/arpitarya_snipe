@@ -38,7 +38,10 @@ match:
     - regex: '^/\*\*[^*/]'
     - not: {regex: '@(example|inheritdoc|inheritDoc)\b'}
     - precedes: {matches: fn}
-message: "Add an `@example` showing how to call this function"
+message:
+  what: "A function's JSDoc block has no `@example` tag (line $$LINE)"
+  why: "An example shows how to call the function faster than any description does, and it is what readers copy; without one they have to work the call out from the signature"
+  after_fix: "You add an `@example` with a short call and its result; documentation only, no behaviour changes, and the example is yours to write"
 ```
 
 ## How to fix

@@ -111,7 +111,10 @@ match:
   all:
     - has: { field: function, has: { field: property, regex: '^toPass$' } }
     - not: { has: { field: arguments, has: { kind: object, has: { kind: pair, has: { field: key, regex: '^timeout$' } } } } }
-message: "Give `toPass` a timeout"
+message:
+  what: "`toPass` has no `{ timeout }` option (line $$LINE)"
+  why: "Without a timeout `toPass` keeps retrying until the test's own timeout, so one stuck check can use up the whole test and hide where it stalled"
+  after_fix: "Pass `{ timeout: ... }` with the longest wait you accept; the check then fails at that limit instead of at the test's end, and the value is yours to choose"
 ```
 
 ## How to fix

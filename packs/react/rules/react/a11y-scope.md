@@ -18,7 +18,10 @@ match:
   kind: jsx_attribute
   regex: '^scope\b'
   inside: { any: [{kind: jsx_opening_element}, {kind: jsx_self_closing_element}], has: { field: name, regex: '^[a-z]' }, not: { has: { field: name, regex: '^th$' } } }
-message: "`scope` belongs on `<th>` only"
+message:
+  what: "`$$MATCH` is on an element that is not a `<th>`"
+  why: "Elsewhere `scope` is invalid and ignored; on a `<td>` it suggests a header that screen readers will not find"
+  after_fix: "Removes `scope`; it was ignored on this element, so nothing changes. On a `<td>` the cell may need to become a `<th>`, so that case is only suggested for you to confirm"
 fix:
   - remove
 auto_when:

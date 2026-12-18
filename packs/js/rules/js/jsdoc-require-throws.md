@@ -84,7 +84,10 @@ match:
         has:
           field: right
           all: *id001
-message: This function throws; add a `@throws` tag saying when
+message:
+  what: "A JSDoc block on a non-async function with a `throw` has no `@throws` tag (line $$LINE)"
+  why: "Callers need to know which errors to expect and when, and the signature does not say, so a thrown error surprises code that has no `try` around the call"
+  after_fix: "You add `@throws {ErrorType} When …` describing when the function throws; documentation only, no behaviour changes, and when and why it throws is yours to describe"
 ```
 
 ## How to fix

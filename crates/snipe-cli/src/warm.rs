@@ -85,7 +85,11 @@ pub fn serve_in_background(_kind: Kind) -> Option<Unregister> {
 
 #[cfg(not(unix))]
 pub fn daemon(_action: DaemonAction) -> ExitCode {
-    crate::fail("`snipe daemon` needs Unix domain sockets; on this system every command runs in its own process")
+    crate::fail(crate::usage(
+        "`snipe daemon` needs Unix domain sockets",
+        "the daemon is reached through a socket in a folder, and this system has none, so every command runs in its own process",
+        "every command still works, each in its own process",
+    ))
 }
 
 #[cfg(unix)]
@@ -471,10 +475,14 @@ mod unix {
         snipe_rules::keep_packs_from_first_load();
         let reg = match register(Kind::Daemon) {
             Ok(r) => r,
-            Err(e) => return crate::fail(e),
+            Err(e) => return crate::fail(daemon_socket(e)),
         };
         if reg.listener.set_nonblocking(true).is_err() {
-            return crate::fail("cannot serve the daemon's socket");
+            return crate::fail(crate::usage(
+                "cannot serve the daemon's socket",
+                "the daemon answers requests on a socket it listens on, and that socket could not be set to accept without blocking",
+                "the daemon serves requests until it has been idle for its timeout",
+            ));
         }
         let idle = || snipe_config::find_config(&reg.root).map(|c| c.daemon_idle_timeout()).unwrap_or(Duration::from_secs(30 * 60));
         let mut timeout = idle();
@@ -516,10 +524,19 @@ mod unix {
         }
     }
 
+    /// The folder of daemon sockets could not be found or made.
+    fn daemon_socket(e: String) -> snipe_core::MessageParts {
+        crate::usage(
+            e,
+            "daemons are found by the sockets they leave in a folder for the project, and snipe could not find or make that folder",
+            "the command finds the daemons of this project",
+        )
+    }
+
     fn start() -> ExitCode {
         let (dir, root) = match here() {
             Ok(h) => h,
-            Err(e) => return crate::fail(e),
+            Err(e) => return crate::fail(daemon_socket(e)),
         };
         let root = snipe_core::normalize_path(&root);
         if let Some((r, _)) = discover(&dir).into_iter().find(|(r, _)| r.kind == Kind::Daemon.name() && r.version == VERSION) {
@@ -528,14 +545,26 @@ mod unix {
         }
         let exe = match std::env::current_exe() {
             Ok(e) => e,
-            Err(e) => return crate::fail(format!("cannot find the snipe binary: {e}")),
+            Err(e) => {
+                return crate::fail(crate::usage(
+                    format!("cannot find the snipe binary: {e}"),
+                    "the daemon is the same binary run again in the background, and its own path could not be found",
+                    "the daemon starts in the background",
+                ));
+            }
         };
         use std::os::unix::process::CommandExt;
         // Its own process group, so the terminal's Ctrl-C does not reach it.
         let child = std::process::Command::new(exe).args(["daemon", "run"]).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).process_group(0).spawn();
         let mut child = match child {
             Ok(c) => c,
-            Err(e) => return crate::fail(format!("cannot start the daemon: {e}")),
+            Err(e) => {
+                return crate::fail(crate::usage(
+                    format!("cannot start the daemon: {e}"),
+                    "the system refused to start the background process",
+                    "the daemon starts and later commands run in it",
+                ));
+            }
         };
         let pid = child.id();
         let started = Instant::now();
@@ -545,18 +574,26 @@ mod unix {
                 return ExitCode::SUCCESS;
             }
             if let Ok(Some(status)) = child.try_wait() {
-                return crate::fail(format!("the daemon exited at start ({status}); `snipe daemon run` shows why"));
+                return crate::fail(crate::usage(
+                    format!("the daemon exited at start ({status})"),
+                    "the background process stopped before it registered its socket, and its output is discarded",
+                    "`snipe daemon run` runs it in the foreground and shows the cause",
+                ));
             }
             std::thread::sleep(Duration::from_millis(20));
         }
         let _ = child.kill();
-        crate::fail("the daemon did not start within 10 s")
+        crate::fail(crate::usage(
+            "the daemon did not start within 10 s",
+            "the background process was still not listening after ten seconds, so it was stopped",
+            "`snipe daemon run` runs it in the foreground and shows what holds it up",
+        ))
     }
 
     fn stop() -> ExitCode {
         let (dir, root) = match here() {
             Ok(h) => h,
-            Err(e) => return crate::fail(e),
+            Err(e) => return crate::fail(daemon_socket(e)),
         };
         let root = snipe_core::normalize_path(&root);
         let mut stopped = 0;
@@ -581,7 +618,7 @@ mod unix {
     fn status() -> ExitCode {
         let (dir, root) = match here() {
             Ok(h) => h,
-            Err(e) => return crate::fail(e),
+            Err(e) => return crate::fail(daemon_socket(e)),
         };
         let root = snipe_core::normalize_path(&root);
         let mut any = false;

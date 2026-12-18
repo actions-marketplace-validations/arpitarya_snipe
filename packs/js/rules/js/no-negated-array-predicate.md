@@ -38,7 +38,10 @@ match:
         - pattern: $W2
 constraints:
   M: { regex: '^(some|every)$' }
-message: "Move the negation into the callback"
+message:
+  what: "`$A.$M(…)` is negated with a `!` in front of the whole call"
+  why: "The negation sits away from the condition it negates, so a reader has to invert the call's meaning; moving it into the callback shows it next to the test"
+  after_fix: "`some` and `every` swap and the negation moves into the callback by De Morgan's law, or a callback that already negated drops its `!`; the result is the same"
 fix:
   - replace: { target: $W1, with: "$A.$M|map(some:every,every:some)(($X) => !$E)" }
   - replace: { target: $W2, with: "$A.$M|map(some:every,every:some)(($X) => $F)" }

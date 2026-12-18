@@ -29,7 +29,10 @@ match:
             - { has: { nthChild: 1, pattern: $X } }
             - { has: { nthChild: 2, pattern: $M } }
     - regex: '(?i)(is_authenticated|is_admin|is_staff|is_superuser|has_perm|has_permission|permission|authorized|authenticated|is_owner|\.role\b|\.roles\b|current_user|user\.id\s*==)'
-message: 'An `assert` is removed by `python -O`; raise an exception for an access check'
+message:
+  what: "`assert $X` is the only guard on an access check"
+  why: "`python -O` strips every `assert`, so the permission or login test disappears in an optimised run and the code behind it is open to everyone (CWE-703)"
+  after_fix: "Becomes `if not ($X): raise AssertionError`, which stays in place under `python -O` and raises the same kind of error; pick the framework's exception (`PermissionDenied`, `HTTPException`) so the client gets the right status"
 fix:
   - replace: { target: $S1, with: 'if not ($X): raise AssertionError' }
   - replace: { target: $S2, with: 'if not ($X): raise AssertionError($M)' }

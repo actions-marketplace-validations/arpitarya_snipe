@@ -26,7 +26,10 @@ match:
           any:
             - {kind: delete_statement, has: {kind: subscript, pattern: '$D[$K]'}}
             - {kind: call, any: [{pattern: '$D.pop($$$A)'}, {pattern: '$D.popitem()'}, {pattern: '$D.clear()'}, {pattern: '$D.setdefault($$$A)'}, {pattern: '$D.update($$$A)'}]}
-message: "`$D` changes size while it is iterated"
+message:
+  what: "`$D` has keys added or removed inside the loop that iterates it"
+  why: "Python raises `RuntimeError: dictionary changed size during iteration` as soon as the loop continues after the dict changed size"
+  after_fix: "You iterate over a copy (`list($D)`) or collect the keys and change the dict after the loop; the loop then finishes without the error"
 ```
 
 ## How to fix

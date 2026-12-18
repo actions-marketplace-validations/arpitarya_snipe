@@ -19,7 +19,10 @@ Each `import` and `from … import` of a module of the project whose target impo
 graph:
   cycle:
     form: [import]
-message: "Cyclic import"
+message:
+  what: "This import closes the import cycle `$ROUTE`"
+  why: "A module in a cycle sees its partner half-initialised, so a name that works in one import order raises `ImportError` or `AttributeError` in another"
+  after_fix: "You move what the modules share into a third module that imports neither, or import inside the function that needs it or under `if TYPE_CHECKING:`; the cycle ends and load order stops mattering"
 ```
 
 ## How to fix

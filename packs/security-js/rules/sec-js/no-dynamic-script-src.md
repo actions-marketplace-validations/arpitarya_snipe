@@ -26,7 +26,10 @@ match:
 constraints:
   V: { not: { any: [ { kind: string }, { regex: '^`[^`$]*`$' } ] } }
   W: { not: { any: [ { kind: string }, { regex: '^`[^`$]*`$' } ] } }
-message: "The source of this script or frame is not a literal; whatever sets it chooses the code that loads"
+message:
+  what: "`$$MATCH` sets the source of a script or frame from a value that is not a literal"
+  why: "A script source the page computes is code it loads and runs; if an attacker influences the value, the page loads and runs code of their choosing, or frames their page"
+  after_fix: "You use a literal URL, or pick from a table of literal URLs, and check the origin and add `integrity` when it must come from configuration; sources outside the allowed set stop loading"
 ```
 
 ## How to fix

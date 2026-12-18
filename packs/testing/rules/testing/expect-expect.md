@@ -107,8 +107,12 @@ utils:
       - inside: { kind: statement_block, inside: { matches: describe-fn } }
 match:
   matches: test-fn
+  inside: { kind: arguments, has: { nthChild: 1, pattern: $TITLE } }
   not: { has: { stopBy: end, kind: identifier, regex: '^(expect|expectTypeOf|assert|assertType)$' } }
-message: "This test has no assertion"
+message:
+  what: "The test $TITLE never asserts anything"
+  why: "With no `expect`, `expectTypeOf`, `assertType` or `assert` in it, the test passes whenever nothing throws, so it counts as coverage while checking no result"
+  after_fix: "Add an assertion on the result the test is about, or `expect(() => run()).not.toThrow()` if only not throwing matters; the test then fails when the behaviour regresses instead of passing silently"
 ```
 
 ## How to fix

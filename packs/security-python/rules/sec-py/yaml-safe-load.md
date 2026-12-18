@@ -21,7 +21,10 @@ match:
     - { pattern: 'yaml.load($X, Loader=$L)' }
     - { pattern: 'yaml.load($X, $L)' }
 constraints: { L: { not: { regex: '^(yaml\.)?(C?SafeLoader)$' } } }
-message: '`yaml.load` can build arbitrary objects; use `yaml.safe_load`'
+message:
+  what: "`$$MATCH` can build arbitrary Python objects"
+  why: "The default and full loaders construct objects from tags such as `!!python/object`, so a crafted document runs code (CWE-502)"
+  after_fix: "Becomes `yaml.safe_load($X)`, which builds only plain data; a document that relies on Python-specific tags stops loading"
 fix: 'yaml.safe_load($X)'
 ```
 

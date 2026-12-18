@@ -116,7 +116,10 @@ match:
         any:
           - follows: { stopBy: end, has: { stopBy: end, kind: property_identifier, regex: '^(toMatchSnapshot|toThrowErrorMatchingSnapshot)$' } }
           - precedes: { stopBy: end, has: { stopBy: end, kind: property_identifier, regex: '^(toMatchSnapshot|toThrowErrorMatchingSnapshot)$' } }
-message: "Give each snapshot in this test a hint"
+message:
+  what: "`$$MATCH` is one of several snapshots in this test and has no hint"
+  why: "Snapshots are keyed by test title and a counter; adding or removing one in the middle renumbers the rest, so the snapshot diff becomes unreadable and a changed snapshot cannot be matched to its assertion"
+  after_fix: "You write a short hint naming what this snapshot shows, which becomes part of its key; existing stored snapshots for this test are renamed, so the snapshot file must be regenerated once"
 ```
 
 ## How to fix

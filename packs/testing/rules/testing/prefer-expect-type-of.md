@@ -115,7 +115,10 @@ match:
     - all: [{ pattern: 'expect(typeof $X).toBe("undefined")' }, { pattern: $W5 }]
     - all: [{ pattern: 'expect(typeof $X).toBe("symbol")' }, { pattern: $W6 }]
     - all: [{ pattern: 'expect(typeof $X).toBe("bigint")' }, { pattern: $W7 }]
-message: "Use `expectTypeOf`"
+message:
+  what: "`typeof $X` is asserted at run time through `expect`"
+  why: "The `typeof` form checks at run time what the type checker already knows, while `expectTypeOf` states it as a type test that costs nothing at run time"
+  after_fix: "It becomes `expectTypeOf($X)` with the matching matcher such as `toBeString()`; it is checked by the type checker, so the test no longer fails at run time for a wrong value"
 fix:
   - replace: { target: $W0, with: 'expectTypeOf($X).toBeString()' }
   - replace: { target: $W1, with: 'expectTypeOf($X).toBeNumber()' }

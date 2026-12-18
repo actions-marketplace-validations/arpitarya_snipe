@@ -23,7 +23,10 @@ match:
     - inside: { kind: variable_declarator, field: name }
     - inside: { kind: function_declaration, field: name }
     - inside: { kind: formal_parameters }
-message: "`$$MATCH` is reserved in strict mode or modules; rename it"
+message:
+  what: "`$$MATCH` is a reserved word used as a name"
+  why: "Strict mode and ES modules reserve the word, so using it as a name is a SyntaxError and the file fails to load"
+  after_fix: "You pick a new name and rename its uses; the file then parses in strict mode and as a module, with the same behaviour"
 ```
 
 ## How to fix

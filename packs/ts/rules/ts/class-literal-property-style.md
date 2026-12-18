@@ -40,7 +40,10 @@ match:
             kind: method_definition
             regex: '^(?:(?:public|protected|private|static|override)\s+)*set\s'
             has: { field: name, pattern: $N }
-message: "`$N` returns a literal; make it a `readonly` field"
+message:
+  what: "Getter `$N` always returns the literal `$V`"
+  why: "A getter that only returns one literal is really a constant; a `readonly` field says so in a line and keeps the literal type"
+  after_fix: "It becomes `readonly $N = $V;`, set on each instance and visible to `Object.keys`, where the getter lived on the prototype"
 fix: "readonly $N = $V;"
 ```
 

@@ -17,10 +17,13 @@ An `async def` does not call `subprocess.Popen` or `os.popen`: it blocks the eve
 ```snipe
 match:
   kind: call
-  has: {field: function, regex: '^(subprocess\.Popen|os\.popen)$'}
+  has: {field: function, pattern: $F, regex: '^(subprocess\.Popen|os\.popen)$'}
   inside: {kind: function_definition, regex: '^async\s', stopBy: {any: [{kind: function_definition}, {kind: lambda}]}}
 
-message: "This call blocks the event loop"
+message:
+  what: "`$F` blocks the event loop inside an `async def`"
+  why: "While the call blocks, no other task on the loop runs, so every other coroutine stalls until the process is created"
+  after_fix: "`asyncio.create_subprocess_exec`, or `await asyncio.to_thread(...)` around the call, keeps the loop running; the code around it must await the new call, and the returned object type differs"
 ```
 
 ## How to fix

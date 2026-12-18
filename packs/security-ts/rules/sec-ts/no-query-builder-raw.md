@@ -30,7 +30,10 @@ match:
         - regex: '^(this\.)?(em|entityManager|manager|orm\.em)\.execute'
 constraints:
   X: { not: { any: [ { kind: string }, { regex: '^`[^`$]*`$' } ] } }
-message: "`$X` is put into the SQL statement as it is; a value in it changes the statement"
+message:
+  what: "`$X` is put into the SQL statement as it is"
+  why: "These calls place the string in the statement unchanged, so a value in it changes the statement: SQL injection (CWE-89)"
+  after_fix: "It becomes the `sql` tagged template, so each `${value}` is a bound parameter; confirm none of them is a table or column name, which a parameter cannot be"
 fix:
   - replace: { target: $S, with: 'sql$X' }
 ```

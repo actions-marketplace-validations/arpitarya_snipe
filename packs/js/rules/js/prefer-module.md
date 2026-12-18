@@ -21,7 +21,10 @@ match:
     - { pattern: module.exports = $X }
     - { kind: assignment_expression, has: { field: left, kind: member_expression, has: { field: object, regex: '^(module\.)?exports$' } } }
     - { kind: identifier, regex: '^(__dirname|__filename)$' }
-message: "Use ES module syntax (`export`, `import.meta.dirname`) rather than CommonJS"
+message:
+  what: "This file uses CommonJS (`module.exports`, `exports`, `__dirname` or `__filename`) (line $$LINE)"
+  why: "CommonJS is not the language standard: browsers cannot load it without a build step, and it interoperates awkwardly with ES modules, since `__dirname` and `__filename` do not exist in an ES module"
+  after_fix: "Switch to `export` and `import.meta.dirname`; the file's importers must change from `require` to `import`, and the package type (`type: module` or a `.mjs` name) changes with it"
 ```
 
 ## How to fix

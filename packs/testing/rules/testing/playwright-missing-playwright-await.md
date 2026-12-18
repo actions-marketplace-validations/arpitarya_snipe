@@ -110,11 +110,14 @@ match:
     - inside: { kind: expression_statement }
     - inside: { stopBy: end, any: [{ kind: arrow_function }, { kind: function_expression }, { kind: function_declaration }], regex: '^async' }
     - any:
-      - { matches: matcher-call, has: { field: function, has: { field: property, regex: '^(toBeAttached|toBeChecked|toBeDisabled|toBeEditable|toBeEmpty|toBeEnabled|toBeFocused|toBeHidden|toBeInViewport|toBeVisible|toContainText|toContainClass|toHaveAccessibleDescription|toHaveAccessibleErrorMessage|toHaveAccessibleName|toHaveAttribute|toHaveClass|toHaveCount|toHaveCSS|toHaveId|toHaveJSProperty|toHaveRole|toHaveScreenshot|toHaveText|toHaveTitle|toHaveURL|toHaveValue|toHaveValues|toPass|toBeOK|toMatchAriaSnapshot)$' } } }
-      - { matches: matcher-call, has: { field: function, regex: '\.(resolves|rejects)\.' } }
-      - { has: { field: function, kind: member_expression, has: { field: object, stopBy: end, kind: call_expression, has: { field: function, regex: '^expect\.poll$' } } } }
-      - { has: { field: function, regex: '^test\.step$' } }
-message: "Await this Playwright call"
+      - { matches: matcher-call, has: { field: function, has: { field: property, pattern: $ASYNC, regex: '^(toBeAttached|toBeChecked|toBeDisabled|toBeEditable|toBeEmpty|toBeEnabled|toBeFocused|toBeHidden|toBeInViewport|toBeVisible|toContainText|toContainClass|toHaveAccessibleDescription|toHaveAccessibleErrorMessage|toHaveAccessibleName|toHaveAttribute|toHaveClass|toHaveCount|toHaveCSS|toHaveId|toHaveJSProperty|toHaveRole|toHaveScreenshot|toHaveText|toHaveTitle|toHaveURL|toHaveValue|toHaveValues|toPass|toBeOK|toMatchAriaSnapshot)$' } } }
+      - { matches: matcher-call, has: { field: function, regex: '\.(resolves|rejects)\.', has: { field: property, pattern: $ASYNC } } }
+      - { has: { field: function, kind: member_expression, all: [{ has: { field: object, stopBy: end, kind: call_expression, has: { field: function, regex: '^expect\.poll$' } } }, { has: { field: property, pattern: $ASYNC } }] } }
+      - { has: { field: function, regex: '^test\.step$', pattern: $ASYNC } }
+message:
+  what: "`$ASYNC` returns a promise but is not awaited"
+  why: "A web-first assertion, `expect.poll` or `test.step` returns a promise, so without `await` the test can end before the retrying assertion has finished and its failure is lost"
+  after_fix: "`await` is added before the call inside the `async` function; the test then waits for the assertion or step and fails when it fails, so a test that passed by never waiting may start failing"
 fix:
   - insert-before: { target: $AW, text: 'await ' }
 ```

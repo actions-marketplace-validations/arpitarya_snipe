@@ -19,9 +19,12 @@ A class at module level whose name does not start with `_` has a docstring.
 match:
   kind: class_definition
   not: {has: {field: body, has: {nthChild: 1, kind: expression_statement, has: {nthChild: 1, any: [{kind: string}, {kind: concatenated_string}]}}}}
-  has: {field: name, regex: '^[^_]'}
+  has: {field: name, pattern: $N, regex: '^[^_]'}
   any: [{inside: {kind: module}}, {inside: {kind: decorated_definition, inside: {kind: module}}}]
-message: "Add a docstring"
+message:
+  what: "The public class `$N` has no docstring"
+  why: "`help()`, editors and generated docs show the docstring; without one, users of the class must read its source to learn what it is for"
+  after_fix: "Write a docstring as the first statement of `$N`: one line on what it represents, then details if needed; the code is unchanged"
 ```
 
 ## How to fix

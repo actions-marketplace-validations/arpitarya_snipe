@@ -20,7 +20,10 @@ match:
   all:
   - regex: ^/\*\*[^*/]
   - regex: (?m)^[ \t]*(?:/\*\*|\*)[ \t]*@yields?\b[ \t]*(?:\{(?:[^{}\n]|\{(?:[^{}\n]|\{[^{}\n]*\})*\})*\}[ \t]*)?[ \t]*(?:\*/|\r?\n[ \t]*\*(?:[ \t]*@|[ \t]*\r?\n|/))
-message: Describe the yielded values after the `@yields` type
+message:
+  what: "A JSDoc `@yields` tag has a type but no description of the yielded values (line $$LINE)"
+  why: "A type alone rarely says what each yielded value means, so consumers must read the generator's body to find out"
+  after_fix: "You write what each yielded value is after the type; documentation only, and the wording is yours to decide"
 ```
 
 ## How to fix

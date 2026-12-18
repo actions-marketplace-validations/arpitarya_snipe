@@ -19,7 +19,10 @@ A JSX `<object>` element has content (fallback text).
 match:
   kind: jsx_self_closing_element
   has: { field: name, regex: '^object$' }
-message: "Give the `<object>` fallback text for assistive technology"
+message:
+  what: "This self-closing `<object>` has no fallback content (line $$LINE)"
+  why: "Screen readers announce an object's fallback content; with none, the element is skipped or announced as unlabelled, so users of assistive technology cannot tell what it embeds"
+  after_fix: "Writing a short description of the embedded content between `<object>` and `</object>` gives screen readers something to read; the visible rendering is unchanged"
 ```
 
 ## How to fix

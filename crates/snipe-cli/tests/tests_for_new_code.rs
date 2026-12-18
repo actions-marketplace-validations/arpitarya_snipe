@@ -107,7 +107,7 @@ fn only_new_and_edited_functions_no_test_reaches_are_reported() {
     assert_eq!(v["new_code"]["coverage"], "coverage: none; not evaluated");
     // The message names the function and where a test goes.
     let text = String::from_utf8(run(&d, &["check", "--no-cache", "--as-of", DAY, "--changed-since", "main"]).stdout).unwrap();
-    assert!(text.contains("`computeTax` is new and no test reaches it (add one in `orders.test.ts`, or exempt it in `.snipeignore`)"), "{text}");
+    assert!(text.contains("`computeTax` is new — no test reaches it, so a change to it can break the program without a test failing. Fixing: Adding a test in `orders.test.ts` covers it"), "{text}");
     assert!(text.contains("new code: 3 new, 1 edited functions since"), "{text}");
 }
 
@@ -203,7 +203,8 @@ fn coverage_per_function_from_an_lcov_report() {
     let v = check(&d, &["--changed-since", "main", "--coverage", report.to_str().unwrap()]);
     let cov: Vec<&Value> = v["diagnostics"].as_array().unwrap().iter().filter(|x| x["rule"] == "graph/function-coverage").collect();
     assert_eq!(cov.len(), 1, "{v:#}");
-    assert_eq!(cov[0]["message"], "`computeTax` is 50% covered (1 of 2 lines; min 60)");
+    assert_eq!(cov[0]["what"], "`computeTax` is 50% covered (1 of 2 lines)");
+    assert!(cov[0]["message"].as_str().unwrap().starts_with("`computeTax` is 50% covered (1 of 2 lines) — the minimum is 60%"), "{:#}", cov[0]);
     assert_eq!(cov[0]["data"]["covered"], 1);
     assert_eq!(cov[0]["data"]["lines"], 2);
     assert_eq!(cov[0]["data"]["pct"], 50);
@@ -219,7 +220,7 @@ fn coverage_per_function_from_an_lcov_report() {
     let v = check(&d, &["--changed-since", "main"]);
     let cov: Vec<&Value> = v["diagnostics"].as_array().unwrap().iter().filter(|x| x["rule"] == "graph/function-coverage").collect();
     assert_eq!(cov.len(), 1, "{v:#}");
-    assert!(cov[0]["message"].as_str().unwrap().starts_with("new and edited code is 80% covered (4 of 5 lines; min 90"), "{v:#}");
+    assert!(cov[0]["message"].as_str().unwrap().starts_with("New and edited code is 80% covered (4 of 5 lines) — the minimum is 90%"), "{v:#}");
 }
 
 #[test]

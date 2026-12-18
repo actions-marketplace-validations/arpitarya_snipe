@@ -37,7 +37,10 @@ match:
               kind: class_definition
               not:
                 has: {field: superclasses, regex: \btype\b}
-message: Name the first parameter `self`
+message:
+  what: "`$P` is the first parameter of a plain method"
+  why: "Python passes the instance as the first parameter, and any other name than `self` hides that from readers and from tools that expect it"
+  after_fix: "The parameter and its uses in the method are renamed to `self`; behaviour is unchanged unless a nested scope already uses the name `self`"
 fix:
 - rename-symbol-local: {target: $P, to: self}
 ```

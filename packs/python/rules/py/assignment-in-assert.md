@@ -29,7 +29,10 @@ match:
               - inside: { kind: assert_statement, pattern: $A }
               - inside: { kind: comparison_operator, nthChild: 1, inside: { kind: assert_statement, pattern: $A } }
     - regex: ''
-message: "This name is unbound when asserts are stripped (`python -O`)"
+message:
+  what: "The walrus `$$MATCH` binds a name inside an `assert`"
+  why: "Asserts are stripped under `python -O`, so the name is never bound in optimised runs and any later use raises `NameError`"
+  after_fix: "The name is bound on its own line before the assert and the assert uses it, so it exists under `-O` too; the right-hand side now also runs with asserts stripped, so any side effect in it happens there"
 fix:
   - insert-before: { target: $A, text: "$N = $V", line: true }
   - replace: { target: $PAR, with: "$N" }

@@ -39,7 +39,10 @@ match:
             - pattern: "$Z || false"
         - matches: cond
         - pattern: $W3
-message: "This boolean literal changes nothing"
+message:
+  what: "`$$MATCH` has a boolean literal that decides nothing"
+  why: "A `true &&` or `false ||` leaves the other operand as the value, and the other forms make the literal the whole value, so the literal makes the reader check whether it does anything when it does not"
+  after_fix: "The expression becomes the other operand, or the literal when the literal decides the whole value; it evaluates to the same value"
 fix:
   - replace: { target: $W1, with: "$X" }
   - replace: { target: $W2, with: "$L" }

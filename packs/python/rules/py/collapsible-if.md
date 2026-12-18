@@ -22,8 +22,11 @@ match:
     field: consequence
     regex: '^if\s'
     not: {has: {nthChild: 2}}
-    has: {kind: if_statement, not: {has: {any: [{kind: else_clause}, {kind: elif_clause}]}}}
-message: "Merge the nested `if` into one condition with `and`"
+    has: {kind: if_statement, has: {field: condition, pattern: $C}, not: {has: {any: [{kind: else_clause}, {kind: elif_clause}]}}}
+message:
+  what: "An `if` whose whole body is another `if $C:`"
+  why: "Two nested tests with nothing between them are one condition, but the nesting costs a level of indentation and hides that they must both hold"
+  after_fix: "You join the two conditions with `and` (parenthesize any that contain `or`) and dedent the inner body; the same cases run the body"
 ```
 
 ## How to fix

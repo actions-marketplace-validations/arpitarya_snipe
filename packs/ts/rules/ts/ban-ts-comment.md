@@ -22,7 +22,10 @@ match:
   any:
     - regex: ^(//|/\*)\s*@ts-(ignore|nocheck)\b
     - regex: ^(//|/\*)\s*@ts-expect-error\s*(\*/)?$
-message: "Don't silence the compiler with `@ts-ignore` or `@ts-nocheck`; use `@ts-expect-error: <why>`"
+message:
+  what: "`$$MATCH` switches off type-checking or gives no reason"
+  why: "`@ts-ignore` and `@ts-nocheck` hide an error for good, even after the code they excused changes, while a bare `@ts-expect-error` leaves the next reader guessing what was expected"
+  after_fix: "Fixing the type error removes the comment; otherwise `// @ts-expect-error: <why>` keeps the exception, fails once the error is gone, and records the reason you write"
 ```
 
 ## How to fix

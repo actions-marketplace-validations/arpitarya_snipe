@@ -109,7 +109,10 @@ match:
   kind: call_expression
   has: { field: function, regex: '^vi\.fn$' }
   not: { has: { field: type_arguments, kind: type_arguments } }
-message: "Give `vi.fn` a type parameter"
+message:
+  what: "`vi.fn` is created without a type parameter (line $$LINE)"
+  why: "An untyped mock accepts any call and returns `any`, so a test can drift from the real function's signature and still compile"
+  after_fix: "You write the mocked function's type, such as `vi.fn<(id: string) => User>()`; calls and return values of the mock are then type-checked and a wrong test fails to compile"
 ```
 
 ## How to fix

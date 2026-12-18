@@ -24,7 +24,10 @@ match:
       field: value
       pattern: $V
       kind: 'false'
-message: Certificate checks are off; anyone on the network can impersonate the server
+message:
+  what: "`$$MATCH` turns off TLS certificate verification"
+  why: "With verification off any certificate is accepted, so the connection is not authenticated and anyone on the network can impersonate the server and read or change the traffic"
+  after_fix: "Removing the option brings back the default check, so the connection is refused unless the certificate is trusted; anything that relied on a self-signed or untrusted certificate stops connecting, and the real fix is a trusted CA set up outside this code"
 fix:
 - remove
 ```

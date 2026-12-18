@@ -19,8 +19,12 @@ An `if … else if` chain ends with a final `else`.
 match:
   kind: if_statement
   inside: { kind: else_clause }
+  has: { field: condition, pattern: $C }
   not: { has: { field: alternative, regex: "." } }
-message: "End the `else if` chain with an `else`, even if it only throws or comments why nothing happens"
+message:
+  what: "This `else if $C` chain ends without an `else`"
+  why: "When no branch matches, the code silently does nothing, so a reader cannot tell whether the remaining case was considered or forgotten, and a case added later goes unhandled"
+  after_fix: "You write the final `else`: handle the case, throw, or add a comment saying why nothing happens; behaviour changes only if you put code in it"
 ```
 
 ## How to fix

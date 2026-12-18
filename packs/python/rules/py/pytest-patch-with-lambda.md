@@ -24,7 +24,10 @@ match:
     inside:
       kind: call
       has: {field: function, regex: '^(mocker|class_mocker|module_mocker|session_mocker|package_mocker|mock|unittest\.mock)\.patch(\.object)?$|^patch(\.object)?$'}
-message: "Write `return_value=$V`"
+message:
+  what: "`$L` patches the target with a lambda that only returns `$V`"
+  why: "A patch made from a lambda cannot be inspected: it records no calls, and `return_value=` says plainly what the patch does"
+  after_fix: "`return_value=$V` makes the patch a `MagicMock` that records calls; the lambda took no parameters, so a call with arguments used to fail with a `TypeError` and now returns `$V`"
 fix:
   - replace: {target: $L, with: "return_value=$V"}
 ```

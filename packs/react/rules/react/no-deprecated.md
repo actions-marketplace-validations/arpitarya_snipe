@@ -26,7 +26,10 @@ match:
     - pattern: ReactDOM.hydrate($$$A)
     - pattern: ReactDOM.unmountComponentAtNode($$$A)
     - pattern: ReactDOMServer.renderToNodeStream($$$A)
-message: "This React API is deprecated and is removed in a later version"
+message:
+  what: "This code uses a React API that is deprecated (line $$LINE)"
+  why: "Deprecated APIs are removed in later React versions, so the code breaks on upgrade, and the legacy `componentWill…` lifecycles also misbehave under concurrent rendering"
+  after_fix: "A legacy lifecycle is renamed to its `UNSAFE_` name, same behaviour, but confirm React is 16.3 or later and nothing calls the method by name; for the other APIs you move to `createRoot`, `hydrateRoot` or a modern replacement by hand"
 fix:
   - replace: {target: $M, with: 'UNSAFE_$M'}
 ```

@@ -133,6 +133,10 @@ The decider asked that rules can be written manually or by an AI agent with a sk
 - **2026-11-15 (W-183):** a fence takes `python=<version>`, the Python target of the example (the tester has no `pyproject.toml`).
 - **2026-11-08 (W-172):** `snipe test` reads a rule's cases on demand; results are unchanged.
 
+- **Built 2026-12-16.** `snipe test` fails an empty or unfilled part, a `why` equal to the title or `what`, and a `what` that is the same for `Don't` examples that differ ([L12](0014_LAW-12-every-message-explains-itself.md) decision 6); it warns (not yet fails, W-202) on a finding outside the lines its `Do` changes ([L13](0015_LAW-13-flag-the-smallest-span.md) decision 8). (W-200 closed, W-202 built, 2026-12-16)
+
+- **Built 2026-12-18.** The `snipe test` unit tests' rules and the `port-rule` fixtures carry the three parts of [L12](0014_LAW-12-every-message-explains-itself.md). (W-201, 2026-12-18)
+
 ### Alternatives considered
 
 - **Let the agent judge its own rule:** rejected by [L5](0007_LAW-5-no-model-in-the-engine.md).

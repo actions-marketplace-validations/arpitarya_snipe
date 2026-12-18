@@ -5,6 +5,7 @@ languages: [javascript, jsx, typescript, tsx]
 fix: manual
 fix_reason: "every importer of the barrel must import from the real module"
 fix_exception: restructure
+file_wide: true
 stability: preview
 ported_from: [eslint-plugin-unicorn/no-barrel-files, biome/performance/noBarrelFile]
 since: 0.5.0
@@ -20,7 +21,10 @@ match:
   kind: program
   has: { kind: export_statement, has: { field: source, regex: "." } }
   not: { has: { not: { any: [{ kind: comment }, { kind: export_statement, has: { field: source, regex: "." } }] } } }
-message: "This file only re-exports; import from the modules themselves"
+message:
+  what: "This file consists only of re-exports and holds no code of its own (line $$LINE)"
+  why: "Importing anything from a barrel loads every module behind it, which slows start-up, bundling and test runs, and makes circular imports easier to create"
+  after_fix: "Each importer imports from the real module and the barrel can be deleted; you have to update every file that imports from it, and the loaded code shrinks to what each importer uses"
 ```
 
 ## How to fix

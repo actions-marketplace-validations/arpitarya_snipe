@@ -26,7 +26,10 @@ match:
         any:
           - has: {nthChild: 2, not: {kind: comment}}
           - has: {nthChild: 1, any: [{kind: if_statement}, {kind: for_statement}, {kind: while_statement}, {kind: with_statement}, {kind: try_statement}]}
-message: "Keep only the statement that should raise inside `pytest.raises`"
+message:
+  what: "This `pytest.raises` block holds more than one statement, or a compound statement (line $$LINE)"
+  why: "An earlier statement that raises the same exception makes the test pass without ever reaching the line it is about"
+  after_fix: "Move the setup statements above the `with` so only the call that should raise is inside; the test then passes only when that call raises, and one that passed on a setup error will now fail"
 ```
 
 ## How to fix

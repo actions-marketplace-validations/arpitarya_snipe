@@ -18,7 +18,10 @@ match:
   pattern: $X == $A or $X == $B or $X == $C
 constraints:
   X: {kind: identifier}
-message: "Write `$X in ($A, $B, $C)`"
+message:
+  what: "`$X` is compared with `==` to `$A`, `$B` and `$C` one by one"
+  why: "One membership test lists the accepted values in one place, where three comparisons repeat `$X` and let one be mistyped for another name unnoticed"
+  after_fix: "`$X in ($A, $B, $C)` gives the same result and evaluates `$X` once"
 fix: "$X in ($A, $B, $C)"
 ```
 

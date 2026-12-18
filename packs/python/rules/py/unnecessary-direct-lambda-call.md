@@ -17,8 +17,11 @@ A lambda is not called as soon as it is written: `(lambda x: x * 2)(3)` is `3 * 
 ```snipe
 match:
   kind: call
-  has: {field: function, kind: parenthesized_expression, has: {kind: lambda}}
-message: "Write the lambda's body directly"
+  has: {field: function, pattern: $L, kind: parenthesized_expression, has: {kind: lambda}}
+message:
+  what: "The lambda `$L` is called where it is written"
+  why: "The lambda only renames its arguments for one expression, so it adds a function layer that the plain expression says directly"
+  after_fix: "Replace the call with the lambda's body, each parameter replaced by its argument; check precedence, since the substituted body may need parentheses, and the result is the same value"
 ```
 
 ## How to fix

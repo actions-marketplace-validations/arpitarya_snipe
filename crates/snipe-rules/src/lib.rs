@@ -19,6 +19,7 @@ pub use fix_ladder::{FixStats, fix_stats_text};
 pub use engine_rules::{ENGINE_RULES, EngineRule, TEST_RULES, TESTS_PRESET, engine_fix_exception, engine_rule};
 pub use pack::{ExtendsSpec, FIRST_PARTY_NAMESPACES, FIRST_PARTY_PACKS, FIRST_PARTY_PROVIDERS, read_manifest, FirstPartyPack, PackManifest, Preset, RulePack, first_party, first_party_npm, first_party_pypi, load_pack, keep_packs_from_first_load, load_pack_cached, load_pack_from, load_rules_dir, namespace_pack};
 pub use rule::{
+    Message, PLAIN_MESSAGES_ALLOWED,
     Block, BlockKind, Case, Example, ExampleKind, FindingTarget, FixTarget, Json, KNOWN_SKILLS, OnDemand, LanguageExamples, OptionSpec, RESERVED_NAMESPACES,
     OWASP_TOP_10_2025, RuleFile, SECURITY_NAMESPACES, Scope, Security, SecuritySeverity, Snippet, Stability, parse_cases, parse_rule,
 };
@@ -28,30 +29,41 @@ pub use search::{PackEnv, PackSearch, Place, python_places};
 use std::fmt;
 use std::path::PathBuf;
 
-/// A rule, pack or preset that cannot be loaded: exit 2.
+/// A rule, pack or preset that cannot be loaded: exit 2. In three parts
+/// (SR-LAW-12 decision 9): what is off, the actual issue, and what happens
+/// once it is fixed. There is no constructor with fewer.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LoadError {
     pub file: Option<PathBuf>,
     pub line: Option<usize>,
+    /// What is off (the `what` part).
     pub message: String,
+    pub why: String,
+    pub after_fix: String,
 }
 
 impl LoadError {
-    pub fn new(file: Option<PathBuf>, message: impl Into<String>) -> Self {
-        LoadError { file, line: None, message: message.into() }
+    pub fn new(file: Option<PathBuf>, what: impl Into<String>, why: impl Into<String>, after_fix: impl Into<String>) -> Self {
+        LoadError { file, line: None, message: what.into(), why: why.into(), after_fix: after_fix.into() }
     }
 
-    pub fn at(file: &std::path::Path, line: usize, message: impl Into<String>) -> Self {
-        LoadError { file: Some(file.to_owned()), line: Some(line), message: message.into() }
+    pub fn at(file: &std::path::Path, line: usize, what: impl Into<String>, why: impl Into<String>, after_fix: impl Into<String>) -> Self {
+        LoadError { file: Some(file.to_owned()), line: Some(line), message: what.into(), why: why.into(), after_fix: after_fix.into() }
+    }
+
+    /// The three parts (SR-LAW-12 decision 5).
+    pub fn parts(&self) -> snipe_core::MessageParts {
+        snipe_core::MessageParts::new(&self.message, &self.why, &self.after_fix)
     }
 }
 
 impl fmt::Display for LoadError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let joined = self.parts().joined();
         match (&self.file, self.line) {
-            (Some(file), Some(line)) => write!(f, "{}:{line}: {}", snipe_core::normalize_path(file), self.message),
-            (Some(file), None) => write!(f, "{}: {}", snipe_core::normalize_path(file), self.message),
-            _ => f.write_str(&self.message),
+            (Some(file), Some(line)) => write!(f, "{}:{line}: {joined}", snipe_core::normalize_path(file)),
+            (Some(file), None) => write!(f, "{}: {joined}", snipe_core::normalize_path(file)),
+            _ => f.write_str(&joined),
         }
     }
 }

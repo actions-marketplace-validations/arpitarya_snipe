@@ -18,7 +18,10 @@ match:
   pattern: isinstance($X, $A) or isinstance($X, $B)
 constraints:
   X: {kind: identifier}
-message: "Merge into `isinstance($X, ($A, $B))`"
+message:
+  what: "`$X` is tested by two `isinstance` calls with `$A` and `$B`"
+  why: "Two calls joined by `or` ask one question about `$X` twice, and the accepted types are split across the condition"
+  after_fix: "`isinstance($X, ($A, $B))` is the same test in one call; `$X` is a plain name, so evaluating it once gives the same result"
 fix: "isinstance($X, ($A, $B))"
 ```
 

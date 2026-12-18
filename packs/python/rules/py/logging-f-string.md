@@ -19,8 +19,11 @@ match:
   kind: string
   regex: '^[rR]?[fF]'
   has: {kind: interpolation}
-  inside: {kind: argument_list, inside: {kind: call, has: {field: function, regex: '^(logging|logger|log|LOGGER|LOG|_logger|_log|self\.logger|self\.log)\.(debug|info|warning|warn|error|exception|critical)$'}}}
-message: "Use `%s` placeholders and pass the values as arguments"
+  inside: {kind: argument_list, inside: {kind: call, has: {field: function, pattern: $LOG, regex: '^(logging|logger|log|LOGGER|LOG|_logger|_log|self\.logger|self\.log)\.(debug|info|warning|warn|error|exception|critical)$'}}}
+message:
+  what: "The message passed to `$LOG` is an f-string"
+  why: "An f-string is formatted on every call even when the level drops the message, and the message template that log tools group by is lost because each value is baked in"
+  after_fix: "Replace each `{value}` with `%s` and pass the values as arguments; the message text stays the same, formatting becomes lazy, and the string must be rewritten by hand"
 ```
 
 ## How to fix

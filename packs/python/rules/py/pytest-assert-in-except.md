@@ -22,7 +22,10 @@ match:
     kind: except_clause
     stopBy: {any: [{kind: function_definition}, {kind: lambda}]}
     has: {kind: as_pattern, has: {kind: as_pattern_target, has: {kind: identifier, pattern: $N}}}
-message: "Use `pytest.raises` and assert on the exception after it"
+message:
+  what: "`assert` on the caught exception `$N` sits inside the `except` block that catches it"
+  why: "If the code under test raises nothing, the `except` block never runs, so the assert is never evaluated and the test passes without checking anything"
+  after_fix: "`with pytest.raises(...) as excinfo:` fails the test when nothing is raised, and the assert moves after the block onto `excinfo.value`; a test that passed by accident may now fail"
 ```
 
 ## How to fix

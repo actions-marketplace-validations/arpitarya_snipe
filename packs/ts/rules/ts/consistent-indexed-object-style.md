@@ -24,7 +24,10 @@ match:
         has: {pattern: $V, regex: .}
   not:
     has: {nthChild: 2, regex: '[\s\S]'}
-message: Use `Record<$KT, $V>` instead of an index signature
+message:
+  what: "An object type made only of an index signature keyed `$KT`"
+  why: "`Record<K, V>` says the same thing in a form readers recognise at once, while the signature syntax has to be read to see it is a plain map"
+  after_fix: "It becomes `Record<$KT, $V>`, the same type; only the spelling changes"
 fix: Record<$KT, $V>
 ```
 

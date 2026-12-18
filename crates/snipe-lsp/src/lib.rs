@@ -760,6 +760,37 @@ impl<'c> Server<'c> {
                     }
                     continue;
                 }
+                // The formatter reports one finding per region (SR-LAW-13
+                // decision 6): Format this region, which touches only that
+                // region, and Format file, which formats every region. A
+                // region that cannot be formatted alone offers only the file.
+                if d.rule == snipe_engine::UNFORMATTED_RULE {
+                    let alone = d.note.as_deref() != Some("format-region-unavailable");
+                    if alone {
+                        out.push(CodeActionOrCommand::CodeAction(CodeAction {
+                            title: "Format this region".into(),
+                            kind: Some(CodeActionKind::QUICKFIX),
+                            diagnostics: diagnostics.clone(),
+                            edit: Some(workspace_edit(&doc.uri, lsp_edits(&d.edits))),
+                            is_preferred: Some(true),
+                            ..Default::default()
+                        }));
+                    }
+                    let every: Vec<&Diagnostic> = doc.diagnostics.iter().filter(own).filter(|x| x.rule == snipe_engine::UNFORMATTED_RULE).collect();
+                    let whole: Vec<snipe_core::TextEdit> = match every.iter().find(|x| x.note.as_deref() == Some("format-region-unavailable")) {
+                        Some(x) => x.edits.clone(),
+                        None => every.iter().flat_map(|x| x.edits.iter().cloned()).collect(),
+                    };
+                    out.push(CodeActionOrCommand::CodeAction(CodeAction {
+                        title: "Format file".into(),
+                        kind: Some(CodeActionKind::QUICKFIX),
+                        diagnostics,
+                        edit: Some(workspace_edit(&doc.uri, lsp_edits(&whole))),
+                        is_preferred: Some(!alone),
+                        ..Default::default()
+                    }));
+                    continue;
+                }
                 let unsafe_note = if d.fix == FixClass::Suggest { " (suggested; check the result)" } else { "" };
                 out.push(CodeActionOrCommand::CodeAction(CodeAction {
                     title: format!("Fix {}{unsafe_note}", d.rule),
@@ -1097,7 +1128,7 @@ fn config_problems(path: &Path, text: &str) -> Vec<config::Problem> {
     let Some(dir) = path.parent() else { return vec![] };
     let here = |file: Option<&Path>| file.is_none_or(|f| f == path);
     let from_config = |e: &snipe_config::ConfigError| {
-        if here(e.file.as_deref()) { config::problem(text, &e.message, None, true) } else { config::problem(text, &e.to_string(), None, true) }
+        if here(e.file.as_deref()) { config::problem_shown(text, &e.message, &e.parts().lines(), None, true) } else { config::problem(text, &e.to_string(), None, true) }
     };
     let config = match snipe_config::find_config_with(dir, path, text) {
         Ok(c) => c,
@@ -1112,9 +1143,9 @@ fn config_problems(path: &Path, text: &str) -> Vec<config::Problem> {
         Err(snipe_engine::EngineError::Config(e)) => vec![from_config(&e)],
         Err(snipe_engine::EngineError::Load(list)) => list
             .iter()
-            .map(|e| if here(e.file.as_deref()) { config::problem(text, &e.message, e.line, true) } else { config::problem(text, &e.to_string(), None, true) })
+            .map(|e| if here(e.file.as_deref()) { config::problem_shown(text, &e.message, &e.parts().lines(), e.line, true) } else { config::problem(text, &e.to_string(), None, true) })
             .collect(),
-        Err(snipe_engine::EngineError::Usage(m)) => vec![config::problem(text, &m, None, true)],
+        Err(snipe_engine::EngineError::Usage(m)) => vec![config::problem_shown(text, &m.what, &m.lines(), None, true)],
     }
 }
 
@@ -1188,7 +1219,10 @@ fn lsp_diagnostic(d: &Diagnostic, range: Range) -> lsp_types::Diagnostic {
         }),
         code: Some(NumberOrString::String(d.rule.clone())),
         source: Some("snipe".into()),
-        message: d.message.clone(),
+        // Three lines for a three-part message (SR-LAW-12 decision 5): the
+        // editor shows them as they are, and the hover card adds only
+        // what is not in them.
+        message: d.parts().map(|p| p.lines()).unwrap_or_else(|| d.message.clone()),
         // The one `data` shape (W-137, SR-EDITOR decision 8); `to_lsp` adds
         // what only the project knows: the baseline and the as-of date.
         data: Some(card::data(&card::Facts { diagnostic: d, rel: &d.file, baseline: false, as_of: None, rule: None })),

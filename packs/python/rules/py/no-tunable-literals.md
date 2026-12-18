@@ -18,17 +18,20 @@ match:
   any:
     - all:
         - kind: keyword_argument
-        - has: { field: name, regex: '(?i)(^|_)(timeouts?|retries|retry|attempts|limit|threshold|interval|delay|ttl|backoff|deadline|max|min|maximum|minimum)(_|$)' }
+        - has: { field: name, pattern: $NAME, regex: '(?i)(^|_)(timeouts?|retries|retry|attempts|limit|threshold|interval|delay|ttl|backoff|deadline|max|min|maximum|minimum)(_|$)' }
         - has: { field: value, any: [{ kind: integer }, { kind: float }], not: { regex: '^(0|1|0\.0|1\.0)$' } }
     - all:
         - any: [{ kind: default_parameter }, { kind: typed_default_parameter }]
-        - has: { field: name, regex: '(?i)(^|_)(timeouts?|retries|retry|attempts|limit|threshold|interval|delay|ttl|backoff|deadline|max|min|maximum|minimum)(_|$)' }
+        - has: { field: name, pattern: $NAME, regex: '(?i)(^|_)(timeouts?|retries|retry|attempts|limit|threshold|interval|delay|ttl|backoff|deadline|max|min|maximum|minimum)(_|$)' }
         - has: { field: value, any: [{ kind: integer }, { kind: float }], not: { regex: '^(0|1|0\.0|1\.0)$' } }
     - all:
         - kind: assignment
-        - has: { field: left, kind: identifier, regex: '(?i)(^|_)(timeouts?|retries|retry|attempts|limit|threshold|interval|delay|ttl|backoff|deadline|max|min|maximum|minimum)(_|$)', not: { regex: '^[A-Z0-9_]+$' } }
+        - has: { field: left, kind: identifier, pattern: $NAME, regex: '(?i)(^|_)(timeouts?|retries|retry|attempts|limit|threshold|interval|delay|ttl|backoff|deadline|max|min|maximum|minimum)(_|$)', not: { regex: '^[A-Z0-9_]+$' } }
         - has: { field: right, any: [{ kind: integer }, { kind: float }], not: { regex: '^(0|1|0\.0|1\.0)$' } }
-message: "This tunable value is hard-coded; read it from configuration"
+message:
+  what: "`$NAME` is set to a number written into the code"
+  why: "A tunable value buried in code cannot be changed per environment without a release, and the same number drifts apart when it is written in several places"
+  after_fix: "You pick or add a configuration key and read the value from it where it is used, or name a fixed protocol value as a module-level constant; the setting is then changed without editing code"
 ```
 
 ## How to fix

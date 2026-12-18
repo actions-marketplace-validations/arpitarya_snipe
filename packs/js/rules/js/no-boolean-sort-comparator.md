@@ -23,7 +23,10 @@ match:
         - all: [{ pattern: $ASC }, { any: [{ pattern: "($A, $B) => $A > $B" }, { pattern: "($A, $B) => $A >= $B" }] }]
         - all: [{ pattern: $DESC }, { any: [{ pattern: "($A, $B) => $A < $B" }, { pattern: "($A, $B) => $A <= $B" }] }]
         - { kind: arrow_function }
-message: "A comparator must return a negative, zero or positive number, not a boolean"
+message:
+  what: "The comparator `$$MATCH` returns a boolean, not a number"
+  why: "A boolean turns into 1 or 0 and is never negative, so the comparator never says that an element goes first and the resulting order is wrong or differs between engines"
+  after_fix: "A numeric difference (`a - b`) or `localeCompare` returns a negative, zero or positive number; you pick by what is sorted, and the array comes out in the intended order instead of an arbitrary one"
 fix:
   choices:
     - label: numeric difference

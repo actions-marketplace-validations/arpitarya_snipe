@@ -44,7 +44,10 @@ match:
 constraints:
   O: { matches: simple }
   K: { matches: key }
-message: "Test with `Object.hasOwn($O, $K)`; this also finds inherited properties"
+message:
+  what: "`$K` is tested as a key of `$O` by reading `$O[$K]` or with `in`, which also finds inherited keys"
+  why: "The check also passes for inherited properties such as `constructor` and `__proto__`, so a key from input can pass it, and the read form fails for keys whose value is falsy"
+  after_fix: "`Object.hasOwn($O, $K)` asks only about own keys and ignores the value; it gives a different answer if an inherited key or a falsy value was relied on, so review each one"
 fix: "Object.hasOwn($O, $K)"
 ```
 

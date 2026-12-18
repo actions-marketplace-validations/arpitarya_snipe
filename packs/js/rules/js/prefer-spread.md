@@ -19,7 +19,10 @@ match:
     - pattern: $F.apply(undefined, $ARGS)
 constraints:
   F: { kind: identifier }
-message: "Use spread: `$F(...$ARGS)`"
+message:
+  what: "`$F.apply` passes an argument list with a `null` or `undefined` receiver"
+  why: "The receiver is meaningless here, and `.apply` is a longer way to say what the spread says, so the reader has to work out that the first argument is ignored"
+  after_fix: "`$F(...$ARGS)` makes the same call with the same arguments; behaviour is unchanged"
 fix: "$F(...$ARGS)"
 ```
 

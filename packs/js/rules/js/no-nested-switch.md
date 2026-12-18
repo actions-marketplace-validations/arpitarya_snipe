@@ -18,8 +18,12 @@ A `switch` is not nested in another `switch`.
 
 match:
   kind: switch_statement
+  has: { field: value, pattern: $D }
   inside: { stopBy: end, kind: switch_statement }
-message: "Move the inner `switch` into a function"
+message:
+  what: "The inner `switch $D` sits inside another `switch`"
+  why: "Nested `switch` statements are hard to read, and a `break` or `case` is easily taken to belong to the wrong one, so control flow ends up different from what was meant"
+  after_fix: "Move the inner `switch` into a named function and call it from the case; you choose the name and what it receives, and behaviour stays the same"
 ```
 
 ## How to fix

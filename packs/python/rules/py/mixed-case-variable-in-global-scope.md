@@ -21,7 +21,10 @@ match:
   any:
     - inside: {kind: assignment, field: left, inside: {kind: expression_statement, inside: {kind: module}}}
     - inside: {kind: augmented_assignment, field: left, inside: {kind: expression_statement, inside: {kind: module}}}
-message: "Name the module variable in lowercase with underscores, or in capitals for a constant"
+message:
+  what: "Module variable `$$MATCH` is written in mixedCase"
+  why: "PEP 8 names module variables in lowercase and constants in capitals; mixedCase is neither, so it hides whether the value is a constant"
+  after_fix: "You rename it in snake_case, or in capitals for a constant, and update every module that imports it; a missed import fails with ImportError or AttributeError"
 ```
 
 ## How to fix

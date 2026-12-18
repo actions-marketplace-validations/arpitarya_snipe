@@ -31,7 +31,10 @@ match:
       - inside:
           stopBy: { kind: finally_clause }
           any: [{ kind: for_statement }, { kind: for_in_statement }, { kind: while_statement }, { kind: do_statement }, { kind: switch_statement }]
-message: "Control flow in `finally` overrides the try block's return or exception"
+message:
+  what: "`$$MATCH` in a `finally` block overrides the `try` or `catch` outcome"
+  why: "Control flow in `finally` silently replaces whatever the `try` or `catch` block returned or threw, so an error can vanish and a returned value be lost"
+  after_fix: "The statement is removed, so the `try` or `catch` result goes through; a value it carried is dropped, so move it into the `try` or `catch` first if the function needs it"
 fix:
   - remove
 ```

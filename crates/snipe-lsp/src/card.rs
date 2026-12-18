@@ -424,8 +424,13 @@ pub fn card(d: &Diagnostic, data: &Value, rule: Option<&RuleFile>, language: Opt
         ("code" | "security" | "focused" | "complexity", Some(r)) if !r.why.is_empty() => sentence(&r.why).to_owned(),
         _ => d.message.clone(),
     };
-    out.push_str(&why);
-    out.push_str("\n\n");
+    // A three-part message is already the diagnostic's own text, on three
+    // lines (SR-LAW-12 decision 5): the card adds the badges, the diff and
+    // the actions, and never says it again.
+    if d.parts().is_none() {
+        out.push_str(&why);
+        out.push_str("\n\n");
+    }
     // The example.
     let mut rows: Vec<(&str, String)> = Vec::new();
     for (key, label) in [("safe", "Safe version"), ("latest", "Latest"), ("ticket", "Ticket"), ("due", "Due"), ("owner", "Owner")] {

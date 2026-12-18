@@ -19,7 +19,10 @@ A default import (`import x from "./m"`, or `import { default as x } from "./m"`
 graph:
   import:
     default_name: differs
-message: "`$SOURCE` has a default export `$NAME`; it is imported as `$LOCAL`"
+message:
+  what: "The default export `$NAME` of `$SOURCE` is imported here as `$LOCAL`"
+  why: "Each importer calls the same value by a different name, so searches and reviews miss some of its uses and readers cannot tell it is one thing"
+  after_fix: "You rename the binding to `$NAME` and every use of it in this file, or rename the export at its source; a name already used in this file may clash"
 ```
 
 ## How to fix

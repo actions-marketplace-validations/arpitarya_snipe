@@ -16,7 +16,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: 'os.symlink($P, $Q)'
-message: "Use pathlib: `Path.symlink_to`"
+message:
+  what: "`os.symlink($P, $Q)` creates the link `$Q` pointing at `$P` through the `os` string API"
+  why: "Path work split between `os` and `pathlib` is harder to read, and the argument order, target first, is easy to get backwards"
+  after_fix: "`pathlib.Path($Q).symlink_to($P)` creates the same link; the receiver is the new link and the argument is its target, so check the two are the right way round, and import `pathlib`"
 fix: 'pathlib.Path($Q).symlink_to($P)'
 ```
 

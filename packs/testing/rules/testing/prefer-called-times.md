@@ -109,7 +109,10 @@ match:
   all:
     - has: { field: function, has: { field: property, regex: '^toHaveBeenCalledOnce$', pattern: $M } }
     - has: { field: arguments, regex: '^\(\)$', pattern: $A }
-message: "Use `toHaveBeenCalledTimes(1)`"
+message:
+  what: "`$M$A` is a special matcher for a count of one"
+  why: "Using one matcher for every count keeps the assertions uniform, while a separate one for one call makes counts read two ways"
+  after_fix: "It becomes `toHaveBeenCalledTimes(1)`; it passes and fails on exactly the same calls"
 fix:
   - replace: { target: $M, with: toHaveBeenCalledTimes }
   - replace: { target: $A, with: '(1)' }

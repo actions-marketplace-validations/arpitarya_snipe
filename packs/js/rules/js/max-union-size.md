@@ -22,7 +22,10 @@ match:
     any:
       - inside: { kind: union_type }
       - inside: { kind: type_alias_declaration, field: value }
-message: "Give this union a name with a type alias"
+message:
+  what: "The inline union `$$MATCH` has more than three members and no alias name"
+  why: "A long union written in place is hard to read, and repeated at each use it is easy to let drift from the others"
+  after_fix: "You declare `type <Name> = …` with the union and use the name here; type checking is unchanged, and the name you choose is yours"
 ```
 
 ## How to fix

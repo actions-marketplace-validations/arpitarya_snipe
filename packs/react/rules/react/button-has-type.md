@@ -31,7 +31,10 @@ match:
                     - { kind: string, pattern: $V }
                     - { kind: jsx_expression, has: { kind: string, pattern: $V } }
                   not: { regex: '^=?\{?\s*["''](button|submit|reset)["'']\s*\}?$' }
-message: "Give this `<button>` a valid `type` (`button`, `submit` or `reset`)"
+message:
+  what: "This `<button>` has no `type`, or one that is not `button`, `submit` or `reset` (line $$LINE)"
+  why: "A button's default type is `submit`, so a button meant only for a click handler submits the form around it, and a misspelt `type` is dropped by the browser and falls back to the same default"
+  after_fix: "Adds `type=\"button\"`, or replaces the bad value with `\"button\"`, so the button no longer submits its form; that is usually the intent, but code that relied on the submit needs `type=\"submit\"`"
 fix:
   - insert-after: { target: $N, text: ' type="button"' }
   - replace: { target: $V, with: '"button"' }

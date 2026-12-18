@@ -22,7 +22,10 @@ match:
   has: { field: arguments, all: [{ has: { nthChild: 1, kind: string, regex: '^.[0-9a-fA-F]+.$' } }, { has: { nthChild: 2, kind: number, regex: '^(2|8|16)$' } }] }
 transform:
   D: { substring: { source: $S, startChar: 1, endChar: -1 } }
-message: "Write the number as a binary, octal or hexadecimal literal"
+message:
+  what: "`$$MATCH` parses a constant string in base `$R` when the program runs"
+  why: "The string and radix are fixed in the source, so the call does work at run time that a literal does at parse time, and it hides the number behind a string and a radix"
+  after_fix: "A `0b`, `0o` or `0x` literal with the same digits replaces the call; the value is the same and nothing else changes"
 fix: "$R|map(2:0b, 8:0o, 16:0x)$D"
 ```
 

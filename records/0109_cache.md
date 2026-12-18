@@ -85,6 +85,8 @@ The decider made performance a law (L8) and asked for a caching record. Caches w
 - **2026-11-08 (W-172):** the cache keys a pack by its stamp hash (W-172's pack identity); entries are unchanged.
 - **2026-11-10 (CI-mcp-p95):** `mcp`, `lsp` and the daemon keep a loaded pack from its first load, not its second (decision 8).
 
+- **Built 2026-12-16.** The cache header moved to version 3 so a cached diagnostic keeps its `what`, `why` and `after_fix` ([L12](0014_LAW-12-every-message-explains-itself.md)); an older cache is rebuilt. (W-200, closed 2026-12-16)
+
 ### Alternatives considered
 
 - **Timestamps (mtime) as keys:** rejected. Not reproducible across machines and checkouts, and wrong after `git checkout`.

@@ -26,7 +26,10 @@ match:
         all:
           - has: { kind: at_keyword, regex: '^@layer$' }
           - has: { kind: keyword_query, pattern: $N }
-message: "`@layer $N` is nested in a layer of the same name"
+message:
+  what: "`@layer $N` is nested inside another `@layer $N`"
+  why: "The inner block is a different layer called `$N.$N`, not a continuation of the outer one, so its rules sit in a layer that is ordered differently from what the author most likely meant"
+  after_fix: "You choose between renaming the inner layer and merging its rules into the outer one; after that the rules sit in the layer you named and win or lose against others by that layer's order"
 ```
 
 ## How to fix

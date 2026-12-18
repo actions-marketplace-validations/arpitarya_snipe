@@ -19,7 +19,10 @@ match:
   pattern: $O[$K]($$$ARGS)
 where:
   $K: { from_source: { tables: [sources/express, sources/koa, sources/nextjs] } }
-message: "`$K` comes from the request and chooses the method that is called"
+message:
+  what: "`$K` comes from the request and chooses which method of `$O` is called"
+  why: "The client picks which method runs, including ones the author never meant to expose such as `constructor`, `__proto__` or `toString`"
+  after_fix: "The call goes ahead only when `$K` is an own key of `$O`, and is `null` otherwise, which throws; check that the own keys are the ones meant to be callable"
 fix: "(Object.hasOwn($O, $K) ? $O[$K] : null).call($O, $$$ARGS)"
 ```
 

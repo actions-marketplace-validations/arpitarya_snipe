@@ -32,7 +32,10 @@ match:
         - {kind: import_statement}
         - {kind: import_from_statement}
         regex: ^(import|from)\s+airflow\b
-message: Use a fixed date; a value computed from the current time moves on every parse
+message:
+  what: "The DAG argument `$$MATCH` is computed from the current time"
+  why: "The scheduler parses the file again and again, so a `now()` value is different on every parse; the DAG's start moves forward each time and it never reaches the run it was meant to start"
+  after_fix: "A fixed date such as `pendulum.datetime(2026, 1, 1, tz='UTC')` makes the schedule stable; you pick the date, and runs are then planned from it, which may mean catching up on earlier intervals"
 ```
 
 ## How to fix

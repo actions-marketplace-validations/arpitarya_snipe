@@ -30,7 +30,10 @@ match:
             all:
             - has: {kind: accessibility_modifier}
             - has: {field: pattern, pattern: $X}
-message: '`this.$X = $X` repeats what the parameter property does'
+message:
+  what: "`this.$X = $X` repeats what the parameter property `$X` already did"
+  why: "A parameter property assigns the field before the body runs, so this line only repeats it and can hide a later change of the value"
+  after_fix: "The assignment is removed; when it is the constructor's first statement nothing could have changed the value, so behaviour is the same, and a later one is offered as a suggestion"
 auto_when: { nthChild: 1 }
 fix:
   - remove: $$MATCH

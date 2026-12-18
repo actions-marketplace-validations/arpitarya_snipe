@@ -24,7 +24,10 @@ match:
     - inside: {kind: typed_default_parameter, field: name, inside: {kind: parameters}}
     - inside: {kind: typed_parameter, inside: {kind: parameters}}
   inside: {kind: function_definition, regex: '^async\s', stopBy: end}
-message: "Let the caller set the timeout with a timeout context"
+message:
+  what: "An `async def` takes a `$$MATCH` parameter"
+  why: "A timeout context cancels the whole operation, every await in it, while a parameter has to be threaded through by hand to each inner call and is easy to leave out"
+  after_fix: "Callers write `async with asyncio.timeout(seconds): await f()` and the parameter is removed; every call site changes, and the timeout then covers all the awaits inside"
 ```
 
 ## How to fix

@@ -20,6 +20,7 @@ match:
   all:
     - inside: {kind: block, inside: {kind: class_definition}}
     - not: {has: {field: name, regex: '^__\w+__$'}}
+    - has: {field: name, pattern: $M}
     - has:
         field: parameters
         has: {nthChild: 1, kind: identifier, regex: '^self$', pattern: $S}
@@ -43,7 +44,10 @@ match:
             regex: '^@\s*(((builtins|abc|typing|typing_extensions|functools)\.)?(staticmethod|classmethod|abstractmethod|abstractclassmethod|abstractstaticmethod|abstractproperty|override|overload|property|cached_property)|[\w.]+\.(setter|getter|deleter|validator))\b'
 where:
   $S: unused
-message: "This method never uses `self`"
+message:
+  what: "Method `$M` takes `$S` and never uses it"
+  why: "A method that does not depend on the instance hides that it is a plain function and invites calls on objects it has no need of"
+  after_fix: "You make it a `@staticmethod` without `self`, or move it out of the class as a function; callers then reach it differently, and subclasses that override it need a look"
 ```
 
 ## How to fix

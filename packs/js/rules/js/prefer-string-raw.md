@@ -26,7 +26,10 @@ match:
       - inside: { kind: literal_type }
       - inside: { kind: enum_body, stopBy: end }
       - inside: { kind: call_expression, has: { field: function, regex: '^require$' } , stopBy: { kind: call_expression } }
-message: "Write the backslashes once with `String.raw`"
+message:
+  what: "The string `$$MATCH` writes each backslash twice"
+  why: "Doubled backslashes are hard to count and easy to get wrong in a path or pattern, so a missing one changes the text silently"
+  after_fix: "A `String.raw` template writes each backslash once; the string holds exactly the same characters"
 fix:
   - edit-text: { pattern: '\\\\', replace: '\' }
   - edit-text: { pattern: '^["''](.*)["'']$', replace: 'String.raw`${1}`' }

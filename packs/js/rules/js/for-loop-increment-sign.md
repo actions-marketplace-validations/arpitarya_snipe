@@ -23,7 +23,10 @@ match:
     - all: [{ has: { field: condition, pattern: "$I <= $N" } }, { has: { field: increment, any: [{ pattern: "$I--" }, { pattern: "--$I" }, { pattern: "$I -= $X" }] } }]
     - all: [{ has: { field: condition, pattern: "$I > $N" } }, { has: { field: increment, any: [{ pattern: "$I++" }, { pattern: "++$I" }, { pattern: "$I += $X" }] } }]
     - all: [{ has: { field: condition, pattern: "$I >= $N" } }, { has: { field: increment, any: [{ pattern: "$I++" }, { pattern: "++$I" }, { pattern: "$I += $X" }] } }]
-message: "The counter moves away from the end condition; the loop never ends or never runs"
+message:
+  what: "The counter `$I` moves away from the bound this `for` loop tests"
+  why: "A counter that moves away from its bound makes the loop run forever, or not at all when the bound is already unmet"
+  after_fix: "You decide whether the update or the comparison is the wrong half and flip that one; the loop then ends after the number of passes you intended"
 ```
 
 ## How to fix

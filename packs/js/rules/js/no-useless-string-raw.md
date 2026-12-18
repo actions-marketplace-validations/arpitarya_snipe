@@ -23,7 +23,10 @@ match:
       kind: template_string
       pattern: $T
       not: {regex: \\}
-message: '`String.raw` has no backslash to keep here; use a plain template'
+message:
+  what: "`String.raw` tags `$T`, which holds no backslash"
+  why: "Without a backslash `String.raw` returns the same string as a plain template, and the tag makes the reader look for an escape that is not there"
+  after_fix: "The tag is removed and `$T` stays; the string value is identical"
 fix: "$T"
 ```
 

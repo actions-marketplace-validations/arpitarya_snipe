@@ -21,7 +21,10 @@ match:
     - { kind: type_alias_statement }
     - { kind: class_definition, has: { kind: type_parameter, field: type_parameters } }
     - { kind: function_definition, has: { kind: type_parameter, field: type_parameters } }
-message: "PEP 695 syntax needs Python 3.12; the target is older"
+message:
+  what: "This PEP 695 syntax (type parameters or a `type` alias) needs Python 3.12, but the target is older (line $$LINE)"
+  why: "The syntax exists only from Python 3.12, so on an older supported version the file is a `SyntaxError` and cannot be imported"
+  after_fix: "You raise the project's target to 3.12, or declare the type variables with `TypeVar` and `Generic`; the first drops support for older Pythons, the second is a rewrite of the declaration"
 ```
 
 ## How to fix

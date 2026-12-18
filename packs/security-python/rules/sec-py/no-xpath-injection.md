@@ -18,7 +18,7 @@ An XPath expression is not made with an f-string, `%`, `+` or `.format`; values 
 match:
   kind: call
   all:
-    - { has: { field: function, regex: '\.(xpath|findall|find|findtext|iterfind)$' } }
+    - { has: { field: function, regex: '\.(xpath|findall|find|findtext|iterfind)$', pattern: $FN } }
     - has:
         field: arguments
         has:
@@ -28,7 +28,10 @@ match:
             - { kind: binary_operator, has: { field: operator, regex: '^(%|\+)$' } }
             - { kind: call, has: { field: function, regex: '\.format$' } }
           regex: '(//|/|\[@)'
-message: 'This XPath is built from a string; pass the values as variables'
+message:
+  what: "`$FN` is given an XPath expression built from a string"
+  why: "A quote in the value ends the string in the expression and the rest of the value is read as XPath, so a login or lookup can be made to match anything (CWE-643)"
+  after_fix: "Rewrite the expression with `$name` variables and pass the values separately; you decide which parts are values, and values with quotes then match literally"
 ```
 
 ## How to fix

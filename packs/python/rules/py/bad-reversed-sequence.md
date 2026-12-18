@@ -20,7 +20,10 @@ match:
   all:
     - has: {field: function, regex: '^reversed$'}
     - has: {field: arguments, has: {nthChild: 1, any: [{kind: set}, {kind: set_comprehension}, {kind: generator_expression}]}}
-message: "`reversed` needs a sequence"
+message:
+  what: "`reversed` is called on a set, set comprehension or generator (line $$LINE)"
+  why: "These have no defined reverse order, so `reversed` raises `TypeError` for them (a dict only reverses its keys, and only on 3.8 or later)"
+  after_fix: "You pass a list or tuple, `sorted(...)` for a set, or iterate without reversing; which order you get is for you to choose, and the call no longer raises"
 ```
 
 ## How to fix

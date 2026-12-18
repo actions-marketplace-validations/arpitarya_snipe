@@ -18,8 +18,11 @@ A `case` value is not a comma or `||`/`&&` expression.
 
 match:
   kind: switch_case
-  has: { field: value, any: [{kind: sequence_expression}, {kind: binary_expression, has: { field: operator, regex: '^(\|\||&&)$' }}] }
-message: "`case a || b` tests one value; write one `case` per value"
+  has: { field: value, pattern: $V, any: [{kind: sequence_expression}, {kind: binary_expression, has: { field: operator, regex: '^(\|\||&&)$' }}] }
+message:
+  what: "`case $V` is one expression, so it tests a single value"
+  why: "The comma or `||`/`&&` expression is evaluated down to one value, so `case 1, 2:` matches only 2 and `case \"a\" || \"b\":` matches only \"a\"; the other values silently never reach this branch"
+  after_fix: "You write one `case` label per value, falling through to the same body; afterwards every listed value reaches the branch, which is a change in behaviour if the dropped values were reaching another one"
 ```
 
 ## How to fix

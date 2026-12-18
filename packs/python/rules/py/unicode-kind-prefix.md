@@ -16,7 +16,10 @@ String literals do not carry the `u` prefix (the fix covers double-quoted string
 match:
   kind: string_start
   regex: '^[uU]"$'
-message: "Remove the `u` prefix"
+message:
+  what: "The string literal starts with the `$$MATCH` prefix"
+  why: "Every Python 3 string is already Unicode, so the `u` prefix is a Python 2 leftover that suggests the string differs from its neighbours"
+  after_fix: "The `u` is dropped and the string is unchanged; its value and type stay the same"
 fix: '"'
 ```
 

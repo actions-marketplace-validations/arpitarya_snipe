@@ -29,7 +29,7 @@ pub fn run(args: MatchArgs) -> ExitCode {
     let json = match args.format.as_str() {
         "text" => false,
         "json" => true,
-        other => return fail(format!("unknown --format `{other}` (text or json)")),
+        other => return fail(crate::bad_format("--format", other, "text or json")),
     };
     let project = match load(std::slice::from_ref(&args.file), EngineOptions { no_cache: true, ..EngineOptions::from_env() }) {
         Ok(p) => p,

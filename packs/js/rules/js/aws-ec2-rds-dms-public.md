@@ -24,7 +24,10 @@ match:
       field: value
       pattern: $V
       regex: ^true$
-message: This resource gets a public address; keep it in a private subnet
+message:
+  what: "`$$MATCH` gives this resource a public address"
+  why: "A public address puts the instance or database one misconfigured security group away from the internet, where it can be scanned and attacked"
+  after_fix: "The value becomes `false`, so the resource is reachable only from inside its network; anything that connects to it from outside (a laptop, an external service) will stop working until another path is set up"
 fix:
 - replace:
     target: $V

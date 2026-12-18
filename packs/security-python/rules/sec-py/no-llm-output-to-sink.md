@@ -22,11 +22,15 @@ match:
     - has:
         field: function
         regex: '^(exec|eval|os\.system|os\.popen|subprocess\.(run|call|check_call|check_output|Popen)|mark_safe|Markup|(.*\.)?(execute|executescript))$'
+        pattern: $FN
     - has:
         field: arguments
         has:
           regex: '(?i)(\.choices\[0\]\.message\.content|\.content\[0\]\.text|\.content\b|\.text\b|llm_output|completion|model_output|llm_response|ai_response)'
-message: 'The output of a language model reaches a code, command, query or HTML sink'
+message:
+  what: "`$FN` receives the output of a language model"
+  why: "A model's output is shaped by its input, so a prompt written by an attacker becomes code, a shell command, a query or a script in a page (CWE-94)"
+  after_fix: "Ask for structured output and validate it against a schema, or map the answer to a fixed list of actions; this is a design choice, and the model's free text will no longer reach the sink"
 ```
 
 ## How to fix

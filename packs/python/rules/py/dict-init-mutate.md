@@ -19,7 +19,10 @@ match:
   kind: expression_statement
   has: {kind: assignment, pattern: '$D = {}'}
   precedes: {kind: expression_statement, has: {kind: assignment, pattern: '$D[$K] = $V'}}
-message: "Write the keys in the literal"
+message:
+  what: "`$D = {}` is filled with `$D[...] = ...` on the next lines"
+  why: "The dict's contents are spread over several statements, so a reader has to run them in their head to see what `$D` holds"
+  after_fix: "You move each following assignment into the literal; `$D` holds the same keys, written in one place"
 ```
 
 ## How to fix

@@ -18,7 +18,10 @@ match:
   kind: call_expression
   pattern: $A.values()
   inside: { kind: for_in_statement, field: right, regex: '^for\s*\(.+\bof\b' }
-message: "`for … of` already iterates the values; drop `.values()`"
+message:
+  what: "`for … of` loops over `$A.values()` instead of `$A`"
+  why: "Arrays and sets are iterable on their own, so `.values()` adds a call and an iterator that the loop would create itself"
+  after_fix: "The loop iterates `$A` directly; for an array or set the items are the same, but for a `Map` the loop would receive `[key, value]` entries instead of values, so check what `$A` is first"
 fix: "$A"
 ```
 

@@ -17,9 +17,12 @@ since: 0.5.0
 ```snipe
 match:
   kind: return_statement
-  has: {any: [{kind: float}, {kind: string}, {kind: none}, {kind: list}, {kind: tuple}, {kind: dictionary}]}
+  has: {pattern: $R, any: [{kind: float}, {kind: string}, {kind: none}, {kind: list}, {kind: tuple}, {kind: dictionary}]}
   inside: {kind: function_definition, stopBy: {kind: function_definition}, has: {field: name, regex: '^__index__$'}}
-message: "`__index__` must return an int"
+message:
+  what: "`__index__` returns `$R`, which is not an `int`"
+  why: "Python calls `__index__` when the object is used as a list index, a slice bound or in `hex()`, and raises `TypeError` unless the result is an int, so those uses crash"
+  after_fix: "Return an int; which integer the object stands for is yours to decide, and indexing and slicing with it then work"
 ```
 
 ## How to fix

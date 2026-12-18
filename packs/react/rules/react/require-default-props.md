@@ -31,7 +31,10 @@ match:
             all:
               - has: { field: left, pattern: $C.defaultProps }
               - has: { field: right, has: { kind: pair, has: { field: key, pattern: $K } } }
-message: "The optional prop `$K` has no default in `$C.defaultProps`"
+message:
+  what: "The optional prop `$K` has no entry in `$C.defaultProps`"
+  why: "An optional prop with no default is `undefined` inside the component, so every use of it has to guard for that or risks a TypeError"
+  after_fix: "You add a default for `$K` to `defaultProps`, with the value you choose, or mark it `.isRequired`; the component then always sees a defined value, or callers are told to pass one"
 ```
 
 ## How to fix

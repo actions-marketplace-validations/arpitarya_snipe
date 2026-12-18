@@ -31,7 +31,10 @@ match:
           - {kind: binary_operator}
         - not:
             has: {stopBy: end, kind: string}
-message: Write the type as a string
+message:
+  what: "`cast` is given the type `$T` as an expression, not a string"
+  why: "`cast` ignores its type at runtime, yet the expression is still evaluated, so the name must be imported and defined when the line runs; a string avoids that"
+  after_fix: "The type becomes the string `\"$T\"`; type checkers read it the same, and nothing about it is evaluated or imported at runtime"
 fix:
 - replace: {target: $T, with: '"$T"'}
 ```

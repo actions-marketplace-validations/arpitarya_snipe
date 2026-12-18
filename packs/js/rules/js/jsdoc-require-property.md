@@ -22,7 +22,10 @@ match:
   - regex: (?m)^[ \t]*(?:/\*\*|\*)[ \t]*@(?:typedef|namespace)[ \t]*\{(?:object|Object|PlainObject)\}
   - not:
       regex: (?m)^[ \t]*(?:/\*\*|\*)[ \t]*@(?:property|prop)\b
-message: List this object type's properties with `@property` tags
+message:
+  what: "A `@typedef` or `@namespace` of a plain object type lists no `@property` tags (line $$LINE)"
+  why: "An object type with no listed properties tells the reader and the type checker nothing about its shape, so any property is accepted unchecked"
+  after_fix: "You add a `@property {type} name description` line for each property; the type then has a shape that is checked and shown in hovers. The properties and their descriptions are yours to supply"
 ```
 
 ## How to fix

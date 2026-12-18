@@ -17,8 +17,11 @@ A class that subclasses `dict` is written as a subclass of `collections.UserDict
 match:
   kind: identifier
   regex: '^dict$'
-  inside: {kind: argument_list, regex: '^\(\s*dict\s*\)$', inside: {kind: class_definition}}
-message: "Subclass `collections.UserDict` instead"
+  inside: {kind: argument_list, regex: '^\(\s*dict\s*\)$', inside: {kind: class_definition, has: {field: name, pattern: $C}}}
+message:
+  what: "The class `$C` subclasses the builtin `dict`"
+  why: "The builtin's methods do not call overridden ones, so `update` ignores your `__setitem__` and a custom rule is skipped on some paths; `UserDict` routes everything through the overrides"
+  after_fix: "The base becomes `collections.UserDict`, which needs an import and keeps its items in `self.data`; overridden methods are now honoured by every operation, but `isinstance(x, dict)` is no longer true for the class"
 fix: "collections.UserDict"
 ```
 

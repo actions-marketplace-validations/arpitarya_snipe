@@ -22,7 +22,11 @@ match:
     - has:
         field: function
         regex: '^((c|_)?[Pp]ickle|dill|cloudpickle)\.(loads?|Unpickler)$|^marshal\.loads?$|^shelve\.open$|^jsonpickle\.(decode|loads)$'
-message: 'This loads data with a format that runs code on load'
+        pattern: $FN
+message:
+  what: "`$FN` loads data in a format that runs code on load"
+  why: "Loading runs code chosen by whoever wrote the bytes, so untrusted input is remote code execution (CWE-502)"
+  after_fix: "Switch to JSON or another data-only format and validate it against a schema, or sign the bytes and verify the signature first; the stored format changes, so existing files need converting"
 ```
 
 ## How to fix

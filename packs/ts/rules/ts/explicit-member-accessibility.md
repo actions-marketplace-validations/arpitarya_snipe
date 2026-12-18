@@ -17,21 +17,29 @@ match:
   any:
     - kind: method_definition
       inside: { kind: class_body }
+      has: { field: name, pattern: $N }
     - kind: method_signature
       inside: { kind: class_body }
+      has: { field: name, pattern: $N }
     - kind: abstract_method_signature
       inside: { kind: class_body }
+      has: { field: name, pattern: $N }
     - kind: public_field_definition
       inside: { kind: class_body }
+      has: { field: name, pattern: $N }
       not: { any: [{ has: { kind: decorator } }, { regex: '^(?:(?:static|readonly|abstract|override)\s+)*declare\s' }] }
     - kind: required_parameter
       regex: '^(?:readonly|override)\s'
+      has: { field: pattern, pattern: $N }
       inside: { kind: formal_parameters, inside: { kind: method_definition, has: { field: name, regex: '^constructor$' } } }
   not:
     any:
       - has: { kind: accessibility_modifier }
       - has: { field: name, kind: private_property_identifier }
-message: "Say whether this member is public, protected or private"
+message:
+  what: "`$N` does not say whether it is public, protected or private"
+  why: "Without a modifier the class's surface cannot be read at a glance, and widening a member is not a visible change in review"
+  after_fix: "`public ` is inserted, which is what an unmarked member already is, so behaviour is unchanged"
 fix:
   - insert-before: "public "
 ```

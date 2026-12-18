@@ -20,12 +20,15 @@ match:
   all:
     - not: {has: {field: return_type, kind: type}}
     - not: {inside: {kind: decorated_definition, has: {kind: decorator, regex: '^@(typing\.)?overload$'}}}
-    - has: {field: name, regex: '^__\w+__$'}
+    - has: {field: name, pattern: $NAME, regex: '^__\w+__$'}
     - {any: [{inside: {kind: block, inside: {kind: class_definition}}}, {inside: {kind: decorated_definition, inside: {kind: block, inside: {kind: class_definition}}}}]}
   any:
     - all: [{not: {has: {field: body, has: {stopBy: {any: [{kind: function_definition}, {kind: lambda}, {kind: class_definition}]}, any: [{kind: return_statement, regex: '^return\s*\S'}, {kind: yield}]}}}}, {has: {field: parameters, pattern: $P}}]
     - {has: {field: body, has: {stopBy: {any: [{kind: function_definition}, {kind: lambda}, {kind: class_definition}]}, any: [{kind: return_statement, regex: '^return\s*\S'}, {kind: yield}]}}}
-message: "Annotate the return type"
+message:
+  what: "Special method `$NAME` has no return annotation"
+  why: "Without a return type a type checker cannot check what Python's protocols receive from `$NAME`, and the reader cannot tell what comes back"
+  after_fix: "For a method that returns nothing, such as `__init__`, `-> None` is added; behaviour is unchanged, but one that returns a value needs its real type written by you"
 fix:
   - insert-after: {target: $P, text: " -> None"}
 ```

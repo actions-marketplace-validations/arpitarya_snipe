@@ -19,7 +19,10 @@ match:
   kind: function_declaration
   inside: { kind: export_statement }
   not: { has: { field: return_type, regex: '.' } }
-message: "Declare the return type of this exported function"
+message:
+  what: "This exported function declares no return type (line $$LINE)"
+  why: "The exported signature is the module's contract; inferring it lets an internal change silently change the API that other modules depend on"
+  after_fix: "Add `: ReturnType` after the parameter list; you choose the type, and the API then changes only when you change it"
 ```
 
 ## How to fix

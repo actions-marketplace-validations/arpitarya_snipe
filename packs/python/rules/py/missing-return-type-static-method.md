@@ -21,10 +21,14 @@ match:
     - not: {has: {field: return_type, kind: type}}
     - not: {inside: {kind: decorated_definition, has: {kind: decorator, regex: '^@(typing\.)?overload$'}}}
     - {inside: {kind: decorated_definition, has: {kind: decorator, regex: '^@staticmethod$'}}}
+    - has: {field: name, pattern: $NAME}
   any:
     - all: [{not: {has: {field: body, has: {stopBy: {any: [{kind: function_definition}, {kind: lambda}, {kind: class_definition}]}, any: [{kind: return_statement, regex: '^return\s*\S'}, {kind: yield}]}}}}, {has: {field: parameters, pattern: $P}}]
     - {has: {field: body, has: {stopBy: {any: [{kind: function_definition}, {kind: lambda}, {kind: class_definition}]}, any: [{kind: return_statement, regex: '^return\s*\S'}, {kind: yield}]}}}
-message: "Annotate the return type"
+message:
+  what: "Static method `$NAME` has no return annotation"
+  why: "Without a return type a type checker cannot check the callers of `$NAME`, and the reader cannot tell what comes back"
+  after_fix: "For a method that returns nothing, `-> None` is added; behaviour is unchanged, but a method that does return a value needs its real type written by you"
 fix:
   - insert-after: {target: $P, text: " -> None"}
 ```

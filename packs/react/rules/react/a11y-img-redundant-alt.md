@@ -22,7 +22,10 @@ match:
     any: [{kind: jsx_opening_element}, {kind: jsx_self_closing_element}]
     has: { field: name, regex: '^img$' }
     not: { has: { kind: jsx_attribute, regex: '^aria-hidden(=(["'']true|\{\s*true)|$)' } }
-message: "Drop the word image, photo or picture from the `alt`; screen readers already say it"
+message:
+  what: "`$$MATCH` names the element an image, photo or picture"
+  why: "Screen readers already announce an `<img>` as an image, so the user hears \"image\" twice, once from the reader and once from the alt text"
+  after_fix: "You rewrite the `alt` to say what the image shows without naming its type; it is then announced once, with just the description"
 ```
 
 ## How to fix

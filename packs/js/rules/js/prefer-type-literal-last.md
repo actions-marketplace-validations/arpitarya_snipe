@@ -30,7 +30,10 @@ match:
           - kind: literal_type
             not: { regex: '^(null|undefined)$' }
           - kind: array_type
-message: "Put the object type literal last"
+message:
+  what: "An object type literal comes before `$OTHER` in this union"
+  why: "A multi-line literal at the front splits the short names around it, so the union reads as a block of detail rather than a list of names"
+  after_fix: "`$OTHER | { … }` puts the literal last; a union means the same whatever the order of its members, so nothing else changes"
 fix: "$OTHER | $LIT"
 ```
 

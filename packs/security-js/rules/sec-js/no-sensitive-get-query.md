@@ -23,7 +23,10 @@ match:
     - pattern: ctx.request.query.$K
 constraints:
   K: { regex: '(?i)^(password|passwd|pwd|token|access_?token|refresh_?token|secret|api_?key|apikey|otp|pin|ssn|credit_?card|cc_?number|cvv)$' }
-message: "`$K` is read from the query string, which is logged and kept in history"
+message:
+  what: "`$K` is read from the query string, which is logged and kept in history"
+  why: "A query string is written to access logs, browser history, proxies and the `Referer` header, so a secret in it is copied to all of them"
+  after_fix: "You read the value from a `POST` body or an `Authorization` header instead; the client must change how it sends the value, and old links that carry it stop working"
 ```
 
 ## How to fix

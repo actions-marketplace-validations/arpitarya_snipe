@@ -25,7 +25,10 @@ match:
           field: arguments
           has: { kind: keyword_argument, has: { field: name, regex: '^timeout$' } }
 constraints: { F: { regex: '^requests\.(get|post|put|patch|delete|head|options|request)$' } }
-message: 'This request has no timeout; pass `timeout=`'
+message:
+  what: "`$F` is called without a timeout"
+  why: "`requests` waits forever by default, so one stuck server holds a worker for good and a flood of slow responses exhausts them (CWE-400)"
+  after_fix: "Adds `timeout=10`, so a slow server raises an error after ten seconds; the right value depends on the service, so treat 10 as a start and handle the new exception"
 fix: '$F($$$A, timeout=10)'
 ```
 

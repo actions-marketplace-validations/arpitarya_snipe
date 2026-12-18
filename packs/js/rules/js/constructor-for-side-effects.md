@@ -17,8 +17,11 @@ A `new` expression is not a statement on its own: the object it builds is kept, 
 ```snipe
 match:
   kind: expression_statement
-  has: { kind: new_expression }
-message: "The object built here is thrown away"
+  has: { kind: new_expression, has: { field: constructor, pattern: $C } }
+message:
+  what: "`new $C(...)` builds an object that is thrown away"
+  why: "Constructing an object and dropping it means the constructor does work a plain function should do, and readers look in vain for where the object goes"
+  after_fix: "You either keep the object in a name and use it, or turn the work into a function call; the work still runs, but the code then says which of the two was meant"
 ```
 
 ## How to fix

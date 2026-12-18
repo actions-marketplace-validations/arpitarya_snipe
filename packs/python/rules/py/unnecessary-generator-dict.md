@@ -28,7 +28,10 @@ match:
             any:
             - {kind: if_clause}
             - {kind: for_in_clause, nthChild: 3}
-message: Write a dict comprehension
+message:
+  what: "`dict()` is given a generator of `($KEY, $VAL)` pairs"
+  why: "Each pair is built as a tuple and then unpacked by `dict`; a dict comprehension builds the dict directly"
+  after_fix: "It becomes `{$KEY: $VAL ...}`, which builds the same dict without the pair tuples"
 fix: '{$KEY: $VAL $F}'
 ```
 

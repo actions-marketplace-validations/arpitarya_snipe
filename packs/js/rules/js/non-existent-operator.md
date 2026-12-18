@@ -20,7 +20,10 @@ match:
   kind: assignment_expression
   regex: '^[^=]*[^=!<>+\-*/%&|^]=[+\-!](\s|[^=])'
   has: { field: right, any: [{kind: unary_expression}] }
-message: "`=+`, `=-` and `=!` assign a unary expression; did you mean `+=`, `-=` or `!=`?"
+message:
+  what: "`$$MATCH` assigns a unary expression because `=+`, `=-` or `=!` has no space"
+  why: "These are typos for `+=`, `-=` or `!=`, and they silently assign the value `+y`, `-y` or `!y` instead of updating the variable, with no error"
+  after_fix: "You write the operator you meant, such as `+=`, `-=` or `!==`, or add a space after `=` if the unary operator was intended; the variable then updates correctly"
 ```
 
 ## How to fix

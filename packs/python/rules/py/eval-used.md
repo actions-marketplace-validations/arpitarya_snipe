@@ -20,7 +20,10 @@ match:
   has: {field: function, kind: identifier, regex: '^eval$', pattern: $F}
 where:
   $F: builtin
-message: "Do not evaluate strings as code"
+message:
+  what: "`$F` evaluates a string as Python code"
+  why: "`eval` runs any expression it is given with the caller's scope and privileges, so input from outside becomes code injection"
+  after_fix: "You choose a safe parser, such as `ast.literal_eval` for literals, `json.loads` for data or a dispatch table for names; the result accepts only the inputs you allow"
 ```
 
 ## How to fix

@@ -25,7 +25,10 @@ match:
           all:
             - { has: { field: name, regex: '^trust_remote_code$' } }
             - { has: { field: value, kind: 'true' } }
-message: 'This runs code from the model repository; review it and vendor it, or use a model without custom code'
+message:
+  what: "`$K` lets the model repository run its own Python code"
+  why: "The repository's Python files are downloaded and run on your machine, so whoever can push to it runs code in your process (CWE-94)"
+  after_fix: "Removes the keyword so the load fails closed; a model that needs its custom code stops loading until you review that code, vendor it at a pinned commit, or pick another model"
 fix:
   - remove: $K
 ```

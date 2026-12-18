@@ -25,7 +25,10 @@ match:
       - all:
           - nthChild: 1
           - inside: { kind: arguments, inside: { kind: call_expression, has: { field: function, regex: ^(require|import)$ } } }
-message: "Import the built-in as `node:$$MATCH`"
+message:
+  what: "`$$MATCH` is a Node built-in imported without the `node:` prefix"
+  why: "A package in `node_modules` can shadow a bare built-in name, and the bare name does not tell the reader the module is Node's own"
+  after_fix: "`node:$$MATCH` resolves to the same built-in module, so behaviour is unchanged; only the specifier text changes"
 fix: "node:$$MATCH"
 ```
 

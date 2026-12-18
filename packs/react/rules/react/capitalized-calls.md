@@ -25,7 +25,10 @@ match:
   kind: call_expression
   has: { field: function, kind: identifier, regex: '^[A-Z]', not: { regex: '^(Array|ArrayBuffer|BigInt|Boolean|DataView|Date|Error|EvalError|Function|Intl|JSON|Map|Math|Number|Object|Promise|Proxy|RangeError|ReferenceError|Reflect|RegExp|Set|String|Symbol|SyntaxError|TypeError|URIError|URL|URLSearchParams|WeakMap|WeakRef|WeakSet|Uint8Array|Int8Array|Uint16Array|Int16Array|Uint32Array|Int32Array|Float32Array|Float64Array|Headers|Request|Response|FormData|Blob|File|AbortController|TextEncoder|TextDecoder)$' }, pattern: $F }
   inside: { stopBy: end, matches: comp-or-hook }
-message: "Render `$F` as `<$F />` instead of calling it"
+message:
+  what: "`$F` is a component but is called as a function"
+  why: "Calling a component runs its hooks inside the caller's, which breaks the rules of hooks as soon as the call is conditional, and skips the component's own memoisation"
+  after_fix: "You render it as `<$F />` so React owns its hooks and memoisation, or rename it lower-case if it is only a helper; the output stays the same"
 ```
 
 ## How to fix

@@ -110,13 +110,17 @@ match:
   matches: block-level
   has:
     kind: call_expression
+    has: { field: function, pattern: $F }
     not:
       any:
         - matches: test-call
         - matches: describe-call
         - matches: hook-call
         - has: { field: function, regex: '^(jest|vi|expect|test|require)\b' }
-message: "Run setup code in a hook"
+message:
+  what: "`$F(...)` runs at file level, outside any test or hook"
+  why: "Code outside a hook runs while tests are collected, before any of them, even when the test that needs it is filtered out"
+  after_fix: "Move the call into a `beforeAll` or `beforeEach` hook; it then runs only when the tests run, and which hook fits is yours to choose"
 ```
 
 ## How to fix

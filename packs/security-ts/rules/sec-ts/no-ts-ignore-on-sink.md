@@ -32,7 +32,10 @@ match:
               - kind: lexical_declaration
               - kind: return_statement
             regex: '\b(eval|execSync|spawnSync|innerHTML|outerHTML|dangerouslySetInnerHTML|insertAdjacentHTML|document\.write|bypassSecurityTrust\w+|createContextualFragment|new Function)\b|\$(query|execute)RawUnsafe'
-message: "A type error is silenced next to a security-sensitive call"
+message:
+  what: "`$$MATCH` silences a type error next to a security-sensitive call"
+  why: "The type error is often the compiler saying the value is not what the sink needs, and silencing it removes the one check that was running, so a wrong value reaches the sink (CWE-20)"
+  after_fix: "Fix the type instead by narrowing or converting the value; you decide the right type, and the sink then only gets a value the compiler has checked"
 ```
 
 ## How to fix

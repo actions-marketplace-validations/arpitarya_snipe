@@ -16,7 +16,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: 'os.path.join($P, $Q)'
-message: "Use pathlib: the `/` operator"
+message:
+  what: "`os.path.join($P, $Q)` joins `$Q` onto `$P` as strings"
+  why: "String joining with `os.path` does not chain with other path operations, and mixing it with `pathlib` makes path code harder to read"
+  after_fix: "`str(pathlib.Path($P) / $Q)` builds the same string for ordinary paths; an absolute `$Q` replaces `$P` in both forms, and `pathlib` must be imported"
 fix: 'str(pathlib.Path($P) / $Q)'
 ```
 

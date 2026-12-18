@@ -18,7 +18,10 @@ A `package.json` matches SchemaStore's schema for it: every field has the type a
 ```snipe
 target: $
 assert: { schema: schemas/package }
-message: "$ERROR"
+message:
+  what: "`package.json` does not match its schema: $ERROR"
+  why: "npm and the tools that read `package.json` ignore or misread a field of the wrong shape, such as a `bin` that is a list or a `files` that is a string, so the mistake surfaces later, far from the line that caused it"
+  after_fix: "You rewrite the value in the form the schema names, or remove the field if it was a mistake; npm and other tools then read the field as intended"
 ```
 
 ## How to fix

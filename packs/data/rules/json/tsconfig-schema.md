@@ -18,7 +18,10 @@ A `tsconfig.json` matches SchemaStore's schema for it: every compiler option is 
 ```snipe
 target: $
 assert: { schema: schemas/tsconfig }
-message: "$ERROR"
+message:
+  what: "`tsconfig.json` does not match its schema: $ERROR"
+  why: "`tsc` reports an unknown option only when it runs, and many editors and bundlers skip it silently, so a misspelt `\"stirct\": true` leaves the project less strict than it looks"
+  after_fix: "You correct the option name or its value, or remove an option TypeScript no longer has; the option then takes effect, which can turn on checks that were silently off"
 ```
 
 ## How to fix

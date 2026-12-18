@@ -36,7 +36,10 @@ match:
   any:
     - all: [{ any: [{ pattern: new Array($N).fill($VAL) }, { pattern: Array($N).fill($VAL) }] }, { pattern: $CALL }]
     - regex: ''
-message: '`fill` puts the same object in every slot; use `Array.from({ length }, () => …)`'
+message:
+  what: "`$$MATCH` fills every slot with one shared object, array or function"
+  why: "`fill` stores the same reference in each slot, so changing the value in one row changes it in all of them"
+  after_fix: "`Array.from({ length }, () => value)` builds a fresh value for each slot; the array looks the same but its slots are now independent, so code that relied on them being one shared object changes"
 fix:
   - replace: { target: $CALL, with: "Array.from({ length: $N }, () => $VAL|arrow-body)" }
 ```

@@ -57,7 +57,10 @@ constraints:
     regex: '<'
 where:
   $V: { not: { calls: sanitizers } }
-message: "A built string is parsed as HTML here; markup in a value inside it runs in the page"
+message:
+  what: "A built string or non-literal value is parsed as HTML by this jQuery call (line $$LINE)"
+  why: "jQuery parses the string as markup, so a value inside it that holds a tag or an event handler runs in the page (DOM XSS)"
+  after_fix: "A `.html(value)` call becomes `.text(value)`, which writes the value as text, so any markup it held is shown instead of rendered; built markup strings need rewriting by hand"
 fix:
   - replace: {target: $HTMLCALL, with: "$O.text($V)"}
 ```

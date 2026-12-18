@@ -20,11 +20,14 @@ named `new`.
 match:
   any:
     - kind: method_signature
-      has: { field: name, regex: ^constructor$ }
+      has: { field: name, regex: ^constructor$, pattern: $N }
       inside: { kind: interface_body, stopBy: neighbor }
     - kind: method_definition
-      has: { field: name, regex: ^new$ }
-message: "This declares a constructor where TypeScript reads a plain method"
+      has: { field: name, regex: ^new$, pattern: $N }
+message:
+  what: "`$N` is a plain method named like a constructor"
+  why: "A method named `constructor` in an interface or `new` in a class looks like a constructor but is an ordinary method, so `new` on the type does not behave as it seems to promise"
+  after_fix: "Describe a constructor with `new (…): T` in an interface, or `constructor(…)` in a class; you write the signature, and it then really is a constructor"
 ```
 
 ## How to fix

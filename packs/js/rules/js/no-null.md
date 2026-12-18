@@ -38,7 +38,10 @@ match:
   - not:
       inside:
         kind: literal_type
-message: Use `undefined` rather than `null`
+message:
+  what: "`null` is used as a value where `undefined` is the language's own empty value (line $$LINE)"
+  why: "With both `null` and `undefined` in play every check must ask which one it is, and they behave differently (default parameters only replace `undefined`, `JSON.stringify` keeps `null`)"
+  after_fix: "`undefined` replaces `null`; code that tests `=== null` elsewhere, or data that must carry a real `null`, stops matching this value"
 fix: undefined
 ```
 

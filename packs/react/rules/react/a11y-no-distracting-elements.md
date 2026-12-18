@@ -19,6 +19,7 @@ match:
   - all:
     - any: [{kind: jsx_opening_element}, {kind: jsx_self_closing_element}]
     - has: { field: name, regex: '^blink$', pattern: $B }
+    - has: { field: name, pattern: $EL }
     - any:
       - {kind: jsx_self_closing_element}
       - inside:
@@ -27,6 +28,7 @@ match:
   - all:
     - any: [{kind: jsx_opening_element}, {kind: jsx_self_closing_element}]
     - has: { field: name, regex: '^marquee$', pattern: $M }
+    - has: { field: name, pattern: $EL }
     - any:
       - {kind: jsx_self_closing_element}
       - inside:
@@ -34,7 +36,10 @@ match:
           has: {field: close_tag, has: {field: name, regex: '^marquee$', pattern: $MC}}
 auto_when:
   has: { field: name, regex: '^blink$' }
-message: "Do not use `<marquee>` or `<blink>`"
+message:
+  what: "`<$EL>` is an obsolete element that moves or flashes its content"
+  why: "Moving and flashing content is hard to read and can trigger seizures, and both `<marquee>` and `<blink>` are obsolete"
+  after_fix: "`<blink>` becomes `<span>`, which is how current browsers already render it, so nothing changes; `<marquee>` becomes `<div>` and stops scrolling, which you confirm, since the text then sits still"
 fix:
   - replace: { target: $B, with: "span" }
   - replace: { target: $BC, with: "span" }

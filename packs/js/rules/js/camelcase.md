@@ -27,7 +27,10 @@ match:
 transform:
   CAMEL:
     convert: { source: $N, toCase: camelCase }
-message: "Name `$N` in camelCase"
+message:
+  what: "`$N` is named in snake_case, not camelCase"
+  why: "A single naming convention lets a reader tell a local from a property or a constant at a glance; a snake_case local breaks that"
+  after_fix: "`$N` is renamed to `$CAMEL` at its declaration and every use in this file; a use of the same name in another file or in a string is not renamed, so check those"
 fix:
   - rename-symbol-local: { target: $N, to: $CAMEL }
 ```

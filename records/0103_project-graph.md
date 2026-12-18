@@ -74,7 +74,7 @@ Every rule once read one file at a time. The graphs grew as rules needed more: f
 
 - **A reader finds the graph for a question here**, then reads one record, not three.
 - **Python's cross-file facts** (a class's bases across files, import resolution) are the module graph's to add ([W-185](../work/open/W-185-python-project-graph.md)); the in-file class table stays SR-PY-INFERENCE's until they exist.
-- **A JavaScript code-path graph** waits on its research ([W-189](../work/open/W-189-js-code-path-graph-research.md)); its row stays `proposed` until the decider picks a shape.
+- **A JavaScript code-path graph** is accepted as a per-function flow walk (W-189, ruled 2026-12-18) and built by [W-204](../work/open/W-204-js-flow-walk.md).
 
 ### Alternatives considered
 
@@ -105,4 +105,4 @@ Every rule once read one file at a time. The graphs grew as rules needed more: f
 
 **Project docs**
 
-- [`work/open/W-185-python-project-graph.md`](../work/open/W-185-python-project-graph.md) · [`work/open/W-189-js-code-path-graph-research.md`](../work/open/W-189-js-code-path-graph-research.md)
+- [`work/open/W-185-python-project-graph.md`](../work/open/W-185-python-project-graph.md) · [`archive/open/W-189-js-code-path-graph-research.md`](../archive/open/W-189-js-code-path-graph-research.md)

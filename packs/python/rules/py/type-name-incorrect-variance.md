@@ -22,11 +22,14 @@ match:
     - any:
         - all:
             - has: {field: right, has: {field: arguments, has: {kind: keyword_argument, regex: '^covariant\s*=\s*True$'}}}
-            - has: {field: left, kind: identifier, not: {regex: '_co$'}}
+            - has: {field: left, kind: identifier, pattern: $N, not: {regex: '_co$'}}
         - all:
             - has: {field: right, has: {field: arguments, has: {kind: keyword_argument, regex: '^contravariant\s*=\s*True$'}}}
-            - has: {field: left, kind: identifier, not: {regex: '_contra$'}}
-message: "Name the TypeVar with its variance's suffix"
+            - has: {field: left, kind: identifier, pattern: $N, not: {regex: '_contra$'}}
+message:
+  what: "The `TypeVar` `$N` is named without the suffix for its variance"
+  why: "The suffix `_co` or `_contra` is how a reader of a generic class's signature knows its variance, so a name without it hides how the parameter may be used"
+  after_fix: "You rename the variable with `_co` (covariant) or `_contra` (contravariant), in the call's string too, and update its uses; the code means the same, and the name now states the variance"
 ```
 
 ## How to fix

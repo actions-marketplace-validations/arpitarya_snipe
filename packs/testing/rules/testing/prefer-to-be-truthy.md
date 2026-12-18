@@ -109,7 +109,10 @@ match:
   any:
     - all: [{ pattern: "expect($X).toBe(true)" }, { pattern: $W0 }]
     - all: [{ pattern: "expect($X).not.toBe(true)" }, { pattern: $W1 }]
-message: "Use `toBeTruthy()`"
+message:
+  what: "`$X` is compared to the exact boolean with `toBe(true)` where the opt-in style wants truthiness"
+  why: "`toBe(true)` fails for any truthy value that is not literally `true`, so a test that only cares whether the value is truthy breaks on a harmless change of return type"
+  after_fix: "`toBeTruthy()` replaces it and also passes for `1`, non-empty strings and objects, so the assertion gets looser; do not apply it where the value must be exactly `true`"
 fix:
   - replace: { target: $W0, with: 'expect($X).toBeTruthy()' }
   - replace: { target: $W1, with: 'expect($X).not.toBeTruthy()' }

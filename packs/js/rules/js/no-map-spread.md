@@ -29,7 +29,10 @@ match:
       inside:
         kind: call_expression
         has: { field: function, kind: member_expression, has: { field: property, regex: ^(map|flatMap)$ } }
-message: "This copies every `$P`; if the originals aren't reused, `Object.assign($P, {...})` adds the properties in place"
+message:
+  what: "The `map` callback copies every property of `$P` with `{ ...$P, … }`"
+  why: "Spreading copies every property of every item, allocating a whole new object per element, which is a measurable cost on large arrays"
+  after_fix: "`Object.assign($P, { … })` adds the properties to the existing item without a copy; it changes `$P` in place, so anything still holding the original items will see the new properties"
 fix: "Object.assign($P, { $$$R })"
 ```
 

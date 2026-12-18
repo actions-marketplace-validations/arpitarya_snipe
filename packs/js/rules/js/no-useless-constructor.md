@@ -25,8 +25,11 @@ match:
     - all:
         - has: { field: parameters, has: { nthChild: 1, kind: identifier, pattern: $P }, not: { has: { nthChild: 2 } } }
         - has: { field: body, kind: statement_block, has: { kind: expression_statement, pattern: "super($P);" }, not: { has: { nthChild: 2 } } }
-  inside: { kind: class_body, inside: { has: { kind: class_heritage } } }
-message: "This constructor does what the default one does; remove it"
+  inside: { kind: class_body, inside: { has: { kind: class_heritage, pattern: $HERIT } } }
+message:
+  what: "This constructor only passes its parameters on to the parent (`$HERIT`)"
+  why: "The language supplies exactly that constructor, so writing it out adds lines and nothing else, and it has to be updated whenever the parent's signature changes"
+  after_fix: "The constructor is removed and the default one takes over; an empty constructor in a derived class is not the same as no constructor, so check the parent's constructor before accepting"
 fix:
   - remove
 ```

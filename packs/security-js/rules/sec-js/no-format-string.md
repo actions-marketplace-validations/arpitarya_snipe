@@ -24,7 +24,10 @@ match:
     - pattern: console.debug($V)
 where:
   $V: { from_source: { tables: [sources/express, sources/koa, sources/nextjs] } }
-message: "`$V` comes from the request and is read as a format string"
+message:
+  what: "`$V` comes from the request and is the only argument, so it is read as a format string"
+  why: "A value with `%s`, `%d` or `%o` in it is a format string, so it can print values the author did not mean to log, and a formatter given too few arguments drops text from the output"
+  after_fix: "The call becomes `\"%s\", $V`, so the value is printed as plain text; output that contained `%` sequences is no longer expanded"
 fix:
   - replace: { target: $V, with: '"%s", $V' }
 ```

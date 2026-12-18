@@ -20,6 +20,7 @@ match:
   has:
     field: function
     regex: ^(window\.|globalThis\.|self\.)?(setTimeout|setInterval|execScript)$
+    pattern: $F
   all:
   - has:
       field: arguments
@@ -31,7 +32,10 @@ match:
         - kind: binary_expression
           has:
             kind: string
-message: A string here is evaluated as code; pass a function
+message:
+  what: "`$F` is given code as a string"
+  why: "The string is evaluated like `eval`, which is slow, invisible to tools and linters, and an injection risk if any part of it is attacker-influenced"
+  after_fix: "You pass a function such as `() => refresh()`, so the code is checked by tools and runs in its own scope; you write that function, since the string must be turned into code"
 ```
 
 ## How to fix

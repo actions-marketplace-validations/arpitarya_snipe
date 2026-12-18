@@ -16,6 +16,7 @@ An object-literal method whose body is a single `return` of an expression is wri
 match:
   kind: method_definition
   inside: { kind: object }
+  all: [{ has: { field: name, pattern: $M } }]
   has: { field: body, kind: statement_block, has: { nthChild: { position: 1, ofRule: { not: { kind: comment } } }, kind: return_statement, has: { pattern: $E } } }
   not:
     any:
@@ -36,7 +37,10 @@ match:
         - has: { field: name, pattern: $N2 }
         - has: { field: parameters, pattern: $P2 }
         - pattern: $W2
-message: "Write this method as an arrow property"
+message:
+  what: "The method `$M` only returns an expression"
+  why: "A full method with braces and `return` is longer than it needs to be, and hides that it is a plain function of its arguments that uses no `this`"
+  after_fix: "An arrow property `name: (…) => expression` replaces it; behaviour is the same because the method uses no `this`, `arguments` or `super`"
 fix:
   - replace: { target: $W1, with: "$N1: async $P1 => $E|arrow-body" }
   - replace: { target: $W2, with: "$N2: $P2 => $E|arrow-body" }

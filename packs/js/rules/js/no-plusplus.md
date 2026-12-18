@@ -17,7 +17,10 @@ since: 0.5.0
 ```snipe
 match:
   kind: update_expression
-message: "Use `+= 1` or `-= 1` instead of `++` or `--`"
+message:
+  what: "`$$MATCH` uses `++` or `--`"
+  why: "Without semicolons `++` can attach to the wrong line, and `i++` versus `++i` give different values, which is easy to misread; `+= 1` cannot do either"
+  after_fix: "Write `+= 1` or `-= 1` instead; the variable ends with the same value, but a prefix or postfix result used in an expression differs, so check that case"
 ```
 
 ## How to fix

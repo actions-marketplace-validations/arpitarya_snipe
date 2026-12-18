@@ -290,7 +290,11 @@ pub(crate) fn load(config: &Config, rules: &RuleSet, options: &crate::EngineOpti
                 match on_missing {
                     OnMissing::Skip => warnings.push(note),
                     OnMissing::Error => {
-                        return Err(EngineError::Usage(format!("{pack} needs {package}, which gave no table: {why} (`[providers] on_missing = \"error\"`)")));
+                        return Err(EngineError::usage(
+                            format!("{pack} needs {package}, which gave no table: {why}"),
+                            "`[providers] on_missing = \"error\"` makes a missing table stop the run, so the rules and class sorting that read it are not silently skipped",
+                            "the run starts once the table is there, or `on_missing = \"skip\"` skips what needs it",
+                        ));
                     }
                 }
             }

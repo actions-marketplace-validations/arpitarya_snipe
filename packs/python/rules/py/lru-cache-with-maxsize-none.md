@@ -18,7 +18,10 @@ match:
   kind: call
   pattern: functools.lru_cache(maxsize=None)
   inside: {kind: decorator}
-message: "Write `@functools.cache`"
+message:
+  what: "`@functools.lru_cache(maxsize=None)` builds an unbounded cache the long way (line $$LINE)"
+  why: "`functools.cache` (Python 3.9+) is the unbounded cache under its own name, while the `maxsize=None` argument makes the reader wonder whether a bound was forgotten"
+  after_fix: "`@functools.cache` is the same unbounded cache; behaviour does not change"
 fix: "functools.cache"
 ```
 

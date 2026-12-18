@@ -36,7 +36,10 @@ match:
     - all:
         - pattern: "!($H !== $I || !$K)"
         - pattern: $W4
-message: "Apply De Morgan's law to drop the negations"
+message:
+  what: "`$$MATCH` negates a group of negated or compared terms in a condition"
+  why: "A negation wrapped around a group that holds more negations is hard to read, since the reader has to apply De Morgan's law in their head to know when the test is true"
+  after_fix: "The negation is pushed through the group, so the test has fewer `!` and the same truth value; only a condition that reads truthiness is rewritten, so nothing else changes"
 fix:
   - replace: { target: $W1, with: "$A || $B" }
   - replace: { target: $W2, with: "$C && $D" }

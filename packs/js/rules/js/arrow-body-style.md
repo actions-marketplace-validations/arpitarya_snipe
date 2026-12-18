@@ -34,7 +34,10 @@ match:
     - not:
         has:
           kind: comment
-message: 'Return the expression directly: `=> $X`'
+message:
+  what: "This arrow function wraps the single expression `$X` in braces and `return`"
+  why: "The braces and `return` add two lines of noise to a function that only evaluates one expression, which makes short callbacks harder to scan"
+  after_fix: "The body becomes the expression `$X` directly; layout only, the function returns the same value"
 fix:
 - replace:
     target: $B

@@ -26,7 +26,10 @@ match:
     - inside: {kind: dotted_name, regex: '^\w+$', inside: {kind: import_statement}}
 where:
   $N: {not: {in: ignorelist}}
-message: "The import `$N` hides the builtin of that name"
+message:
+  what: "This import binds the name `$N`, which is a builtin"
+  why: "The builtin is hidden for the whole module, so `$N(...)` calls the imported object, which takes other arguments than the builtin (`os.open` for `open`)"
+  after_fix: "You import it under another name (`from os import open as os_open`) or import the module and qualify the call; the builtin is then reachable again and the imported one is named explicitly"
 ```
 
 ## How to fix

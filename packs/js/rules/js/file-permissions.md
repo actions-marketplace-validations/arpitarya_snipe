@@ -25,8 +25,12 @@ match:
       field: arguments
       has:
         kind: number
+        pattern: $MODE
         regex: ^0o?[0-7]?[0-7][0-7][2367]$
-message: This mode lets every user on the machine write the file
+message:
+  what: "`$MODE` gives write permission to every user on the machine"
+  why: "A mode with write for others lets any local user or process change the file or directory, so they can tamper with data or plant code the owner later runs"
+  after_fix: "You choose the mode, usually `0o640` for files and `0o750` for directories; other users lose write access, and anything that relied on it must be given access another way"
 ```
 
 ## How to fix

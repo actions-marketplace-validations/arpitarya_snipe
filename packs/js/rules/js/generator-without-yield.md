@@ -17,10 +17,16 @@ A generator function with a body contains a `yield`.
 ```snipe
 
 match:
+  pattern: $F
   any: [{kind: generator_function_declaration}, {kind: generator_function}, {kind: method_definition, regex: '^(static\s+)?(async\s+)?\*'}]
   has: { field: body, regex: '[^\s{}]' }
   not: { has: { stopBy: { any: [{kind: function_declaration}, {kind: function_expression}, {kind: arrow_function}, {kind: generator_function_declaration}, {kind: generator_function}] }, kind: yield_expression } }
-message: "This generator never yields; make it a plain function"
+transform:
+  HEAD: { replace: { source: $F, replace: '(?s)^([^{]*?)\s*\{.*$', by: '$1' } }
+message:
+  what: "`$HEAD` is a generator that never yields"
+  why: "A generator with no `yield` hands back an iterator over nothing, so callers that loop over it get no values and its `return` value is seen only through a manual `.next()`"
+  after_fix: "Either yield the values or remove the `*` and return them; removing the `*` changes callers that iterate the result, since they now receive a plain value"
 ```
 
 ## How to fix

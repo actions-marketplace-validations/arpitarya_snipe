@@ -205,7 +205,7 @@ mod tests {
 
     #[test]
     fn names_the_clause_that_failed() {
-        let r = rule("match:\n  pattern: console.log($A)\n  inside: { kind: function_declaration, stopBy: end }\nmessage: m");
+        let r = rule("match:\n  pattern: console.log($A)\n  inside: { kind: function_declaration, stopBy: end }\nmessage:\n  what: m\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"");
         let ex = Explainer::new(&r, Grammar::JavaScript, &BTreeMap::new()).unwrap();
         let src = "console.log(1);\nfunction f() { console.log(2); }\n";
         let root = snipe_lang::parse(Language::Javascript, src);
@@ -222,7 +222,7 @@ mod tests {
 
     #[test]
     fn names_the_predicate_that_failed() {
-        let r = rule("match:\n  kind: identifier\n  inside: { kind: variable_declarator, field: name }\nwhere:\n  $$MATCH: unused\nmessage: m");
+        let r = rule("match:\n  kind: identifier\n  inside: { kind: variable_declarator, field: name }\nwhere:\n  $$MATCH: unused\nmessage:\n  what: m\n  why: \"the fixture rule flags this spot as a problem\"\n  after_fix: \"fixing it removes the flagged spot\"");
         let ex = Explainer::new(&r, Grammar::JavaScript, &BTreeMap::new()).unwrap();
         let src = "const a = 1;\nconst b = 2;\nf(b);\n";
         let root = snipe_lang::parse(Language::Javascript, src);

@@ -33,7 +33,10 @@ match:
           has:
             regex: .
       regex: =>\s*(\{\s*\}|undefined|null)|\{\s*\}$
-message: This `checkServerIdentity` accepts every host; remove it or check the name
+message:
+  what: "This `checkServerIdentity` override returns nothing, so it accepts a certificate for any host name (line $$LINE)"
+  why: "A function that returns no error tells Node the host name matched, so a certificate issued for another site passes and the server can be impersonated"
+  after_fix: "Removing the override restores Node's default host name check, or you write one that compares against an identity you pin; connections to a server whose certificate does not match will now fail"
 ```
 
 ## How to fix

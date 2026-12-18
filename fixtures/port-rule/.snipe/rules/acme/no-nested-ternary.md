@@ -27,7 +27,10 @@ match:
     - has: { field: alternative, kind: ternary_expression }
     - has: { field: consequence, kind: parenthesized_expression, has: { kind: ternary_expression } }
     - has: { field: alternative, kind: parenthesized_expression, has: { kind: ternary_expression } }
-message: "a conditional expression nested in another one's branch: use if/else or a lookup"
+message:
+  what: "`$$MATCH` is a conditional expression nested in another one's branch: use if/else or a lookup"
+  why: "nested conditional expressions hide which branch each condition guards"
+  after_fix: "each condition reads on its own line"
 ```
 
 ## How to fix

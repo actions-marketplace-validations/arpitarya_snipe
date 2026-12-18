@@ -28,7 +28,10 @@ match:
       inside:
         kind: attribute
         has: {field: attribute, regex: ^(replace|astimezone)$}
-message: The parsed datetime is naive; add `%z` or attach a zone
+message:
+  what: "`$$MATCH` parses a time with no zone in the format and attaches none"
+  why: "Without `%z` or a zone attached afterward the parsed datetime is naive, so it is silently read as local time and cannot be compared with aware datetimes"
+  after_fix: "`.replace(tzinfo=datetime.timezone.utc)` attaches UTC to the parsed value; check that the text really was UTC, and update comparisons with naive datetimes, which now raise"
 fix: $$MATCH.replace(tzinfo=datetime.timezone.utc)
 ```
 

@@ -20,7 +20,10 @@ match:
   inside:
     any: [{kind: list}, {kind: tuple}]
     inside: {kind: assignment, has: {field: left, regex: '^__all__$'}}
-message: "Write `\"$N\"` as a string"
+message:
+  what: "`$N` in `__all__` is the object itself, not its name as a string"
+  why: "`from module import *` needs strings in `__all__`, so it raises `TypeError` on an item that is not one"
+  after_fix: "`\"$N\"` replaces `$N`, so star-imports can find the name; check that `$N` is the name that should be exported"
 fix: '"$N"'
 ```
 

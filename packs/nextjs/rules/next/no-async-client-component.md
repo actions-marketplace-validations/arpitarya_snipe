@@ -23,13 +23,16 @@ match:
   any:
   - kind: function_declaration
     regex: ^async\b
-    has: {field: name, regex: '^[A-Z]'}
+    has: {field: name, regex: '^[A-Z]', pattern: $C}
   - kind: variable_declarator
     all:
-    - has: {field: name, regex: '^[A-Z]'}
+    - has: {field: name, regex: '^[A-Z]', pattern: $C}
     - has: {field: value, kind: arrow_function, regex: ^async\b}
   inside: {stopBy: end, matches: client_file}
-message: A client component cannot be `async`
+message:
+  what: "`$C` is a component in a `\"use client\"` file declared `async`"
+  why: "React does not support async client components, so they fail at run time or render nothing"
+  after_fix: "You move the data loading into a server component that passes it down as props, or into an effect or data library in the client; the component then renders normally but the code is restructured"
 ```
 
 ## How to fix

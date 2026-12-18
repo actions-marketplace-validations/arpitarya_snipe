@@ -15,7 +15,10 @@ since: 0.5.0
 ```snipe
 match:
   pattern: "$A.slice($S, $A.length)"
-message: "The end is the default; drop it"
+message:
+  what: "`$A.slice($S, $A.length)` passes the array's own length as the end"
+  why: "`slice` already runs to the end when the end is left out, so the length argument only repeats the default"
+  after_fix: "`$A.slice($S)` returns the same copy; behaviour is unchanged"
 fix: "$A.slice($S)"
 ```
 

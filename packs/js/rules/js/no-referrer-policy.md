@@ -24,7 +24,10 @@ match:
       field: value
       pattern: $V
       regex: ^false$|unsafe-url|no-referrer-when-downgrade
-message: This referrer policy leaks full URLs to other sites
+message:
+  what: "helmet's `referrerPolicy` is set to `$V`, which leaks full URLs"
+  why: "With the policy off or leaking, the full URL, including tokens in query strings, is sent in the Referer header to every site a user follows a link to"
+  after_fix: "Removes the `referrerPolicy` setting so helmet's default (`no-referrer`) applies; analytics that read the referrer lose it, so confirm nothing relies on it"
 fix:
 - remove
 ```

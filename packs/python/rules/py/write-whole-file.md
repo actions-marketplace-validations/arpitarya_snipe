@@ -27,7 +27,10 @@ match:
     - any:
         - all: [{regex: '^with\s+open\([^\n]*["'']wb["'']'}, {pattern: $BYTES}]
         - all: [{not: {regex: '^with\s+open\([^\n]*["'']wb["'']'}}, {pattern: $TEXT}]
-message: "Write it with `Path(...).write_text(...)`"
+message:
+  what: "`with open($P, ...) as $F` only calls `$F.write($D)`"
+  why: "The block is just open, write and close; `Path.write_text` does all three in one call and says so, with less code to get wrong"
+  after_fix: "`Path($P).write_text($D)` (or `write_bytes` for mode `\"wb\"`) replaces the block, with `Path` imported from `pathlib`; it opens, writes and closes as before with the same default encoding"
 fix:
   - replace: { target: $TEXT, with: "Path($P).write_text($D)" }
   - replace: { target: $BYTES, with: "Path($P).write_bytes($D)" }

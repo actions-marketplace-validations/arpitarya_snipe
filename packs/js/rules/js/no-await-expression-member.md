@@ -19,7 +19,10 @@ A property is not read off a parenthesized `await` (`(await x).y`).
 match:
   kind: member_expression
   has: { field: object, kind: parenthesized_expression, has: { kind: await_expression } }
-message: "Assign the awaited value to a variable, then read the property"
+message:
+  what: "`$$MATCH` reads a property straight off a parenthesized `await`"
+  why: "The parentheses around `await` are easy to misplace or drop, and dropping them makes the `await` bind to the member access with a different result"
+  after_fix: "Assigning the awaited value to a variable, or destructuring it, makes the order of the steps plain; the value read is the same"
 ```
 
 ## How to fix

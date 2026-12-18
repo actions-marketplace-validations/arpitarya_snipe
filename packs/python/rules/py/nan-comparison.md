@@ -17,7 +17,10 @@ since: 0.5.0
 match:
   kind: comparison_operator
   pattern: $X == math.nan
-message: "NaN never compares equal; use `math.isnan($X)`"
+message:
+  what: "`$X == math.nan` compares against NaN with `==`"
+  why: "NaN is not equal to anything, itself included, so this comparison is always False and the branch never runs"
+  after_fix: "`math.isnan($X)` is true exactly when `$X` is NaN; the branch now runs for NaN values, which it never did before"
 fix: "math.isnan($X)"
 ```
 

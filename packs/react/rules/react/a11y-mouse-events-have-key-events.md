@@ -19,7 +19,7 @@ match:
   - any:
     - {kind: jsx_opening_element}
     - {kind: jsx_self_closing_element}
-  - has: {field: name, regex: '^[a-z]'}
+  - has: {field: name, regex: '^[a-z]', pattern: $EL}
   - not:
       has: {kind: jsx_expression}
   - any:
@@ -29,7 +29,10 @@ match:
     - has: {kind: jsx_attribute, regex: ^onMouseOut\b, pattern: $MT, has: {kind: jsx_expression, pattern: $TE}}
       not:
         has: {kind: jsx_attribute, regex: ^onBlur\b}
-message: Pair `onMouseOver` with `onFocus` and `onMouseOut` with `onBlur`
+message:
+  what: "`<$EL>` handles `onMouseOver` or `onMouseOut` without `onFocus` or `onBlur`"
+  why: "Whatever appears on hover must also appear on keyboard focus, or keyboard users never see it"
+  after_fix: "Adds `onFocus` (and `onBlur`) running the same expression as the mouse handler; a focus handler receives a FocusEvent, so check the copied code does not read mouse coordinates"
 fix:
   - insert-after: { target: $MO, text: " onFocus=$OE" }
   - insert-after: { target: $MT, text: " onBlur=$TE" }

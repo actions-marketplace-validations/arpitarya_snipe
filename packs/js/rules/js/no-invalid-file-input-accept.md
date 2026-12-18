@@ -33,7 +33,10 @@ transform:
   J: { replace: { source: $L, replace: 'image/jpg([,"''\s]|$)', by: 'image/jpeg${1}' } }
   D1: { replace: { source: $J, replace: '(^["'']|,)(\s*)([a-z0-9]+)(\s*)(,|["'']$)', by: '${1}${2}.${3}${4}${5}' } }
   D2: { replace: { source: $D1, replace: '(^["'']|,)(\s*)([a-z0-9]+)(\s*)(,|["'']$)', by: '${1}${2}.${3}${4}${5}' } }
-message: "Write `accept` with lowercase types and dotted extensions"
+message:
+  what: "The `accept` value `$V` of this file input is not lowercase types and dotted extensions"
+  why: "A misspelt entry, such as an uppercase letter, `image/jpg`, or an extension without its dot, silently filters out files the user should be able to pick"
+  after_fix: "The value is lowercased, `image/jpg` becomes `image/jpeg` and bare extensions get a dot; the file picker then offers the intended files and nothing else changes"
 fix:
   - replace: { target: $V, with: $D2 }
 ```

@@ -20,9 +20,12 @@ match:
   kind: assignment
   not: {regex: '='}
   all:
-    - has: {field: left, regex: '^__(all|match_args|slots)__$'}
+    - has: {field: left, pattern: $N, regex: '^__(all|match_args|slots)__$'}
     - has: {field: type, kind: type}
-message: "Assign the value"
+message:
+  what: "`$N` is only annotated in the stub and never assigned"
+  why: "Type checkers read the value of `__all__`, `__match_args__` and `__slots__`; an annotation alone tells them nothing, so the exported names or match positions are unknown"
+  after_fix: "Assign the list yourself (`$N = [...]`); you choose which names belong, and checkers then see them as the module's real interface"
 ```
 
 ## How to fix

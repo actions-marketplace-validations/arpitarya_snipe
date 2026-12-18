@@ -19,7 +19,10 @@ match:
   pattern: "function $N($P) { $P = $P || $D; $$$B }"
 constraints:
   P: { kind: identifier }
-message: "Declare `$P`'s fallback as a default parameter"
+message:
+  what: "`$P` gets its fallback by reassignment at the top of `$N`"
+  why: "The fallback is hidden in the body instead of the signature where callers look for it, and `||` replaces every falsy argument, not only a missing one"
+  after_fix: "`$P = ...` in the signature applies the fallback only when the argument is `undefined`; a caller passing `0`, an empty string, `null` or `false` now keeps that value instead of getting the fallback"
 fix: "function $N($P = $D) {\n  $$$B\n}"
 ```
 

@@ -18,7 +18,10 @@ match:
   any:
     - pattern: dict([($K, $V)])
     - pattern: dict((($K, $V),))
-message: "Write a dict literal"
+message:
+  what: "`dict()` is given a list or tuple holding the single pair `($K, $V)`"
+  why: "A sequence with one tuple is built just so `dict` can unpack it; the dict literal says the same directly"
+  after_fix: "It becomes `{$K: $V}`, the same one-item dict, built without the temporary sequence"
 fix: "{$K: $V}"
 ```
 

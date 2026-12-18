@@ -23,70 +23,99 @@ match:
   - any:
     - all:
       - has: {kind: jsx_attribute, regex: ^aria-checked\b, pattern: $A_CHECKED}
+      - has: {kind: jsx_attribute, regex: ^aria-checked\b, pattern: $AT}
       - has: {kind: jsx_attribute, regex: '^role=["''][a-z]+["'']$', pattern: $R_CHECKED}
+      - has: {kind: jsx_attribute, regex: '^role=["''][a-z]+["'']$', pattern: $RL}
       - not:
           has: {kind: jsx_attribute, regex: '^role=["''](checkbox|menuitemcheckbox|menuitemradio|option|radio|switch)["'']'}
     - all:
       - has: {kind: jsx_attribute, regex: ^aria-pressed\b, pattern: $A_PRESSED}
+      - has: {kind: jsx_attribute, regex: ^aria-pressed\b, pattern: $AT}
       - has: {kind: jsx_attribute, regex: '^role=["''][a-z]+["'']$', pattern: $R_PRESSED}
+      - has: {kind: jsx_attribute, regex: '^role=["''][a-z]+["'']$', pattern: $RL}
       - not:
           has: {kind: jsx_attribute, regex: '^role=["''](button)["'']'}
     - all:
       - has: {kind: jsx_attribute, regex: ^aria-selected\b, pattern: $A_SELECTED}
+      - has: {kind: jsx_attribute, regex: ^aria-selected\b, pattern: $AT}
       - has: {kind: jsx_attribute, regex: '^role=["''][a-z]+["'']$', pattern: $R_SELECTED}
+      - has: {kind: jsx_attribute, regex: '^role=["''][a-z]+["'']$', pattern: $RL}
       - not:
           has: {kind: jsx_attribute, regex: '^role=["''](columnheader|gridcell|option|row|rowheader|tab|treeitem)["'']'}
     - all:
       - has: {kind: jsx_attribute, regex: ^aria-valuenow\b, pattern: $A_VALUENOW}
+      - has: {kind: jsx_attribute, regex: ^aria-valuenow\b, pattern: $AT}
       - has: {kind: jsx_attribute, regex: '^role=["''][a-z]+["'']$', pattern: $R_VALUENOW}
+      - has: {kind: jsx_attribute, regex: '^role=["''][a-z]+["'']$', pattern: $RL}
       - not:
           has: {kind: jsx_attribute, regex: '^role=["''](meter|progressbar|scrollbar|separator|slider|spinbutton)["'']'}
     - all:
       - has: {kind: jsx_attribute, regex: ^aria-valuemin\b, pattern: $A_VALUEMIN}
+      - has: {kind: jsx_attribute, regex: ^aria-valuemin\b, pattern: $AT}
       - has: {kind: jsx_attribute, regex: '^role=["''][a-z]+["'']$', pattern: $R_VALUEMIN}
+      - has: {kind: jsx_attribute, regex: '^role=["''][a-z]+["'']$', pattern: $RL}
       - not:
           has: {kind: jsx_attribute, regex: '^role=["''](meter|progressbar|scrollbar|separator|slider|spinbutton)["'']'}
     - all:
       - has: {kind: jsx_attribute, regex: ^aria-valuemax\b, pattern: $A_VALUEMAX}
+      - has: {kind: jsx_attribute, regex: ^aria-valuemax\b, pattern: $AT}
       - has: {kind: jsx_attribute, regex: '^role=["''][a-z]+["'']$', pattern: $R_VALUEMAX}
+      - has: {kind: jsx_attribute, regex: '^role=["''][a-z]+["'']$', pattern: $RL}
       - not:
           has: {kind: jsx_attribute, regex: '^role=["''](meter|progressbar|scrollbar|separator|slider|spinbutton)["'']'}
     - all:
       - has: {kind: jsx_attribute, regex: ^aria-level\b, pattern: $A_LEVEL}
+      - has: {kind: jsx_attribute, regex: ^aria-level\b, pattern: $AT}
       - has: {kind: jsx_attribute, regex: '^role=["''][a-z]+["'']$', pattern: $R_LEVEL}
+      - has: {kind: jsx_attribute, regex: '^role=["''][a-z]+["'']$', pattern: $RL}
       - not:
           has: {kind: jsx_attribute, regex: '^role=["''](heading|listitem|row|comment|treeitem|treegrid|grid)["'']'}
     - all:
       - has: {kind: jsx_attribute, regex: ^aria-multiline\b, pattern: $A_MULTILINE}
+      - has: {kind: jsx_attribute, regex: ^aria-multiline\b, pattern: $AT}
       - has: {kind: jsx_attribute, regex: '^role=["''][a-z]+["'']$', pattern: $R_MULTILINE}
+      - has: {kind: jsx_attribute, regex: '^role=["''][a-z]+["'']$', pattern: $RL}
       - not:
           has: {kind: jsx_attribute, regex: '^role=["''](textbox)["'']'}
     - all:
       - has: {kind: jsx_attribute, regex: ^aria-placeholder\b, pattern: $A_PLACEHOLDER}
+      - has: {kind: jsx_attribute, regex: ^aria-placeholder\b, pattern: $AT}
       - has: {kind: jsx_attribute, regex: '^role=["''][a-z]+["'']$', pattern: $R_PLACEHOLDER}
+      - has: {kind: jsx_attribute, regex: '^role=["''][a-z]+["'']$', pattern: $RL}
       - not:
           has: {kind: jsx_attribute, regex: '^role=["''](textbox|searchbox)["'']'}
     - all:
       - has: {kind: jsx_attribute, regex: ^aria-sort\b, pattern: $A_SORT}
+      - has: {kind: jsx_attribute, regex: ^aria-sort\b, pattern: $AT}
       - has: {kind: jsx_attribute, regex: '^role=["''][a-z]+["'']$', pattern: $R_SORT}
+      - has: {kind: jsx_attribute, regex: '^role=["''][a-z]+["'']$', pattern: $RL}
       - not:
           has: {kind: jsx_attribute, regex: '^role=["''](columnheader|rowheader)["'']'}
     - all:
       - has: {kind: jsx_attribute, regex: ^aria-autocomplete\b, pattern: $A_AUTOCOMPLETE}
+      - has: {kind: jsx_attribute, regex: ^aria-autocomplete\b, pattern: $AT}
       - has: {kind: jsx_attribute, regex: '^role=["''][a-z]+["'']$', pattern: $R_AUTOCOMPLETE}
+      - has: {kind: jsx_attribute, regex: '^role=["''][a-z]+["'']$', pattern: $RL}
       - not:
           has: {kind: jsx_attribute, regex: '^role=["''](combobox|searchbox|textbox)["'']'}
     - all:
       - has: {kind: jsx_attribute, regex: ^aria-modal\b, pattern: $A_MODAL}
+      - has: {kind: jsx_attribute, regex: ^aria-modal\b, pattern: $AT}
       - has: {kind: jsx_attribute, regex: '^role=["''][a-z]+["'']$', pattern: $R_MODAL}
+      - has: {kind: jsx_attribute, regex: '^role=["''][a-z]+["'']$', pattern: $RL}
       - not:
           has: {kind: jsx_attribute, regex: '^role=["''](alertdialog|dialog)["'']'}
     - all:
       - has: {kind: jsx_attribute, regex: ^aria-multiselectable\b, pattern: $A_MULTISELECTABLE}
+      - has: {kind: jsx_attribute, regex: ^aria-multiselectable\b, pattern: $AT}
       - has: {kind: jsx_attribute, regex: '^role=["''][a-z]+["'']$', pattern: $R_MULTISELECTABLE}
+      - has: {kind: jsx_attribute, regex: '^role=["''][a-z]+["'']$', pattern: $RL}
       - not:
           has: {kind: jsx_attribute, regex: '^role=["''](grid|listbox|tablist|tree|treegrid)["'']'}
-message: The element's role does not support one of its `aria-*` attributes
+message:
+  what: "`$AT` is not supported by `$RL`"
+  why: "An attribute the role does not support is ignored, so the state it was meant to announce is never heard"
+  after_fix: "Either removes the attribute, or changes the role to one that supports it (`checkbox`, `button`, `option`, `slider`, ...); you pick, and the second changes how the element is announced and operated"
 fix:
   choices:
     - label: remove the attribute

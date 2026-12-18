@@ -12,6 +12,7 @@ import {
   fileBadge,
   Finding,
   FindingData,
+  firstLine,
   footerOf,
   HINT,
   iconOf,
@@ -179,4 +180,9 @@ test("every snipe colour the sources name is contributed, and the settings have 
   assert.equal(props["snipe.badges.clean"].default, true);
   const commands = new Set<string>(pkg.contributes.commands.map((c: { command: string }) => c.command));
   for (const id of CARD_COMMANDS) assert.ok(commands.has(id), `${id} is not contributed`);
+});
+
+test("a three-part message is shown by its first line (L12)", () => {
+  assert.equal(firstLine("`a == b` compares with coercion\nWhy: `==` converts both sides\nAfter fix: `===` does not"), "`a == b` compares with coercion");
+  assert.equal(firstLine("a plain message"), "a plain message");
 });

@@ -29,7 +29,10 @@ match:
               kind: argument_list
               inside: { kind: call, has: { field: function, regex: '^(exec|eval)$' } }
 constraints: { X: { not: { kind: string, not: { has: { kind: interpolation } } } } }
-message: '`$X` is run as code; use `ast.literal_eval` or a lookup table'
+message:
+  what: "`$X` is run as code"
+  why: "The string is executed with the program's privileges, so whoever controls it controls the program (CWE-94)"
+  after_fix: "Replace it with `ast.literal_eval` for plain data, a dict of allowed functions, or a parser for expressions; which one fits depends on what the string is for, and inputs outside that grammar will be rejected"
 ```
 
 ## How to fix

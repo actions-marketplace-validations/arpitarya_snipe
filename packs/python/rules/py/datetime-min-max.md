@@ -18,7 +18,10 @@ match:
   kind: attribute
   regex: '^datetime\.datetime\.(min|max)$'
   not: {inside: {kind: attribute, has: {field: attribute, regex: '^replace$'}}}
-message: "This is naive; attach a zone with `.replace(tzinfo=...)`"
+message:
+  what: "`$$MATCH` is a naive datetime with no zone"
+  why: "`datetime.min` and `datetime.max` carry no zone, and converting `datetime.min` to another zone can overflow and raise an error"
+  after_fix: "`.replace(tzinfo=datetime.timezone.utc)` attaches UTC; check the code meant UTC, and that comparisons with remaining naive datetimes are updated, or they will raise"
 fix: '$$MATCH.replace(tzinfo=datetime.timezone.utc)'
 ```
 

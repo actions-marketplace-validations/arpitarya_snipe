@@ -23,7 +23,10 @@ match:
     kind: statement_block
     has: { any: [{kind: return_statement}, {kind: throw_statement}, {kind: break_statement, not: { has: { kind: statement_identifier } }}] }
     not: { has: { stopBy: { any: [{kind: function_declaration}, {kind: function_expression}, {kind: arrow_function}, {kind: method_definition}] }, kind: continue_statement } }
-message: "This loop always ends during its first iteration"
+message:
+  what: "This loop always leaves on its first pass with a `return`, `throw` or `break` (line $$LINE)"
+  why: "A loop body that ends with an unconditional exit and has no `continue` runs once at most, so it is a disguised `if` and is usually a bug where a condition was meant"
+  after_fix: "You decide whether an `if` is what was meant or the exit belongs inside a condition; either way the code then says what it does, and its behaviour may change if the loop was meant to repeat"
 ```
 
 ## How to fix

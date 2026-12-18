@@ -22,7 +22,10 @@ match:
   inside:
     any: [{ kind: jsx_opening_element }, { kind: jsx_self_closing_element }]
     has: { field: name, regex: '^(a|area|link|form)$' }
-message: "This `rel` holds a link type HTML doesn't define"
+message:
+  what: "`$$MATCH` holds a link type the HTML standard does not define"
+  why: "A browser ignores a `rel` token it does not know, so a misspelled `noopener` silently does nothing and the protection or behaviour you meant is lost"
+  after_fix: "You correct or remove each unknown token against the standard's list of link types; the browser then applies the link type you meant"
 ```
 
 ## How to fix

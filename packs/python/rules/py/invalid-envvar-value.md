@@ -23,6 +23,7 @@ match:
       field: arguments
       has:
         nthChild: 1
+        pattern: $N
         any:
         - {kind: integer}
         - {kind: float}
@@ -31,7 +32,10 @@ match:
         - {kind: 'false'}
         - {kind: list}
         - {kind: dictionary}
-message: The variable name must be a string
+message:
+  what: "`os.getenv` is given `$N`, which is not a string, as the variable name"
+  why: "Environment variable names are strings, so `os.getenv` raises `TypeError` on any other type and the lookup never happens"
+  after_fix: "Pass the variable's name as a string, such as `\"PORT\"`; which variable was meant is yours to decide, and the call then returns its value or the default"
 ```
 
 ## How to fix

@@ -251,6 +251,10 @@ The decider asked for the architecture to be designed and its gaps filled. The f
 - **2026-11-09 (W-172, round 2, memory):** a `graph:` or `target:` block is kept as compact text like `match:` (`snipe_rules::Json`), read back when the rule is compiled; one call after the rule set is compiled hands the allocator's free pages back (`snipe_core::process::release_free_memory`, `malloc_trim` on glibc, where each thread's arena keeps its own holes; a no-op elsewhere — macOS measured no difference, so its effect on the Linux runner is a hypothesis CI must confirm). Measured on macOS: 1.8 MiB less live heap in a one-file project (21.1 → 19.3), resident size within noise.
 - **2026-11-08 (W-172):** rule compilation names the batch's shared regexes instead of recompiling them (`compile.rs`); the engine re-exports the shared set.
 
+- **Built 2026-12-16.** `Diagnostic` in `snipe-core` carries `what`, `why` and `after_fix` ([L12](0014_LAW-12-every-message-explains-itself.md)), with `message` their joined line; the engine's own failures take three parts; `snipe-engine` gained the `similar` dependency to diff a file against the formatter's output per hunk ([L13](0015_LAW-13-flag-the-smallest-span.md)). (W-200 closed, W-202 built, 2026-12-16)
+
+- **Built 2026-12-18.** The engine's and the fixer's test rules carry the three parts of [L12](0014_LAW-12-every-message-explains-itself.md); no behaviour changed. (W-201, 2026-12-18)
+
 ### Alternatives considered
 
 - **One crate, one big module tree:** rejected. Layering can't be checked, and incremental compiles are slower.

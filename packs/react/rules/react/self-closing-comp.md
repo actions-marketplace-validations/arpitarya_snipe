@@ -26,7 +26,10 @@ match:
         - has: { nthChild: 2, kind: jsx_text, regex: '^[ \t\r\n]+$' }
 auto_when:
   not: { has: { kind: jsx_text } }
-message: "Write this element self-closing"
+message:
+  what: "`$E` has nothing between its tags"
+  why: "The closing tag carries no information when there is nothing between the tags, so it only adds length to read"
+  after_fix: "The element is written self-closing, which renders the same; spaces alone on one line are a text child that renders, so removing those is a suggestion you confirm"
 fix:
   - edit-text: { target: $E, pattern: '\s*>\s*</[^<>]*>\s*$', replace: ' />' }
 ```

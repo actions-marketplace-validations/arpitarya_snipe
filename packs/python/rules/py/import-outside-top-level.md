@@ -18,7 +18,10 @@ An `import` is not inside a function or method.
 match:
   any: [{kind: import_statement}, {kind: import_from_statement}]
   inside: {kind: function_definition, stopBy: end}
-message: "Move the import to the top of the module"
+message:
+  what: "`$$MATCH` sits inside a function body instead of at the top of the module"
+  why: "A module's dependencies are no longer visible in one place, and a missing or broken module fails at the first call of the function instead of when the module loads"
+  after_fix: "Move the import to the top of the module so a bad dependency fails at start-up; keep it where it is, with a suppression reason, only if it breaks an import cycle or defers a slow optional module on purpose"
 ```
 
 ## How to fix

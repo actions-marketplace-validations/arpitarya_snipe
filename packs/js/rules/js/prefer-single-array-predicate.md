@@ -35,7 +35,10 @@ match:
         - pattern: $W2
 constraints:
   A: { matches: arr }
-message: "Test both conditions in one pass"
+message:
+  what: "`$A` is walked twice by two `some` or two `every` calls in one condition"
+  why: "Each call scans the array on its own, so the array is traversed twice and the two tests are written apart where they would read as one"
+  after_fix: "One call to `$A.some` (or `every`) tests both conditions per element in a single pass; if either callback has a side effect, the two now interleave per element instead of running one after the other"
 fix:
   - replace: { target: $W1, with: "$A.some(($X) => ($P) || ($Q))" }
   - replace: { target: $W2, with: "$A.every(($X) => ($R) && ($S))" }

@@ -26,7 +26,10 @@ match:
         any:
         - {kind: jsx_expression}
         - {kind: jsx_attribute, regex: '^(async|defer)\b|^type=["'']module["'']'}
-message: Make this script `async` or `defer`, or use `next/script`
+message:
+  what: "`<script $SRC>` is a synchronous script"
+  why: "A synchronous script blocks the page from rendering until it has downloaded and run"
+  after_fix: "You pick `defer` or `async` and it is added after the `src`; the page no longer waits for the download, but the script now runs later (`defer`) or in no fixed order (`async`), so code that depends on it may need a look"
 fix:
   choices:
     - label: defer

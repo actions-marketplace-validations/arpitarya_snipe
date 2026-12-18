@@ -29,7 +29,10 @@ match:
   pattern: $P
   inside: { matches: source }
   regex: '^(assert|async_hooks|buffer|child_process|cluster|console|constants|crypto|dgram|diagnostics_channel|dns|domain|events|fs|http|http2|https|inspector|module|net|os|path|perf_hooks|process|punycode|querystring|readline|repl|stream|string_decoder|sys|timers|tls|trace_events|tty|url|util|v8|vm|wasi|worker_threads|zlib)(/(promises|posix|win32|web|consumers|types|strict))?$'
-message: "`$P` is a Node.js built-in; import it as `node:$P`"
+message:
+  what: "`$P` is a Node.js built-in imported without the `node:` prefix"
+  why: "Without the prefix a reader cannot tell the module is part of Node.js, and a package of the same name in `node_modules` could stand in for it"
+  after_fix: "Writes `node:$P`; the same built-in is loaded, so behaviour is unchanged on Node versions that accept the prefix"
 fix: "node:$P"
 ```
 

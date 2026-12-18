@@ -21,7 +21,10 @@ match:
     - pattern: "$P.waitForTimeout($N)"
 constraints:
   N: { kind: number }
-message: "Wait for a condition, not a fixed time"
+message:
+  what: "The test waits a fixed `$N` instead of waiting for a condition"
+  why: "A fixed wait is too long on a fast machine and too short on a slow one, so the suite is slow and flaky at once"
+  after_fix: "You name what the test needs, such as an element, a route or a state, and it waits only until that holds; runs get faster and stop failing on slow machines"
 ```
 
 ## How to fix
