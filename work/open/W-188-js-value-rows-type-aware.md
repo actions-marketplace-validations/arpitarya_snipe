@@ -5,8 +5,8 @@ description: "Arpit, 2026-11-09 (voice docket): the JS rows that need a value's 
 item: W-188
 filed: 2026-11-09
 filed_by: "Arpit (Cowork, Opus 5.5)"
-updated: 2026-11-24
-updated_by: "Arpit (Cowork, Opus 5.5): the voice docket's ruling written back"
+updated: 2026-12-18
+updated_by: "Arpit (Claude project thread, Opus 5.5): re-balled 🟡 behind W-105 once TypeScript 7.1 GA reached npm"
 ball: agent
 ---
 
@@ -45,6 +45,8 @@ SR-TYPES (the type questions asked).
 ## Hazards
 
 - L5: the answer with a type program and without one is stated on each rule page.
+
+**2026-12-18:** TypeScript 7.1 GA (`7.1.2`) is on npm, so the date gate is gone. This item now waits on W-105 alone (🟡).
 
 ## Reference
 

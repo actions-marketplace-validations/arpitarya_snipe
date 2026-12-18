@@ -5,12 +5,14 @@ description: "Type-aware TypeScript (W-101): the snipe-types helper, the type: c
 item: W-105
 filed: 2026-10-27
 filed_by: "Arpit (Cowork, Opus 5.5)"
-updated: 2026-11-24
-updated_by: "Arpit (Cowork, Opus 5.5): the voice docket's ruling written back"
+updated: 2026-12-18
+updated_by: "Arpit (Claude project thread, Opus 5.5): TypeScript 7.1 GA found on npm; the date gate is cleared"
 ball: agent
 ---
 
 # W-105 — Type-aware TypeScript, and its version watch
+
+**Found 2026-12-18 (Claude, from npm):** TypeScript 7.1 GA is out. npm `latest` is `7.1.2`, published 2026-12-17 21:07 UTC (`7.1.1-rc` was 2026-12-04). The date gate is gone, so this item is 🟢: re-pin to GA (open PR #10 from `typescript-bump.yml` still moves `7.1.0-beta` → `7.1.1-rc`, since the last bump run was 2026-12-17 11:10 UTC, before GA), then steps 6 and 7. W-188 now waits on this item.
 
 ## At a glance
 
