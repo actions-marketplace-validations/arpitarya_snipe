@@ -5,9 +5,9 @@ description: "Arpit, 2026-10-30 (voice): the registry names of the packs W-139 b
 item: W-142
 filed: 2026-10-30
 filed_by: "Arpit (Cowork, Opus 5.5)"
-updated: 2026-11-24
-updated_by: "Arpit (Cowork, Opus 5.5): the voice docket's ruling written back"
-ball: arpit
+updated: 2026-12-18
+updated_by: "Cowork (Opus 5.5): docket ruling written back"
+ball: done
 ---
 
 # W-142 — Registry names for the new packs
@@ -17,8 +17,21 @@ ball: arpit
 | step | what we do | what it gives us | state |
 |---|---|---|---|
 | 1 | Wait until the packs and the two new data packages (W-182 built 2026-11-17, W-187) are ready to release | names bound when they are needed, all at once | 🟢 ready: the five packs are built (W-139 closed 2026-11-09), W-182 and W-187 closed 2026-11-19 |
-| 2 | Claude, in Chrome: pypi.org → *Publishing → Add a pending publisher*, once per name; Arpit checks and submits — **just before the release that carries the packs** (ruled 2026-11-24) | `publish.yml` can create each project | 🔴 Arpit says when the release is, then submits |
-| W-147 | npm: first publish of the `testing` and `nextjs` packs' names — merged in; its steps under [§ W-147](#merged-in-w-147) | one item, not two | ⏳ — see § |
+| 2 | Claude, in Chrome: pypi.org → *Publishing → Add a pending publisher*, once per name; Arpit checks and submits — **just before the release that carries the packs** (ruled 2026-11-24) | `publish.yml` can create each project | ✅ v0.6.0 (2026-12-08) carried them; created one at a time by CI (ruled 2026-12-10); live at 0.6.4 |
+| W-147 | npm: first publish of the `testing` and `nextjs` packs' names — merged in; its steps under [§ W-147](#merged-in-w-147) | one item, not two | ✅ live at 0.6.4 — see § |
+
+**Arpit, 2026-12-18 (voice docket, Cowork):** asked, since v0.6.0 has shipped and every pack name is live, to close W-142 and file the unpublished data packages as their own item — *"go with the recommendation."* Closed; the data packages are [W-208](../../work/open/W-208-publish-data-packages.md).
+
+## Closed, 2026-12-18
+
+Checked live on the registries 2026-12-18:
+
+| registry | live at 0.6.4 |
+|---|---|
+| PyPI | `snipelint-rules-django`, `-fastapi`, `-airflow`, `-numpy`, `-pandas`, `-tailwind`, and each one's `-fux-index` |
+| npm | `@snipelint/rules-tailwind`, `@snipelint/provider-tailwind`, `@snipelint/rules-testing`, `@snipelint/rules-nextjs`, and the three packs' `-fux-index` |
+
+**Not done, moved:** the four data packages (`browsers`, `polyfills`, `confusables`, `python-deprecations`) are on neither registry, under either name → [W-208](../../work/open/W-208-publish-data-packages.md). `data-airflow` was never built; it is BACKLOG B-081.
 
 **Merged 2026-10-30 (Arpit, text):** *"There are too many work items. See if we can review all the work items and merge them into few of them."* → *"go ahead, merge them."* Merged in: W-147.
 
@@ -75,8 +88,8 @@ Form values for each: owner `arpitarya` · repository `snipe` · workflow `publi
 
 | DoD | what | state |
 |---|---|---|
-| 1 | ten pending publishers saved | ⏳ |
-| 2 | the release that ships the packs creates the five projects | ⏳ |
+| 1 | ten pending publishers saved | ✅ superseded: CI created each project one at a time (ruled 2026-12-10) |
+| 2 | the release that ships the packs creates the five projects | ✅ v0.6.0–0.6.4 |
 
 ## Blockers
 

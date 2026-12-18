@@ -5,9 +5,9 @@ description: "Arpit, 2026-11-05 (Cowork): design how snipe builds its project gr
 item: W-167
 filed: 2026-11-05
 filed_by: "Arpit (Cowork, Opus 5.5)"
-updated: 2026-11-07
+updated: 2026-12-18
 updated_by: "Cowork (Opus 5.5)"
-ball: cowork
+ball: done
 ---
 
 # W-167 — Architecture design for graph generation
@@ -71,3 +71,9 @@ A design for building the project graph that stays fast and bounded in memory fr
 
 - [SR-MODULE-GRAPH](../../records/0122_module-graph.md) · [SR-ARCHITECTURE](../../records/0108_architecture.md) decision 17 · [SR-CACHE](../../records/0109_cache.md) · [L8](../../records/0010_LAW-8-performance-budgets.md) · [L9](../../records/0011_LAW-9-machine-budget.md)
 - [W-168](W-168-graph-scale-measurement.md) — the numbers this design reads
+
+## Ruled and closed, 2026-12-18 (Cowork, Opus 5.5)
+
+**Arpit, 2026-12-18 (voice):** *"Let's file this as work item. Whatever you proposed sounds good."* Then: *"Okay, let's go with the recommendation and file a work item for this as well. Instead of a research one, let's build it out."*
+
+Designs (a) then (b) picked: [proposal](../../work/proposals/graph-architecture.md) (DoD 1–6). Built as **W-206** then **W-207**; step 6 (the budgets) moves to W-207. Design (c) and the open questions (1M a target? a memory ceiling?) → BACKLOG B-086. Glean, Kythe, Nx and TS project references were not read this pass — W-206 step 1. Closed.

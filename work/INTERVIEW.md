@@ -24,6 +24,10 @@ entry.**
 
 ## 1 · State of play
 
+**2026-12-18 (Cowork, voice docket): W-142 closed, W-126 and W-202 ruled; the inbox is empty (not committed).** Every pack name is live at 0.6.4; the four data packages are W-208 (🟢 agent). W-126: split `build linux-x64-gnu` into its own job (step 7), proven on a branch Arpit pushes. W-202: `at: $CAPTURE` ruled (SR-RULE-FORMAT 3g, not built), then the 205-rule retune, then the range check fails; `file_wide: true` kept (SR-LAW-13 decision 3).
+
+**2026-12-18 (Cowork, voice): three research items ruled and closed; four build items filed (not committed).** Arpit took every recommendation (*"Whatever you proposed sounds good."*; *"Instead of a research one, let's build it out."*). W-189 → **W-204**: a JS flow walk per function, ported from `py_flow.rs`, with `js/require-atomic-updates` and `js/no-multiple-promise-resolver-calls` as `preview`, in no preset; SR-CODE-PATH-GRAPH accepted; W-102 now waits on W-204. W-177 → **W-205**: methods, parameters and decorators in the graph's `PyClass` (bases are there since W-185), so 17 class rows follow an imported base; SR-PY-INFERENCE decision 8 answered *no type checker*; the checker option is a compare doc (reopen: ty or pyright ships a structured type query — ty 1.0 shipped 2026-12-01 with none). W-167 → **W-206** (packed cache, a prune that keeps warm runs warm, interned paths) then **W-207** (incremental relink for the 300 ms hook, then the `graph_*` budgets); sharding and "is 1M a target / memory ceiling" are BACKLOG B-086. Only W-203 is left in `research`; its open question — upload one release with `vsce publish --packagePath` to tell our uploader from a Marketplace hold — needs an L11 ruling, not given.
+
 **2026-12-18 (Claude Code): W-201's packs are done (1,952 messages in three parts, the switch off); its natives (1,023 rules) are not.** The three decider items are unchanged (W-126, W-142, W-202). `$$LINE` is a new interpolation built-in, and it is what 312 rules use for a `what` with no capture to name; the decider may want those named from the code instead. Natives need a format decision (a `message:` block with `why`/`after_fix` beside `native:`), proposed in W-201's file.
 
 **2026-12-16 (Claude Code): W-200 closed; W-202 built and 🔴 for the decider; W-201 is 🟢 and not started.** Messages are `what`/`why`/`after_fix` end to end, and the engine's own errors too — `ConfigError`, `LoadError` and `EngineError::Usage` have no shorter constructor, and the CLI's `fail` refuses a bare string. The migration switch `PLAIN_MESSAGES_ALLOWED` is still on until W-201 rewrites the pack rules (2,973 rule files; one pack per session, as its file says). `format/unformatted` is per hunk. Whole-file ranges are refused unless the rule says `file_wide: true` — a key I chose because L13's `scope: file` collides with `scope:`. The L13 audit: 205 rules flag a whole statement where the `Do` differs on one line, and a `snipe` block cannot name the part to flag; **the decider rules on `at: $CAPTURE` and on `file_wide`** (W-202). `similar` is now a `snipe-engine` dependency (D-21 scope). `py/unsorted-imports` fails `snipe test` at HEAD too.
@@ -179,6 +183,8 @@ for two days because another session's edits were uncommitted in the main
 checkout.
 
 ## 2 · In flight, and the immediate next step
+
+**2026-12-18 (Cowork):** the inbox is empty. **Next for an agent (🟢):** W-202's `at:`, W-126's split, W-208 step 1, with W-201, W-204, W-205, W-206.
 
 **2026-11-14 (Cowork):** the inbox is empty. **Next for Claude Code (🟢):** W-197 — `git worktree remove --force` the three worktrees and `git branch -D` their `lm/` branches (the Cowork bridge cannot unlink).
 

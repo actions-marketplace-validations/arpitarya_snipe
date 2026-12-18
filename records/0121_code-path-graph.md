@@ -2,19 +2,19 @@
 type: Standing Record
 kind: component
 name: SR-CODE-PATH-GRAPH
-title: "SR-CODE-PATH-GRAPH (0121) — a code-path graph for JavaScript: proposed, its shape open"
-description: "Names the code-path graph — the routes through one JavaScript function across await, loops and try — as a graph snipe will build, and leaves its shape to W-189's research."
-status: proposed
+title: "SR-CODE-PATH-GRAPH (0121) — a code-path graph for JavaScript: a per-function flow walk"
+description: "The code-path graph for JavaScript — the routes through one function across await, loops and try — built as a per-function flow walk ported from the Python pass (W-189's option A, ruled 2026-12-18)."
+status: accepted
 date: 2026-11-09
 feature: the JavaScript code-path graph
 owns: []
 laws: [L0, L5, L8]
 timestamp: 2026-11-09T09:00:00Z
 content_sha: ""
-ratifies: "W-191 (2026-11-09): Arpit asked for the record now and its design from the research item W-189."
+ratifies: "W-191 (2026-11-09): Arpit asked for the record now and its design from W-189. Accepted 2026-12-18 (Arpit, voice, on W-189's proposal): \"Whatever you proposed sounds good.\""
 ---
 
-# SR-CODE-PATH-GRAPH — a code-path graph for JavaScript: proposed, its shape open
+# SR-CODE-PATH-GRAPH — a code-path graph for JavaScript: a per-function flow walk
 
 ## §1 — For humans
 
@@ -24,13 +24,14 @@ one — `js/require-atomic-updates` (a value read before an `await` and written
 after it) and `js/no-multiple-promise-resolver-calls` (`resolve` or `reject`
 reached twice). snipe has no such graph for JavaScript yet.
 
-**This record is proposed, not accepted.** It names the graph so it has one
-home from the start. The research item W-189 proposes its shape; the decider
-picks one, and this record then states it.
+**Accepted 2026-12-18.** The shape is a flow walk over one function at a time,
+ported from snipe's Python flow pass: no stored graph, only the state each
+rule needs, computed when a rule asks ([proposal](../work/proposals/js-code-path-graph.md)).
+W-204 builds it.
 
 ```mermaid
 flowchart LR
-    F["a JavaScript function"] --> G["its code-path graph (shape: W-189)"]
+    F["a JavaScript function"] --> G["its flow walk (one function)"]
     G --> R1["js/require-atomic-updates"]
     G --> R2["js/no-multiple-promise-resolver-calls"]
 ```
@@ -39,7 +40,7 @@ flowchart LR
 <summary><b>ASCII twin</b> — the same diagram, for terminals and diffs</summary>
 
 ```text
-   a JavaScript function --> its code-path graph (shape: W-189)
+   a JavaScript function --> its flow walk (one function)    
                                  |--> js/require-atomic-updates
                                  '--> js/no-multiple-promise-resolver-calls
 ```
@@ -58,10 +59,15 @@ assignment (SR-PY-INFERENCE); JavaScript has none. Two ported rows wait on one.
 
 ### Decision
 
-1. **The graph is named, not designed.** Its shape — per function or across
-   calls, what an edge carries, when it is built — is the decider's pick from
-   W-189's proposal; this record is accepted with that pick.
-2. **Nothing is built on it before then.** The two rows above wait on it.
+1. **The shape: a flow walk per function** (decided 2026-12-18, W-189 option A).
+   One function at a time, in execution order: branches join, loops are walked
+   twice, `try`/`catch`/`finally` start from "maybe ran", `return`/`throw`/
+   `break`/`continue` end a path; `await` and `yield` are suspension points.
+   Nested functions and callbacks are their own walks. Nothing across calls.
+2. **No stored graph.** The walk carries only what a rule asks — values read
+   before a suspension; resolver calls so far — and keeps no basic blocks.
+   A rule that needs reachability as such reopens this decision (option B,
+   a real control-flow graph).
 3. **It is built only when a rule that needs it is on** (L8), and gives the
    same answer with or without an agent (L5).
 
@@ -74,17 +80,21 @@ assignment (SR-PY-INFERENCE); JavaScript has none. Two ported rows wait on one.
 
 - **No record until the design is picked** — rejected by the decider
   (2026-11-09): the graph gets its record now.
+- **A control-flow graph of basic blocks** (ESLint's code-path analysis,
+  oxc's `oxc_cfg`) — not now: twice the work for two rules; `oxc_cfg` builds
+  on another AST and would be dependencies (L11).
+- **Across calls** — rejected: unbounded cost; ESLint is per function too.
 
 ### Reference (required)
 
 - [`crates/snipe-semantic/src/py_flow.rs`](../crates/snipe-semantic/src/py_flow.rs) — the nearest thing snipe has: a flow pass over one Python scope.
-- [`work/open/W-189-js-code-path-graph-research.md`](../work/open/W-189-js-code-path-graph-research.md) — the research.
+- [`archive/open/W-189-js-code-path-graph-research.md`](../archive/open/W-189-js-code-path-graph-research.md) — the research (ruled 2026-12-18); the build is [W-204](../work/open/W-204-js-flow-walk.md).
 
 ### Veto condition
 
-**Reopen this decision if:** a rule is built on a JavaScript code-path graph while this record is still `proposed`.
+**Reopen this decision if:** the walk runs when no rule that needs it is on, either rule leaves `preview` without corpus counts, or a third rule needs reachability.
 
-**How to check it:** `grep -rl 'require-atomic-updates\|no-multiple-promise-resolver-calls' packs/js/rules` prints nothing while `status: proposed`.
+**How to check it:** `snipe bench` `check_cold_10k` is unchanged with default presets; `grep -L 'stability: preview' packs/js/rules/js/{require-atomic-updates,no-multiple-promise-resolver-calls}.md` prints nothing.
 
 ---
 
@@ -100,4 +110,4 @@ assignment (SR-PY-INFERENCE); JavaScript has none. Two ported rows wait on one.
 
 **Project docs**
 
-- [`work/open/W-189-js-code-path-graph-research.md`](../work/open/W-189-js-code-path-graph-research.md) · [`work/open/W-191-graph-records.md`](../work/open/W-191-graph-records.md)
+- [`archive/open/W-189-js-code-path-graph-research.md`](../archive/open/W-189-js-code-path-graph-research.md) · [`work/open/W-191-graph-records.md`](../work/open/W-191-graph-records.md)

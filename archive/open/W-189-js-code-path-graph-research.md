@@ -5,9 +5,9 @@ description: "Arpit, 2026-11-09 (voice docket): a research item to design a code
 item: W-189
 filed: 2026-11-09
 filed_by: "Arpit (Cowork, Opus 5.5)"
-updated: 2026-11-09
-updated_by: "Arpit (Cowork, Opus 5.5)"
-ball: cowork
+updated: 2026-12-18
+updated_by: "Cowork (Opus 5.5)"
+ball: done
 ---
 
 # W-189 — Research: a code-path graph for JavaScript
@@ -51,3 +51,9 @@ None to start.
 ## Reference
 
 [W-139](../../archive/open/W-139-rule-parity-build.md) (*Strand W-139-js, second pass*) · [SR-CODE-PATH-GRAPH](../../records/0121_code-path-graph.md)
+
+## Ruled and closed, 2026-12-18 (Cowork, Opus 5.5)
+
+**Arpit, 2026-12-18 (voice):** *"Let's file this as work item. Whatever you proposed sounds good."* Then: *"Okay, let's go with the recommendation and file a work item for this as well. Instead of a research one, let's build it out."*
+
+Option A picked: [proposal](../../work/proposals/js-code-path-graph.md); [SR-CODE-PATH-GRAPH](../../records/0121_code-path-graph.md) accepted with that shape. Built as **W-204**. All three DoD rows ✅; closed.

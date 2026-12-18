@@ -38,3 +38,6 @@ timestamp: <ISO 8601>
 | [dead-subgraphs-and-duplication](dead-subgraphs-and-duplication.md) | dead islands (cycles included) and duplicated blocks on the project graph (research brief, 2026-11-05) | the decider rules its §6 | proposed |
 | [flag-cleanup-pr](flag-cleanup-pr.md) | one weekly cleanup PR per decided flag, its owner as reviewer (research brief, 2026-11-05) | the decider rules its §6 | proposed |
 | [suppression-gate-and-rule-usefulness](suppression-gate-and-rule-usefulness.md) | refuse an agent's new suppression; MCP `report_conflict`; a local usefulness count per rule (research brief, 2026-11-05) | the decider rules its §6 | proposed |
+| [js-code-path-graph](js-code-path-graph.md) | a per-function flow walk for JS, ported from the Python pass, for `require-atomic-updates` and `no-multiple-promise-resolver-calls` (W-189) | ruled 2026-12-18 → W-204 | graduated |
+| [python-type-checker](python-type-checker.md) | Python class facts across files in the project graph, no type checker; SR-PY-INFERENCE decision 8 (W-177) | ruled 2026-12-18 → W-205 | graduated |
+| [graph-architecture](graph-architecture.md) | the graph at 100k–1M: packed cache and layout, then incremental relink; sharding to the backlog (W-167) | ruled 2026-12-18 → W-206, W-207; (c) B-086 | graduated |

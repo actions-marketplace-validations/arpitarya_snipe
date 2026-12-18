@@ -68,18 +68,18 @@ flowchart LR
 1. **The range is the smallest span that contains the problem**, in this order of preference: token → expression → line → block of lines. A rule never reports a wider range than its match.
 2. **Separate spots are separate diagnostics.** Two problems separated by at least one line that is fine are two diagnostics, each with its own range and its own [L12](0014_LAW-12-every-message-explains-itself.md) message. Adjacent problem lines form one region.
 3. **File-wide findings are declared, and drawn small.**
-   - Only a rule with `scope: file` in its frontmatter may report a file-wide finding (a wrong encoding, say; a missing final newline is *not* one: it has a position).
+   - Only a rule with `file_wide: true` in its frontmatter may report a file-wide finding (a wrong encoding, say; a missing final newline is *not* one: it has a position). (**Ruled by Arpit, 2026-12-18** (W-202): *"Yes to both."* — `file_wide: true` in place of `scope: file`, since `scope:` already says per-file against project ([SR-RULE-FORMAT](0112_rule-format.md)).)
    - Such a finding is anchored at line 1, column 1, with an empty range, so the editor shows a marker and no underline.
 4. **A whole-document range is never emitted.** The engine refuses to emit a diagnostic whose range covers the whole file; it is a bug in the rule and is reported as an engine error (exit code 2).
 5. **The formatter reports by region.** `format/unformatted` emits one diagnostic per hunk of its diff against the formatted output (contiguous changed lines, zero context lines). Each diagnostic covers only that hunk's lines in the current file.
 6. **Each diagnostic's fix touches only its own range** ([L4](0006_LAW-4-every-rule-has-a-fix.md) decision 10). The formatter therefore offers two fixes on every region: **Format this region** (that hunk only) and **Format file** (every hunk). The region fix is verified like any fix (L4 decision 9); if a hunk can't be applied alone, that diagnostic offers only Format file.
 7. **The same range in every output.** Text output prints `line:col–line:col`; JSON and MCP carry `range`; SARIF carries `region`; LSP carries `range`. No output widens it.
-8. **`snipe test` proves the ranges.** For every `Don't` example, each diagnostic's range must lie within the lines that differ from the paired `Do` example, and two separated differences must produce two diagnostics.
+8. **`snipe test` proves the ranges.** For every `Don't` example, each diagnostic's range must lie within the lines that differ from the paired `Do` example, and two separated differences must produce two diagnostics. A finding on a line the `Do` leaves alone, where the `Do` only adds a line elsewhere (an import at the top, a definition first), is not too wide and passes. A rule narrows its range with `at:` ([SR-RULE-FORMAT](0112_rule-format.md) decision 3g). **Ruled by Arpit, 2026-12-18** (W-202): *"Yes to both."* — the check fails, not warns, once the 205 wider rules are retuned (one pack per session); until then it warns.
 
 #### How L13 is enforced
 
 - Engine: decision 4, on every run.
-- Rule loader: decision 3 (`scope: file` is the only way to report file-wide).
+- Rule loader: decision 3 (`file_wide: true` is the only way to report file-wide).
 - `snipe test`: decisions 1, 2 and 8, in CI over every first-party and local rule.
 - Output schema test: decision 7, every format.
 
@@ -106,9 +106,9 @@ flowchart LR
 
 ### Veto condition
 
-**Reopen this decision if:** any rule outside `scope: file` can report a finding with no position, or the engine emits a range covering a whole file.
+**Reopen this decision if:** any rule without `file_wide: true` can report a finding with no position, or the engine emits a range covering a whole file.
 
-**How to check it:** `grep -rlE '^scope: file' packs/*/rules .snipe/rules 2>/dev/null   # every file listed reports only true file-wide findings`
+**How to check it:** `grep -rlE '^file_wide: true' packs/*/rules .snipe/rules 2>/dev/null   # every file listed reports only true file-wide findings`
 
 ---
 

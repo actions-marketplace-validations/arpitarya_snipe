@@ -9,7 +9,7 @@ every number as an upper bound from a shared developer machine, never as an
 L8 budget, which is measured on CI's ubuntu-24.04 runner (L8 decision 2).
 The raw reports are the `graph-<n>.json` files beside this one.
 
-Read by [W-167](../../work/open/W-167-graph-architecture-design.md) (step 3).
+Read by [W-167](../../archive/open/W-167-graph-architecture-design.md) (step 3; closed 2026-12-18 — [proposal](../../work/proposals/graph-architecture.md), built by W-206 and W-207).
 Ruled 2026-11-07 (Arpit, W-168 step 6): *"No budget yet (Recommended)"* — context-only until W-167's design is built; then 10k and 100k get budgets from CI runs.
 
 ## Method

@@ -12,7 +12,8 @@ Rule: [SR-WORK-NOW](../records/0061_WORK-now.md).
 
 | session | surface | started | working on |
 |---|---|---|---|
-| 9aaf69a5-f916-475f-bdf1-9dc14ab81f59 | Claude Code | 2026-12-05 16:32 |  |
+| 532d6f1e-cce6-4e76-8af3-4fd374b2d9a6 | Claude Code | 2026-12-17 21:36 | W-201: pack messages in three parts done and committed (6a692021f); the 1,023 native rules left |
+| 425bce6b-fb4d-44a3-85b0-a6b02b1031b4 | Claude Code | 2026-12-18 08:50 |  |
 
 ## Resources this session created
 

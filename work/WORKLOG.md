@@ -24,6 +24,22 @@ entry is corrected by a new one. Distinct from `INTERVIEW.md`, which is the
 
 ---
 
+## 2026-12-18 — voice docket: W-142 closed, W-208 filed; W-126 and W-202 ruled; the inbox empty  ·  Cowork (Opus 5.5)
+
+- **Asked:** *"the open work document. details so that we can talk about whatever is blocked."*; on W-142, *"All that is already done, right?"*, then *"go with the recommendation."* On W-126: *"I did tell that, okay, go with a recommendation. So update the work item and we'll do it."* On W-202: *"Yes to both."*
+- **Done:** checked the registries: every W-142 pack name is live at 0.6.4; the four data packages are on neither. W-142 closed and archived (map row, IMPLEMENTATION row); W-208 filed (🟢 agent) for the data packages; W-126 re-balled 🟢 agent with step 7 (the split); W-202 re-balled 🟢 agent, SR-RULE-FORMAT decision 3g (`at:`, ruled not built) and SR-LAW-13 decisions 3 and 8 reworded; the inbox empty with its next gate; OPEN-WORK, INTERVIEW and the registry rows. **Not committed.**
+- **Decided / left open:** Arpit took all three recommendations (W-142, W-126, W-202). Open for him: pushing W-126's branch once built; W-208's pending publishers. W-95's Open VSX step waits on his namespace verification (drift, not fixed here).
+- **Mistakes:** a test file `work/.w` could not be removed (deletion off); it was moved to `_to_delete/.w` for Arpit to delete. The edit list said five data packages; `data-airflow` was never built (B-081), so W-208 holds four.
+- **Next:** W-202's `at:` build (it unblocks the retune), or W-126's split.
+
+## 2026-12-18 — W-167, W-177, W-189 ruled and closed; W-204–W-207 filed  ·  Cowork (Opus 5.5)
+
+- **Asked:** *"read the open work research items and research and propose what can be done"* (12-16); then by voice (12-18): *"Let's file this as work item. Whatever you proposed sounds good."*, *"Instead of a research one, let's build it out."*
+- **Done:** proposals `js-code-path-graph`, `python-type-checker`, `graph-architecture` (graduated) and `compare/python-type-checker.compare.md`; W-204, W-205, W-206, W-207 filed; W-167, W-177, W-189 closed and archived; SR-CODE-PATH-GRAPH accepted, SR-PY-INFERENCE decision 8 ruled, SR-PROJECT-GRAPH and RESULTS.md links moved; BACKLOG B-086; OPEN-WORK, IMPLEMENTATION, INTERVIEW, the archive and index READMEs. **Not committed** — another session has staged Rust work on `main`.
+- **Decided / left open:** the decider took every recommendation. Open: B-086 (1M a target? a memory ceiling?); W-203's `vsce` upload test needs an L11 ruling.
+- **Mistakes:** none known. Glean, Kythe, Nx and TS project references were not read (named in W-206 step 1).
+- **Next:** W-204 — it unblocks W-102.
+
 ## 2026-12-18 — W-201: every pack rule's message in three parts; the natives are left  ·  Claude Code (Sonnet 5.5)
 
 - **Asked:** *"Implement all open items till closure and commit the files that aren't committed."* The inbox was W-126, W-142 and W-202 (the decider's); the only agent-closable item was W-201 (rule 37a keeps the Cowork research out).
