@@ -349,6 +349,10 @@ pub enum BlockKind {
         /// (`replace`, `substring`, `convert`) for the `fix:` template
         /// (SR-RULE-FORMAT decision 3b; W-162).
         transform: Option<Box<serde_json::Value>>,
+        /// `at:`, the capture whose span is the finding's range (decision
+        /// 3g; SR-LAW-13 decision 1): `$NAME` or `$$$NAME`. The fix still
+        /// replaces the match.
+        at: Option<String>,
     },
     /// Kept as text, like `match:`: read back when the rule is compiled.
     Graph(Json),
@@ -357,49 +361,48 @@ pub enum BlockKind {
 }
 
 /// A rule's `message:` (SR-LAW-12 decision 1): three templates, each filled
-/// from the match with `$CAPTURE` interpolation.
+/// from the match with `$CAPTURE` interpolation. A `native:` rule's `what` is
+/// the engine's own text for each finding, so its `message:` carries the
+/// other two (W-201, SR-RULE-FORMAT decision 3).
 #[derive(Clone, Debug, PartialEq)]
 pub enum Message {
-    /// The one-string form of before L12. It loads only while
-    /// [`PLAIN_MESSAGES_ALLOWED`] is on, the migration switch W-201 turns
-    /// off once every rule's message is rewritten.
-    Plain(String),
     Parts { what: String, why: String, after_fix: String },
+    /// A `native:` rule's `why` and `after_fix`; `what` comes from the engine.
+    Native { why: String, after_fix: String },
 }
 
-/// The migration switch (W-200 decision 1): a plain-string `message:` is
-/// accepted only while this is `true`. W-201 removes it and the `Plain`
-/// form with it.
-pub const PLAIN_MESSAGES_ALLOWED: bool = false;
-
 impl Message {
-    /// The templates to fill, in order `what`, `why`, `after_fix`; `None`
-    /// for a plain message.
+    /// The templates to fill, in order `what`, `why`, `after_fix`; a native
+    /// rule's `what` is empty here, as the engine writes it per finding.
     pub fn parts(&self) -> Option<[&str; 3]> {
         match self {
             Message::Parts { what, why, after_fix } => Some([what, why, after_fix]),
-            Message::Plain(_) => None,
+            Message::Native { why, after_fix } => Some(["", why, after_fix]),
         }
     }
 
     /// Fill the templates with `fill` (a match's interpolation): the
-    /// joined line and, for a three-part message, its parts.
+    /// joined line and its parts.
     pub fn render(&self, fill: impl Fn(&str) -> String) -> (String, Option<snipe_core::MessageParts>) {
-        match self {
-            Message::Plain(s) => (fill(s), None),
-            Message::Parts { what, why, after_fix } => {
-                let p = snipe_core::MessageParts::new(fill(what), fill(why), fill(after_fix));
-                (p.joined(), Some(p))
-            }
-        }
+        let [what, why, after_fix] = self.parts().expect("every message has its parts");
+        let p = snipe_core::MessageParts::new(fill(what), fill(why), fill(after_fix));
+        (p.joined(), Some(p))
     }
 
-    /// The text to show where one string is wanted (a rule's page, a plain
-    /// message): the plain text, or the three parts joined.
+    /// A native rule's finding: the engine's text as `what`, the rule's own
+    /// `why` and `after_fix` (W-201).
+    pub fn native(&self, what: String) -> (String, Option<snipe_core::MessageParts>) {
+        let [_, why, after_fix] = self.parts().expect("every message has its parts");
+        let p = snipe_core::MessageParts::new(what, why, after_fix);
+        (p.joined(), Some(p))
+    }
+
+    /// The text to show where one string is wanted (a rule's page): the
+    /// three parts joined; a native rule's `what` is named, not written.
     pub fn text(&self) -> String {
         match self {
-            Message::Plain(s) => s.clone(),
             Message::Parts { what, why, after_fix } => snipe_core::MessageParts::new(what, why, after_fix).joined(),
+            Message::Native { why, after_fix } => snipe_core::MessageParts::new("(the engine's text for each finding)", why, after_fix).joined(),
         }
     }
 }
@@ -692,16 +695,38 @@ fn yaml_value(text: &str) -> Result<serde_json::Value, String> {
 }
 
 const BLOCK_KEYS: &[&str] =
-    &["match", "constraints", "utils", "transform", "where", "type", "auto_when", "graph", "target", "assert", "native", "message", "fix"];
+    &["match", "at", "constraints", "utils", "transform", "where", "type", "auto_when", "graph", "target", "assert", "native", "message", "fix"];
 
 const MESSAGE_KEYS: &[&str] = &["what", "why", "after_fix"];
 
 /// A block's `message:` (SR-LAW-12 decision 1): a mapping of `what`, `why`
-/// and `after_fix`, each a non-empty string; a plain string only while the
-/// migration switch is on.
-fn parse_message(value: serde_json::Value, allow_plain: bool) -> Result<Message, String> {
+/// and `after_fix`, each a non-empty string. A `native:` rule's is `why` and
+/// `after_fix` alone: the engine writes `what` for each finding (W-201).
+fn parse_message(value: serde_json::Value, native: bool) -> Result<Message, String> {
+    if native {
+        let serde_json::Value::Object(mut m) = value else {
+            return Err("a `native:` rule's `message:` must be a mapping of `why` and `after_fix` (L12; the engine writes `what`)".into());
+        };
+        if m.contains_key("what") {
+            return Err("a `native:` rule's `message:` takes no `what`: the engine writes it for each finding; give `why` and `after_fix`".into());
+        }
+        for key in m.keys() {
+            if !MESSAGE_KEYS.contains(&key.as_str()) {
+                let near = snipe_config::did_you_mean(key, MESSAGE_KEYS.iter().copied()).map(|n| format!("; did you mean `{n}`?")).unwrap_or_default();
+                return Err(format!("unknown key `{key}` in `message:`{near}"));
+            }
+        }
+        let mut part = |name: &str| -> Result<String, String> {
+            match m.remove(name) {
+                Some(serde_json::Value::String(s)) if !s.trim().is_empty() => Ok(s),
+                Some(serde_json::Value::String(_)) => Err(format!("`message:` `{name}` is empty (L12 needs `why` and `after_fix` on a native rule)")),
+                Some(_) => Err(format!("`message:` `{name}` must be a string")),
+                None => Err(format!("`message:` is missing `{name}` (L12 needs `why` and `after_fix` on a native rule)")),
+            }
+        };
+        return Ok(Message::Native { why: part("why")?, after_fix: part("after_fix")? });
+    }
     match value {
-        serde_json::Value::String(s) if allow_plain => Ok(Message::Plain(s)),
         serde_json::Value::String(_) => {
             Err("`message:` must be a mapping of `what`, `why` and `after_fix` (L12: what's off, the actual issue, what fixing it does)".into())
         }
@@ -726,6 +751,13 @@ fn parse_message(value: serde_json::Value, allow_plain: bool) -> Result<Message,
     }
 }
 
+/// `$NAME` or `$$$NAME`: upper-case letters, digits and `_`, not starting
+/// with a digit.
+fn is_capture_name(s: &str) -> bool {
+    let name = s.strip_prefix("$$$").or_else(|| s.strip_prefix('$')).unwrap_or("");
+    !name.is_empty() && !name.starts_with(|c: char| c.is_ascii_digit()) && name.chars().all(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || c == '_')
+}
+
 fn parse_block(code: &str) -> Result<Block, String> {
     let value = yaml_value(code)?;
     let serde_json::Value::Object(mut map) = value else {
@@ -748,6 +780,12 @@ fn parse_block(code: &str) -> Result<Block, String> {
     }
     // Each value is taken out of the parsed block, not copied (W-172); a key
     // taken is not looked at again below.
+    let at = match map.remove("at") {
+        None => None,
+        Some(_) if forms[0] != "match" => return Err("`at:` only goes with `match:`".into()),
+        Some(serde_json::Value::String(s)) if is_capture_name(&s) => Some(s),
+        Some(_) => return Err("`at:` names one capture of the match, as `$NAME` or `$$$NAME` (SR-LAW-13: the finding covers that capture)".into()),
+    };
     let kind = match forms[0] {
         "match" => BlockKind::Match {
             rule: Json::new(&map.remove("match").unwrap()),
@@ -757,6 +795,7 @@ fn parse_block(code: &str) -> Result<Block, String> {
             types: map.remove("type").map(Box::new),
             auto_when: map.remove("auto_when").map(Box::new),
             transform: map.remove("transform").map(Box::new),
+            at,
         },
         "graph" => BlockKind::Graph(Json::new(&map.remove("graph").unwrap())),
         "target" => BlockKind::Target {
@@ -777,13 +816,12 @@ fn parse_block(code: &str) -> Result<Block, String> {
     if !matches!(kind, BlockKind::Target { .. }) && map.contains_key("assert") {
         return Err("`assert:` only goes with `target:`".into());
     }
+    let native = matches!(kind, BlockKind::Native(_));
     let message = match map.remove("message") {
-        None => None,
-        Some(v) => Some(parse_message(v, PLAIN_MESSAGES_ALLOWED)?),
+        None if native => return Err("a `native:` rule needs a `message:` with `why` and `after_fix` (L12; the engine writes `what`)".into()),
+        None => return Err("the snipe block needs a `message:`".into()),
+        Some(v) => Some(parse_message(v, native)?),
     };
-    if message.is_none() && !matches!(kind, BlockKind::Native(_)) {
-        return Err("the snipe block needs a `message:`".into());
-    }
     Ok(Block { kind, message, fix: map.remove("fix") })
 }
 
@@ -1580,13 +1618,20 @@ let a: number = 1;
     }
 
     #[test]
-    fn a_message_is_three_parts_and_a_plain_string_only_on_the_switch() {
+    fn a_message_is_three_parts_and_a_native_one_two() {
         let full = serde_json::json!({ "what": "w", "why": "y", "after_fix": "a" });
         assert_eq!(parse_message(full.clone(), false), Ok(Message::Parts { what: "w".into(), why: "y".into(), after_fix: "a".into() }));
-        assert_eq!(parse_message(full, true).unwrap().text(), "w — y. Fixing: a.");
-        // The migration switch: a string loads while it is on, and only then.
-        assert_eq!(parse_message(serde_json::json!("m"), true), Ok(Message::Plain("m".into())));
+        assert_eq!(parse_message(full.clone(), false).unwrap().text(), "w — y. Fixing: a.");
+        // A plain string never loads (W-201 removed the migration switch).
         assert!(parse_message(serde_json::json!("m"), false).unwrap_err().contains("what`, `why` and `after_fix`"));
+        // A native rule: `why` and `after_fix`, never `what`.
+        assert!(parse_message(full, true).unwrap_err().contains("takes no `what`"));
+        let two = serde_json::json!({ "why": "y", "after_fix": "a" });
+        let m = parse_message(two, true).unwrap();
+        assert_eq!(m, Message::Native { why: "y".into(), after_fix: "a".into() });
+        assert_eq!(m.native("w".into()).0, "w — y. Fixing: a.");
+        assert!(parse_message(serde_json::json!({ "why": "y" }), true).unwrap_err().contains("missing `after_fix`"));
+        assert!(parse_block("native: x").unwrap_err().contains("needs a `message:` with `why` and `after_fix`"));
         // Each part is required, and non-empty.
         for missing in ["what", "why", "after_fix"] {
             let mut m = serde_json::json!({ "what": "w", "why": "y", "after_fix": "a" });
@@ -1597,6 +1642,19 @@ let a: number = 1;
         assert!(parse_message(blank, false).unwrap_err().contains("`why` is empty"));
         let typo = serde_json::json!({ "what": "w", "why": "y", "after_fix": "a", "afterfix": "x" });
         assert!(parse_message(typo, false).unwrap_err().contains("unknown key `afterfix`"));
+    }
+
+    #[test]
+    fn at_names_one_capture_beside_match_only() {
+        // SR-RULE-FORMAT decision 3g (W-202).
+        let msg = "message:\n  what: w\n  why: y\n  after_fix: a";
+        let b = parse_block(&format!("match: {{ pattern: f($X) }}\nat: $X\n{msg}")).unwrap();
+        assert!(matches!(b.kind, BlockKind::Match { at: Some(ref a), .. } if a == "$X"));
+        assert!(parse_block(&format!("match: {{ pattern: f($$$A) }}\nat: $$$A\n{msg}")).is_ok());
+        for bad in ["X", "$x", "$1A", "[$X]"] {
+            assert!(parse_block(&format!("match: {{ pattern: f($X) }}\nat: {bad}\n{msg}")).unwrap_err().contains("names one capture"), "{bad}");
+        }
+        assert!(parse_block(&format!("graph: {{ cycles: true }}\nat: $X\n{msg}")).unwrap_err().contains("only goes with `match:`"));
     }
 
     #[test]

@@ -1251,7 +1251,12 @@ fn run_unit(project: &Project, entry: &FileEntry, unit: &Unit<'_>, mode: &RunMod
                     let choices = if wants_fix { choices } else { Vec::new() };
                     let files = if wants_fix && choices.is_empty() { snipe_native::files_in(&f.edits) } else { Vec::new() };
                     let edits = (wants_fix && !f.edits.is_empty() && choices.is_empty()).then(|| snipe_native::plain_edits(f.edits));
-                    out.push(Finding { rule: *index, start: f.start, end: f.end, message: f.message, parts: None, edits, note: None, data, severity, also, rung, choices, files });
+                    // L12: the engine's text is `what`; the rule's file gives `why` and `after_fix` (W-201).
+                    let (message, parts) = match &rule.loaded.rule.block.message {
+                        Some(m) => m.native(f.message),
+                        None => (f.message, None),
+                    };
+                    out.push(Finding { rule: *index, start: f.start, end: f.end, message, parts, edits, note: None, data, severity, also, rung, choices, files });
                 }
             }
             Matcher::Match(_) => {
@@ -1259,7 +1264,7 @@ fn run_unit(project: &Project, entry: &FileEntry, unit: &Unit<'_>, mode: &RunMod
                 if ms.is_empty() {
                     continue;
                 }
-                let message = rule.loaded.rule.block.message.clone().unwrap_or_else(|| snipe_rules::Message::Plain(rule.loaded.rule.title.clone()));
+                let message = rule.loaded.rule.block.message.clone().expect("the loader requires a message (L12)");
                 let mut per: Vec<(Option<Vec<TextEdit>>, Option<String>)> = vec![(None, None); ms.len()];
                 let mut per_choices: Vec<Vec<FixChoice>> = vec![Vec::new(); ms.len()];
                 match (&rule.fix, wants_fix) {
@@ -1320,10 +1325,12 @@ fn run_unit(project: &Project, entry: &FileEntry, unit: &Unit<'_>, mode: &RunMod
                     // Outside `auto_when:` an `auto` rule's finding is `suggest`.
                     let rung = (!m.auto).then_some(FixClass::Suggest);
                     let (message, parts) = message.render(|t| interpolate(&snipe_match::expand_options(t, &rule.loaded.rule.options, &cfg.options), m, &unit.text));
+                    // `at:` narrows the range; the fix still replaces the match (L13).
+                    let (start, end) = m.flag();
                     out.push(Finding {
                         rule: *index,
-                        start: m.start,
-                        end: m.end,
+                        start,
+                        end,
                         message,
                         parts,
                         edits,
@@ -1358,7 +1365,7 @@ fn run_unit(project: &Project, entry: &FileEntry, unit: &Unit<'_>, mode: &RunMod
                         continue;
                     }
                 };
-                let message = rule.loaded.rule.block.message.clone().unwrap_or_else(|| snipe_rules::Message::Plain(rule.loaded.rule.title.clone()));
+                let message = rule.loaded.rule.block.message.clone().expect("the loader requires a message (L12)");
                 for f in found {
                     let (edits, note) = match (&rule.data_fix, wants_fix) {
                         (Some(steps), true) => {
@@ -1380,7 +1387,11 @@ fn run_unit(project: &Project, entry: &FileEntry, unit: &Unit<'_>, mode: &RunMod
                     // TypeScript's warnings stay warnings; its errors take
                     // the rule's severity.
                     let severity = (d.category == "warning").then_some(Severity::Warn);
-                    out.push(Finding { rule: *index, start: d.start, end: d.end, message: format!("TS{}: {}", d.code, d.message), parts: None, edits: None, note: None, data: None, severity, also: Vec::new(), rung: None, choices: Vec::new(), files: Vec::new() });
+                    let (message, parts) = match &rule.loaded.rule.block.message {
+                        Some(m) => m.native(format!("TS{}: {}", d.code, d.message)),
+                        None => (format!("TS{}: {}", d.code, d.message), None),
+                    };
+                    out.push(Finding { rule: *index, start: d.start, end: d.end, message, parts, edits: None, note: None, data: None, severity, also: Vec::new(), rung: None, choices: Vec::new(), files: Vec::new() });
                 }
             }
             Matcher::Unsupported(_) => {}
