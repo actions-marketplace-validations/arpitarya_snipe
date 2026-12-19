@@ -278,7 +278,7 @@ fn a_rule_panic_exits_2() {
     fs::write(pack.join("snipe-pack.toml"), "name = \"@snipelint/rules-js\"\nversion = \"0.1.0\"\nmin_snipe = \"0.1.0\"\nlanguages = [\"javascript\"]\npresets = [\"js/recommended\"]\n").unwrap();
     fs::write(
         pack.join("rules/js/test-panic.md"),
-        "---\nid: js/test-panic\ntitle: panics\nlanguages: [javascript]\nfix: manual\nfix_reason: test\nfix_exception: value\nstability: stable\n---\n\nSummary.\n\n**Why:** test.\n\n```snipe\nnative: test/panic\n```\n\n## How to fix\n\n1. Nothing.\n\n## Examples\n\n### JavaScript\n\n#### Don't\n\n```js\nx\n```\n\n#### Do\n\n```js\ny\n```\n",
+        "---\nid: js/test-panic\ntitle: panics\nlanguages: [javascript]\nfix: manual\nfix_reason: test\nfix_exception: value\nstability: stable\n---\n\nSummary.\n\n**Why:** test.\n\n```snipe\nnative: test/panic\nmessage:\n  why: \"test\"\n  after_fix: \"test\"\n```\n\n## How to fix\n\n1. Nothing.\n\n## Examples\n\n### JavaScript\n\n#### Don't\n\n```js\nx\n```\n\n#### Do\n\n```js\ny\n```\n",
     )
     .unwrap();
     fs::write(pack.join("presets/js/recommended.toml"), "[rules]\n\"js/test-panic\" = \"warn\"\n").unwrap();
@@ -472,7 +472,7 @@ fn hook_fixes_the_edited_file_and_returns_what_is_left() {
     assert_eq!(out.status.code(), Some(2), "{err}");
     assert!(err.contains("snipe auto-fixed a.js: format/unformatted ×1"), "{err}");
     // `suggest` since W-156 step 4: left for the agent, its two flips offered.
-    assert!(err.contains("a.js:2:1 error js/for-direction") && err.contains("fix: suggest — pick the choice that fits") && err.contains("[flip the update, default]"), "{err}");
+    assert!(err.contains("a.js:2:25 error js/for-direction") && err.contains("fix: suggest — pick the choice that fits") && err.contains("[flip the update, default]"), "{err}");
     assert!(err.contains("never suppress or disable a rule"), "{err}");
     let fixed = fs::read_to_string(d.join("a.js")).unwrap();
     assert!(fixed.starts_with("let a = 1;\n"), "{fixed}");
