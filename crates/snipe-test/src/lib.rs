@@ -448,8 +448,9 @@ impl<'a> Tester<'a> {
     /// within the lines that differ from the paired `Do`. A `Do` that only
     /// adds lines (an import at the top, a definition first) leaves every
     /// line of the `Don't` alone, so a finding anywhere in it is not too
-    /// wide and passes. Advisory until the audit of every first-party rule's
-    /// range is done (W-202 step 4), so it is a warning, never a failure.
+    /// wide and passes. A finding on one line passes wherever it is: it is
+    /// already small (Arpit, 2026-12-20). A failure since every first-party
+    /// rule passes it (W-202 step 5; Arpit's ruling of 2026-12-18).
     fn range_checks(&mut self, at: &str, found: &[Diagnostic], dont: &str, paired: Option<&str>) {
         let Some(paired) = paired else { return };
         let (a, b): (Vec<&str>, Vec<&str>) = (dont.lines().collect(), paired.lines().collect());
@@ -459,8 +460,12 @@ impl<'a> Tester<'a> {
         };
         for d in found {
             self.report.checks += 1;
+            let one_line = d.end.line == d.start.line || (d.end.line == d.start.line + 1 && d.end.column == 1);
+            if one_line {
+                continue;
+            }
             if (d.start.line as usize) < lo || (d.end.line as usize) > hi + usize::from(d.end.column == 1 && d.end.line > d.start.line) {
-                self.report.warnings.push(Failure {
+                self.report.failures.push(Failure {
                     level: Level::Examples,
                     at: at.to_owned(),
                     message: format!("L13: the finding spans lines {}–{}, but only lines {lo}–{hi} differ from the Do; a finding should cover the smallest span (W-202)", d.start.line, d.end.line),

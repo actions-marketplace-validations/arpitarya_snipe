@@ -32,7 +32,7 @@ pub type SyntaxNode<'r> = Node<'r, StrDoc<Grammar>>;
 /// The CSS fork's and the SCSS fork's versions carry `+snipe.N`, bumped
 /// with every change to a `grammar.js` or to how `src/` is compiled, so a
 /// grammar change invalidates cached results.
-pub const GRAMMARS_FINGERPRINT: &str = "ast-grep-language=0.51.0;tree-sitter=0.27.0;tree-sitter-toml-ng=0.7.0;tree-sitter-md=0.5.3;tree-sitter-css=0.25.0+snipe.3;tree-sitter-scss=1.0.0+snipe.2";
+pub const GRAMMARS_FINGERPRINT: &str = "ast-grep-language=0.51.4;tree-sitter=0.27.3;tree-sitter-toml-ng=0.7.0;tree-sitter-md=0.5.4;tree-sitter-css=0.25.0+snipe.3;tree-sitter-scss=1.0.0+snipe.2";
 
 /// Parse source text with the grammar for `language`.
 pub fn parse(language: Language, source: &str) -> Root {
@@ -116,6 +116,23 @@ pub fn syntax_error_count(root: &Root) -> usize {
         descend = false;
     }
     count
+}
+
+/// Where the first error or missing node starts, in document order, if the
+/// tree has one: the spot a "does not parse" finding points at (SR-LAW-13).
+pub fn first_syntax_error(root: &Root) -> Option<usize> {
+    fn walk(node: tree_sitter::Node<'_>) -> Option<usize> {
+        if node.is_error() || node.is_missing() {
+            return Some(node.start_byte());
+        }
+        if !node.has_error() {
+            return None;
+        }
+        let mut cursor = node.walk();
+        let children: Vec<_> = node.children(&mut cursor).collect();
+        children.into_iter().find_map(walk)
+    }
+    walk(root.root().get_inner_node())
 }
 
 #[cfg(test)]

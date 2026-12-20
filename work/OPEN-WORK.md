@@ -28,17 +28,14 @@ here. Read that record before changing anything below it.
 
 ---
 
-## Open items (10)
+## Open items (8)
 
-### build (7)
+### build (5)
 
 🟢 **W-209** `agent` `snipe/no-rules` says "no rule pack is configured" when the packs are installed but every rule is `preview`; say to set `preview = true`, and say it too when only some rules are skipped. Filed by Arpit (Claude project voice). [detail](open/W-209-say-preview-is-off.md)
 
 
-🟢 **W-202** `agent` `at:` built 12-19, 65 rules narrowed; range warnings 807 → 474. Left: 48 rules need a capture, 87 natives, 3 graph; 62 in-token rules need a design. Then the check fails. Filed by Arpit (Cowork). [detail](open/W-202-flag-the-smallest-span.md)
 
-
-🟢 **W-205** `agent` Python class facts across files. Step 1 built 12-19: the graph's `PyClass` has methods, parameters, decorators. Left: the 17 class rows follow an imported base, gated on `py/project`. No type checker. Filed by Arpit (Cowork). [detail](open/W-205-python-class-facts.md)
 
 🟢 **W-206** `agent` Graph at scale, design (a): packed cache, a prune that keeps warm runs warm, interned paths, flat adjacency; measured 10k–1M. Filed by Arpit (Cowork). [detail](open/W-206-graph-cache-and-layout.md)
 
@@ -63,7 +60,7 @@ here. Read that record before changing anything below it.
 
 ### reporting and benchmarks (1)
 
-🟢 **W-102** `agent` 7 tasks × 9 runs (~$65), `PREREG.md` amended first; W-204 closed 12-19, so it can run once Arpit says go on the spend. Filed by Arpit (Cowork). [detail](open/W-102-guidance-vs-check-experiment.md)
+🟡 **W-102** waits on **W-188** `agent` 7 tasks × 9 runs (~$65), `PREREG.md` amended first; held 12-20 (Arpit) until the type-aware TS rules land (W-105, W-188). Filed by Arpit (Cowork). [detail](open/W-102-guidance-vs-check-experiment.md)
 
 
 ### record update (0)
